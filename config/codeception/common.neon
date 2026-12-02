@@ -13,6 +13,31 @@ extensions:
 contributte.console:
     url: null
 
+# No Tracy panels that hold the container: initialize() of every container adds its panels to the ONE static Tracy bar of the
+# process, and a suite builds a container per test in one process - none was ever freed (2026-12-02,
+# Integration/ContainerIsReleasedCest).
+translation:
+    debugger: false
+
+di:
+    debugger: false
+
+security:
+    debugger: false
+
+services:
+    # without the debug mode Nette sets the error presenters and the option `application: catchExceptions` cannot undo that
+    application.application:
+        setup:
+            - $catchExceptions = false
+
+# config/ext/nettrine.neon generates the Doctrine proxies only with %debugMode%, which is false in the Integration suite
+# (4 = AUTOGENERATE_FILE_NOT_EXISTS_OR_CHANGED)
+nettrine.orm:
+    managers:
+        default:
+            autoGenerateProxyClasses: 4
+
 parameters:
     rootDir: %appDir%/..
     binDir: %rootDir%/bin

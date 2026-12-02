@@ -60,3 +60,7 @@ hlášení, ranky, avatary, moderace, admin). Historie od 2018 (dibi + MySQL), o
 - **Migrace: 1 tabulka = 1 migrace** (Schema API, `public.` prefix, komentáře sloupců, indexy `K__Tabulka__sloupec`, FK `FK__Tabulka__sloupec`). Migrace se smí **upravovat zpětně** (nic neběží v produkci) – změnu tabulky dej do její zakládací migrace, ne do nové ALTER migrace; DB pak znovu `make db`.
 - Nový kód jen do nové struktury (`app/UI`, `app/Model`), DB přes Doctrine/QueryBuilder, ne dibi.
 - Tajemství: `config/env/*.neon` obsahují přístupy – nevypisovat.
+
+## Test containers
+
+- **A test's DI container must be freed (one per test, one process):** `config/codeception/common.neon` switches off the Tracy panels that hold their container (`translation: debugger`, `di: debugger`, `security: debugger`: `initialize()` adds panels to the one static Tracy bar), the Integration suite runs NetteDIModule with `debugMode: false` (debug mode declares a new container class for every test) so `%debugMode%` is `false` there too (the configurator wins over a `parameters:` entry): an option that needs it is set explicitly, and `application.application` keeps `$catchExceptions = false` (a 403 / 404 reaches the test). A new extension with a panel is checked too. Guarded by `Integration/ContainerIsReleasedCest` (same in alfred, web-project, family-tree and bb).
