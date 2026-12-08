@@ -75,7 +75,6 @@
         "phpstan/phpstan-nette": "^2.0",
         "phpstan/phpstan-strict-rules": "^2.0",
         "roave/security-advisories": "dev-latest",
-        "symfony/thanks": "^1",
         "rector/rector": "^2.5",
         "fakerphp/faker": "^1.24",
         "codeception/module-asserts": "^3.3",
@@ -93,7 +92,6 @@
     "config": {
         "allow-plugins": {
             "dg/composer-frontline": true,
-            "symfony/thanks": true,
             "dealerdirect/phpcodesniffer-composer-installer": true,
             "phpstan/extension-installer": true,
             "php-http/discovery": true
