@@ -27,6 +27,20 @@ parameters:
         - app
 
 services:
+    # how a Doctrine entity is mapped (AGENTS.md "Doctrine entity mapping"): only the checks that have no violation left; the others
+    # are listed by phpstan.entities.neon and move here one by one
+    -
+        class: App\PHPStan\Rules\EntityMappingRule
+        arguments:
+            checks:
+                - entity.dateTimeWithoutZone
+                - entity.propertyNotPublic
+                - entity.columnWithoutComment
+                - entity.tableWithoutComment
+                - entity.withoutPrimaryKey
+                - entity.eagerFetch
+                - entity.collectionNotInitialised
+        tags: [phpstan.rules.rule]
     -
         class: App\PHPStan\IpAddressTypeDescriptor
         tags: [phpstan.doctrine.typeDescriptor]
