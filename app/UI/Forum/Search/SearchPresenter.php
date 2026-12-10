@@ -69,12 +69,15 @@ class SearchPresenter extends Presenter
         $paginator->setItemsPerPage(max(1, (int) $this->forumSettings->get()['pagination']['itemsPerPage']));
         $paginator->setPage($page);
 
-        $result = match (true) {
-            $q === '' => ['count' => 0, 'items' => []],
-            $type === self::TypeTopics => $this->searchService->topics($this->viewer, $q, $paginator->getOffset(), $paginator->getLength()),
-            $type === self::TypeUsers => $this->userListService->page($this->viewer, $q, UserListService::SortUsername, false, $paginator->getOffset(), $paginator->getLength()),
-            default => $this->searchService->posts($this->viewer, $q, $paginator->getOffset(), $paginator->getLength()),
-        };
+        if ($q === '') {
+            $result = ['count' => 0, 'items' => []];
+        } elseif ($type === self::TypeTopics) {
+            $result = $this->searchService->topics($this->viewer, $q, $paginator->getOffset(), $paginator->getLength());
+        } elseif ($type === self::TypeUsers) {
+            $result = $this->userListService->page($this->viewer, $q, UserListService::SortUsername, false, $paginator->getOffset(), $paginator->getLength());
+        } else {
+            $result = $this->searchService->posts($this->viewer, $q, $paginator->getOffset(), $paginator->getLength());
+        }
         $paginator->setItemCount($result['count']);
 
         $pages = [];

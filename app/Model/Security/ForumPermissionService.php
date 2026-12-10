@@ -47,11 +47,13 @@ class ForumPermissionService
             return false;
         }
 
-        [$resource, $roles] = match (true) {
-            $subject instanceof ForumEntity => [ForumPrivilege::RESOURCE_FORUM, $this->rolesInForum($user, $subject)],
-            $subject instanceof TopicEntity => [ForumPrivilege::RESOURCE_TOPIC, $this->rolesInTopic($user, $subject)],
-            default => [ForumPrivilege::RESOURCE_POST, $this->rolesAtPost($user, $subject)],
-        };
+        if ($subject instanceof ForumEntity) {
+            [$resource, $roles] = [ForumPrivilege::RESOURCE_FORUM, $this->rolesInForum($user, $subject)];
+        } elseif ($subject instanceof TopicEntity) {
+            [$resource, $roles] = [ForumPrivilege::RESOURCE_TOPIC, $this->rolesInTopic($user, $subject)];
+        } else {
+            [$resource, $roles] = [ForumPrivilege::RESOURCE_POST, $this->rolesAtPost($user, $subject)];
+        }
 
         foreach ($roles as $role) {
             if ($this->acl->isAllowed($role, $resource, $privilege)) {

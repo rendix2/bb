@@ -27,6 +27,14 @@ parameters:
         - app
 
 services:
+    # no static call of our own code (AGENTS.md "No static calls, never")
+    -
+        class: App\PHPStan\Rules\NoOwnStaticCallRule
+        arguments:
+            ownNamespaces:
+                - 'App\'
+            allowedClasses: []
+        tags: [phpstan.rules.rule]
     # how a Doctrine entity is mapped (AGENTS.md "Doctrine entity mapping"): only the checks that have no violation left; the others
     # are listed by phpstan.entities.neon and move here one by one
     -
@@ -44,3 +52,7 @@ services:
     -
         class: App\PHPStan\IpAddressTypeDescriptor
         tags: [phpstan.doctrine.typeDescriptor]
+
+rules:
+    - App\PHPStan\Rules\NoNestedTernaryRule
+    - App\PHPStan\Rules\NoMatchTrueRule
