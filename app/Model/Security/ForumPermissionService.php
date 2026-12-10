@@ -28,7 +28,7 @@ class ForumPermissionService
     private Permission $acl;
 
     /** @var array<string, array{flags: ForumPermissions, moderator: bool}> per request: "userId:forumId" */
-    private array $forumRoles = [];
+    private array $forumRoles;
 
     public function __construct(
         private readonly EntityManagerDecorator $em,
@@ -36,6 +36,8 @@ class ForumPermissionService
         private readonly BanService $banService,
         private readonly IRequest $httpRequest,
     ) {
+        $this->forumRoles = [];
+
         $this->acl = $aclFactory->create();
     }
 

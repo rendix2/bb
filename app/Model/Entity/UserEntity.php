@@ -58,7 +58,7 @@ class UserEntity
     public bool $isActive;
 
     #[Column(type: Types::STRING, length: 255, nullable: true, options: ['comment' => 'Avatar: the image id of contributte/imagist (avatars/<name>.webp)'])]
-    public ?string $avatar = null;
+    public ?string $avatar;
 
     #[Column(type: Types::TEXT, nullable: true, options: ['comment' => 'Signature'])]
     public ?string $signature;
@@ -178,6 +178,8 @@ class UserEntity
 
     public function __construct()
     {
+        $this->avatar = null;
+
         $this->uuid = Uuid::uuid4();
         $this->signature = null;
         $this->rank = null;

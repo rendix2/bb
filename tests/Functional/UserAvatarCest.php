@@ -16,7 +16,12 @@ use Tests\Support\FunctionalTester;
 class UserAvatarCest
 {
     /** @var list<string> the names of the avatars written by the test */
-    private array $names = [];
+    private array $names;
+
+    public function _before(FunctionalTester $I) : void
+    {
+        $this->names = [];
+    }
 
     public function _after(FunctionalTester $I) : void
     {

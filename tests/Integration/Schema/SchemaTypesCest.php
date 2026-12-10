@@ -74,8 +74,15 @@ class SchemaTypesCest
 
                 $type = $this->property($meta, $field)->getType();
                 if (!$type instanceof ReflectionNamedType || $type->getName() !== 'int') {
-                    $wrong[] = $this->schema->label($meta, $field, $mapping->columnName)
-                        . ': expected PHP type int (bigint), got ' . ($type === null ? 'no type' : (string) $type);
+                    $actual = 'no type';
+
+                    if ($type instanceof ReflectionNamedType) {
+                        $actual = $type->getName();
+                    } elseif ($type !== null) {
+                        $actual = 'a union or an intersection type';
+                    }
+
+                    $wrong[] = $this->schema->label($meta, $field, $mapping->columnName) . ': expected PHP type int (bigint), got ' . $actual;
                 }
             }
         }

@@ -10,7 +10,7 @@ namespace App\UI\Web\User\Edit;
 final class EditUserProfileValues
 {
     // bb: only in the form when users.canChangeUserName allows the change
-    public ?string $username = null;
+    public ?string $username;
 
     public string $name;
 
@@ -20,4 +20,9 @@ final class EditUserProfileValues
     public int $language;
 
     public string $signature;
+
+    public function __construct()
+    {
+        $this->username = null;
+    }
 }

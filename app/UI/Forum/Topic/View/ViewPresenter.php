@@ -37,9 +37,9 @@ class ViewPresenter extends ForumBasePresenter
 {
     private TopicEntity $topic;
 
-    private ?UserEntity $currentUser = null;
+    private ?UserEntity $currentUser;
 
-    private ?PollEntity $poll = null;
+    private ?PollEntity $poll;
 
     public function __construct(
         private readonly EntityManagerDecorator $em,
@@ -59,6 +59,9 @@ class ViewPresenter extends ForumBasePresenter
         private readonly ForumJumpFormFactory $forumJumpFormFactory,
     ) {
         parent::__construct();
+
+        $this->currentUser = null;
+        $this->poll = null;
     }
 
     public function actionDefault(string $uuid, int $page = 1) : void

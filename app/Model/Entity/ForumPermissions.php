@@ -16,28 +16,40 @@ class ForumPermissions
     /** The flags, in the order of the forms of the administration. */
     public const array FLAGS = ['topicAdd', 'topicUpdate', 'topicDelete', 'postAdd', 'postUpdate', 'postDelete', 'topicThank', 'topicFastReply'];
     #[Column(type: Types::BOOLEAN, options: ['comment' => 'May start a topic'])]
-    public bool $topicAdd = false;
+    public bool $topicAdd;
 
     #[Column(type: Types::BOOLEAN, options: ['comment' => 'May edit his topic'])]
-    public bool $topicUpdate = false;
+    public bool $topicUpdate;
 
     #[Column(type: Types::BOOLEAN, options: ['comment' => 'May delete his topic'])]
-    public bool $topicDelete = false;
+    public bool $topicDelete;
 
     #[Column(type: Types::BOOLEAN, options: ['comment' => 'May reply'])]
-    public bool $postAdd = false;
+    public bool $postAdd;
 
     #[Column(type: Types::BOOLEAN, options: ['comment' => 'May edit his post'])]
-    public bool $postUpdate = false;
+    public bool $postUpdate;
 
     #[Column(type: Types::BOOLEAN, options: ['comment' => 'May delete his post'])]
-    public bool $postDelete = false;
+    public bool $postDelete;
 
     #[Column(type: Types::BOOLEAN, options: ['comment' => 'May thank'])]
-    public bool $topicThank = false;
+    public bool $topicThank;
 
     #[Column(type: Types::BOOLEAN, options: ['comment' => 'May use the fast reply'])]
-    public bool $topicFastReply = false;
+    public bool $topicFastReply;
+
+    public function __construct()
+    {
+        $this->topicAdd = false;
+        $this->topicUpdate = false;
+        $this->topicDelete = false;
+        $this->postAdd = false;
+        $this->postUpdate = false;
+        $this->postDelete = false;
+        $this->topicThank = false;
+        $this->topicFastReply = false;
+    }
 
     /**
      * The usual defaults of a new forum for logged-in users: start topics, write, edit and delete own posts, thank.

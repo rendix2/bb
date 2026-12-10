@@ -16,11 +16,12 @@ class UserRankService
      *
      * @var list<RankEntity>|null
      */
-    private ?array $ranksByPosts = null;
+    private ?array $ranksByPosts;
 
     public function __construct(
         private readonly EntityManagerDecorator $em,
     ) {
+        $this->ranksByPosts = null;
     }
 
     public function rankOf(UserEntity $user, int $postCount) : ?RankEntity

@@ -17,11 +17,12 @@ use Nette\Utils\Strings;
 class BanService
 {
     /** @var array<string, ?BanEntity> */
-    private array $found = [];
+    private array $found;
 
     public function __construct(
         private readonly EntityManagerDecorator $em,
     ) {
+        $this->found = [];
     }
 
     public function find(?UserEntity $user, ?string $email, ?string $ipAddress, BanScope $scope) : ?BanEntity

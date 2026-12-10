@@ -31,10 +31,12 @@ use Tests\Support\IntegrationTester;
 class UserAvatarCest
 {
     /** @var array<string, mixed>|null */
-    private ?array $avatarsBefore = null;
+    private ?array $avatarsBefore;
 
     public function _before(IntegrationTester $I) : void
     {
+        $this->avatarsBefore = null;
+
         $I->em()->getConnection()->beginTransaction();
     }
 
@@ -61,9 +63,9 @@ class UserAvatarCest
 
         $saved = $I->reload(UserEntity::class, $user->id);
         $I->assertNotNull($saved?->avatar);
-        $I->assertMatchesRegularExpression('#^avatars/[a-zA-Z0-9]{32}\.webp$#', (string) $saved->avatar);
+        $I->assertMatchesRegularExpression('#^avatars/[a-zA-Z0-9]{32}\.webp$#', $saved->avatar);
 
-        foreach ($this->paths($I, (string) $saved->avatar) as $size => $path) {
+        foreach ($this->paths($I, $saved->avatar) as $size => $path) {
             $I->assertFileExists($path);
             $content = (string) file_get_contents($path);
             $I->assertStringNotContainsString('GPS-SECRET', $content, $path);
@@ -73,7 +75,7 @@ class UserAvatarCest
 
         // outside the public directory www/
         $wwwDir = (string) realpath((string) $I->grabService(\Nette\DI\Container::class)->getParameters()['wwwDir']);
-        $I->assertStringStartsNotWith($wwwDir . '/', (string) realpath($this->paths($I, (string) $saved->avatar)[256]));
+        $I->assertStringStartsNotWith($wwwDir . '/', (string) realpath($this->paths($I, $saved->avatar)[256]));
     }
 
     /**

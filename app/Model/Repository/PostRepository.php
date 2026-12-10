@@ -66,9 +66,6 @@ class PostRepository extends EntityRepository
     }
     public function findByUserId(int $userId): array
     {
-        /**
-         * @var PostEntity[]
-         */
         return $this->findBy(
             [
                 'user' => $userId,
@@ -78,9 +75,6 @@ class PostRepository extends EntityRepository
 
     public function findByUser(UserEntity $userEntity): array
     {
-        /**
-         * @var PostEntity[]
-         */
         return $this->findBy(
             [
                 'user' => $userEntity,
@@ -90,9 +84,6 @@ class PostRepository extends EntityRepository
 
     public function findByTopicId(int $topicId): array
     {
-        /**
-         * @var PostEntity[]
-         */
         return $this->findBy(
             [
                 'topic' => $topicId,
@@ -102,9 +93,6 @@ class PostRepository extends EntityRepository
 
     public function findByTopic(TopicEntity $topicEntity): array
     {
-        /**
-         * @var PostEntity[]
-         */
         return $this->findBy(
             [
                 'topic' => $topicEntity,

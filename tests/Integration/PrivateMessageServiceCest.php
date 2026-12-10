@@ -164,7 +164,7 @@ class PrivateMessageServiceCest
         $this->service($I)->addParticipants($author, $thread, [$anna->username]);
         $I->assertNotNull($this->service($I)->participantOf($anna, $thread));
         $I->assertSame(1, $this->service($I)->unreadCount($anna));
-        $I->assertSame(1, (int) $I->em()->getRepository(PrivateMessageParticipantEntity::class)->count(['user' => $anna, 'thread' => $thread]));
+        $I->assertSame(1, $I->em()->getRepository(PrivateMessageParticipantEntity::class)->count(['user' => $anna, 'thread' => $thread]));
 
         // the founder left: nobody adds any more
         $this->service($I)->leave($author, $thread);

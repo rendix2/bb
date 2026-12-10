@@ -16,10 +16,12 @@ use Tests\Support\IntegrationTester;
 class UserSettingsPagesCest
 {
     /** @var array<string, mixed>|null the users parameters before a test changed them */
-    private ?array $usersBefore = null;
+    private ?array $usersBefore;
 
     public function _before(IntegrationTester $I) : void
     {
+        $this->usersBefore = null;
+
         $I->em()->getConnection()->beginTransaction();
     }
 

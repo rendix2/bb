@@ -17,7 +17,7 @@ use Nette\Localization\Translator;
  */
 class EmailFormControl extends TextInput
 {
-    private string|int|null $excludeUserId = null;
+    private string|int|null $excludeUserId;
 
     public function __construct(
         string                                  $label,
@@ -26,6 +26,8 @@ class EmailFormControl extends TextInput
     )
     {
         parent::__construct($label);
+
+        $this->excludeUserId = null;
 
         $this->setOption(IconBootstrapRenderer::ICON, 'fas fa-at');
 

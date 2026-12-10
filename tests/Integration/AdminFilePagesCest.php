@@ -25,10 +25,12 @@ use Tests\Support\IntegrationTester;
 class AdminFilePagesCest
 {
     /** @var list<string> */
-    private array $written = [];
+    private array $written;
 
     public function _before(IntegrationTester $I) : void
     {
+        $this->written = [];
+
         $I->em()->getConnection()->beginTransaction();
         $this->written = [];
     }

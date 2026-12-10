@@ -21,9 +21,9 @@ class PasswordFormControl extends TextInput
 {
     private const int MIN_LENGTH = 8;
 
-    private bool $showPasswordEnabled = true;
+    private bool $showPasswordEnabled;
 
-    private ?UserEntity $historyUser = null;
+    private ?UserEntity $historyUser;
 
     public function __construct(
         string                      $label,
@@ -33,6 +33,9 @@ class PasswordFormControl extends TextInput
     )
     {
         parent::__construct($label);
+
+        $this->showPasswordEnabled = true;
+        $this->historyUser = null;
 
         $this->setHtmlType('password');
 

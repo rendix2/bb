@@ -15,12 +15,13 @@ use App\Model\Entity\UserEntity;
 class ForumVisibilityService
 {
     /** @var array<string, list<int>> per request: viewer id (or "guest") => forum ids */
-    private array $visible = [];
+    private array $visible;
 
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly ForumPermissionService $permissions,
     ) {
+        $this->visible = [];
     }
 
     /**

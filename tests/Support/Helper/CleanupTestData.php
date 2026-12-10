@@ -33,16 +33,19 @@ use Throwable;
 class CleanupTestData extends Module
 {
     /** @var list<array{class-string, string}> */
-    private array $created = [];
+    private array $created;
 
     /**
      * The EntityManager of the test's own container, kept from _before(): NetteDIModule throws that container away
      * before our _after(), and grabbing the service again would create a second container + connection.
      */
-    private ?EntityManagerDecorator $em = null;
+    private ?EntityManagerDecorator $em;
 
     public function _before(TestInterface $test) : void
     {
+        $this->created = [];
+        $this->em = null;
+
         $this->created = [];
         $this->em = $this->grabEm();
 

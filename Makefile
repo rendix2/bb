@@ -80,6 +80,8 @@ update:
 	npm run build
 
 phpstan:
+	# the tests are analysed too: the Codeception actors are generated first
+	php vendor/bin/codecept build
 	php vendor/bin/phpstan analyse -vvv --memory-limit 2048M
 
 rector:

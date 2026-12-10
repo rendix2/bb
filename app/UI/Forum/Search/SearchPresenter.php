@@ -30,7 +30,7 @@ class SearchPresenter extends Presenter
 
     private const array Types = [self::TypePosts, self::TypeTopics, self::TypeUsers];
 
-    private ?UserEntity $viewer = null;
+    private ?UserEntity $viewer;
 
     public function __construct(
         private readonly EntityManagerDecorator $em,
@@ -42,6 +42,8 @@ class SearchPresenter extends Presenter
     )
     {
         parent::__construct();
+
+        $this->viewer = null;
     }
 
     public function actionDefault(string $q = '', string $type = self::TypePosts, int $page = 1) : void

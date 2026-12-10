@@ -13,7 +13,12 @@ use Tests\Support\FunctionalTester;
 class UserProfileCest
 {
     /** @var array{int, int}|null the topic opened by the test and its view count before (a GET of the topic counts a view) */
-    private ?array $viewedTopic = null;
+    private ?array $viewedTopic;
+
+    public function _before(FunctionalTester $I) : void
+    {
+        $this->viewedTopic = null;
+    }
 
     public function _after(FunctionalTester $I) : void
     {
@@ -53,7 +58,7 @@ class UserProfileCest
         $links = $I->grabMultiple('a[href*="/web.user.view/"]', 'href');
         $I->assertNotEmpty($links, 'The index of the fixtures links no profile.');
 
-        $I->amOnPage((string) $links[0]);
+        $I->amOnPage($links[0]);
         $I->seePageIsOk('profile from the index');
         $I->seeElement('#frm-loginForm');
     }

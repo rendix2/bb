@@ -14,10 +14,16 @@ use Tests\Support\FunctionalTester;
  */
 class PrivateMessageCest
 {
-    private string $subject = '';
+    private string $subject;
 
     /** @var list<string> */
-    private array $emails = [];
+    private array $emails;
+
+    public function _before(FunctionalTester $I) : void
+    {
+        $this->subject = '';
+        $this->emails = [];
+    }
 
     public function _after(FunctionalTester $I) : void
     {

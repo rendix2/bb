@@ -106,9 +106,11 @@ class UserListPagesCest
     {
         $tag = 'Page' . random_int(100000, 999999);
 
-        foreach (range(1, 26) as $number) {
-            $last = $this->createNamed($I, $tag . sprintf('%02d', $number));
+        foreach (range(1, 25) as $number) {
+            $this->createNamed($I, $tag . sprintf('%02d', $number));
         }
+
+        $last = $this->createNamed($I, $tag . '26');
 
         $I->login($last->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/web.user.list/?filter=' . $tag);
