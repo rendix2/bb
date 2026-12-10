@@ -90,6 +90,12 @@
     },
     "minimum-stability": "stable",
     "config": {
+        "audit": {
+            "ignore": {
+                "PKSA-b567-hr8h-6y87": "predis: MONITOR parsing, the application never sends MONITOR; fixed only in predis 3, contributte/redis needs ^2.3",
+                "PKSA-f9j7-4qg7-xnh7": "predis: cluster / replication connections, we use one Redis server; fixed only in predis 3, contributte/redis needs ^2.3"
+            }
+        },
         "allow-plugins": {
             "dg/composer-frontline": true,
             "dealerdirect/phpcodesniffer-composer-installer": true,

@@ -127,3 +127,7 @@ scheduler-run:
 scheduler-loop:
 	mkdir -p temp/console/scheduler
 	while true; do php bin/console scheduler:run; sleep 60; done
+
+# JavaScript lint (eslint.config.js)
+lint:
+	npm run lint
