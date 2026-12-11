@@ -56,6 +56,10 @@ RUN service apache2 restart
 # set ServerName and prevent some warning
 RUN echo "ServerName bb-web" >> /etc/apache2/apache2.conf
 
+# the web root is www/: nothing else of the project has a URL (tests/Unit/DocumentRootIsWwwCest)
+RUN sed -i 's|DocumentRoot /var/www/html$|DocumentRoot /var/www/html/www|' /etc/apache2/sites-available/000-default.conf \
+    && grep -q 'DocumentRoot /var/www/html/www$' /etc/apache2/sites-available/000-default.conf
+
 # Installation of Composer
 RUN apt install git zip libzip-dev -y --fix-missing
 COPY --from=composer /usr/bin/composer /usr/bin/composer
