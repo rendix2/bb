@@ -35,6 +35,11 @@ class ChangePresenter extends Presenter
 
     public function actionDefault(string $userId, string $forgetKey) : void
     {
+        // an id that is not a number is no link of ours (the database would refuse the bigint with a 500)
+        if (!ctype_digit($userId)) {
+            $this->error('Tento odkaz pro obnovu hesla je neplatný.', IResponse::S404_NotFound);
+        }
+
         /**
          * @var ?UserEntity $userEntity
          */

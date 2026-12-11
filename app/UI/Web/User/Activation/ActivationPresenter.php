@@ -22,13 +22,10 @@ class ActivationPresenter extends Presenter
 
     public function actionDefault(string $userId, string $key) : void
     {
-        $userEntity = $this->em
-            ->getRepository(UserEntity::class)
-            ->findOneBy(
-                [
-                    'id' => $userId,
-                ]
-            );
+        // an id that is not a number is no link of ours (the database would refuse the bigint with a 500)
+        $userEntity = ctype_digit($userId)
+            ? $this->em->getRepository(UserEntity::class)->findOneBy(['id' => $userId])
+            : null;
 
         if ($userEntity === null) {
             $this->error('User not found');
