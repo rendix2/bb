@@ -81,7 +81,9 @@
         "codeception/module-phpbrowser": "^4.1",
         "codeception/module-webdriver": "^4.0",
         "contributte/codeception": "^1.6",
-        "nikic/php-parser": "^5.0"
+        "nikic/php-parser": "^5.0",
+        "infection/codeception-adapter": "^0.4.7",
+        "infection/infection": "^0.35.16"
     },
     "autoload": {
         "psr-4": {
@@ -100,7 +102,8 @@
             "dg/composer-frontline": true,
             "dealerdirect/phpcodesniffer-composer-installer": true,
             "phpstan/extension-installer": true,
-            "php-http/discovery": true
+            "php-http/discovery": true,
+            "infection/extension-installer": true
         }
     },
     "conflict": {

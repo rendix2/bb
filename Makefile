@@ -128,6 +128,33 @@ scheduler-loop:
 	mkdir -p temp/console/scheduler
 	while true; do php bin/console scheduler:run; sleep 60; done
 
+# mutation testing (infection.json5): `make infection` = all of app/, slow. One part: `make infection PART=app/Core THREADS=1`
+# (PART is a path below app/, a folder or a file); the log of a part is copied to tests/_output/infection-<part>.log
+# Run as the developer: `docker compose exec -u 1000:1000 -e HOME=/tmp bb-web make infection PART=...` (after `chmod -R a+rwX temp log tests/_output` as root)
+# Taken over from web-project (the template), explained in AGENTS.md "Mutation testing (Infection)":
+# - the JIT is off for the whole run (tests/infection-ini/jit-off.ini): pcov + JIT write a warning to stderr and Infection stops the tests on it
+# - the coverage is made here, not by Infection, and every test in its junit.xml gets the time of its whole class (bin/infection-junit.php): Infection allows a mutant
+#   5 s + 5 x (the time of the FIRST test of each class that covers the line), but the adapter runs WHOLE test files, so a mutant
+#   that no test notices ran out of time and was reported as "timed out" instead of "escaped"
+INFECTION_COVERAGE := temp/infection/coverage
+INFECTION_PHP := PHP_INI_SCAN_DIR=/usr/local/etc/php/conf.d:$(CURDIR)/tests/infection-ini php
+INFECTION_COVERAGE_RUN = umask 000 && $(INFECTION_PHP) -d pcov.enabled=1 vendor/bin/codecept run Unit,Integration --skip-group=known-bug --skip-group=jit-settings --no-colors --coverage-phpunit coverage-xml --xml junit.xml -o "paths: output: $(CURDIR)/$(INFECTION_COVERAGE)" -o "coverage: enabled: true" -o "coverage: include: [app/*]" --disable-coverage-php > /dev/null
+infection: test-build
+	$(RM) -r $(INFECTION_COVERAGE)
+	$(INFECTION_COVERAGE_RUN)
+	php bin/infection-junit.php $(INFECTION_COVERAGE)/junit.xml
+	umask 000 && $(INFECTION_PHP) vendor/bin/infection --coverage=$(INFECTION_COVERAGE) --skip-initial-tests --show-mutations --only-covering-test-cases --threads=$(or $(THREADS),1) $(if $(PART),--filter=$(PART),) $(FILTER)
+	@if [ -n "$(PART)" ]; then cp tests/_output/infection.log "tests/_output/infection-$$(echo $(PART) | tr '/' '-').log"; fi
+
+# Only the lines changed since BASE (a commit / branch, default origin/master); fails when a mutant of a changed line escapes (--min-msi=100)
+BASE ?= origin/master
+infection-diff: test-build
+	$(RM) -r $(INFECTION_COVERAGE)
+	$(INFECTION_COVERAGE_RUN)
+	php bin/infection-junit.php $(INFECTION_COVERAGE)/junit.xml
+	git config --global --add safe.directory $(CURDIR)
+	umask 000 && $(INFECTION_PHP) vendor/bin/infection --coverage=$(INFECTION_COVERAGE) --skip-initial-tests --show-mutations --only-covering-test-cases --git-diff-lines --git-diff-base=$(BASE) --min-msi=100 --min-covered-msi=100
+
 # JavaScript lint (eslint.config.js)
 lint:
 	npm run lint
