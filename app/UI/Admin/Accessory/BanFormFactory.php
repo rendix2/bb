@@ -33,9 +33,12 @@ class BanFormFactory
         $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
 
-        $form->addText('username', 'admin-ban.form.username');
-        $form->addText('email', 'admin-ban.form.email');
+        $form->addText('username', 'admin-ban.form.username')
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 512);
+        $form->addText('email', 'admin-ban.form.email')
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 512);
         $form->addText('ipAddress', 'admin-ban.form.ipAddress')
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 45)
             ->setOption(
                 'description',
                 $this->translator
@@ -59,6 +62,7 @@ class BanFormFactory
                     ->translate('admin-ban.form.reasonPresetPrompt'),
             );
         $form->addTextArea('reason', 'admin-ban.form.reason', rows: 3)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', IconBootstrapForm::LONG_TEXT_MAX_LENGTH)
             ->setOption(
                 'description',
                 $this->translator

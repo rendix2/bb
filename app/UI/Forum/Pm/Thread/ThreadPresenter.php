@@ -2,6 +2,7 @@
 
 namespace App\UI\Forum\Pm\Thread;
 
+use App\Forms\IconBootstrapForm;
 use App\Model\Entity\PrivateMessageParticipantEntity;
 use App\Model\Entity\PrivateMessageThreadEntity;
 use App\Model\Entity\UserEntity;
@@ -57,6 +58,7 @@ class ThreadPresenter extends PrivateMessagePresenter
         $form = $this->newForm();
 
         $form->addTextArea('text', 'forum-pm-thread.form.text.label', rows: 8)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', IconBootstrapForm::LONG_TEXT_MAX_LENGTH)
             ->setRequired('forum-pm-thread.form.text.required');
 
         $form->addSubmit('send', 'forum-pm-thread.form.send');
@@ -93,6 +95,7 @@ class ThreadPresenter extends PrivateMessagePresenter
         $form = $this->newForm();
 
         $form->addText('usernames', 'forum-pm-thread.form.usernames.label')
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', IconBootstrapForm::USERNAME_LIST_MAX_LENGTH)
             ->setRequired('forum-pm-thread.form.usernames.required');
         $form->addSubmit('add', 'forum-pm-thread.form.add')
             ->setHtmlAttribute('class', 'btn btn-outline-primary btn-sm');

@@ -76,6 +76,7 @@ services:
         tags: [phpstan.doctrine.typeDescriptor]
 
 rules:
+    - App\PHPStan\Rules\TextControlNeedsMaxLengthRule
     - App\PHPStan\Rules\NoNestedTernaryRule
     - App\PHPStan\Rules\NoMatchTrueRule
     - App\PHPStan\Rules\NoSwitchRule

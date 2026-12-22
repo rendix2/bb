@@ -41,6 +41,7 @@ class PasswordFormControl extends TextInput
 
         $this
             ->setRequired('admin-user-edit.form.password.required')
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
             ->addRule(
                 Form::MinLength,
                 (string) $this->translator->translate('admin-user-edit.form.password.ruleMinLength', ['minChars' => self::MIN_LENGTH]),

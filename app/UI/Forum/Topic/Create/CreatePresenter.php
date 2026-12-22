@@ -77,6 +77,7 @@ class CreatePresenter extends ForumBasePresenter
             ->addRule(Form::MaxLength, 'forms.error.maxLength', 1024);
 
         $form->addTextArea('text', 'forum-topic-create.form.text.label', rows: 12)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', IconBootstrapForm::LONG_TEXT_MAX_LENGTH)
             ->setRequired('forum-topic-create.form.text.required');
 
         $form->addMultiUpload('attachments', 'forum-topic-create.form.attachments.label');

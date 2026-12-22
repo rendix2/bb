@@ -62,6 +62,7 @@ class LoginPresenter extends Presenter
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-user');
 
         $form->addPassword('password', 'web-user-login.form.password.label')
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
             ->setRequired('web-user-login.form.password.required')
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-lock');
 

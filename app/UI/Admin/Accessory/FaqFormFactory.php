@@ -37,6 +37,12 @@ class FaqFormFactory
         foreach ($this->faqService->languages() as $language) {
             $container = $texts->addContainer((string) $language->id);
             $container->addText('question', $this->translator->translate('admin-faq.question', ['language' => $language->name]))
+                ->addRule(
+                    Form::MaxLength,
+                    $this->translator
+                        ->translate('forms.error.maxLength'),
+                    IconBootstrapForm::LONG_TEXT_MAX_LENGTH,
+                )
                 ->setTranslator(null)
                 ->setRequired(
                     $this->translator
@@ -44,6 +50,12 @@ class FaqFormFactory
                 )
                 ->setDefaultValue($existing[$language->id]->question ?? null);
             $container->addTextArea('answer', $this->translator->translate('admin-faq.answer', ['language' => $language->name]), rows: 6)
+                ->addRule(
+                    Form::MaxLength,
+                    $this->translator
+                        ->translate('forms.error.maxLength'),
+                    IconBootstrapForm::LONG_TEXT_MAX_LENGTH,
+                )
                 ->setTranslator(null)
                 ->setRequired(
                     $this->translator

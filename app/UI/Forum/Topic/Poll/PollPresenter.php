@@ -70,6 +70,7 @@ class PollPresenter extends ForumBasePresenter
             ->addRule(Form::MaxLength, 'forms.error.maxLength', 1024);
 
         $form->addTextArea('answers', 'forum-topic-poll.form.answers.label', rows: 6)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', IconBootstrapForm::LONG_TEXT_MAX_LENGTH)
             ->setRequired('forum-topic-poll.form.answers.required');
 
         $form->addDateTime('endsAt', 'forum-topic-poll.form.endsAt.label');

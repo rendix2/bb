@@ -58,6 +58,7 @@ class AccessPresenter extends AdminBasePresenter
     {
         $form = $this->form();
         $form->addText('username', 'admin-forum-access.username')
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
             ->setRequired('admin-forum-access.usernameRequired');
         $form->addSubmit('add', 'admin-forum-access.addModerator');
 
@@ -110,6 +111,7 @@ class AccessPresenter extends AdminBasePresenter
     {
         $form = $this->form();
         $form->addText('username', 'admin-forum-access.username')
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
             ->setRequired('admin-forum-access.usernameRequired');
         $permissions = $form->addContainer('permissions');
 

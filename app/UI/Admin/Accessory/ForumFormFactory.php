@@ -41,7 +41,8 @@ class ForumFormFactory
         $form->addText('name', 'admin-forum.forum.name')
             ->setRequired('admin-forum.error.name')
             ->addRule(Form::MaxLength, 'forms.error.maxLength', 255);
-        $form->addTextArea('description', 'admin-forum.forum.description', rows: 2);
+        $form->addTextArea('description', 'admin-forum.forum.description', rows: 2)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', IconBootstrapForm::LONG_TEXT_MAX_LENGTH);
         // the names of the categories and forums are not translated
         $form->addSelect('place', $this->translator->translate('admin-forum.forum.place'), $this->places($forum))
             ->setTranslator(null)
@@ -59,6 +60,7 @@ class ForumFormFactory
         $form->addCheckbox('active', 'admin-forum.active')
             ->setDefaultValue(true);
         $form->addTextArea('rules', 'admin-forum.forum.rules', rows: 4)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', IconBootstrapForm::LONG_TEXT_MAX_LENGTH)
             ->setOption(
                 'description',
                 $this->translator

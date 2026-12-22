@@ -31,6 +31,7 @@ class BanReasonFormFactory
         $form->setTranslator($this->translator);
 
         $form->addTextArea('text', 'admin-ban.reason.text', rows: 2)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', IconBootstrapForm::LONG_TEXT_MAX_LENGTH)
             ->setRequired('admin-ban.error.reason')
             ->setDefaultValue($reason?->text);
         $form->addInteger('sortOrder', 'admin-forum.sortOrder')

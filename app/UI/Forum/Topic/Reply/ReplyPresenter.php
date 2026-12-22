@@ -96,6 +96,7 @@ class ReplyPresenter extends ForumBasePresenter
             ->addRule(Form::MaxLength, 'forms.error.maxLength', 1024);
 
         $form->addTextArea('text', 'forum-topic-reply.form.text.label', rows: 12)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', IconBootstrapForm::LONG_TEXT_MAX_LENGTH)
             ->setRequired('forum-topic-reply.form.text.required');
 
         $form->addMultiUpload('attachments', 'forum-topic-reply.form.attachments.label');

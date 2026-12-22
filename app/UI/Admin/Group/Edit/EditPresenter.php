@@ -84,6 +84,7 @@ class EditPresenter extends AdminBasePresenter
     {
         $form = $this->form();
         $form->addText('username', 'admin-group-edit.member.username')
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
             ->setRequired('admin-group-edit.member.required');
         $form->addSubmit('add', 'admin-group-edit.member.add');
 

@@ -171,6 +171,7 @@ class ViewPresenter extends ForumBasePresenter
         $form->setTranslator($this->translator);
 
         $form->addTextArea('text', 'forum-topic-view.form.text.label', rows: 5)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', IconBootstrapForm::LONG_TEXT_MAX_LENGTH)
             ->setRequired('forum-topic-view.form.text.required');
 
         $form->addSubmit('send', 'forum-topic-view.form.send');

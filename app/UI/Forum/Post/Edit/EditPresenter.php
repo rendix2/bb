@@ -82,6 +82,7 @@ class EditPresenter extends ForumBasePresenter
             ->addRule(Form::MaxLength, 'forms.error.maxLength', 1024);
 
         $form->addTextArea('text', 'forum-post-edit.form.text.label', rows: 12)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', IconBootstrapForm::LONG_TEXT_MAX_LENGTH)
             ->setRequired('forum-post-edit.form.text.required');
 
         $form->addSubmit('send', 'forum-post-edit.form.send');

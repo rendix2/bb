@@ -48,6 +48,7 @@ class CreatePresenter extends AdminBasePresenter
             ->setRequired('admin-mail.error.subject')
             ->addRule($form::MaxLength, 'admin-mail.error.subject', 1024);
         $form->addTextArea('body', 'admin-mail-create.body', rows: 12)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', IconBootstrapForm::LONG_TEXT_MAX_LENGTH)
             ->setOption(
                 'description',
                 $this->translator

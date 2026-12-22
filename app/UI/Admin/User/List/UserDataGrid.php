@@ -14,6 +14,7 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Forms\Container;
+use Nette\Forms\Form;
 use Nette\Localization\Translator;
 use stdClass;
 use Tracy\Debugger;
@@ -325,6 +326,7 @@ class UserDataGrid
             }
 
             $container->addText('fullName')
+                ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
                 ->setRequired();
 
             $container->addComponent($username, 'username');

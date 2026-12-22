@@ -2,6 +2,7 @@
 
 namespace App\UI\Forum\Pm\Create;
 
+use App\Forms\IconBootstrapForm;
 use App\Model\Service\PrivateMessageException;
 use App\UI\Forum\Pm\Accessory\PrivateMessagePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
@@ -33,6 +34,7 @@ class CreatePresenter extends PrivateMessagePresenter
         $form = $this->newForm();
 
         $form->addText('recipients', 'forum-pm-create.form.recipients.label')
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', IconBootstrapForm::USERNAME_LIST_MAX_LENGTH)
             ->setRequired('forum-pm-create.form.recipients.required')
             ->setOption(
                 'description',
@@ -45,6 +47,7 @@ class CreatePresenter extends PrivateMessagePresenter
             ->addRule(Form::MaxLength, 'forms.error.maxLength', 1024);
 
         $form->addTextArea('text', 'forum-pm-create.form.text.label', rows: 10)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', IconBootstrapForm::LONG_TEXT_MAX_LENGTH)
             ->setRequired('forum-pm-create.form.text.required');
 
         $form->addSubmit('send', 'forum-pm-create.form.send');
