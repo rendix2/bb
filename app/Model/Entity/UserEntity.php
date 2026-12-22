@@ -15,6 +15,7 @@ use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\ManyToMany;
 use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\OneToMany;
+use Doctrine\ORM\Mapping\OrderBy;
 use Doctrine\ORM\Mapping\Table;
 use Ramsey\Uuid\Doctrine\UuidType;
 use Ramsey\Uuid\Uuid;
@@ -80,6 +81,7 @@ class UserEntity
 
     /** @var Collection<int, UserPasswordEntity> $passwords */
     #[OneToMany(targetEntity: UserPasswordEntity::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
+    #[OrderBy(['id' => 'ASC'])]
     public Collection $passwords;
 
     /** @var Collection<int, UserPasswordRequestEntity> $passwordRequests */
@@ -96,6 +98,7 @@ class UserEntity
 
     /** @var Collection<int, UserEmailEntity> $emails */
     #[OneToMany(targetEntity: UserEmailEntity::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
+    #[OrderBy(['id' => 'ASC'])]
     public Collection $emails;
 
     /**
