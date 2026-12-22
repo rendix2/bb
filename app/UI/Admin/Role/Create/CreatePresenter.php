@@ -4,6 +4,7 @@ namespace App\UI\Admin\Role\Create;
 
 use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
+use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\RoleEntity;
 use App\UI\Admin\AdminBasePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
@@ -40,9 +41,11 @@ class CreatePresenter extends AdminBasePresenter
 
         $form->addText('name', 'admin-role-edit.form.name.label')
             ->setRequired('admin-role-edit.form.name.required')
-            ->setMaxLength(512);
+            ->setMaxLength(512)
+            ->setOption(IconBootstrapRenderer::ICON, 'fas fa-user-tag');
 
-        $form->addSubmit('send', 'admin-role-create.form.submit.label');
+        $form->addSubmit('send', 'admin-role-create.form.submit.label')
+            ->setOption(IconBootstrapRenderer::ICON, 'fas fa-plus');
 
         $form->onSuccess[] = [$this, 'createFormSuccess'];
 
