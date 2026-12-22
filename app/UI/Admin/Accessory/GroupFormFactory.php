@@ -2,11 +2,11 @@
 
 namespace App\UI\Admin\Accessory;
 
+use App\Forms\IconBootstrapForm;
 use App\Model\Entity\GroupEntity;
 use App\Model\Service\AdminException;
 use App\Model\Service\ForumAccessAdminService;
 use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\Application\UI\Form;
 use Nette\Localization\Translator;
 
@@ -27,8 +27,7 @@ class GroupFormFactory
      */
     public function create(?GroupEntity $group, callable $onSaved) : BootstrapForm
     {
-        $form = new BootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
+        $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
 
         $form->addText('name', 'admin-access.groupName')

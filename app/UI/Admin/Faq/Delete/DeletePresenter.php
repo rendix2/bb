@@ -3,11 +3,11 @@
 namespace App\UI\Admin\Faq\Delete;
 
 use App\Database\EntityManagerDecorator;
+use App\Forms\IconBootstrapForm;
 use App\Model\Entity\FaqEntity;
 use App\Model\Service\FaqService;
 use App\UI\Admin\AdminBasePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Contributte\MenuControl\UI\MenuComponent;
 use Contributte\MenuControl\UI\MenuComponentFactory;
 use Nette\Application\UI\Form;
@@ -47,8 +47,7 @@ class DeletePresenter extends AdminBasePresenter
 
     protected function createComponentDeleteForm() : BootstrapForm
     {
-        $form = new BootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
+        $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
         $form->addSubmit('delete', 'admin-faq-delete.confirm')
             ->setHtmlAttribute('class', 'btn btn-danger');

@@ -3,9 +3,9 @@
 namespace App\UI\Forum\Accessory;
 
 use App\Database\EntityManagerDecorator;
+use App\Forms\IconBootstrapForm;
 use App\Model\Entity\ForumEntity;
 use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\Application\UI\Form;
 use Nette\Localization\Translator;
 
@@ -24,9 +24,7 @@ class ForumJumpFormFactory
 
     public function create(?ForumEntity $current = null) : BootstrapForm
     {
-        $form = new BootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
-
+        $form = new IconBootstrapForm();
         $form->setMethod(Form::Get);
         $form->setTranslator($this->translator);
         $form->getElementPrototype()->setAttribute('class', 'forum-jump');

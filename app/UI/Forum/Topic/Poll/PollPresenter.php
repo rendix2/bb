@@ -3,13 +3,13 @@
 namespace App\UI\Forum\Topic\Poll;
 
 use App\Database\EntityManagerDecorator;
+use App\Forms\IconBootstrapForm;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Service\PollService;
 use App\Model\Service\PostWriteException;
 use App\UI\Forum\ForumBasePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\Application\UI\Form;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
@@ -62,9 +62,7 @@ class PollPresenter extends ForumBasePresenter
 
     protected function createComponentAddPollForm() : BootstrapForm
     {
-        $form = new BootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
-
+        $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
 
         $form->addText('question', 'forum-topic-poll.form.question.label')

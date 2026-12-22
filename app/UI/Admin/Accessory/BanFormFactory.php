@@ -2,13 +2,13 @@
 
 namespace App\UI\Admin\Accessory;
 
+use App\Forms\IconBootstrapForm;
 use App\Model\Entity\BanEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\BanScope;
 use App\Model\Service\AdminException;
 use App\Model\Service\BanAdminService;
 use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\Application\UI\Form;
 use Nette\Localization\Translator;
 
@@ -30,8 +30,7 @@ class BanFormFactory
      */
     public function create(?BanEntity $ban, UserEntity $admin, callable $onSaved) : BootstrapForm
     {
-        $form = new BootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
+        $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
 
         $form->addText('username', 'admin-ban.form.username');

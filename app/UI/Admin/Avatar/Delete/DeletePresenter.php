@@ -3,11 +3,11 @@
 namespace App\UI\Admin\Avatar\Delete;
 
 use App\Database\EntityManagerDecorator;
+use App\Forms\IconBootstrapForm;
 use App\Model\Entity\UserEntity;
 use App\Model\Service\UserAvatarService;
 use App\UI\Admin\AdminBasePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Contributte\MenuControl\UI\MenuComponent;
 use Contributte\MenuControl\UI\MenuComponentFactory;
 use Nette\Application\UI\Form;
@@ -53,8 +53,7 @@ class DeletePresenter extends AdminBasePresenter
 
     protected function createComponentDeleteForm() : BootstrapForm
     {
-        $form = new BootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
+        $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
         $form->addSubmit('delete', 'admin-avatar-delete.confirm')
             ->setHtmlAttribute('class', 'btn btn-danger');

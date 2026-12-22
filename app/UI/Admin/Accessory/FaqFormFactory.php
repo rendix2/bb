@@ -2,11 +2,11 @@
 
 namespace App\UI\Admin\Accessory;
 
+use App\Forms\IconBootstrapForm;
 use App\Model\Entity\FaqEntity;
 use App\Model\Service\AdminException;
 use App\Model\Service\FaqService;
 use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\Application\UI\Form;
 use Nette\Localization\Translator;
 
@@ -28,8 +28,7 @@ class FaqFormFactory
      */
     public function create(?FaqEntity $faq, callable $onSaved) : BootstrapForm
     {
-        $form = new BootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
+        $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
 
         $existing = $faq === null ? [] : $this->faqService->texts($faq);

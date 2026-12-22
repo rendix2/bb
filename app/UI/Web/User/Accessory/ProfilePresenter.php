@@ -6,8 +6,6 @@ use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserEntity;
-use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
 use stdClass;
@@ -77,8 +75,6 @@ abstract class ProfilePresenter extends Presenter
     protected function buttonForm(string $caption, string $icon, string $class = 'btn btn-outline-secondary btn-sm') : IconBootstrapForm
     {
         $form = new IconBootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
-
         $form->setTranslator($this->translator);
 
         $form->addSubmit('send', $caption)

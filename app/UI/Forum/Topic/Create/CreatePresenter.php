@@ -3,6 +3,7 @@
 namespace App\UI\Forum\Topic\Create;
 
 use App\Database\EntityManagerDecorator;
+use App\Forms\IconBootstrapForm;
 use App\Model\Entity\ForumEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Security\ForumPermissionService;
@@ -12,7 +13,6 @@ use App\Model\Service\PostWriteException;
 use App\Model\Service\PostWriteService;
 use App\UI\Forum\ForumBasePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\Application\UI\Form;
 use Nette\Forms\Controls\SubmitButton;
 use Nette\Http\FileUpload;
@@ -69,9 +69,7 @@ class CreatePresenter extends ForumBasePresenter
 
     protected function createComponentCreateTopicForm() : BootstrapForm
     {
-        $form = new BootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
-
+        $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
 
         $form->addText('name', 'forum-topic-create.form.name.label')

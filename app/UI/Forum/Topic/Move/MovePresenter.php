@@ -3,6 +3,7 @@
 namespace App\UI\Forum\Topic\Move;
 
 use App\Database\EntityManagerDecorator;
+use App\Forms\IconBootstrapForm;
 use App\Model\Entity\ForumEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
@@ -11,7 +12,6 @@ use App\Model\Service\PostWriteException;
 use App\Model\Service\TopicMoveService;
 use App\UI\Forum\ForumBasePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\Application\UI\Form;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
@@ -65,9 +65,7 @@ class MovePresenter extends ForumBasePresenter
 
     protected function createComponentMoveForm() : BootstrapForm
     {
-        $form = new BootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
-
+        $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
 
         $choices = [];

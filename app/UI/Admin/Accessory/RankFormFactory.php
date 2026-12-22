@@ -2,11 +2,11 @@
 
 namespace App\UI\Admin\Accessory;
 
+use App\Forms\IconBootstrapForm;
 use App\Model\Entity\RankEntity;
 use App\Model\Service\AdminException;
 use App\Model\Service\RankAdminService;
 use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\Application\UI\Form;
 use Nette\Http\FileUpload;
 use Nette\Localization\Translator;
@@ -28,8 +28,7 @@ class RankFormFactory
      */
     public function create(?RankEntity $rank, callable $onSaved) : BootstrapForm
     {
-        $form = new BootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
+        $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
 
         $form->addText('name', 'admin-rank.form.name')

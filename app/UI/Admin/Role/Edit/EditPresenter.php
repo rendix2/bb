@@ -3,10 +3,10 @@
 namespace App\UI\Admin\Role\Edit;
 
 use App\Database\EntityManagerDecorator;
+use App\Forms\IconBootstrapForm;
 use App\Model\Entity\RoleEntity;
 use App\UI\Admin\AdminBasePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Contributte\MenuControl\UI\MenuComponent;
 use Contributte\MenuControl\UI\MenuComponentFactory;
 use Doctrine\DBAL\Exception as DbalException;
@@ -65,9 +65,7 @@ class EditPresenter extends AdminBasePresenter
 
     public function createComponentEditForm() : BootstrapForm
     {
-        $form = new BootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
-
+        $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
         $form->setAjax(true);
 

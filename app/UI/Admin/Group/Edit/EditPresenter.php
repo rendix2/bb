@@ -3,6 +3,7 @@
 namespace App\UI\Admin\Group\Edit;
 
 use App\Database\EntityManagerDecorator;
+use App\Forms\IconBootstrapForm;
 use App\Model\Entity\ForumEntity;
 use App\Model\Entity\ForumPermissions;
 use App\Model\Entity\GroupEntity;
@@ -12,7 +13,6 @@ use App\Model\Service\ForumAccessAdminService;
 use App\UI\Admin\Accessory\GroupFormFactory;
 use App\UI\Admin\AdminBasePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Contributte\MenuControl\UI\MenuComponent;
 use Contributte\MenuControl\UI\MenuComponentFactory;
 use Nette\Application\UI\Form;
@@ -176,8 +176,7 @@ class EditPresenter extends AdminBasePresenter
 
     private function form() : BootstrapForm
     {
-        $form = new BootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
+        $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
 
         return $form;

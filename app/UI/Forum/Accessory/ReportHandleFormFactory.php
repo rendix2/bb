@@ -2,13 +2,13 @@
 
 namespace App\UI\Forum\Accessory;
 
+use App\Forms\IconBootstrapForm;
 use App\Model\Entity\ReportEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\ReportStatus;
 use App\Model\Service\PostWriteException;
 use App\Model\Service\ReportService;
 use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\Application\UI\Form;
 use Nette\Localization\Translator;
 
@@ -30,9 +30,7 @@ class ReportHandleFormFactory
      */
     public function create(UserEntity $viewer, ReportEntity $report, callable $onHandled) : BootstrapForm
     {
-        $form = new BootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
-
+        $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
 
         $results = [];

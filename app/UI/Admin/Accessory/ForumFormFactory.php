@@ -3,6 +3,7 @@
 namespace App\UI\Admin\Accessory;
 
 use App\Database\EntityManagerDecorator;
+use App\Forms\IconBootstrapForm;
 use App\Model\Entity\CategoryEntity;
 use App\Model\Entity\ForumEntity;
 use App\Model\Entity\ForumPermissions;
@@ -10,7 +11,6 @@ use App\Model\Service\AdminException;
 use App\Model\Service\ForumAdminService;
 use App\Model\Service\ForumTreeService;
 use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\Application\UI\Form;
 use Nette\Localization\Translator;
 
@@ -35,9 +35,7 @@ class ForumFormFactory
      */
     public function create(?ForumEntity $forum, callable $onSaved) : BootstrapForm
     {
-        $form = new BootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
-
+        $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
 
         $form->addText('name', 'admin-forum.forum.name')

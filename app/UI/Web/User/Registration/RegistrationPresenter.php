@@ -10,8 +10,6 @@ use App\Forms\UsernameFormControlFactory;
 use App\Model\Enum\BanScope;
 use App\Model\Facade\UserFacade;
 use App\Model\Service\BanService;
-use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Contributte\Translation\Translator;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
@@ -38,8 +36,6 @@ class RegistrationPresenter extends Presenter
     public function createComponentRegistrationForm() : IconBootstrapForm
     {
         $form = new IconBootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
-
         $form->setTranslator($this->translator);
 
         $form->addText('name', 'admin-user-edit.form.name.label')

@@ -12,8 +12,6 @@ use App\Model\Service\AvatarException;
 use App\Model\Service\UserAvatarService;
 use App\Settings\Avatars;
 use App\Settings\Users;
-use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
@@ -194,8 +192,6 @@ class EditPresenter extends Presenter
     protected function createComponentEditForm() : IconBootstrapForm
     {
         $form = new IconBootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
-
         $form->setTranslator($this->translator);
         // bb: the CSRF token (web-project relies on the same-origin check of Nette only)
 
@@ -261,8 +257,6 @@ class EditPresenter extends Presenter
     protected function createComponentAvatarForm() : IconBootstrapForm
     {
         $form = new IconBootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
-
         $form->setTranslator($this->translator);
 
         $maxSize = $this->avatars->getMaxFileSize();
@@ -300,8 +294,6 @@ class EditPresenter extends Presenter
     protected function createComponentAvatarDeleteForm() : IconBootstrapForm
     {
         $form = new IconBootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
-
         $form->setTranslator($this->translator);
 
         $form->addSubmit('delete', 'web-user-edit.avatar.delete')

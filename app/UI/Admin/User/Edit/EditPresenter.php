@@ -13,8 +13,6 @@ use App\Model\Entity\UserEntity;
 use App\Model\Facade\UserFacade;
 use App\UI\Admin\AdminBasePresenter;
 use Contributte\Datagrid\Datagrid;
-use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Contributte\MenuControl\UI\MenuComponent;
 use Contributte\MenuControl\UI\MenuComponentFactory;
 use Nette\Application\UI\Form;
@@ -73,8 +71,6 @@ class EditPresenter extends AdminBasePresenter
     public function createComponentEditForm() : IconBootstrapForm
     {
         $form = new IconBootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
-
         $form->setTranslator($this->translator);
         $form->setAjax(true);
 

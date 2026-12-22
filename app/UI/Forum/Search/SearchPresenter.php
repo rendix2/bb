@@ -3,13 +3,13 @@
 namespace App\UI\Forum\Search;
 
 use App\Database\EntityManagerDecorator;
+use App\Forms\IconBootstrapForm;
 use App\Model\Entity\UserEntity;
 use App\Model\Service\SearchService;
 use App\Model\Service\TopicPaginationService;
 use App\Model\Service\UserListService;
 use App\Settings\ForumSettings;
 use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
@@ -119,9 +119,7 @@ class SearchPresenter extends Presenter
      */
     protected function createComponentSearchForm() : BootstrapForm
     {
-        $form = new BootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
-
+        $form = new IconBootstrapForm();
         $form->setMethod(Form::Get);
         $form->setTranslator($this->translator);
         $form->getElementPrototype()->setAttribute('class', 'forum-search-form');

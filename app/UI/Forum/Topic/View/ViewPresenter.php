@@ -3,6 +3,7 @@
 namespace App\UI\Forum\Topic\View;
 
 use App\Database\EntityManagerDecorator;
+use App\Forms\IconBootstrapForm;
 use App\Model\Entity\PollEntity;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
@@ -24,7 +25,6 @@ use App\Settings\TopicsSetting;
 use App\UI\Forum\Accessory\ForumJumpFormFactory;
 use App\UI\Forum\ForumBasePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Multiplier;
 use Nette\Localization\Translator;
@@ -167,9 +167,7 @@ class ViewPresenter extends ForumBasePresenter
 
     protected function createComponentFastReplyForm() : BootstrapForm
     {
-        $form = new BootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
-
+        $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
 
         $form->addTextArea('text', 'forum-topic-view.form.text.label', rows: 5)
@@ -309,9 +307,7 @@ class ViewPresenter extends ForumBasePresenter
      */
     protected function createComponentVoteForm() : BootstrapForm
     {
-        $form = new BootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
-
+        $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
 
         $answers = [];
@@ -356,9 +352,7 @@ class ViewPresenter extends ForumBasePresenter
 
     private function buttonForm(string $caption) : BootstrapForm
     {
-        $form = new BootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
-
+        $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
         $form->addSubmit('toggle', $caption)
             ->setHtmlAttribute('class', 'btn btn-outline-secondary btn-sm');

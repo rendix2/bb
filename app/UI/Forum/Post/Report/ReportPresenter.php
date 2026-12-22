@@ -3,6 +3,7 @@
 namespace App\UI\Forum\Post\Report;
 
 use App\Database\EntityManagerDecorator;
+use App\Forms\IconBootstrapForm;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Service\PostWriteException;
@@ -10,7 +11,6 @@ use App\Model\Service\ReportService;
 use App\Model\Service\TopicPaginationService;
 use App\UI\Forum\ForumBasePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\Application\UI\Form;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
@@ -65,9 +65,7 @@ class ReportPresenter extends ForumBasePresenter
 
     protected function createComponentReportForm() : BootstrapForm
     {
-        $form = new BootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
-
+        $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
 
         $form->addTextArea('text', 'forum-post-report.text.label', rows: 5)

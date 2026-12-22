@@ -3,13 +3,13 @@
 namespace App\UI\Admin\Language\List;
 
 use App\Database\EntityManagerDecorator;
+use App\Forms\IconBootstrapForm;
 use App\Model\Entity\LanguageEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Service\AdminException;
 use App\Model\Service\LanguageAdminService;
 use App\UI\Admin\AdminBasePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Contributte\MenuControl\UI\MenuComponent;
 use Contributte\MenuControl\UI\MenuComponentFactory;
 use Nette\Application\UI\Form;
@@ -52,8 +52,7 @@ class ListPresenter extends AdminBasePresenter
 
     protected function createComponentAddForm() : BootstrapForm
     {
-        $form = new BootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
+        $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
 
         $choices = [];

@@ -3,12 +3,12 @@
 namespace App\UI\Forum\Pm\Accessory;
 
 use App\Database\EntityManagerDecorator;
+use App\Forms\IconBootstrapForm;
 use App\Model\Entity\UserEntity;
 use App\Model\Service\PrivateMessageException;
 use App\Model\Service\PrivateMessageService;
 use App\UI\Forum\ForumBasePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\Application\UI\Form;
 use Nette\Localization\Translator;
 
@@ -45,9 +45,7 @@ abstract class PrivateMessagePresenter extends ForumBasePresenter
 
     protected function newForm() : BootstrapForm
     {
-        $form = new BootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
-
+        $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
 
         return $form;

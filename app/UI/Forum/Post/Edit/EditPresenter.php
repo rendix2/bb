@@ -3,6 +3,7 @@
 namespace App\UI\Forum\Post\Edit;
 
 use App\Database\EntityManagerDecorator;
+use App\Forms\IconBootstrapForm;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Security\ForumPermissionService;
@@ -12,7 +13,6 @@ use App\Model\Service\PostWriteService;
 use App\Model\Service\TopicPaginationService;
 use App\UI\Forum\ForumBasePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\Application\UI\Form;
 use Nette\Forms\Controls\SubmitButton;
 use Nette\Http\IResponse;
@@ -75,9 +75,7 @@ class EditPresenter extends ForumBasePresenter
 
     protected function createComponentEditPostForm() : BootstrapForm
     {
-        $form = new BootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
-
+        $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
 
         $form->addText('title', 'forum-post-edit.form.title.label')

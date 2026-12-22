@@ -3,6 +3,7 @@
 namespace App\UI\Admin\Forum\Access;
 
 use App\Database\EntityManagerDecorator;
+use App\Forms\IconBootstrapForm;
 use App\Model\Entity\ForumEntity;
 use App\Model\Entity\ForumPermissions;
 use App\Model\Entity\UserForumPermissionEntity;
@@ -11,7 +12,6 @@ use App\Model\Service\AdminException;
 use App\Model\Service\ForumAccessAdminService;
 use App\UI\Admin\AdminBasePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Contributte\MenuControl\UI\MenuComponent;
 use Contributte\MenuControl\UI\MenuComponentFactory;
 use Nette\Application\UI\Form;
@@ -168,8 +168,7 @@ class AccessPresenter extends AdminBasePresenter
 
     private function form() : BootstrapForm
     {
-        $form = new BootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
+        $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
 
         return $form;

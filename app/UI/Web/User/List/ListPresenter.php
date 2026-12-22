@@ -3,13 +3,13 @@
 namespace App\UI\Web\User\List;
 
 use App\Database\EntityManagerDecorator;
+use App\Forms\IconBootstrapForm;
 use App\Model\Repository\PostRepository;
 use App\Model\Service\UserListService;
 use App\Model\Service\UserRankService;
 use App\Settings\ForumSettings;
 use App\UI\Web\User\Accessory\ProfilePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
-use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\Application\UI\Form;
 use Nette\Utils\Paginator;
 
@@ -79,9 +79,7 @@ class ListPresenter extends ProfilePresenter
      */
     protected function createComponentFilterForm() : BootstrapForm
     {
-        $form = new BootstrapForm();
-        BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
-
+        $form = new IconBootstrapForm();
         $form->setMethod(Form::Get);
         $form->setTranslator($this->translator);
         $form->getElementPrototype()->setAttribute('class', 'user-list-filter');
