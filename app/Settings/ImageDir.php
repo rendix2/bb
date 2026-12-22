@@ -95,15 +95,4 @@ abstract class ImageDir
 
         return $size;
     }
-
-    public function getImageCount() : int
-    {
-        $extensions = [];
-
-        foreach ($this->getEnabledExtensions() as $ext) {
-            $extensions[] = '*.' . $ext;
-        }
-
-        return count(Finder::findFiles($extensions)->in($this->getDir()));
-    }
 }
