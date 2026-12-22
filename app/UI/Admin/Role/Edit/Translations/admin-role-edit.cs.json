@@ -2,6 +2,9 @@
   "title": "Editace role",
 
   "form.name.label": "Role",
-  "form.name.required": "Role is povinná",
-  "form.name.exists": "Role už existuje"
+  "form.name.required": "Role je povinná",
+  "form.name.exists": "Role už existuje",
+
+  "form.submit.label": "Uložit roli",
+  "form.submit.success": "Role %name% byla uložena"
 }

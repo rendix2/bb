@@ -3,5 +3,8 @@
 
   "form.name.label": "Role",
   "form.name.required": "Role is required",
-  "form.name.exists": "Role already exists"
+  "form.name.exists": "Role already exists",
+
+  "form.submit.label": "Save the role",
+  "form.submit.success": "The role %name% was saved"
 }

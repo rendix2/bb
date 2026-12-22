@@ -53,5 +53,8 @@
   "roleGrid.removeRole": "Remove Role",
   "roleGrid.role.id": "ID",
   "roleGrid.role.name": "Role",
-  "roleGrid.role.search": "Search by Role name"
+  "roleGrid.role.search": "Search by Role name",
+
+  "form.password.pwnedError": "This password appeared in a data breach, choose another one.",
+  "form.isActive.label": "Active"
 }

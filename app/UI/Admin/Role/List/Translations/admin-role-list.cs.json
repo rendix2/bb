@@ -1,5 +1,19 @@
 {
 
 
-  "add-role": "Přidat Roli"
+  "add-role": "Přidat Roli",
+
+  "title": "Role",
+  "id.name": "ID",
+  "id.search": "Hledat podle ID",
+  "name.name": "Název",
+  "name.search": "Hledat podle názvu",
+  "edit.name": "Upravit",
+  "edit.title": "Upravit roli",
+  "edit.success": "Role %name% byla uložena",
+  "edit.inline.name": "Upravit v řádku",
+  "edit.inline.title": "Upravit roli v řádku",
+  "delete.name": "Smazat",
+  "delete.title": "Smazat roli",
+  "delete.success": "Role %name% byla smazána"
 }

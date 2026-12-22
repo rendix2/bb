@@ -1,5 +1,19 @@
 {
 
 
-  "add-role": "ADd Role"
+  "add-role": "ADd Role",
+
+  "title": "Roles",
+  "id.name": "ID",
+  "id.search": "Search by ID",
+  "name.name": "Name",
+  "name.search": "Search by name",
+  "edit.name": "Edit",
+  "edit.title": "Edit the role",
+  "edit.success": "The role %name% was saved",
+  "edit.inline.name": "Edit inline",
+  "edit.inline.title": "Edit the role inline",
+  "delete.name": "Delete",
+  "delete.title": "Delete the role",
+  "delete.success": "The role %name% was deleted"
 }
