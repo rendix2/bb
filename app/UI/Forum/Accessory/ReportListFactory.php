@@ -23,7 +23,8 @@ class ReportListFactory
         private readonly ReportService $reportService,
         private readonly TopicPaginationService $topicPagination,
         private readonly ForumSettings $forumSettings,
-    ) {
+    )
+    {
     }
 
     /**

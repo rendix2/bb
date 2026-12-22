@@ -39,5 +39,4 @@ class RankFixture implements FixtureInterface, OrderedFixtureInterface
     {
         return 5;
     }
-
 }

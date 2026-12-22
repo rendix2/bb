@@ -49,7 +49,13 @@ class SearchPresenter extends Presenter
     public function actionDefault(string $q = '', string $type = self::TypePosts, int $page = 1) : void
     {
         if (!in_array($type, self::Types, true)) {
-            $this->redirect('this', ['type' => self::TypePosts, 'page' => 1]);
+            $this->redirect(
+                'this',
+                [
+                    'type' => self::TypePosts,
+                    'page' => 1,
+                ],
+            );
         }
 
         if ($this->getUser()->isLoggedIn()) {
@@ -61,7 +67,12 @@ class SearchPresenter extends Presenter
             $this->redirect(':Web:User:Login:default', ['backlink' => $this->storeRequest()]);
         }
 
-        $this['searchForm']->setDefaults(['query' => $q, 'in' => $type]);
+        $this['searchForm']->setDefaults(
+            [
+                'query' => $q,
+                'in' => $type,
+            ],
+        );
     }
 
     public function renderDefault(string $q = '', string $type = self::TypePosts, int $page = 1) : void
@@ -72,7 +83,10 @@ class SearchPresenter extends Presenter
         $paginator->setPage($page);
 
         if ($q === '') {
-            $result = ['count' => 0, 'items' => []];
+            $result = [
+                'count' => 0,
+                'items' => [],
+            ];
         } elseif ($type === self::TypeTopics) {
             $result = $this->searchService->topics($this->viewer, $q, $paginator->getOffset(), $paginator->getLength());
         } elseif ($type === self::TypeUsers) {
@@ -80,6 +94,7 @@ class SearchPresenter extends Presenter
         } else {
             $result = $this->searchService->posts($this->viewer, $q, $paginator->getOffset(), $paginator->getLength());
         }
+
         $paginator->setItemCount($result['count']);
 
         $pages = [];
@@ -115,7 +130,10 @@ class SearchPresenter extends Presenter
             ->setMaxLength(255)
             ->setRequired('forum-search.required');
 
-        $types = [self::TypePosts => 'forum-search.type.posts', self::TypeTopics => 'forum-search.type.topics'];
+        $types = [
+            self::TypePosts => 'forum-search.type.posts',
+            self::TypeTopics => 'forum-search.type.topics',
+        ];
 
         if ($this->getUser()->isLoggedIn()) {
             $types[self::TypeUsers] = 'forum-search.type.users';
@@ -129,7 +147,14 @@ class SearchPresenter extends Presenter
 
         $form->onSuccess[] = function (Form $form) : void {
             $values = $form->getValues('array');
-            $this->redirect('this', ['q' => trim((string) $values['query']), 'type' => (string) ($values['in'] ?? self::TypePosts), 'page' => 1]);
+            $this->redirect(
+                'this',
+                [
+                    'q' => trim((string) $values['query']),
+                    'type' => (string) ($values['in'] ?? self::TypePosts),
+                    'page' => 1,
+                ],
+            );
         };
 
         return $form;

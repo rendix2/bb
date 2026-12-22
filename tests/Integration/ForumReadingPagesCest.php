@@ -6,7 +6,6 @@ use App\Model\Entity\CategoryEntity;
 use App\Model\Entity\ForumEntity;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
-use App\Model\Entity\UserEntity;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -30,7 +29,21 @@ class ForumReadingPagesCest
     {
         [$category, $forum, $topic] = $this->createTopic($I, 'Reading', 1);
 
-        foreach (['/forum.index/', $this->url('category', $category->uuid->toString()), $this->url('forum', $forum->uuid->toString()), $this->url('topic', $topic->uuid->toString())] as $url) {
+        foreach ([
+            '/forum.index/',
+            $this->url(
+                'category',
+                $category->uuid
+                    ->toString(),
+            ),
+            $this->url(
+                'forum',
+                $forum->uuid
+                    ->toString(),
+            ), $this->url(
+                'topic',
+                $topic->uuid->toString()
+            )] as $url) {
             $I->amOnPage($url);
             $I->seeResponseCodeIs(200);
             // an invalid link renders as "#error: ..." (or a warning in debug mode)
@@ -60,7 +73,7 @@ class ForumReadingPagesCest
         $I->seePageIsRefused($this->url('category', $category->uuid->toString()), 404);
     }
 
-    public function viewingATopicCountsTheView(IntegrationTester $I) : void
+    public function viewingTopicCountsTheView(IntegrationTester $I) : void
     {
         [, , $topic] = $this->createTopic($I, 'Views', 1);
 
@@ -86,7 +99,7 @@ class ForumReadingPagesCest
         $I->dontSeeElement('#post-' . $posts[0]->id);
     }
 
-    public function theRankFollowsThePostCountUnlessTheUserHasASpecialRank(IntegrationTester $I) : void
+    public function theRankFollowsThePostCountUnlessTheUserHasSpecialRank(IntegrationTester $I) : void
     {
         // the user of createTopic has no special rank: with 1 post the rank of 0+ posts (RankFixture: Nováček)
         [, , $topic] = $this->createTopic($I, 'Rank', 1);
@@ -109,7 +122,7 @@ class ForumReadingPagesCest
         $I->amOnPage($this->url('topic', $topic->uuid->toString()));
         $I->dontSeeInSource("<script>alert('text')</script>");
         $I->seeInSource('&lt;script&gt;');
-        $I->dontSeeInSource("<img src=x onerror");
+        $I->dontSeeInSource('<img src=x onerror');
         $I->seeInSource('&lt;img src=x onerror');
         // the text is Markdown (MarkdownRenderer): a paragraph, HTML of the input escaped
         $I->seeInSource('<p>second line</p>');
@@ -203,5 +216,4 @@ class ForumReadingPagesCest
 
         return [$category, $forum, $topic, $posts];
     }
-
 }

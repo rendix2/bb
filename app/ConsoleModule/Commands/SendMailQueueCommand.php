@@ -17,7 +17,8 @@ class SendMailQueueCommand extends Command
 {
     public function __construct(
         private readonly MailQueueService $mailQueue,
-    ) {
+    )
+    {
         parent::__construct();
     }
 

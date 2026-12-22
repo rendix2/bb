@@ -28,7 +28,7 @@ class AdminReportPagesCest
         $I->em()->clear();
     }
 
-    public function theAdminHandlesAReportInTheAdministrationAndNobodyDeletesIt(IntegrationTester $I) : void
+    public function theAdminHandlesReportInTheAdministrationAndNobodyDeletesIt(IntegrationTester $I) : void
     {
         $report = $this->createReport($I, 'Spam in the administration');
         $I->loginAsAdmin();
@@ -36,7 +36,13 @@ class AdminReportPagesCest
         $I->amOnPage('/admin.report.list/');
         $I->see('Spam in the administration', '#report-' . $report->id);
         $I->dontSeeElement('#report-' . $report->id . ' a[href*="delete"]');
-        $I->submitForm('#frm-handleForm-' . $report->id, ['status' => ReportStatus::Rejected->value, 'note' => 'Not spam']);
+        $I->submitForm(
+            '#frm-handleForm-' . $report->id,
+            [
+                'status' => ReportStatus::Rejected->value,
+                'note' => 'Not spam',
+            ],
+        );
 
         $handled = $I->reload(ReportEntity::class, $report->id);
         $I->assertSame(ReportStatus::Rejected, $handled?->status);

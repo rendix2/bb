@@ -23,7 +23,6 @@ use Ramsey\Uuid\UuidInterface;
 #[Table(name: 'topic', options: ['comment' => 'Topics'])]
 class TopicEntity
 {
-
     #[Id()]
     #[GeneratedValue()]
     #[Column(type: Types::BIGINT, options: ['comment' => 'ID'])]
@@ -59,39 +58,27 @@ class TopicEntity
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true, options: ['comment' => 'Updated at'])]
     public ?DateTimeImmutable $updatedAt;
 
-    /**
-     * @var Collection<int, PostEntity> $posts
-     */
+    /** @var Collection<int, PostEntity> $posts */
     #[OneToMany(targetEntity: PostEntity::class, mappedBy: 'topic', cascade: ['persist', 'remove'])]
     public Collection $posts;
 
-    /**
-     * @var Collection<int, ThankEntity> $thanks
-     */
+    /** @var Collection<int, ThankEntity> $thanks */
     #[OneToMany(targetEntity: ThankEntity::class, mappedBy: 'topic', cascade: ['persist', 'remove'])]
     public Collection $thanks;
 
-    /**
-     * @var Collection<int, PollEntity> $polls
-     */
+    /** @var Collection<int, PollEntity> $polls */
     #[OneToMany(targetEntity: PollEntity::class, mappedBy: 'topic', cascade: ['persist', 'remove'])]
     public Collection $polls;
 
-    /**
-     * @var Collection<int, TopicWatchEntity> $watches
-     */
+    /** @var Collection<int, TopicWatchEntity> $watches */
     #[OneToMany(targetEntity: TopicWatchEntity::class, mappedBy: 'topic', cascade: ['persist', 'remove'])]
     public Collection $watches;
 
-    /**
-     * @var Collection<int, PollAnswerEntity> $pollAnswers
-     */
+    /** @var Collection<int, PollAnswerEntity> $pollAnswers */
     #[OneToMany(targetEntity: PollAnswerEntity::class, mappedBy: 'topic', cascade: ['persist', 'remove'])]
     public Collection $pollAnswers;
 
-    /**
-     * @var Collection<int, PollVoteEntity> $pollVotes
-     */
+    /** @var Collection<int, PollVoteEntity> $pollVotes */
     #[OneToMany(targetEntity: PollVoteEntity::class, mappedBy: 'topic', cascade: ['persist', 'remove'])]
     public Collection $pollVotes;
 
@@ -112,5 +99,4 @@ class TopicEntity
         $this->createdAt = new DateTimeImmutable();
         $this->updatedAt = null;
     }
-
 }

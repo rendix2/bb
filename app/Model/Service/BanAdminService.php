@@ -31,7 +31,8 @@ class BanAdminService
         private readonly EntityManagerDecorator $em,
         private readonly UserRepository $users,
         private readonly BanService $banService,
-    ) {
+    )
+    {
     }
 
     public function saveBan(
@@ -43,7 +44,8 @@ class BanAdminService
         string $reason,
         ?DateTimeImmutable $expiresAt,
         UserEntity $admin,
-    ) : BanEntity {
+    ) : BanEntity
+    {
         $username = $this->optional($username);
         $email = $this->optional($email);
         $ipAddress = $this->optional($ipAddress);
@@ -146,7 +148,15 @@ class BanAdminService
     {
         $choices = [];
 
-        foreach ($this->em->getRepository(BanReasonEntity::class)->findBy([], ['sortOrder' => 'ASC', 'id' => 'ASC']) as $reason) {
+        foreach ($this->em
+            ->getRepository(BanReasonEntity::class)
+            ->findBy(
+                [],
+                [
+                    'sortOrder' => 'ASC',
+                    'id' => 'ASC',
+                ],
+            ) as $reason) {
             $choices[$reason->text] = $reason->text;
         }
 

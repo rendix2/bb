@@ -18,9 +18,9 @@ use Nette\Application\UI\Presenter;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
 use Nette\Security\Passwords;
+use stdClass;
 use Tracy\Debugger;
 use Tracy\ILogger;
-use stdClass;
 
 class ChangePasswordPresenter extends Presenter
 {
@@ -71,7 +71,12 @@ class ChangePasswordPresenter extends Presenter
             ->setOmitted()
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-lock')
             ->setRequired('admin-user-edit.form.password2.required')
-            ->addRule(Form::MinLength, (string) $this->translator->translate('admin-user-edit.form.password2.ruleMinLength', ['minChars' => 8]), 8)
+            ->addRule(
+                Form::MinLength,
+                (string) $this->translator
+                    ->translate('admin-user-edit.form.password2.ruleMinLength', ['minChars' => 8]),
+                8,
+            )
 
             ->addConditionOn($passwordControl, Form::Filled, true)
             ->addRule(Form::Equal, 'admin-user-edit.form.password2.ruleEqual', $passwordControl)

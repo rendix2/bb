@@ -66,5 +66,4 @@ final class Version20261119121200 extends AbstractMigration
     {
         $schema->dropTable('public.mass_mail');
     }
-
 }

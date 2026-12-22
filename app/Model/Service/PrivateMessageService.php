@@ -2,17 +2,17 @@
 
 namespace App\Model\Service;
 
-use App\Model\Enum\BanScope;
-use Nette\Http\IRequest;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\PrivateMessageEntity;
 use App\Model\Entity\PrivateMessageParticipantEntity;
 use App\Model\Entity\PrivateMessageThreadEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\BanScope;
 use App\Model\Repository\UserRepository;
 use App\Settings\PostSetting;
 use DateTimeImmutable;
 use Doctrine\ORM\QueryBuilder;
+use Nette\Http\IRequest;
 use Nette\Utils\Strings;
 
 /**
@@ -52,7 +52,8 @@ class PrivateMessageService
         private readonly PrivateMessageNotificationService $notification,
         private readonly BanService $banService,
         private readonly IRequest $httpRequest,
-    ) {
+    )
+    {
     }
 
     /**
@@ -86,16 +87,19 @@ class PrivateMessageService
         $thread->user = $author;
         $thread->subject = $subject;
 
-        $message = $this->em->wrapInTransaction(function () use ($thread, $author, $recipients, $text) : PrivateMessageEntity {
-            $this->em->persist($thread);
-            $this->newParticipant($thread, $author)->isRead = true;
+        $message = $this->em
+            ->wrapInTransaction(
+                function () use ($thread, $author, $recipients, $text) : PrivateMessageEntity {
+                    $this->em->persist($thread);
+                    $this->newParticipant($thread, $author)->isRead = true;
 
-            foreach ($recipients as $recipient) {
-                $this->newParticipant($thread, $recipient);
-            }
+                    foreach ($recipients as $recipient) {
+                        $this->newParticipant($thread, $recipient);
+                    }
 
-            return $this->newMessage($thread, $author, $text);
-        });
+                    return $this->newMessage($thread, $author, $text);
+                },
+            );
         $this->notification->notify($message);
 
         return $thread;
@@ -117,13 +121,16 @@ class PrivateMessageService
         $thread->user = $author;
         $thread->subject = Strings::truncate(Strings::trim($subject), self::SUBJECT_MAX_LENGTH);
 
-        $message = $this->em->wrapInTransaction(function () use ($thread, $author, $recipient, $text) : PrivateMessageEntity {
-            $this->em->persist($thread);
-            $this->newParticipant($thread, $author)->isRead = true;
-            $this->newParticipant($thread, $recipient);
+        $message = $this->em
+            ->wrapInTransaction(
+                function () use ($thread, $author, $recipient, $text) : PrivateMessageEntity {
+                    $this->em->persist($thread);
+                    $this->newParticipant($thread, $author)->isRead = true;
+                    $this->newParticipant($thread, $recipient);
 
-            return $this->newMessage($thread, $author, Strings::trim(Strings::unixNewLines($text)));
-        });
+                    return $this->newMessage($thread, $author, Strings::trim(Strings::unixNewLines($text)));
+                },
+            );
         $this->notification->notify($message);
 
         return $thread;
@@ -139,15 +146,18 @@ class PrivateMessageService
         $text = $this->checkText($text);
         $this->checkFlood($author);
 
-        $message = $this->em->wrapInTransaction(function () use ($thread, $author, $text) : PrivateMessageEntity {
-            $message = $this->newMessage($thread, $author, $text);
+        $message = $this->em
+            ->wrapInTransaction(
+                function () use ($thread, $author, $text) : PrivateMessageEntity {
+                    $message = $this->newMessage($thread, $author, $text);
 
-            foreach ($this->activeParticipants($thread) as $participant) {
-                $participant->isRead = $participant->user->id === $author->id;
-            }
+                    foreach ($this->activeParticipants($thread) as $participant) {
+                        $participant->isRead = $participant->user->id === $author->id;
+                    }
 
-            return $message;
-        });
+                    return $message;
+                },
+            );
         $this->notification->notify($message);
 
         return $message;
@@ -187,23 +197,26 @@ class PrivateMessageService
             throw new PrivateMessageException(self::ERROR_TOO_MANY, ['max' => self::MAX_PARTICIPANTS]);
         }
 
-        $this->em->wrapInTransaction(function () use ($thread, $recipients) : void {
-            foreach ($recipients as $recipient) {
-                $participant = $this->findParticipant($recipient, $thread);
+        $this->em
+            ->wrapInTransaction(
+                function () use ($thread, $recipients) : void {
+                    foreach ($recipients as $recipient) {
+                        $participant = $this->findParticipant($recipient, $thread);
 
-                if ($participant === null) {
-                    $this->newParticipant($thread, $recipient);
+                        if ($participant === null) {
+                            $this->newParticipant($thread, $recipient);
 
-                    continue;
-                }
+                            continue;
+                        }
 
-                // he left before: back with the thread unread, mails as he chose them
-                $participant->isDeleted = false;
-                $participant->isRead = false;
-                $participant->isNotified = false;
-                $participant->updatedAt = new DateTimeImmutable();
-            }
-        });
+                        // he left before: back with the thread unread, mails as he chose them
+                        $participant->isDeleted = false;
+                        $participant->isRead = false;
+                        $participant->isNotified = false;
+                        $participant->updatedAt = new DateTimeImmutable();
+                    }
+                },
+            );
     }
 
     /**
@@ -270,8 +283,8 @@ class PrivateMessageService
      */
     public function threadsOf(UserEntity $user, int $offset, int $limit) : array
     {
-        /** @var list<PrivateMessageParticipantEntity> */
-        return $this->threadsQuery($user)
+        /** @var list<PrivateMessageParticipantEntity> $result */
+        $result = $this->threadsQuery($user)
             ->select('_p', '_t')
             ->orderBy('_t.lastMessageAt', 'DESC')
             ->addOrderBy('_t.id', 'DESC')
@@ -279,6 +292,8 @@ class PrivateMessageService
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
+
+        return $result;
     }
 
     public function countThreadsOf(UserEntity $user) : int
@@ -306,8 +321,9 @@ class PrivateMessageService
      */
     public function messagesOf(PrivateMessageThreadEntity $thread) : array
     {
-        /** @var list<PrivateMessageEntity> */
-        return $this->em->getRepository(PrivateMessageEntity::class)
+        /** @var list<PrivateMessageEntity> $result */
+        $result = $this->em
+            ->getRepository(PrivateMessageEntity::class)
             ->createQueryBuilder('_m')
             ->select('_m', '_u')
             ->innerJoin('_m.user', '_u')
@@ -317,6 +333,8 @@ class PrivateMessageService
             ->addOrderBy('_m.id', 'ASC')
             ->getQuery()
             ->getResult();
+
+        return $result;
     }
 
     /**
@@ -326,8 +344,9 @@ class PrivateMessageService
      */
     public function activeParticipants(PrivateMessageThreadEntity $thread) : array
     {
-        /** @var list<PrivateMessageParticipantEntity> */
-        return $this->em->getRepository(PrivateMessageParticipantEntity::class)
+        /** @var list<PrivateMessageParticipantEntity> $result */
+        $result = $this->em
+            ->getRepository(PrivateMessageParticipantEntity::class)
             ->createQueryBuilder('_p')
             ->select('_p', '_u')
             ->innerJoin('_p.user', '_u')
@@ -337,6 +356,8 @@ class PrivateMessageService
             ->orderBy('_u.username', 'ASC')
             ->getQuery()
             ->getResult();
+
+        return $result;
     }
 
     /**
@@ -346,15 +367,18 @@ class PrivateMessageService
      */
     public function parseUsernames(string $usernames) : array
     {
-        return array_values(array_filter(
-            array_map(static fn (string $username) : string => Strings::trim($username), Strings::split($usernames, '~[,;\n]~')),
-            static fn (string $username) : bool => $username !== '',
-        ));
+        return array_values(
+            array_filter(
+                array_map(static fn (string $username) : string => Strings::trim($username), Strings::split($usernames, '~[,;\n]~')),
+                static fn (string $username) : bool => $username !== '',
+            ),
+        );
     }
 
     private function threadsQuery(UserEntity $user) : QueryBuilder
     {
-        return $this->em->getRepository(PrivateMessageParticipantEntity::class)
+        return $this->em
+            ->getRepository(PrivateMessageParticipantEntity::class)
             ->createQueryBuilder('_p')
             ->innerJoin('_p.thread', '_t')
             ->where('_p.user = :user')
@@ -394,7 +418,14 @@ class PrivateMessageService
 
     private function findParticipant(UserEntity $user, PrivateMessageThreadEntity $thread) : ?PrivateMessageParticipantEntity
     {
-        return $this->em->getRepository(PrivateMessageParticipantEntity::class)->findOneBy(['user' => $user, 'thread' => $thread]);
+        return $this->em
+            ->getRepository(PrivateMessageParticipantEntity::class)
+            ->findOneBy(
+                [
+                    'user' => $user,
+                    'thread' => $thread,
+                ],
+            );
     }
 
     private function newParticipant(PrivateMessageThreadEntity $thread, UserEntity $user) : PrivateMessageParticipantEntity
@@ -442,7 +473,8 @@ class PrivateMessageService
     {
         $since = new DateTimeImmutable('-' . (int) $this->postSetting->get()['minUserTimeInterval'] . ' seconds');
 
-        $recent = $this->em->getRepository(PrivateMessageEntity::class)
+        $recent = $this->em
+            ->getRepository(PrivateMessageEntity::class)
             ->createQueryBuilder('_m')
             ->select('COUNT(_m.id)')
             ->where('_m.user = :user')

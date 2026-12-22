@@ -19,7 +19,8 @@ class MailQueueService
         private readonly EntityManagerDecorator $em,
         private readonly Mailer $mailer,
         private readonly Email $from,
-    ) {
+    )
+    {
     }
 
     public function enqueue(string $to, string $subject, string $htmlBody) : MailEntity
@@ -40,7 +41,8 @@ class MailQueueService
     public function sendQueued(int $limit) : int
     {
         /** @var list<MailEntity> $mails */
-        $mails = $this->em->getRepository(MailEntity::class)
+        $mails = $this->em
+            ->getRepository(MailEntity::class)
             ->createQueryBuilder('_m')
             ->where('_m.sentAt IS NULL')
             ->orderBy('_m.id', 'ASC')

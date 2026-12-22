@@ -26,7 +26,8 @@ class ListPresenter extends AdminBasePresenter
         private readonly LanguageAdminService $languageAdmin,
         private readonly MenuComponentFactory $menuFactory,
         private readonly Translator $translator,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
@@ -66,8 +67,14 @@ class ListPresenter extends AdminBasePresenter
         // the names of the languages are not translated
         $form->addSelect('locale', $this->translator->translate('admin-language-list.locale'), $choices)
             ->setTranslator(null)
-            ->setPrompt($this->translator->translate($choices === [] ? 'admin-language-list.noneAvailable' : 'admin-language-list.choose'))
-            ->setRequired($this->translator->translate('admin-language-list.choose'));
+            ->setPrompt(
+                $this->translator
+                    ->translate($choices === [] ? 'admin-language-list.noneAvailable' : 'admin-language-list.choose'),
+            )
+            ->setRequired(
+                $this->translator
+                    ->translate('admin-language-list.choose'),
+            );
         $form->addSubmit('add', 'admin-language-list.add');
 
         $form->onSuccess[] = function (Form $form) : void {

@@ -62,5 +62,4 @@ final class Version20260720123211 extends AbstractMigration
     {
         $schema->dropTable('public.private_message_thread');
     }
-
 }

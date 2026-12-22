@@ -29,7 +29,7 @@ hlášení, ranky, avatary, moderace, admin). Historie od 2018 (dibi + MySQL), o
   (`Sec-Fetch-Site`); `allowCrossOrigin()` nepoužívat. V testech `$I->comeFromAnotherSite()` / `comeFromThisSite()`, přes HTTP `Functional/CrossSiteFormsAreRefusedCest`.
 - **Žádné proxy třídy Doctrine** (jako web-project): `lazyNativeObjects: true` v `config/ext/nettrine.neon`, líné entity jsou nativní lazy objekty PHP; `symfony/cache` `^8`,
   `symfony/var-exporter` se přímo nepožaduje.
-- Codestyle: `ruleset.xml` → **ninjify/coding-standard** (ne contributte/qa jako ostatní projekty); `composer qa` skript chybí.
+- Codestyle: `ruleset.xml` = `contributte/qa` + sniffy `tools/phpcs/Rendix2` (stejný soubor jako web-project, neměnit bez uživatele; hlídá `Unit/CodingStandardSniffsCest`). `make qa` (`composer qa`) musí mít **0 nálezů**, `make cs-fix` opraví, co umí.
 - Konzole: `php bin/console` (contributte/console; migrations, fixtures, `database:create`).
 
 ## Architektura

@@ -71,5 +71,4 @@ final class Version20261119120800 extends AbstractMigration
     {
         $schema->dropTable('public.topic_move');
     }
-
 }

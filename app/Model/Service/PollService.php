@@ -32,7 +32,8 @@ class PollService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly ForumPermissionService $permissions,
-    ) {
+    )
+    {
     }
 
     public function pollOf(TopicEntity $topic) : ?PollEntity
@@ -64,7 +65,12 @@ class PollService
         }
 
         $question = Strings::trim($question);
-        $answers = array_values(array_filter(array_map(static fn (string $answer) : string => Strings::trim($answer), $answers), static fn (string $answer) : bool => $answer !== ''));
+        $answers = array_values(
+            array_filter(
+                array_map(static fn (string $answer) : string => Strings::trim($answer), $answers),
+                static fn (string $answer) : bool => $answer !== ''
+            )
+        );
 
         if ($question === '' || Strings::length($question) > 1024) {
             throw new PostWriteException(self::ERROR_QUESTION);
@@ -80,19 +86,22 @@ class PollService
         $poll->question = $question;
         $poll->endsAt = $endsAt;
 
-        $this->em->wrapInTransaction(function () use ($poll, $answers, $user, $topic) : void {
-            $this->em->persist($poll);
+        $this->em
+            ->wrapInTransaction(
+                function () use ($poll, $answers, $user, $topic) : void {
+                    $this->em->persist($poll);
 
-            foreach ($answers as $text) {
-                $answer = new PollAnswerEntity();
-                $answer->poll = $poll;
-                $answer->user = $user;
-                $answer->topic = $topic;
-                $answer->text = $text;
-                $this->em->persist($answer);
-                $poll->answers->add($answer);
-            }
-        });
+                    foreach ($answers as $text) {
+                        $answer = new PollAnswerEntity();
+                        $answer->poll = $poll;
+                        $answer->user = $user;
+                        $answer->topic = $topic;
+                        $answer->text = $text;
+                        $this->em->persist($answer);
+                        $poll->answers->add($answer);
+                    }
+                },
+            );
 
         return $poll;
     }
@@ -104,7 +113,14 @@ class PollService
 
     public function hasVoted(?UserEntity $user, PollEntity $poll) : bool
     {
-        return $user !== null && $this->em->getRepository(PollVoteEntity::class)->count(['user' => $user, 'poll' => $poll]) > 0;
+        return $user !== null && $this->em
+            ->getRepository(PollVoteEntity::class)
+            ->count(
+                [
+                    'user' => $user,
+                    'poll' => $poll,
+                ],
+            ) > 0;
     }
 
     public function mayVote(?UserEntity $user, PollEntity $poll) : bool
@@ -129,7 +145,14 @@ class PollService
             throw new PostWriteException(self::ERROR_VOTED);
         }
 
-        $answer = $this->em->getRepository(PollAnswerEntity::class)->findOneBy(['id' => $answerId, 'poll' => $poll]);
+        $answer = $this->em
+            ->getRepository(PollAnswerEntity::class)
+            ->findOneBy(
+                [
+                    'id' => $answerId,
+                    'poll' => $poll,
+                ],
+            );
 
         if ($answer === null) {
             throw new PostWriteException(self::ERROR_ANSWER);
@@ -152,7 +175,8 @@ class PollService
      */
     public function results(PollEntity $poll) : array
     {
-        $rows = $this->em->getRepository(PollVoteEntity::class)
+        $rows = $this->em
+            ->getRepository(PollVoteEntity::class)
             ->createQueryBuilder('_v')
             ->select('IDENTITY(_v.pollAnswer) AS answerId', 'COUNT(_v.id) AS votes')
             ->where('_v.poll = :poll')
@@ -169,6 +193,14 @@ class PollService
 
         $answers = $this->em->getRepository(PollAnswerEntity::class)->findBy(['poll' => $poll], ['id' => 'ASC']);
 
-        return array_map(static fn (PollAnswerEntity $answer) : array => ['answer' => $answer, 'votes' => $votes[$answer->id] ?? 0], $answers);
+        return array_map(
+            static function (PollAnswerEntity $answer) use ($votes) : array {
+                return [
+                    'answer' => $answer,
+                    'votes' => $votes[$answer->id] ?? 0,
+                ];
+            },
+            $answers,
+        );
     }
 }

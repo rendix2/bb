@@ -19,7 +19,8 @@ class CreatePresenter extends AdminBasePresenter
         private readonly GroupFormFactory $groupFormFactory,
         private readonly MenuComponentFactory $menuFactory,
         private readonly Translator $translator,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
@@ -30,10 +31,14 @@ class CreatePresenter extends AdminBasePresenter
 
     protected function createComponentGroupForm() : BootstrapForm
     {
-        return $this->groupFormFactory->create(null, function (GroupEntity $group) : void {
-            $this->adminFlash($this->translator->translate('admin-group-create.success', ['name' => $group->name]));
-            // next: its members and access to the forums
-            $this->redirect(':Admin:Group:Edit:default', ['id' => $group->id]);
-        });
+        return $this->groupFormFactory
+            ->create(
+                null,
+                function (GroupEntity $group) : void {
+                    $this->adminFlash($this->translator->translate('admin-group-create.success', ['name' => $group->name]));
+                    // next: its members and access to the forums
+                    $this->redirect(':Admin:Group:Edit:default', ['id' => $group->id]);
+                },
+            );
     }
 }

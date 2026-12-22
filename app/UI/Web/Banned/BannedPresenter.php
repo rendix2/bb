@@ -14,7 +14,8 @@ class BannedPresenter extends Presenter
 {
     public function __construct(
         private readonly EntityManagerDecorator $em,
-    ) {
+    )
+    {
         parent::__construct();
     }
 

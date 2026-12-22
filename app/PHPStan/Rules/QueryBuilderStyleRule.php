@@ -61,7 +61,11 @@ final class QueryBuilderStyleRule implements Rule
 
         if ($method === 'createQueryBuilder') {
             return (new ObjectType(EntityManagerInterface::class))->isSuperTypeOf($callerType)->yes()
-                ? [$this->error($node, 'queryBuilder.noRepository', 'Start a query at the repository: $em->getRepository(X::class)->createQueryBuilder(\'_x\'), not $em->createQueryBuilder()->from().')]
+                ? [$this->error(
+                    $node,
+                    'queryBuilder.noRepository',
+                    'Start a query at the repository: $em->getRepository(X::class)->createQueryBuilder(\'_x\'), not $em->createQueryBuilder()->from().'
+                )]
                 : [];
         }
 
@@ -72,7 +76,11 @@ final class QueryBuilderStyleRule implements Rule
         $errors = [];
 
         if (in_array($method, self::SelectMethods, true) && count($node->getArgs()) > 1) {
-            $errors[] = $this->error($node, 'queryBuilder.selectOneAlias', $method . '() takes one alias; use a ->addSelect() for each (directly in front of its join).');
+            $errors[] = $this->error(
+                $node,
+                'queryBuilder.selectOneAlias',
+                $method . '() takes one alias; use a ->addSelect() for each (directly in front of its join).'
+            );
         }
 
         if (in_array($method, self::JoinMethods, true)) {
@@ -107,7 +115,12 @@ final class QueryBuilderStyleRule implements Rule
             return [];
         }
 
-        return [$this->error($join, 'queryBuilder.joinWithoutSelect', 'The join of \'' . $alias . '\' needs ->addSelect(\'' . $alias . '\') directly in front of it (a join that is not selected leaves a lazy proxy: N+1).')];
+        return [$this->error(
+            $join,
+            'queryBuilder.joinWithoutSelect',
+            'The join of \'' . $alias . '\' needs ->addSelect(\'' . $alias . '\') directly in front of it'
+            . ' (a join that is not selected leaves a lazy proxy: N+1).'
+        )];
     }
 
     /**
@@ -122,13 +135,22 @@ final class QueryBuilderStyleRule implements Rule
         }
 
         if ($this->hasVariable($argument)) {
-            return [$this->error($condition, 'queryBuilder.variableInCondition', 'Do not put a variable into the DQL of a condition: the value is a parameter (->setParameter()), a list is IN (:ids).')];
+            return [$this->error(
+                $condition,
+                'queryBuilder.variableInCondition',
+                'Do not put a variable into the DQL of a condition: the value is a parameter (->setParameter()), a list is IN (:ids).'
+            )];
         }
 
         $text = $this->text($argument);
 
         if ($text !== null && $this->hasTopLevelAndOr($text)) {
-            return [$this->error($condition, 'queryBuilder.compoundCondition', 'Build a compound condition with $qb->expr()->andX() / orX() / in(), not with AND / OR in a string (a subquery in parentheses may keep its own).')];
+            return [$this->error(
+                $condition,
+                'queryBuilder.compoundCondition',
+                'Build a compound condition with $qb->expr()->andX() / orX() / in(), not with AND / OR in a string'
+                . ' (a subquery in parentheses may keep its own).'
+            )];
         }
 
         return [];
@@ -158,7 +180,11 @@ final class QueryBuilderStyleRule implements Rule
             $previous = $previous->var;
         }
 
-        if (!$previous instanceof MethodCall || !$previous->name instanceof Node\Identifier || !in_array($previous->name->toString(), self::ConditionMethods, true)) {
+        if (!$previous instanceof MethodCall || !$previous->name instanceof Node\Identifier || !in_array(
+            $previous->name->toString(),
+            self::ConditionMethods,
+            true
+        )) {
             return [];
         }
 
@@ -175,7 +201,13 @@ final class QueryBuilderStyleRule implements Rule
             return [];
         }
 
-        return [$this->error($call, 'queryBuilder.parameterNotAfterCondition', 'Set :' . implode(', :', $missing) . ' with ->setParameter() directly after the condition of line ' . $this->line($previous) . ' (->where()->setParameter()->andWhere()->setParameter()).')];
+        return [$this->error(
+            $call,
+            'queryBuilder.parameterNotAfterCondition',
+            'Set :' . implode(', :', $missing) . ' with ->setParameter() directly after the condition of line ' . $this->line(
+                $previous
+            ) . ' (->where()->setParameter()->andWhere()->setParameter()).'
+        )];
     }
 
     /**
@@ -259,7 +291,10 @@ final class QueryBuilderStyleRule implements Rule
         }
 
         if ($expression instanceof InterpolatedString) {
-            return implode('', array_map(static fn (Node $part) : string => $part instanceof Node\InterpolatedStringPart ? $part->value : 'X', $expression->parts));
+            return implode(
+                '',
+                array_map(static fn (Node $part) : string => $part instanceof Node\InterpolatedStringPart ? $part->value : 'X', $expression->parts)
+            );
         }
 
         if ($expression instanceof ClassConstFetch || $expression instanceof ConstFetch) {

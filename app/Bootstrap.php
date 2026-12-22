@@ -8,8 +8,7 @@ use Nette\Bootstrap\Configurator;
 
 final class Bootstrap
 {
-
-    public function boot(string $context): Configurator
+    public function boot(string $context) : Configurator
     {
         $sep = DIRECTORY_SEPARATOR;
         $dir = __DIR__;
@@ -57,8 +56,10 @@ final class Bootstrap
             ]
         );
 
-        if (isset($_SERVER['REMOTE_ADDR'])) {
-            $ipAddress = getenv('NETTE_DEBUG_SECRET'). '@' . $_SERVER['REMOTE_ADDR'];
+        $remoteAddress = filter_input(INPUT_SERVER, 'REMOTE_ADDR');
+
+        if (is_string($remoteAddress)) {
+            $ipAddress = getenv('NETTE_DEBUG_SECRET') . '@' . $remoteAddress;
 
             $configurator->setDebugMode($ipAddress);
         } else {
@@ -79,7 +80,7 @@ final class Bootstrap
 
         if ($configurator->isDebugMode()) {
             $configurator->addConfig($configDir . $sep . 'env' . $sep . 'dev.neon');
-        } elseif (str_starts_with($_SERVER['REQUEST_URI'], 'https://test.')) {
+        } elseif (str_starts_with((string) filter_input(INPUT_SERVER, 'REQUEST_URI'), 'https://test.')) {
             $configurator->addConfig($configDir . $sep . 'env' . $sep . 'test.neon');
         } else {
             $configurator->addConfig($configDir . $sep . 'env' . $sep . 'prod.neon');
@@ -88,7 +89,7 @@ final class Bootstrap
         return $configurator;
     }
 
-    public function runWebApplication(): void
+    public function runWebApplication() : void
     {
         $this->boot('web')
             ->createContainer()
@@ -96,12 +97,11 @@ final class Bootstrap
             ->run();
     }
 
-    public function runConsoleApplication(): void
+    public function runConsoleApplication() : void
     {
         $this->boot('console')
             ->createContainer()
             ->getByType(ConsoleApplication::class)
             ->run();
     }
-
 }

@@ -37,13 +37,20 @@ class AdminLanguagePagesCest
         }
     }
 
-    public function theAdminAddsALanguageWithCompleteTranslations(IntegrationTester $I) : void
+    public function theAdminAddsLanguageWithCompleteTranslations(IntegrationTester $I) : void
     {
         // the English language is removed first (its users get Czech), so it can be added again
         $czech = $I->em()->getRepository(LanguageEntity::class)->findOneBy(['locale' => 'cs']) ?? $I->fail('No Czech.');
         $english = $I->em()->getRepository(LanguageEntity::class)->findOneBy(['locale' => 'en']) ?? $I->fail('No English.');
-        $I->em()->createQueryBuilder()->update(UserEntity::class, '_u')->set('_u.language', ':cs')->where('_u.language = :en')
-            ->setParameter('cs', $czech)->setParameter('en', $english)->getQuery()->execute();
+        $I->em()
+            ->createQueryBuilder()
+            ->update(UserEntity::class, '_u')
+            ->set('_u.language', ':cs')
+            ->where('_u.language = :en')
+            ->setParameter('cs', $czech)
+            ->setParameter('en', $english)
+            ->getQuery()
+            ->execute();
         $I->em()->remove($english);
         $I->em()->flush();
         $I->loginAsAdmin();
@@ -91,8 +98,15 @@ class AdminLanguagePagesCest
         $I->submitForm('#frm-deleteForm', []);
         $I->see('nejde smazat');
 
-        $I->em()->createQueryBuilder()->update(UserEntity::class, '_u')->set('_u.language', ':cs')->where('_u.language = :en')
-            ->setParameter('cs', $czech)->setParameter('en', $englishId)->getQuery()->execute();
+        $I->em()
+            ->createQueryBuilder()
+            ->update(UserEntity::class, '_u')
+            ->set('_u.language', ':cs')
+            ->where('_u.language = :en')
+            ->setParameter('cs', $czech)
+            ->setParameter('en', $englishId)
+            ->getQuery()
+            ->execute();
         $I->amOnPage('/admin.language.delete/default/' . $englishId);
         $I->submitForm('#frm-deleteForm', []);
         $I->assertNull($I->reload(LanguageEntity::class, $englishId));

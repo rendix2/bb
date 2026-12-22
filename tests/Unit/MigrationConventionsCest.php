@@ -64,14 +64,22 @@ class MigrationConventionsCest
 
     public function migrationsChangeTheStructureThroughTheSchemaApi(UnitTester $I) : void
     {
-        $this->assertRule($I, self::RULE_SCHEMA_API, 'Use the Schema API ($schema->createTable(), getTable()->addColumn(), ...) instead of raw DDL; '
-            . 'addSql() is for data and for what DBAL cannot express, with a comment why');
+        $this->assertRule(
+            $I,
+            self::RULE_SCHEMA_API,
+            'Use the Schema API ($schema->createTable(), getTable()->addColumn(), ...) instead of raw DDL; '
+                . 'addSql() is for data and for what DBAL cannot express, with a comment why',
+        );
     }
 
     public function indexesAndKeysHaveConventionalNames(UnitTester $I) : void
     {
-        $this->assertRule($I, self::RULE_NAMING, 'Name indexes and keys explicitly: K__<Table>__<Columns> (columns joined by _), UK__... (unique), FK__... (foreign key), '
-            . '<Table> / <Column> the real name with a capital first letter');
+        $this->assertRule(
+            $I,
+            self::RULE_NAMING,
+            'Name indexes and keys explicitly: K__<Table>__<Columns> (columns joined by _), UK__... (unique), FK__... (foreign key), '
+                . '<Table> / <Column> the real name with a capital first letter'
+        );
     }
 
     public function downRevertsUpOrThrows(UnitTester $I) : void
@@ -137,8 +145,16 @@ class MigrationConventionsCest
             $methods[$method->name->toString()] = $method;
         }
 
-        $this->migrationViolations = [self::RULE_SCHEMA_API => [], self::RULE_NAMING => [], self::RULE_DOWN => [], self::RULE_ONE_TABLE => []];
-        $tables = ['up' => [], 'down' => []];
+        $this->migrationViolations = [
+            self::RULE_SCHEMA_API => [],
+            self::RULE_NAMING => [],
+            self::RULE_DOWN => [],
+            self::RULE_ONE_TABLE => [],
+        ];
+        $tables = [
+            'up' => [],
+            'down' => [],
+        ];
 
         foreach (['up', 'down'] as $name) {
             if (!isset($methods[$name])) {
@@ -152,7 +168,12 @@ class MigrationConventionsCest
 
         // preUp() / postUp() (postUp: what must run after the Schema API SQL, e.g. an expression index of the new table) and
         // preDown() / postDown() follow the same rules and belong to their direction
-        foreach (['preUp' => 'up', 'postUp' => 'up', 'preDown' => 'down', 'postDown' => 'down'] as $name => $direction) {
+        foreach ([
+            'preUp' => 'up',
+            'postUp' => 'up',
+            'preDown' => 'down',
+            'postDown' => 'down',
+        ] as $name => $direction) {
             if (isset($methods[$name])) {
                 $tables[$direction] = array_values(array_unique([...$tables[$direction], ...$this->checkMethod($methods[$name])]));
             }
@@ -316,7 +337,9 @@ class MigrationConventionsCest
             return true;
         }
 
-        if (preg_match('~^CREATE\s+(?:UNIQUE\s+)?INDEX\b.*?\bON\s+(?:ONLY\s+)?\S+\s*(?:USING\s+(\w+)\s*)?\((.*)\)\s*(\bWHERE\b.*)?;?$~s', $statement, $match) !== 1) {
+        $pattern = '~^CREATE\s+(?:UNIQUE\s+)?INDEX\b.*?\bON\s+(?:ONLY\s+)?\S+\s*(?:USING\s+(\w+)\s*)?\((.*)\)\s*(\bWHERE\b.*)?;?$~s';
+
+        if (preg_match($pattern, $statement, $match) !== 1) {
             return false;
         }
 

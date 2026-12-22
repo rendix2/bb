@@ -21,7 +21,8 @@ class RankAdminService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly RankImageService $rankImage,
-    ) {
+    )
+    {
     }
 
     public function save(?RankEntity $rank, string $name, ?int $minPosts, ?FileUpload $image, bool $deleteImage) : RankEntity
@@ -40,7 +41,13 @@ class RankAdminService
             $taken = $this->em->getRepository(RankEntity::class)->findOneBy(['minPosts' => $minPosts]);
 
             if ($taken !== null && $taken->id !== $rank?->id) {
-                throw new AdminException(self::ERROR_MIN_POSTS_TAKEN, ['minPosts' => $minPosts, 'name' => $taken->name]);
+                throw new AdminException(
+                    self::ERROR_MIN_POSTS_TAKEN,
+                    [
+                        'minPosts' => $minPosts,
+                        'name' => $taken->name,
+                    ],
+                );
             }
         }
 

@@ -19,7 +19,8 @@ class CreatePresenter extends AdminBasePresenter
         private readonly ForumFormFactory $forumFormFactory,
         private readonly MenuComponentFactory $menuFactory,
         private readonly Translator $translator,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
@@ -30,9 +31,13 @@ class CreatePresenter extends AdminBasePresenter
 
     protected function createComponentForumForm() : BootstrapForm
     {
-        return $this->forumFormFactory->create(null, function (ForumEntity $forum) : void {
-            $this->adminFlash($this->translator->translate('admin-forum-create.success', ['name' => $forum->name]));
-            $this->redirect(':Admin:Forum:List:default');
-        });
+        return $this->forumFormFactory
+            ->create(
+                null,
+                function (ForumEntity $forum) : void {
+                    $this->adminFlash($this->translator->translate('admin-forum-create.success', ['name' => $forum->name]));
+                    $this->redirect(':Admin:Forum:List:default');
+                },
+            );
     }
 }

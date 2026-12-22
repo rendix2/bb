@@ -21,9 +21,9 @@ use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
 use Nette\Localization\Translator;
 use Nette\Security\Passwords;
+use stdClass;
 use Tracy\Debugger;
 use Tracy\ILogger;
-use stdClass;
 
 class CreatePresenter extends AdminBasePresenter
 {
@@ -78,7 +78,12 @@ class CreatePresenter extends AdminBasePresenter
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-lock')
             ->addConditionOn($passwordControl, Form::Filled, true)
             ->setRequired('admin-user-edit.form.password2.required')
-            ->addRule(Form::MinLength, (string) $this->translator->translate('admin-user-edit.form.password2.ruleMinLength', ['minChars' => 8]), 8)
+            ->addRule(
+                Form::MinLength,
+                (string) $this->translator
+                    ->translate('admin-user-edit.form.password2.ruleMinLength', ['minChars' => 8]),
+                8,
+            )
             ->addRule(Form::Equal, 'admin-user-edit.form.password2.ruleEqual', $passwordControl)
             ->endCondition();
 

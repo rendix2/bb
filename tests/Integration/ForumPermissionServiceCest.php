@@ -246,5 +246,4 @@ class ForumPermissionServiceCest
         $I->em()->persist($moderator);
         $I->em()->flush();
     }
-
 }

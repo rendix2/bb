@@ -70,7 +70,10 @@ class SchemaAssociationsCest
                     continue;
                 }
 
-                $inverse = $I->grabService(EntityManagerDecorator::class)->getClassMetadata($association->targetEntity)->associationMappings[$association->inversedBy] ?? null;
+                $inverse = $I->grabService(EntityManagerDecorator::class)
+                    ->getClassMetadata(
+                        $association->targetEntity
+                    )->associationMappings[$association->inversedBy] ?? null;
 
                 if ($inverse === null || $inverse->targetEntity !== $meta->getName()) {
                     $wrong[] = $this->schema->label($meta, $field) . ': inversedBy ' . $association->inversedBy . ' targets '

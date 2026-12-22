@@ -22,7 +22,6 @@ use Doctrine\ORM\Mapping\UniqueConstraint;
 #[UniqueConstraint(name: 'UK__Private_message_participant__User_id_thread_id', columns: ['user_id', 'thread_id'])]
 class PrivateMessageParticipantEntity
 {
-
     #[Id()]
     #[GeneratedValue()]
     #[Column(type: Types::BIGINT, options: ['comment' => 'ID'])]
@@ -45,11 +44,11 @@ class PrivateMessageParticipantEntity
     #[Column(type: Types::BOOLEAN, options: ['comment' => 'Is starred'])]
     public bool $isStarred;
 
-    // the participant wants a mail about a new message (his choice per thread, like watching a topic)
+    /** the participant wants a mail about a new message (his choice per thread, like watching a topic) */
     #[Column(type: Types::BOOLEAN, options: ['comment' => 'Wants a mail about a new message?'])]
     public bool $wantsMail;
 
-    // a mail about a new message was queued; reset when he opens the thread again (one mail until the next visit)
+    /** a mail about a new message was queued; reset when he opens the thread again (one mail until the next visit) */
     #[Column(type: Types::BOOLEAN, options: ['comment' => 'Is notified?'])]
     public bool $isNotified;
 
@@ -69,5 +68,4 @@ class PrivateMessageParticipantEntity
         $this->createdAt = new DateTimeImmutable();
         $this->updatedAt = null;
     }
-
 }

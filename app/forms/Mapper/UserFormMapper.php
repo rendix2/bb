@@ -17,13 +17,15 @@ class UserFormMapper
 {
     public function fill(Container $form, UserEntity $user) : void
     {
-        $form->setDefaults([
-            'name' => $user->name,
-            'surname' => $user->surname,
-            'username' => $user->username,
-            'email' => $user->email,
-            'isActive' => $user->isActive,
-        ]);
+        $form->setDefaults(
+            [
+                'name' => $user->name,
+                'surname' => $user->surname,
+                'username' => $user->username,
+                'email' => $user->email,
+                'isActive' => $user->isActive,
+            ],
+        );
     }
 
     /**

@@ -15,10 +15,10 @@ use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Contributte\Translation\Translator;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
-use Tracy\Debugger;
-use Tracy\ILogger;
 use stdClass;
 use Throwable;
+use Tracy\Debugger;
+use Tracy\ILogger;
 
 class RegistrationPresenter extends Presenter
 {
@@ -69,7 +69,12 @@ class RegistrationPresenter extends Presenter
             ->setOmitted()
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-lock')
             ->setRequired('admin-user-edit.form.password2.required')
-            ->addRule(Form::MinLength, $this->translator->translate('admin-user-edit.form.password2.ruleMinLength', ['minChars' => 8]), 8)
+            ->addRule(
+                Form::MinLength,
+                $this->translator
+                    ->translate('admin-user-edit.form.password2.ruleMinLength', ['minChars' => 8]),
+                8,
+            )
 
             ->addConditionOn($passwordControl, Form::Filled, true)
             ->addRule(Form::Equal, 'admin-user-edit.form.password2.ruleEqual', $passwordControl)

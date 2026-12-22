@@ -15,6 +15,7 @@ class ForumPermissions
 {
     /** The flags, in the order of the forms of the administration. */
     public const array FLAGS = ['topicAdd', 'topicUpdate', 'topicDelete', 'postAdd', 'postUpdate', 'postDelete', 'topicThank', 'topicFastReply'];
+
     #[Column(type: Types::BOOLEAN, options: ['comment' => 'May start a topic'])]
     public bool $topicAdd;
 
@@ -54,7 +55,7 @@ class ForumPermissions
     /**
      * The usual defaults of a new forum for logged-in users: start topics, write, edit and delete own posts, thank.
      */
-    public function grantDefaultsOfANewForum() : void
+    public function grantDefaultsOfNewForum() : void
     {
         $this->topicAdd = true;
         $this->postAdd = true;
@@ -108,5 +109,4 @@ class ForumPermissions
             $this->$flag = $flags[$flag] ?? false;
         }
     }
-
 }

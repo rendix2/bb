@@ -1,16 +1,14 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace App\Model\Facade;
 
-use App\Model\Entity\ForumEntity;
-
 class CategoryFacade
 {
-    public function __construct(
-    ) {
-    }
-
-    public function createCategories(array $categories, int $parentId): array
+    /**
+     * @param array<mixed> $categories
+     * @return array<mixed>
+     */
+    public function createCategories(array $categories, int $parentId) : array
     {
         $result = [];
 
@@ -26,5 +24,4 @@ class CategoryFacade
 
         return $result;
     }
-
 }

@@ -2,14 +2,10 @@
 
 namespace App\UI\Admin\User\List;
 
-use App\Core\AutoLoginAuthenticator;
 use App\UI\Admin\AdminBasePresenter;
 use Contributte\Datagrid\Datagrid;
 use Contributte\MenuControl\UI\MenuComponent;
 use Contributte\MenuControl\UI\MenuComponentFactory;
-use Nette\Application\UI\Presenter;
-use Nette\Http\IResponse;
-use Nette\Security\AuthenticationException;
 
 class ListPresenter extends AdminBasePresenter
 {
@@ -21,10 +17,6 @@ class ListPresenter extends AdminBasePresenter
         parent::__construct();
     }
 
-    public function actionDefault() : void
-    {
-    }
-
     protected function createComponentMenu() : MenuComponent
     {
         return $this->menuFactory->create('admin');
@@ -34,5 +26,4 @@ class ListPresenter extends AdminBasePresenter
     {
         return $this->userDataGrid->create();
     }
-
 }

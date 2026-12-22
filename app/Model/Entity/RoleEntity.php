@@ -19,7 +19,6 @@ use Doctrine\ORM\Mapping\Table;
 #[Table(name: 'role', options: ['comment' => 'Roles'])]
 class RoleEntity
 {
-
     #[Id()]
     #[GeneratedValue()]
     #[Column(type: Types::BIGINT, options: ['comment' => 'ID'])]
@@ -38,10 +37,11 @@ class RoleEntity
     public ?DateTimeImmutable $updatedAt;
 
     /**
+     * cascade: 'remove' on a ManyToMany cascades an actual ENTITY remove, not just a join-table row delete - it would make
+     * deleting one role delete every user who has it (same fix as web-project); the join row goes away on its own
+     *
      * @var Collection<int, UserEntity> $users
      */
-    // cascade: 'remove' on a ManyToMany cascades an actual ENTITY remove, not just a join-table row delete - it would make
-    // deleting one role delete every user who has it (same fix as web-project); the join row goes away on its own
     #[ManyToMany(targetEntity: UserEntity::class, inversedBy: 'roles', cascade: ['persist'])]
     #[JoinTable(
         name: 'user_role',
@@ -62,5 +62,4 @@ class RoleEntity
 
         $this->users = new ArrayCollection();
     }
-
 }

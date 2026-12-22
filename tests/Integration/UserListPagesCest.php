@@ -35,7 +35,13 @@ class UserListPagesCest
 
         $I->amOnPage('/web.user.list/');
         $I->seeElement('#frm-loginForm');
-        $I->submitForm('#frm-loginForm', ['username' => $viewer->username, 'password' => IntegrationTester::PASSWORD]);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $viewer->username,
+                'password' => IntegrationTester::PASSWORD,
+            ],
+        );
         $I->seeElement('.user-list');
 
         $I->amOnPage('/forum.index/');

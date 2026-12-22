@@ -19,7 +19,8 @@ class Fixture
 
     public function theStyleOfTheUser(int $id, string $name) : mixed
     {
-        return $this->em->getRepository(Subject::class)
+        return $this->em
+            ->getRepository(Subject::class)
             ->createQueryBuilder('_person')
             ->select('_person')
             ->addSelect('_town')
@@ -36,7 +37,8 @@ class Fixture
 
     public function scalarQueryNeedsNoAddSelect() : mixed
     {
-        return $this->em->getRepository(Subject::class)
+        return $this->em
+            ->getRepository(Subject::class)
             ->createQueryBuilder('_person')
             ->select('_town.name')
             ->join('_person.birthTown', '_town')
@@ -50,7 +52,10 @@ class Fixture
 
         return $queryBuilder
             ->select('_person')
-            ->where($queryBuilder->expr()->orX('_person.father = :id', '_person.mother = :id'))
+            ->where(
+                $queryBuilder->expr()
+                    ->orX('_person.father = :id', '_person.mother = :id'),
+            )
             ->setParameter('id', $id)
             ->getQuery()
             ->getResult();
@@ -58,7 +63,8 @@ class Fixture
 
     public function subqueryAndBetweenAreOneCondition() : mixed
     {
-        return $this->em->getRepository(Subject::class)
+        return $this->em
+            ->getRepository(Subject::class)
             ->createQueryBuilder('_person')
             ->select('_person')
             ->where('_person.birthYear BETWEEN :from AND :to')
@@ -71,14 +77,16 @@ class Fixture
 
     public function startsAtTheEntityManager() : QueryBuilder
     {
-        return $this->em->createQueryBuilder() // expect: queryBuilder.noRepository
+        return $this->em
+            ->createQueryBuilder() // expect: queryBuilder.noRepository
             ->select('_person')
             ->from(Subject::class, '_person');
     }
 
     public function selectsSeveralAliases() : mixed
     {
-        return $this->em->getRepository(Subject::class)
+        return $this->em
+            ->getRepository(Subject::class)
             ->createQueryBuilder('_person')
             ->select('_person', '_town') // expect: queryBuilder.selectOneAlias
             ->addSelect('_town')
@@ -89,7 +97,8 @@ class Fixture
 
     public function joinIsNotSelected() : mixed
     {
-        return $this->em->getRepository(Subject::class)
+        return $this->em
+            ->getRepository(Subject::class)
             ->createQueryBuilder('_person')
             ->select('_person')
             ->leftJoin('_person.birthTown', '_town') // expect: queryBuilder.joinWithoutSelect
@@ -99,7 +108,8 @@ class Fixture
 
     public function addSelectIsNotDirectlyInFrontOfItsJoin() : mixed
     {
-        return $this->em->getRepository(Subject::class)
+        return $this->em
+            ->getRepository(Subject::class)
             ->createQueryBuilder('_person')
             ->select('_person')
             ->addSelect('_town')
@@ -112,7 +122,8 @@ class Fixture
 
     public function parametersAreCollectedAtTheEnd(int $id, string $name) : mixed
     {
-        return $this->em->getRepository(Subject::class)
+        return $this->em
+            ->getRepository(Subject::class)
             ->createQueryBuilder('_person')
             ->select('_person')
             ->where('_person.id = :id')
@@ -125,7 +136,8 @@ class Fixture
 
     public function conditionWithoutItsParameter(int $id) : mixed
     {
-        return $this->em->getRepository(Subject::class)
+        return $this->em
+            ->getRepository(Subject::class)
             ->createQueryBuilder('_person')
             ->select('_person')
             ->where('_person.id = :id')
@@ -135,7 +147,8 @@ class Fixture
 
     public function compoundConditionAsText(int $id) : mixed
     {
-        return $this->em->getRepository(Subject::class)
+        return $this->em
+            ->getRepository(Subject::class)
             ->createQueryBuilder('_person')
             ->select('_person')
             ->where('_person.father = :id OR _person.mother = :id') // expect: queryBuilder.compoundCondition
@@ -146,7 +159,8 @@ class Fixture
 
     public function variableInTheDql(string $column, int $id) : mixed
     {
-        return $this->em->getRepository(Subject::class)
+        return $this->em
+            ->getRepository(Subject::class)
             ->createQueryBuilder('_person')
             ->select('_person')
             ->where('_person.' . $column . ' = :id') // expect: queryBuilder.variableInCondition

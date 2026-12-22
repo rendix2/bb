@@ -18,7 +18,8 @@ class CategoryDataGrid
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly Translator $translator,
-    ) {
+    )
+    {
     }
 
     public function create() : Datagrid
@@ -35,16 +36,25 @@ class CategoryDataGrid
         $grid->addColumnText('name', 'admin-category-list.name')
             ->setSortable()
             ->setFilterText()
-            ->setCondition(function (QueryBuilder $queryBuilder, string $value) : void {
-                $queryBuilder->andWhere('LOWER(_c.name) LIKE :name')
-                    ->setParameter('name', '%' . addcslashes(Strings::lower($value), '%_\\') . '%');
-            });
+            ->setCondition(
+                function (QueryBuilder $queryBuilder, string $value) : void {
+                    $queryBuilder->andWhere('LOWER(_c.name) LIKE :name')
+                        ->setParameter('name', '%' . addcslashes(Strings::lower($value), '%_\\') . '%');
+                },
+            );
         $grid->addColumnNumber('sortOrder', 'admin-category-list.sortOrder')
             ->setSortable();
         $grid->addColumnText('active', 'admin-category-list.active')
-            ->setRenderer(fn (CategoryEntity $category) : string => $this->translator->translate($category->active ? 'admin-category-list.yes' : 'admin-category-list.no'));
+            ->setRenderer(
+                fn (CategoryEntity $category) : string => $this->translator->translate($category->active ? 'admin-category-list.yes' : 'admin-category-list.no')
+            );
         $grid->addColumnNumber('forums', 'admin-category-list.forums')
-            ->setRenderer(fn (CategoryEntity $category) : string => (string) $category->forums->count());
+            ->setRenderer(
+                function (CategoryEntity $category) : string {
+                    return (string) $category->forums
+                        ->count();
+                },
+            );
 
         $grid->addAction('edit', 'admin-category-list.edit', ':Admin:Category:Edit:default')
             ->setIcon('edit')

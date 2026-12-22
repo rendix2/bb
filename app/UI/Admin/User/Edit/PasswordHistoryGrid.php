@@ -1,9 +1,8 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace App\UI\Admin\User\Edit;
 
 use App\Database\EntityManagerDecorator;
-use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
 use Contributte\Datagrid\Datagrid;
@@ -72,16 +71,19 @@ class PasswordHistoryGrid
         $this->grid
             ->addColumnDateTime('createdAt', 'admin-user-edit.passwordHistoryGrid.createdAt')
             ->setRenderer(
-                function(UserPasswordEntity $userPasswordEntity) : string {
+                function (UserPasswordEntity $userPasswordEntity) : string {
                     return $userPasswordEntity->createdAt->format('d.m.Y');
                 }
             );
 
-        $this->grid->setRowCallback(function(UserPasswordEntity $item, Html $tr) {
-            if ($item === $this->userEntity->passwords->last()) {
-                $tr->addClass('table-primary');
-            }
-        });
+        $this->grid
+            ->setRowCallback(
+                function (UserPasswordEntity $item, Html $tr) : void {
+                    if ($item === $this->userEntity->passwords->last()) {
+                        $tr->addClass('table-primary');
+                    }
+                },
+            );
 
         return $this->grid;
     }

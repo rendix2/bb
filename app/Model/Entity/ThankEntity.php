@@ -2,7 +2,6 @@
 
 namespace App\Model\Entity;
 
-use Doctrine\ORM\Mapping\UniqueConstraint;
 use App\Database\Types\IpAddressType;
 use App\Model\Repository\ThankRepository;
 use DateTimeImmutable;
@@ -14,6 +13,7 @@ use Doctrine\ORM\Mapping\Id;
 use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\Table;
+use Doctrine\ORM\Mapping\UniqueConstraint;
 use Ramsey\Uuid\Doctrine\UuidType;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
@@ -61,5 +61,4 @@ class ThankEntity
         $this->createdAt = new DateTimeImmutable();
         $this->updatedAt = null;
     }
-
 }

@@ -15,7 +15,8 @@ class DefaultLanguageService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly DefaultLanguage $defaultLanguage,
-    ) {
+    )
+    {
     }
 
     public function get() : LanguageEntity
@@ -36,5 +37,4 @@ class DefaultLanguageService
 
         return $language;
     }
-
 }

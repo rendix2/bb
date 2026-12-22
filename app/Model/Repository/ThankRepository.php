@@ -14,7 +14,9 @@ use Doctrine\ORM\EntityRepository;
  */
 class ThankRepository extends EntityRepository
 {
-
+    /**
+     * @return list<ThankEntity>
+     */
     public function findByTopicId(int $topicId) : array
     {
         return $this->findBy(
@@ -24,6 +26,9 @@ class ThankRepository extends EntityRepository
         );
     }
 
+    /**
+     * @return list<ThankEntity>
+     */
     public function findByTopic(TopicEntity $topicEntity) : array
     {
         return $this->findBy(
@@ -33,7 +38,10 @@ class ThankRepository extends EntityRepository
         );
     }
 
-    public function findByTopicJoinedUser(int $topicId): array
+    /**
+     * @return list<ThankEntity>
+     */
+    public function findByTopicJoinedUser(int $topicId) : array
     {
         return $this
             ->createQueryBuilder('_t')
@@ -48,7 +56,10 @@ class ThankRepository extends EntityRepository
             ->getResult();
     }
 
-    public function findByTopicJoinedTopic(int $topicId): array
+    /**
+     * @return list<ThankEntity>
+     */
+    public function findByTopicJoinedTopic(int $topicId) : array
     {
         return $this
             ->createQueryBuilder('_thank')
@@ -62,6 +73,4 @@ class ThankRepository extends EntityRepository
             ->getQuery()
             ->getResult();
     }
-
-
 }

@@ -34,19 +34,31 @@ class AdminRankPagesCest
         FileSystem::delete((string) $I->grabService(ImagesDir::class)->get() . '/cache/' . RankImageService::SCOPE);
     }
 
-    public function theAdminCreatesARankByPostsAndASpecialOne(IntegrationTester $I) : void
+    public function theAdminCreatesRankByPostsAndSpecialOne(IntegrationTester $I) : void
     {
         $I->loginAsAdmin();
 
         $I->amOnPage('/admin.rank.list/');
         $I->click('.rank-create-link');
-        $I->submitForm('#frm-rankForm', ['name' => 'Legend', 'minPosts' => '100000']);
+        $I->submitForm(
+            '#frm-rankForm',
+            [
+                'name' => 'Legend',
+                'minPosts' => '100000',
+            ],
+        );
         $legend = $I->em()->getRepository(RankEntity::class)->findOneBy(['name' => 'Legend']);
         $I->assertSame(100000, $legend?->minPosts);
         $I->assertFalse($legend->isSpecial());
 
         $I->amOnPage('/admin.rank.create/');
-        $I->submitForm('#frm-rankForm', ['name' => 'Honorary', 'minPosts' => '']);
+        $I->submitForm(
+            '#frm-rankForm',
+            [
+                'name' => 'Honorary',
+                'minPosts' => '',
+            ],
+        );
         $honorary = $I->em()->getRepository(RankEntity::class)->findOneBy(['name' => 'Honorary']);
         $I->assertNull($honorary?->minPosts);
         $I->assertTrue($honorary->isSpecial());
@@ -74,7 +86,13 @@ class AdminRankPagesCest
     public function theImageIsStoredShownServedAndDeleted(IntegrationTester $I) : void
     {
         $service = $I->grabService(RankAdminService::class);
-        $rank = $service->save(null, 'Pictured', null, $this->upload(Image::fromBlank(400, 100, ImageColor::rgb(20, 120, 20))->toString(ImageType::PNG)), false);
+        $rank = $service->save(
+            null,
+            'Pictured',
+            null,
+            $this->upload(Image::fromBlank(400, 100, ImageColor::rgb(20, 120, 20))->toString(ImageType::PNG)),
+            false
+        );
 
         $I->assertNotNull($rank->image);
         $I->assertStringStartsWith(RankImageService::SCOPE . '/', $rank->image);
@@ -95,7 +113,7 @@ class AdminRankPagesCest
         $I->assertFileDoesNotExist($thumbnail);
     }
 
-    public function deletingASpecialRankGivesTheUsersTheRankByPosts(IntegrationTester $I) : void
+    public function deletingSpecialRankGivesTheUsersTheRankByPosts(IntegrationTester $I) : void
     {
         $rank = $I->grabService(RankAdminService::class)->save(null, 'Gone', null, null, false);
         $user = $I->createUser('Special', role: 'Normal');
@@ -125,7 +143,15 @@ class AdminRankPagesCest
         $tmp = (string) tempnam(sys_get_temp_dir(), 'rank');
         file_put_contents($tmp, $content);
 
-        return new FileUpload(['name' => 'rank.png', 'full_path' => 'rank.png', 'size' => strlen($content), 'tmp_name' => $tmp, 'error' => UPLOAD_ERR_OK]);
+        return new FileUpload(
+            [
+                'name' => 'rank.png',
+                'full_path' => 'rank.png',
+                'size' => strlen($content),
+                'tmp_name' => $tmp,
+                'error' => UPLOAD_ERR_OK,
+            ],
+        );
     }
 
     private function expectError(IntegrationTester $I, string $key, callable $call) : void

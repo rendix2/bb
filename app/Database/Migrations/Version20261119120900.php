@@ -55,5 +55,4 @@ final class Version20261119120900 extends AbstractMigration
     {
         $schema->dropTable('public.ban_reason');
     }
-
 }

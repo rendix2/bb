@@ -20,7 +20,7 @@ abstract class AdminBasePresenter extends Presenter
     #[Inject]
     public AutoLoginService $autoLoginService;
 
-    // bb: admin()
+    /** bb: admin() */
     #[Inject]
     public EntityManagerDecorator $adminEntityManager;
 

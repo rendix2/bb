@@ -15,7 +15,8 @@ class ListPresenter extends AdminBasePresenter
     public function __construct(
         private readonly BanDataGrid $banDataGrid,
         private readonly MenuComponentFactory $menuFactory,
-    ) {
+    )
+    {
         parent::__construct();
     }
 

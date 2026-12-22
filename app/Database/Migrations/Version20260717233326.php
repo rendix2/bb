@@ -57,7 +57,6 @@ final class Version20260717233326 extends AbstractMigration
     public function postUp(Schema $schema) : void
     {
         // the name of a group is unique regardless of the case (as the username): a unique expression index, DBAL cannot express it
-        $this->connection->executeStatement("CREATE UNIQUE INDEX UK__Groups__Lower_name ON public.groups (lower(name))");
+        $this->connection->executeStatement('CREATE UNIQUE INDEX UK__Groups__Lower_name ON public.groups (lower(name))');
     }
-
 }

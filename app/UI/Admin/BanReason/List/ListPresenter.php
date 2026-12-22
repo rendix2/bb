@@ -21,13 +21,22 @@ class ListPresenter extends AdminBasePresenter
         private readonly BanReasonFormFactory $banReasonFormFactory,
         private readonly MenuComponentFactory $menuFactory,
         private readonly Translator $translator,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
     public function renderDefault() : void
     {
-        $this->template->reasons = $this->em->getRepository(BanReasonEntity::class)->findBy([], ['sortOrder' => 'ASC', 'id' => 'ASC']);
+        $this->template->reasons = $this->em
+            ->getRepository(BanReasonEntity::class)
+            ->findBy(
+                [],
+                [
+                    'sortOrder' => 'ASC',
+                    'id' => 'ASC',
+                ],
+            );
     }
 
     protected function createComponentMenu() : MenuComponent
@@ -37,9 +46,13 @@ class ListPresenter extends AdminBasePresenter
 
     protected function createComponentReasonForm() : BootstrapForm
     {
-        return $this->banReasonFormFactory->create(null, function () : void {
-            $this->adminFlash($this->translator->translate('admin-ban-reason-list.created'));
-            $this->redirect('this');
-        });
+        return $this->banReasonFormFactory
+            ->create(
+                null,
+                function () : void {
+                    $this->adminFlash($this->translator->translate('admin-ban-reason-list.created'));
+                    $this->redirect('this');
+                },
+            );
     }
 }

@@ -59,5 +59,4 @@ final class Version20260718094030 extends AbstractMigration
     {
         $schema->dropTable('public.topic_watch');
     }
-
 }

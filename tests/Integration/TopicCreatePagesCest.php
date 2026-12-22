@@ -25,7 +25,7 @@ class TopicCreatePagesCest
         $I->em()->clear();
     }
 
-    public function aUserStartsATopicWithItsFirstPost(IntegrationTester $I) : void
+    public function aUserStartsTopicWithItsFirstPost(IntegrationTester $I) : void
     {
         $forum = $this->createForum($I);
         $user = $I->createUser('Starter', role: 'Normal');
@@ -33,11 +33,24 @@ class TopicCreatePagesCest
 
         $I->amOnPage('/forum.forum.view/' . $forum->uuid->toString());
         $I->click('.create-topic-link');
-        $I->submitForm('#frm-createTopicForm', ['name' => 'Brand new topic', 'text' => 'The *first* post']);
+        $I->submitForm(
+            '#frm-createTopicForm',
+            [
+                'name' => 'Brand new topic',
+                'text' => 'The *first* post',
+            ],
+        );
 
         $I->seeResponseCodeIs(200);
         $I->em()->clear();
-        $topic = $I->em()->getRepository(TopicEntity::class)->findOneBy(['forum' => $forum->id, 'name' => 'Brand new topic']);
+        $topic = $I->em()
+            ->getRepository(TopicEntity::class)
+            ->findOneBy(
+                [
+                    'forum' => $forum->id,
+                    'name' => 'Brand new topic',
+                ],
+            );
         $I->assertNotNull($topic);
         $I->seeInCurrentUrl('/forum.topic.view/' . $topic->uuid->toString());
         $I->see('Brand new topic', 'h1');
@@ -52,7 +65,13 @@ class TopicCreatePagesCest
         $I->login($user->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.create/' . $forum->uuid->toString());
-        $I->submitForm('#frm-createTopicForm', ['name' => '   ', 'text' => 'A text long enough']);
+        $I->submitForm(
+            '#frm-createTopicForm',
+            [
+                'name' => '   ',
+                'text' => 'A text long enough',
+            ],
+        );
 
         $I->see('Zadejte název tématu');
         $I->assertSame(0, $I->em()->getRepository(TopicEntity::class)->count(['forum' => $forum]));
@@ -103,5 +122,4 @@ class TopicCreatePagesCest
 
         return $forum;
     }
-
 }

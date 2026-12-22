@@ -50,5 +50,4 @@ final class Version20241027230245 extends AbstractMigration
     {
         $schema->dropTable('public.role');
     }
-
 }

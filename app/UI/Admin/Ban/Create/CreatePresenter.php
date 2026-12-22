@@ -19,7 +19,8 @@ class CreatePresenter extends AdminBasePresenter
         private readonly BanFormFactory $banFormFactory,
         private readonly MenuComponentFactory $menuFactory,
         private readonly Translator $translator,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
@@ -40,9 +41,14 @@ class CreatePresenter extends AdminBasePresenter
 
     protected function createComponentBanForm() : BootstrapForm
     {
-        return $this->banFormFactory->create(null, $this->admin(), function (BanEntity $ban) : void {
-            $this->adminFlash($this->translator->translate('admin-ban-create.success', ['id' => $ban->id]));
-            $this->redirect(':Admin:Ban:List:default');
-        });
+        return $this->banFormFactory
+            ->create(
+                null,
+                $this->admin(),
+                function (BanEntity $ban) : void {
+                    $this->adminFlash($this->translator->translate('admin-ban-create.success', ['id' => $ban->id]));
+                    $this->redirect(':Admin:Ban:List:default');
+                },
+            );
     }
 }

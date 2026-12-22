@@ -22,7 +22,8 @@ class MassMailService
         private readonly EntityManagerDecorator $em,
         private readonly MailQueueService $mailQueue,
         private readonly MarkdownRenderer $markdownRenderer,
-    ) {
+    )
+    {
     }
 
     /**
@@ -31,7 +32,8 @@ class MassMailService
     public function recipients() : array
     {
         /** @var list<string> $emails */
-        $emails = $this->em->getRepository(UserEntity::class)
+        $emails = $this->em
+            ->getRepository(UserEntity::class)
             ->createQueryBuilder('_u')
             ->select('_u.email')
             ->where('_u.isActive = true')

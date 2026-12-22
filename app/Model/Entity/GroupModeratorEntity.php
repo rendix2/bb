@@ -26,7 +26,6 @@ use Ramsey\Uuid\UuidInterface;
 #[UniqueConstraint(name: 'UK__Group_moderator__Group_id_forum_id', columns: ['group_id', 'forum_id'])]
 class GroupModeratorEntity
 {
-
     #[Id()]
     #[GeneratedValue()]
     #[Column(type: Types::BIGINT, options: ['comment' => 'ID'])]
@@ -55,5 +54,4 @@ class GroupModeratorEntity
         $this->createdAt = new DateTimeImmutable();
         $this->updatedAt = null;
     }
-
 }

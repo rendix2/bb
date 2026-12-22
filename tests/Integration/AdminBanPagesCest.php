@@ -17,6 +17,7 @@ use App\Model\Service\BanService;
 use App\Model\Service\PrivateMessageException;
 use App\Model\Service\PrivateMessageService;
 use DateTimeImmutable;
+use Nette\Security\User;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -35,7 +36,7 @@ class AdminBanPagesCest
         $I->em()->clear();
     }
 
-    public function theAdminBansAUserWithAPredefinedReason(IntegrationTester $I) : void
+    public function theAdminBansUserWithPredefinedReason(IntegrationTester $I) : void
     {
         $user = $I->createUser('Banned', role: 'Normal');
         $I->grabService(BanAdminService::class)->saveReason(null, 'Spam', 1);
@@ -43,7 +44,14 @@ class AdminBanPagesCest
 
         $I->amOnPage('/admin.ban.list/');
         $I->click('.ban-create-link');
-        $I->submitForm('#frm-banForm', ['username' => mb_strtoupper($user->username), 'reasonPreset' => 'Spam', 'reason' => '']);
+        $I->submitForm(
+            '#frm-banForm',
+            [
+                'username' => mb_strtoupper($user->username),
+                'reasonPreset' => 'Spam',
+                'reason' => '',
+            ],
+        );
 
         $ban = $I->em()->getRepository(BanEntity::class)->findOneBy(['user' => $user->id]);
         $I->assertNotNull($ban);
@@ -53,7 +61,14 @@ class AdminBanPagesCest
         $I->assertNotNull($ban->createdBy);
 
         $I->amOnPage('/admin.ban.edit/default/' . $ban->id);
-        $I->submitForm('#frm-banForm', ['scope' => BanScope::Writing->value, 'reason' => 'Own words', 'expiresAt' => '2099-01-01T12:00']);
+        $I->submitForm(
+            '#frm-banForm',
+            [
+                'scope' => BanScope::Writing->value,
+                'reason' => 'Own words',
+                'expiresAt' => '2099-01-01T12:00',
+            ],
+        );
         $ban = $I->reload(BanEntity::class, $ban->id);
         $I->assertSame(BanScope::Writing, $ban?->scope);
         $I->assertSame('Own words', $ban->reason);
@@ -74,7 +89,7 @@ class AdminBanPagesCest
 
         $I->seeInCurrentUrl('/web.banned/' . $ban->uuid->toString());
         $I->see('Go away', '.ban-reason');
-        $I->assertFalse($I->grabService(\Nette\Security\User::class)->isLoggedIn());
+        $I->assertFalse($I->grabService(User::class)->isLoggedIn());
     }
 
     public function theScopesBlockOnlyWhatTheySay(IntegrationTester $I) : void
@@ -89,7 +104,13 @@ class AdminBanPagesCest
         $I->assertFalse($permissions->isAllowed($writerEntity, $forum, ForumPrivilege::TOPIC_ADD));
 
         try {
-            $I->grabService(PrivateMessageService::class)->createThread($writerEntity, 'Hi', [$I->createUser('Other', role: 'Normal')->username], 'A message text');
+            $I->grabService(PrivateMessageService::class)
+                ->createThread(
+                    $writerEntity,
+                    'Hi',
+                    [$I->createUser('Other', role: 'Normal')->username],
+                    'A message text'
+                );
             $I->fail('A banned writer wrote a private message.');
         } catch (PrivateMessageException $exception) {
             $I->assertSame(PrivateMessageService::ERROR_BANNED, $exception->getMessage());
@@ -139,7 +160,13 @@ class AdminBanPagesCest
         $I->loginAsAdmin();
 
         $I->amOnPage('/admin.ban-reason.list/');
-        $I->submitForm('#frm-reasonForm', ['text' => 'Offensive posts', 'sortOrder' => '2']);
+        $I->submitForm(
+            '#frm-reasonForm',
+            [
+                'text' => 'Offensive posts',
+                'sortOrder' => '2',
+            ],
+        );
         $reason = $I->em()->getRepository(BanReasonEntity::class)->findOneBy(['text' => 'Offensive posts']);
         $I->assertNotNull($reason);
         $I->see('Offensive posts', '.ban-reason');
@@ -190,7 +217,7 @@ class AdminBanPagesCest
         $forum->rules = null;
         $forum->sortOrder = 1;
         $forum->permissions = new ForumPermissions();
-        $forum->permissions->grantDefaultsOfANewForum();
+        $forum->permissions->grantDefaultsOfNewForum();
         $I->em()->persist($forum);
         $I->em()->flush();
 

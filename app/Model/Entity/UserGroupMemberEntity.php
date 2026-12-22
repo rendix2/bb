@@ -21,7 +21,6 @@ use Doctrine\ORM\Mapping\Table;
 #[Index(name: 'K__Group_member__Group_id', columns: ['group_id'])]
 class UserGroupMemberEntity
 {
-
     #[Id()]
     #[ManyToOne(targetEntity: UserEntity::class, cascade: ['persist'])]
     #[JoinColumn(nullable: false, onDelete: 'CASCADE', options: ['comment' => 'User ID'])]
@@ -39,5 +38,4 @@ class UserGroupMemberEntity
     {
         $this->createdAt = new DateTimeImmutable();
     }
-
 }

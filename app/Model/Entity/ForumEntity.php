@@ -24,7 +24,6 @@ use Ramsey\Uuid\UuidInterface;
 #[Table(name: 'forum', options: ['comment' => 'Forums'])]
 class ForumEntity
 {
-
     #[Id()]
     #[GeneratedValue()]
     #[Column(type: Types::BIGINT, options: ['comment' => 'ID'])]
@@ -43,15 +42,12 @@ class ForumEntity
     #[JoinColumn(nullable: true, options: ['comment' => 'Category ID'])]
     public ?CategoryEntity $category;
 
-    #[ManyToOne(targetEntity: ForumEntity::class, inversedBy: 'children', cascade: ['persist'])]
+    #[ManyToOne(targetEntity: self::class, inversedBy: 'children', cascade: ['persist'])]
     #[JoinColumn(nullable: true, options: ['comment' => 'Parent ID'])]
     public ?ForumEntity $parent;
 
     #[Column(type: Types::BOOLEAN, options: ['comment' => 'Active'])]
     public bool $active;
-
-    //#[Column(type: Types::INTEGER)]
-    //public int $topicCount;
 
     #[Column(type: Types::TEXT, nullable:  true, options: ['comment' => 'Rules'])]
     public ?string $rules;
@@ -59,7 +55,7 @@ class ForumEntity
     #[Column(type: Types::INTEGER, nullable:  false, options: ['comment' => 'Order'])]
     public int $sortOrder;
 
-    // the flag columns without a prefix (topic_add, post_add, ...)
+    /** the flag columns without a prefix (topic_add, post_add, ...) */
     #[Embedded(class: ForumPermissions::class, columnPrefix: false)]
     public ForumPermissions $permissions;
 
@@ -69,25 +65,17 @@ class ForumEntity
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true, options: ['comment' => 'Updated at'])]
     public ?DateTimeImmutable $updatedAt;
 
-    /**
-     * @var Collection<int, TopicEntity> $topics
-     */
+    /** @var Collection<int, TopicEntity> $topics */
     #[OneToMany(targetEntity: TopicEntity::class, mappedBy: 'forum', cascade: ['persist', 'remove'])]
     public Collection $topics;
 
-    /**
-     * @var Collection<int, UserModeratorEntity> $moderatorUsers
-     */
+    /** @var Collection<int, UserModeratorEntity> $moderatorUsers */
     #[OneToMany(targetEntity: UserModeratorEntity::class, mappedBy: 'forum', cascade: ['persist', 'remove'])]
     public Collection $moderatorUsers;
 
-    /**
-     * @var Collection<int, ForumEntity> $children
-     */
-    #[OneToMany(targetEntity: ForumEntity::class, mappedBy: 'parent')]
+    /** @var Collection<int, ForumEntity> $children */
+    #[OneToMany(targetEntity: self::class, mappedBy: 'parent')]
     public Collection $children;
-
-
 
     public int $hasNewPosts = 0;
 
@@ -97,7 +85,7 @@ class ForumEntity
     {
         $this->permissions = new ForumPermissions();
         // defaults of logged-in users in this forum
-        $this->permissions->grantDefaultsOfANewForum();
+        $this->permissions->grantDefaultsOfNewForum();
         $this->uuid = Uuid::uuid4();
 
         $this->createdAt = new DateTimeImmutable();
@@ -106,7 +94,5 @@ class ForumEntity
         $this->topics = new ArrayCollection();
         $this->moderatorUsers = new ArrayCollection();
         $this->children = new ArrayCollection();
-
     }
-
 }

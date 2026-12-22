@@ -13,7 +13,8 @@ class ForumTreeService
 {
     public function __construct(
         private readonly EntityManagerDecorator $em,
-    ) {
+    )
+    {
     }
 
     /**
@@ -41,7 +42,15 @@ class ForumTreeService
         $result = [$forum];
 
         /** @var list<ForumEntity> $children */
-        $children = $this->em->getRepository(ForumEntity::class)->findBy(['parent' => $forum], ['sortOrder' => 'ASC', 'id' => 'ASC']);
+        $children = $this->em
+            ->getRepository(ForumEntity::class)
+            ->findBy(
+                ['parent' => $forum],
+                [
+                    'sortOrder' => 'ASC',
+                    'id' => 'ASC',
+                ],
+            );
 
         foreach ($children as $child) {
             if ($child->id !== $forum->id) {

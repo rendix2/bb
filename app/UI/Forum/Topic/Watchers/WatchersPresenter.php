@@ -24,7 +24,8 @@ class WatchersPresenter extends Presenter
         private readonly EntityManagerDecorator $em,
         private readonly ForumPermissionService $permissions,
         private readonly TopicWatchService $topicWatchService,
-    ) {
+    )
+    {
         parent::__construct();
     }
 

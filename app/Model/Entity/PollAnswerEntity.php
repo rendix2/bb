@@ -1,10 +1,9 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace App\Model\Entity;
 
-use Doctrine\Common\Collections\ArrayCollection;
-use App\Model\Repository\PollRepository;
 use DateTimeImmutable;
+use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\Column;
@@ -19,12 +18,10 @@ use Ramsey\Uuid\Doctrine\UuidType;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
 
-
 #[Entity()]
 #[Table(name: 'poll_answer', options: ['comment' => 'Poll answer'])]
 class PollAnswerEntity
 {
-
     #[Id()]
     #[GeneratedValue()]
     #[Column(type: Types::BIGINT, options: ['comment' => 'ID'])]
@@ -54,9 +51,7 @@ class PollAnswerEntity
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true, options: ['comment' => 'Updated at'])]
     public ?DateTimeImmutable $updatedAt;
 
-    /**
-     * @var Collection<int, PollVoteEntity> $votes
-     */
+    /** @var Collection<int, PollVoteEntity> $votes */
     #[OneToMany(targetEntity: PollVoteEntity::class, mappedBy: 'pollAnswer', cascade: ['persist', 'remove'])]
     public Collection $votes;
 
@@ -69,5 +64,4 @@ class PollAnswerEntity
 
         $this->votes = new ArrayCollection();
     }
-
 }

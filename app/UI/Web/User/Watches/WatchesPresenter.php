@@ -38,21 +38,23 @@ class WatchesPresenter extends ProfilePresenter
      */
     protected function createComponentUnwatchForm() : Multiplier
     {
-        return new Multiplier(function (string $topicId) : IconBootstrapForm {
-            $form = $this->buttonForm('web-user-watches.unwatch', 'fas fa-eye-slash', 'btn btn-outline-danger btn-sm');
-            $form->onSuccess[] = function () use ($topicId) : void {
-                $topic = $this->em->find(TopicEntity::class, (int) $topicId);
+        return new Multiplier(
+            function (string $topicId) : IconBootstrapForm {
+                $form = $this->buttonForm('web-user-watches.unwatch', 'fas fa-eye-slash', 'btn btn-outline-danger btn-sm');
+                $form->onSuccess[] = function () use ($topicId) : void {
+                    $topic = $this->em->find(TopicEntity::class, (int) $topicId);
 
-                if ($topic === null) {
-                    $this->error('Topic not found');
-                }
+                    if ($topic === null) {
+                        $this->error('Topic not found');
+                    }
 
-                $this->topicWatchService->unwatch($this->viewer, $topic);
-                $this->flash('web-user-watches.unwatched');
-                $this->redirect('this');
-            };
+                    $this->topicWatchService->unwatch($this->viewer, $topic);
+                    $this->flash('web-user-watches.unwatched');
+                    $this->redirect('this');
+                };
 
-            return $form;
-        });
+                return $form;
+            },
+        );
     }
 }

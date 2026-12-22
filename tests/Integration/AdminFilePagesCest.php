@@ -107,7 +107,15 @@ class AdminFilePagesCest
         $tmp = (string) tempnam(sys_get_temp_dir(), 'admin');
         file_put_contents($tmp, $content);
 
-        return new FileUpload(['name' => $name, 'full_path' => $name, 'size' => strlen($content), 'tmp_name' => $tmp, 'error' => UPLOAD_ERR_OK]);
+        return new FileUpload(
+            [
+                'name' => $name,
+                'full_path' => $name,
+                'size' => strlen($content),
+                'tmp_name' => $tmp,
+                'error' => UPLOAD_ERR_OK,
+            ],
+        );
     }
 
     /**

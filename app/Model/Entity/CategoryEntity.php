@@ -23,7 +23,6 @@ use Ramsey\Uuid\UuidInterface;
 #[Table(name: 'category', options: ['comment' => 'Categories'])]
 class CategoryEntity
 {
-
     #[Id()]
     #[GeneratedValue()]
     #[Column(type: Types::BIGINT, options: ['comment' => 'ID'])]
@@ -32,7 +31,7 @@ class CategoryEntity
     #[Column(type: UuidType::NAME, unique: true, options: ['comment' => 'UUID'])]
     public UuidInterface $uuid;
 
-    #[ManyToOne(targetEntity: CategoryEntity::class, inversedBy: 'children', cascade: ['persist'])]
+    #[ManyToOne(targetEntity: self::class, inversedBy: 'children', cascade: ['persist'])]
     #[JoinColumn(nullable: true, options: ['comment' => 'Parent ID'])]
     public ?CategoryEntity $parent;
 
@@ -51,21 +50,15 @@ class CategoryEntity
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true, options: ['comment' => 'Updated at'])]
     public ?DateTimeImmutable $updatedAt;
 
-    /**
-     * @var Collection<int, CategoryEntity> $children
-     */
-    #[OneToMany(targetEntity: CategoryEntity::class, mappedBy: 'parent', cascade: ['persist', 'remove'])]
+    /** @var Collection<int, CategoryEntity> $children */
+    #[OneToMany(targetEntity: self::class, mappedBy: 'parent', cascade: ['persist', 'remove'])]
     public Collection $children;
 
-    /**
-     * @var Collection<int, ForumEntity> $forums
-     */
+    /** @var Collection<int, ForumEntity> $forums */
     #[OneToMany(targetEntity: ForumEntity::class, mappedBy: 'category', cascade: ['persist', 'remove'])]
     public Collection $forums;
 
-    /**
-     * @var Collection<int, TopicEntity> $topics
-     */
+    /** @var Collection<int, TopicEntity> $topics */
     #[OneToMany(targetEntity: TopicEntity::class, mappedBy: 'category', cascade: ['persist', 'remove'])]
     public Collection $topics;
 
@@ -77,9 +70,7 @@ class CategoryEntity
         $this->topics = new ArrayCollection();
         $this->forums = new ArrayCollection();
 
-
         $this->createdAt = new DateTimeImmutable();
         $this->updatedAt = null;
     }
-
 }

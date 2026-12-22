@@ -36,14 +36,23 @@ class EditPresenter extends AdminBasePresenter
         private readonly GroupFormFactory $groupFormFactory,
         private readonly MenuComponentFactory $menuFactory,
         private readonly Translator $translator,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
     public function actionDefault(int $id) : void
     {
         $this->group = $this->em->find(GroupEntity::class, $id) ?? $this->error('Group was not found.');
-        $this->forums = $this->em->getRepository(ForumEntity::class)->findBy([], ['sortOrder' => 'ASC', 'id' => 'ASC']);
+        $this->forums = $this->em
+            ->getRepository(ForumEntity::class)
+            ->findBy(
+                [],
+                [
+                    'sortOrder' => 'ASC',
+                    'id' => 'ASC',
+                ],
+            );
     }
 
     public function renderDefault() : void
@@ -61,10 +70,14 @@ class EditPresenter extends AdminBasePresenter
 
     protected function createComponentGroupForm() : BootstrapForm
     {
-        return $this->groupFormFactory->create($this->group, function (GroupEntity $group) : void {
-            $this->adminFlash($this->translator->translate('admin-group-edit.saved', ['name' => $group->name]));
-            $this->redirect('this');
-        });
+        return $this->groupFormFactory
+            ->create(
+                $this->group,
+                function (GroupEntity $group) : void {
+                    $this->adminFlash($this->translator->translate('admin-group-edit.saved', ['name' => $group->name]));
+                    $this->redirect('this');
+                },
+            );
     }
 
     protected function createComponentAddMemberForm() : BootstrapForm
@@ -95,20 +108,22 @@ class EditPresenter extends AdminBasePresenter
      */
     protected function createComponentRemoveMemberForm() : Multiplier
     {
-        return new Multiplier(function (string $userId) : BootstrapForm {
-            $form = $this->form();
-            $form->addSubmit('remove', 'admin-group-edit.member.remove')
-                ->setHtmlAttribute('class', 'btn btn-outline-danger btn-sm');
+        return new Multiplier(
+            function (string $userId) : BootstrapForm {
+                $form = $this->form();
+                $form->addSubmit('remove', 'admin-group-edit.member.remove')
+                    ->setHtmlAttribute('class', 'btn btn-outline-danger btn-sm');
 
-            $form->onSuccess[] = function () use ($userId) : void {
-                $user = $this->em->find(UserEntity::class, (int) $userId) ?? $this->error('User was not found.');
-                $this->access->removeMember($this->group, $user);
-                $this->adminFlash($this->translator->translate('admin-group-edit.member.removed', ['username' => $user->username]));
-                $this->redirect('this');
-            };
+                $form->onSuccess[] = function () use ($userId) : void {
+                    $user = $this->em->find(UserEntity::class, (int) $userId) ?? $this->error('User was not found.');
+                    $this->access->removeMember($this->group, $user);
+                    $this->adminFlash($this->translator->translate('admin-group-edit.member.removed', ['username' => $user->username]));
+                    $this->redirect('this');
+                };
 
-            return $form;
-        });
+                return $form;
+            },
+        );
     }
 
     /**
@@ -120,7 +135,10 @@ class EditPresenter extends AdminBasePresenter
         $access = $this->access->groupAccess($this->group);
 
         foreach ($this->forums as $forum) {
-            $current = $access[$forum->id] ?? ['permissions' => new ForumPermissions(), 'moderator' => false];
+            $current = $access[$forum->id] ?? [
+                'permissions' => new ForumPermissions(),
+                'moderator' => false,
+            ];
 
             foreach (ForumPermissions::FLAGS as $flag) {
                 $form->addCheckbox('a' . $forum->id . '_' . $flag)

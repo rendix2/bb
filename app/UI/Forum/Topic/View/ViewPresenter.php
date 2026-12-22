@@ -3,22 +3,22 @@
 namespace App\UI\Forum\Topic\View;
 
 use App\Database\EntityManagerDecorator;
+use App\Model\Entity\PollEntity;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
-use App\Model\Repository\PostRepository;
 use App\Model\Entity\UserEntity;
+use App\Model\Repository\PostRepository;
 use App\Model\Security\ForumPermissionService;
 use App\Model\Security\ForumPrivilege;
-use App\Model\Service\PostWriteException;
-use App\Model\Entity\PollEntity;
 use App\Model\Service\AttachmentService;
 use App\Model\Service\PollService;
 use App\Model\Service\PostHistoryService;
+use App\Model\Service\PostWriteException;
 use App\Model\Service\PostWriteService;
 use App\Model\Service\ReportService;
 use App\Model\Service\ThankService;
-use App\Model\Service\TopicWatchService;
 use App\Model\Service\TopicPaginationService;
+use App\Model\Service\TopicWatchService;
 use App\Model\Service\UserRankService;
 use App\Settings\TopicsSetting;
 use App\UI\Forum\Accessory\ForumJumpFormFactory;
@@ -57,7 +57,8 @@ class ViewPresenter extends ForumBasePresenter
         private readonly ReportService $reportService,
         private readonly PostHistoryService $postHistory,
         private readonly ForumJumpFormFactory $forumJumpFormFactory,
-    ) {
+    )
+    {
         parent::__construct();
 
         $this->currentUser = null;
@@ -86,7 +87,8 @@ class ViewPresenter extends ForumBasePresenter
 
         if ((bool) $this->topicsSetting->get()['logViews']) {
             // one UPDATE, not read-modify-write: concurrent views are all counted
-            $this->em->getRepository(TopicEntity::class)
+            $this->em
+                ->getRepository(TopicEntity::class)
                 ->createQueryBuilder('_t')
                 ->update()
                 ->set('_t.viewCount', '_t.viewCount + 1')
@@ -200,22 +202,31 @@ class ViewPresenter extends ForumBasePresenter
      */
     protected function createComponentLockPostForm() : Multiplier
     {
-        return new Multiplier(function (string $postId) : BootstrapForm {
-            $post = $this->em->getRepository(PostEntity::class)->findOneBy(['id' => (int) $postId, 'topic' => $this->topic]);
+        return new Multiplier(
+            function (string $postId) : BootstrapForm {
+                $post = $this->em
+                    ->getRepository(PostEntity::class)
+                    ->findOneBy(
+                        [
+                            'id' => (int) $postId,
+                            'topic' => $this->topic,
+                        ],
+                    );
 
-            if ($post === null) {
-                $this->error('Post was not found.');
-            }
+                if ($post === null) {
+                    $this->error('Post was not found.');
+                }
 
-            $form = $this->buttonForm($post->isLocked ? 'forum-topic-view.unlockPost' : 'forum-topic-view.lockPost');
-            $form->onSuccess[] = function () use ($post) : void {
-                $this->moderate(fn (UserEntity $user) => $this->postWriteService->setPostLocked($user, $post, !$post->isLocked));
-                $this->forumFlash($post->isLocked ? 'forum-topic-view.postLockedDone' : 'forum-topic-view.postUnlockedDone', 'success');
-                $this->redirect('this#post-' . $post->id);
-            };
+                $form = $this->buttonForm($post->isLocked ? 'forum-topic-view.unlockPost' : 'forum-topic-view.lockPost');
+                $form->onSuccess[] = function () use ($post) : void {
+                    $this->moderate(fn (UserEntity $user) => $this->postWriteService->setPostLocked($user, $post, !$post->isLocked));
+                    $this->forumFlash($post->isLocked ? 'forum-topic-view.postLockedDone' : 'forum-topic-view.postUnlockedDone', 'success');
+                    $this->redirect('this#post-' . $post->id);
+                };
 
-            return $form;
-        });
+                return $form;
+            },
+        );
     }
 
     /**
@@ -225,7 +236,10 @@ class ViewPresenter extends ForumBasePresenter
     {
         $form = $this->buttonForm('forum-topic-view.thankTopic');
         $form->onSuccess[] = function () : void {
-            $this->userAction(fn (UserEntity $user) => $this->thankService->thankTopic($user, $this->topic, (string) $this->getHttpRequest()->getRemoteAddress()), 'forum-topic-view.thankDone');
+            $this->userAction(
+                fn (UserEntity $user) => $this->thankService->thankTopic($user, $this->topic, (string) $this->getHttpRequest()->getRemoteAddress()),
+                'forum-topic-view.thankDone'
+            );
             $this->redirect('this');
         };
 
@@ -237,21 +251,33 @@ class ViewPresenter extends ForumBasePresenter
      */
     protected function createComponentThankPostForm() : Multiplier
     {
-        return new Multiplier(function (string $postId) : BootstrapForm {
-            $post = $this->em->getRepository(PostEntity::class)->findOneBy(['id' => (int) $postId, 'topic' => $this->topic]);
+        return new Multiplier(
+            function (string $postId) : BootstrapForm {
+                $post = $this->em
+                    ->getRepository(PostEntity::class)
+                    ->findOneBy(
+                        [
+                            'id' => (int) $postId,
+                            'topic' => $this->topic,
+                        ],
+                    );
 
-            if ($post === null) {
-                $this->error('Post was not found.');
-            }
+                if ($post === null) {
+                    $this->error('Post was not found.');
+                }
 
-            $form = $this->buttonForm('forum-topic-view.thankPost');
-            $form->onSuccess[] = function () use ($post) : void {
-                $this->userAction(fn (UserEntity $user) => $this->thankService->thankPost($user, $post, (string) $this->getHttpRequest()->getRemoteAddress()), 'forum-topic-view.thankDone');
-                $this->redirect('this#post-' . $post->id);
-            };
+                $form = $this->buttonForm('forum-topic-view.thankPost');
+                $form->onSuccess[] = function () use ($post) : void {
+                    $this->userAction(
+                        fn (UserEntity $user) => $this->thankService->thankPost($user, $post, (string) $this->getHttpRequest()->getRemoteAddress()),
+                        'forum-topic-view.thankDone'
+                    );
+                    $this->redirect('this#post-' . $post->id);
+                };
 
-            return $form;
-        });
+                return $form;
+            },
+        );
     }
 
     /**
@@ -263,34 +289,19 @@ class ViewPresenter extends ForumBasePresenter
         $form = $this->buttonForm($watching ? 'forum-topic-view.unwatch' : 'forum-topic-view.watch');
         $form->onSuccess[] = function () use ($watching) : void {
             $this->userAction(
-                fn (UserEntity $user) => $watching
-                    ? $this->topicWatchService->unwatch($user, $this->topic)
-                    : $this->topicWatchService->watch($user, $this->topic),
+                function (UserEntity $user) use ($watching) : void {
+                    if ($watching) {
+                        $this->topicWatchService->unwatch($user, $this->topic);
+                    } else {
+                        $this->topicWatchService->watch($user, $this->topic);
+                    }
+                },
                 $watching ? 'forum-topic-view.unwatchDone' : 'forum-topic-view.watchDone',
             );
             $this->redirect('this');
         };
 
         return $form;
-    }
-
-    /**
-     * An action of a logged-in user: the result (or the error) as a flash message.
-     *
-     * @param callable(UserEntity): void $action
-     */
-    private function userAction(callable $action, string $successMessage) : void
-    {
-        if ($this->currentUser === null) {
-            $this->error('Not logged in.', 403);
-        }
-
-        try {
-            $action($this->currentUser);
-            $this->forumFlash($successMessage, 'success');
-        } catch (PostWriteException $exception) {
-            $this->forumFlash($exception->getMessage(), 'danger');
-        }
     }
 
     /**
@@ -322,6 +333,25 @@ class ViewPresenter extends ForumBasePresenter
         };
 
         return $form;
+    }
+
+    /**
+     * An action of a logged-in user: the result (or the error) as a flash message.
+     *
+     * @param callable(UserEntity): void $action
+     */
+    private function userAction(callable $action, string $successMessage) : void
+    {
+        if ($this->currentUser === null) {
+            $this->error('Not logged in.', 403);
+        }
+
+        try {
+            $action($this->currentUser);
+            $this->forumFlash($successMessage, 'success');
+        } catch (PostWriteException $exception) {
+            $this->forumFlash($exception->getMessage(), 'danger');
+        }
     }
 
     private function buttonForm(string $caption) : BootstrapForm
@@ -362,7 +392,15 @@ class ViewPresenter extends ForumBasePresenter
         }
 
         try {
-            $post = $this->postWriteService->reply($this->currentUser, $this->topic, $values->text, null, (string) $this->getHttpRequest()->getRemoteAddress(), fastReply: true);
+            $post = $this->postWriteService
+                ->reply(
+                    $this->currentUser,
+                    $this->topic,
+                    $values->text,
+                    null,
+                    (string) $this->getHttpRequest()->getRemoteAddress(),
+                    fastReply: true
+                );
         } catch (PostWriteException $exception) {
             $form->addError($exception->getMessage());
 
@@ -372,5 +410,4 @@ class ViewPresenter extends ForumBasePresenter
         $this->forumFlash('forum-topic-view.form.success', 'success');
         $this->redirect('this#post-' . $post->id, ['page' => $this->topicPagination->pageOf($post)]);
     }
-
 }

@@ -31,7 +31,8 @@ class LanguageAdminService
         private readonly Translator $translator,
         private readonly DefaultLanguageService $defaultLanguage,
         private readonly AppDir $appDir,
-    ) {
+    )
+    {
     }
 
     /**
@@ -72,7 +73,10 @@ class LanguageAdminService
 
         foreach ($this->translator->getLocalesWhitelist() ?? [] as $locale) {
             if (!in_array($locale, $existing, true)) {
-                $candidates[$locale] = ['name' => $this->nameOf($locale), 'missing' => $this->missingTranslations($locale)];
+                $candidates[$locale] = [
+                    'name' => $this->nameOf($locale),
+                    'missing' => $this->missingTranslations($locale),
+                ];
             }
         }
 

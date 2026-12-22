@@ -18,7 +18,8 @@ class ForumJumpFormFactory
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly Translator $translator,
-    ) {
+    )
+    {
     }
 
     public function create(?ForumEntity $current = null) : BootstrapForm
@@ -33,9 +34,18 @@ class ForumJumpFormFactory
         // forum names are not translated, so the select has no translator and gets its texts translated here
         $form->addSelect('forum', $this->translator->translate('forum-jump.label'), $this->choices())
             ->setTranslator(null)
-            ->setPrompt($this->translator->translate('forum-jump.prompt'))
-            ->setRequired($this->translator->translate('forum-jump.required'))
-            ->setDefaultValue($current?->uuid->toString());
+            ->setPrompt(
+                $this->translator
+                    ->translate('forum-jump.prompt'),
+            )
+            ->setRequired(
+                $this->translator
+                    ->translate('forum-jump.required'),
+            )
+            ->setDefaultValue(
+                $current?->uuid
+                    ->toString(),
+            );
 
         $form->addSubmit('jump', 'forum-jump.go')
             ->setHtmlAttribute('class', 'btn btn-outline-secondary btn-sm');
@@ -55,7 +65,8 @@ class ForumJumpFormFactory
     private function choices() : array
     {
         /** @var list<ForumEntity> $forums */
-        $forums = $this->em->getRepository(ForumEntity::class)
+        $forums = $this->em
+            ->getRepository(ForumEntity::class)
             ->createQueryBuilder('_f')
             ->addSelect('_c')
             ->join('_f.category', '_c')

@@ -30,7 +30,7 @@ class ReportPagesCest
         $I->em()->clear();
     }
 
-    public function aUserReportsAPostOnce(IntegrationTester $I) : void
+    public function aUserReportsPostOnce(IntegrationTester $I) : void
     {
         $author = $I->createUser('Author', role: 'Normal');
         [$topic, $post] = $this->createTopic($I, $author);
@@ -55,11 +55,15 @@ class ReportPagesCest
         $I->dontSeeElement('#frm-reportForm');
 
         $service = $I->grabService(ReportService::class);
-        $this->expectError($I, ReportService::ERROR_ALREADY, fn () => $service->report($this->find($I, $reader), $this->findPost($I, $post), 'Again', '127.0.0.1'));
+        $this->expectError(
+            $I,
+            ReportService::ERROR_ALREADY,
+            fn () => $service->report($this->find($I, $reader), $this->findPost($I, $post), 'Again', '127.0.0.1')
+        );
         $I->assertSame(1, $I->em()->getRepository(ReportEntity::class)->count(['post' => $post->id]));
     }
 
-    public function theAuthorCannotReportHisPostAndAGuestIsSentToLogin(IntegrationTester $I) : void
+    public function theAuthorCannotReportHisPostAndGuestIsSentToLogin(IntegrationTester $I) : void
     {
         $author = $I->createUser('Author', role: 'Normal');
         [$topic, $post] = $this->createTopic($I, $author);
@@ -84,8 +88,16 @@ class ReportPagesCest
         $reader = $I->createUser('Reader', role: 'Normal');
         $service = $I->grabService(ReportService::class);
 
-        $this->expectError($I, ReportService::ERROR_EMPTY, fn () => $service->report($this->find($I, $reader), $this->findPost($I, $post), "  \n ", '127.0.0.1'));
-        $this->expectError($I, ReportService::ERROR_TOO_LONG, fn () => $service->report($this->find($I, $reader), $this->findPost($I, $post), str_repeat('x', ReportService::TEXT_MAX_LENGTH + 1), '127.0.0.1'));
+        $this->expectError(
+            $I,
+            ReportService::ERROR_EMPTY,
+            fn () => $service->report($this->find($I, $reader), $this->findPost($I, $post), "  \n ", '127.0.0.1')
+        );
+        $this->expectError(
+            $I,
+            ReportService::ERROR_TOO_LONG,
+            fn () => $service->report($this->find($I, $reader), $this->findPost($I, $post), str_repeat('x', ReportService::TEXT_MAX_LENGTH + 1), '127.0.0.1')
+        );
         $I->assertSame(0, $I->em()->getRepository(ReportEntity::class)->count(['post' => $post->id]));
     }
 

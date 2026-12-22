@@ -15,7 +15,8 @@ class ListPresenter extends AdminBasePresenter
     public function __construct(
         private readonly ForumDataGrid $forumDataGrid,
         private readonly MenuComponentFactory $menuFactory,
-    ) {
+    )
+    {
         parent::__construct();
     }
 

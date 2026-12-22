@@ -21,9 +21,9 @@ use Nette\Application\UI\Presenter;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
 use Nette\Security\SimpleIdentity;
+use stdClass;
 use Tracy\Debugger;
 use Tracy\ILogger;
-use stdClass;
 
 /**
  * class EditPresenter
@@ -91,11 +91,17 @@ class EditPresenter extends Presenter
         try {
             $this->userAvatarService->change($userEntity, $values->avatar);
         } catch (AvatarException $exception) {
-            $form->addError($this->translator->translate($exception->getMessage(), [
-                'maxWidth' => $this->avatars->getMaxWidth(),
-                'maxHeight' => $this->avatars->getMaxHeight(),
-                'maxSize' => (int) round($this->avatars->getMaxFileSize() / 1024 / 1024),
-            ]));
+            $form->addError(
+                $this->translator
+                    ->translate(
+                        $exception->getMessage(),
+                        [
+                            'maxWidth' => $this->avatars->getMaxWidth(),
+                            'maxHeight' => $this->avatars->getMaxHeight(),
+                            'maxSize' => (int) round($this->avatars->getMaxFileSize() / 1024 / 1024),
+                        ],
+                    ),
+            );
 
             return;
         }
@@ -224,13 +230,25 @@ class EditPresenter extends Presenter
         // the names of the languages are not translation keys
         $form->addSelect('language', $this->translator->translate('web-user-edit.form.language.label'), $languages)
             ->setTranslator(null)
-            ->setRequired($this->translator->translate('web-user-edit.form.language.required'))
+            ->setRequired(
+                $this->translator
+                    ->translate('web-user-edit.form.language.required'),
+            )
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-language');
 
         $maxLength = $this->signatureMaxLength();
         $form->addTextArea('signature', 'web-user-edit.form.signature.label', rows: 4)
-            ->addRule(Form::MaxLength, $this->translator->translate('web-user-edit.form.signature.maxLength', ['maxChars' => $maxLength]), $maxLength)
-            ->setOption('description', $this->translator->translate('web-user-edit.form.signature.description', ['maxChars' => $maxLength]));
+            ->addRule(
+                Form::MaxLength,
+                $this->translator
+                    ->translate('web-user-edit.form.signature.maxLength', ['maxChars' => $maxLength]),
+                $maxLength,
+            )
+            ->setOption(
+                'description',
+                $this->translator
+                    ->translate('web-user-edit.form.signature.description', ['maxChars' => $maxLength]),
+            );
 
         $form->addSubmit('send', 'web-user-edit.form.submit.label')
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-save');
@@ -252,13 +270,24 @@ class EditPresenter extends Presenter
         $form->addUpload('avatar', 'web-user-edit.avatar.label')
             ->setRequired('web-user-edit.avatar.required')
             ->addRule(Form::Image, 'web-user-edit.avatar.image')
-            ->addRule(Form::MaxFileSize, $this->translator->translate('web-user-edit.avatar.error.size', ['maxSize' => (int) round($maxSize / 1024 / 1024)]), $maxSize)
+            ->addRule(
+                Form::MaxFileSize,
+                $this->translator->translate('web-user-edit.avatar.error.size', ['maxSize' => (int) round($maxSize / 1024 / 1024)]),
+                $maxSize
+            )
             ->setHtmlAttribute('accept', 'image/jpeg,image/png,image/gif,image/webp')
-            ->setOption('description', $this->translator->translate('web-user-edit.avatar.description', [
-                'maxWidth' => $this->avatars->getMaxWidth(),
-                'maxHeight' => $this->avatars->getMaxHeight(),
-                'maxSize' => (int) round($maxSize / 1024 / 1024),
-            ]));
+            ->setOption(
+                'description',
+                $this->translator
+                    ->translate(
+                        'web-user-edit.avatar.description',
+                        [
+                            'maxWidth' => $this->avatars->getMaxWidth(),
+                            'maxHeight' => $this->avatars->getMaxHeight(),
+                            'maxSize' => (int) round($maxSize / 1024 / 1024),
+                        ],
+                    ),
+            );
 
         $form->addSubmit('send', 'web-user-edit.avatar.submit')
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-upload');

@@ -97,5 +97,4 @@ final class Version20260718094805 extends AbstractMigration
         // a CHECK constraint, DBAL cannot express it: the status is one of App\Model\Enum\ReportStatus (ReportStatusCheckCest compares them)
         $this->connection->executeStatement("ALTER TABLE public.report ADD CONSTRAINT CH__Report__Status CHECK (status IN ('open', 'resolved', 'rejected'))");
     }
-
 }

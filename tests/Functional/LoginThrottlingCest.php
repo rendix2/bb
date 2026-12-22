@@ -87,7 +87,10 @@ class LoginThrottlingCest
     {
         /** @var EntityManagerDecorator $em */
         $em = $I->grabService(EntityManagerDecorator::class);
-        $em->createQuery('DELETE FROM ' . UserLoginAttemptEntity::class . " a WHERE a.username LIKE 'ghost-%' OR LOWER(a.username) LIKE 'throttle-%'")->execute();
+        $em->createQuery(
+            'DELETE FROM ' . UserLoginAttemptEntity::class . " a WHERE a.username LIKE 'ghost-%' OR LOWER(a.username) LIKE 'throttle-%'"
+        )
+            ->execute();
         $em->getConnection()->executeStatement("DELETE FROM user_login_attempt WHERE ip_address <<= '10.77.77.0/24'::inet");
     }
 }

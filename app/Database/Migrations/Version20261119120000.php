@@ -72,5 +72,4 @@ final class Version20261119120000 extends AbstractMigration
     {
         $schema->dropTable('public.post_history');
     }
-
 }

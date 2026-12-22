@@ -19,7 +19,6 @@ use Doctrine\ORM\Mapping\Table;
 #[Table(name: 'private_message', options: ['comment' => 'Private messages'])]
 class PrivateMessageEntity
 {
-
     #[Id()]
     #[GeneratedValue()]
     #[Column(type: Types::BIGINT, options: ['comment' => 'ID'])]
@@ -47,5 +46,4 @@ class PrivateMessageEntity
         $this->createdAt = new DateTimeImmutable();
         $this->updatedAt = null;
     }
-
 }

@@ -13,7 +13,8 @@ class RulesPresenter extends Presenter
 {
     public function __construct(
         private readonly EntityManagerDecorator $em,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
@@ -27,5 +28,4 @@ class RulesPresenter extends Presenter
 
         $this->template->forum = $forum;
     }
-
 }

@@ -22,7 +22,8 @@ class BanGuard
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly BanService $banService,
-    ) {
+    )
+    {
     }
 
     public function onPresenter(Application $application, IPresenter $presenter) : void

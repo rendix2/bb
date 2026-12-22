@@ -24,7 +24,6 @@ use Ramsey\Uuid\UuidInterface;
 #[Table(name: 'post', options: ['comment' => 'Posts'])]
 class PostEntity
 {
-
     #[Id()]
     #[GeneratedValue()]
     #[Column(type: Types::BIGINT, options: ['comment' => 'ID'])]
@@ -53,7 +52,7 @@ class PostEntity
     #[Column(type: IpAddressType::NAME, nullable: true, options: ['comment' => 'Edit IP address'])]
     public ?string $editIpAddress;
 
-    // a locked post cannot be edited or deleted by its author (only by a moderator)
+    /** a locked post cannot be edited or deleted by its author (only by a moderator) */
     #[Column(type: Types::BOOLEAN, options: ['comment' => 'Is locked?'])]
     public bool $isLocked;
 
@@ -63,15 +62,11 @@ class PostEntity
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true, options: ['comment' => 'Updated at'])]
     public ?DateTimeImmutable $updatedAt;
 
-    /**
-     * @var Collection<int, PostHistoryEntity> $historyPosts
-     */
+    /** @var Collection<int, PostHistoryEntity> $historyPosts */
     #[OneToMany(targetEntity: PostHistoryEntity::class, mappedBy: 'post', cascade: ['persist', 'remove'],)]
     public Collection $historyPosts;
 
-    /**
-     * @var Collection<int, FileEntity> $files
-     */
+    /** @var Collection<int, FileEntity> $files */
     #[OneToMany(targetEntity: FileEntity::class, mappedBy: 'post', cascade: ['persist', 'remove'])]
     public Collection $files;
 
@@ -86,5 +81,4 @@ class PostEntity
         $this->createdAt = new DateTimeImmutable();
         $this->updatedAt = null;
     }
-
 }

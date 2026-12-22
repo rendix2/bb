@@ -60,8 +60,25 @@ class UserEmailChangeService
         $this->em->flush();
 
         try {
-            $this->send($newEmail, $user, 'confirm', ['userEntity' => $user, 'token' => $token, 'newEmail' => $newEmail]);
-            $this->send($user->email, $user, 'requested', ['userEntity' => $user, 'newEmail' => $newEmail]);
+            $this->send(
+                $newEmail,
+                $user,
+                'confirm',
+                [
+                    'userEntity' => $user,
+                    'token' => $token,
+                    'newEmail' => $newEmail,
+                ],
+            );
+            $this->send(
+                $user->email,
+                $user,
+                'requested',
+                [
+                    'userEntity' => $user,
+                    'newEmail' => $newEmail,
+                ],
+            );
         } catch (Throwable $exception) {
             $this->em->remove($request);
             $this->em->flush();
@@ -76,7 +93,14 @@ class UserEmailChangeService
     public function confirm(string $userId, string $token) : UserEntity
     {
         $request = ctype_digit($userId) && Strings::match($token, '~^[0-9a-f]{64}$~') !== null
-            ? $this->em->getRepository(UserEmailChangeRequestEntity::class)->findOneBy(['user' => $userId, 'tokenHash' => hash('sha256', $token)])
+            ? $this->em
+            ->getRepository(UserEmailChangeRequestEntity::class)
+            ->findOneBy(
+                [
+                    'user' => $userId,
+                    'tokenHash' => hash('sha256', $token),
+                ],
+            )
             : null;
 
         if ($request === null) {
@@ -109,7 +133,15 @@ class UserEmailChangeService
         $this->em->flush();
 
         try {
-            $this->send($oldEmail, $user, 'changed', ['userEntity' => $user, 'newEmail' => $newEmail]);
+            $this->send(
+                $oldEmail,
+                $user,
+                'changed',
+                [
+                    'userEntity' => $user,
+                    'newEmail' => $newEmail,
+                ],
+            );
         } catch (Throwable $exception) {
             // the e-mail IS changed, only the notice failed
             Debugger::log($exception, ILogger::EXCEPTION);

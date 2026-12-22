@@ -14,7 +14,8 @@ class ViewPresenter extends Presenter
 {
     public function __construct(
         private readonly EntityManagerDecorator $em,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
@@ -27,10 +28,24 @@ class ViewPresenter extends Presenter
         }
 
         $this->template->category = $category;
-        $this->template->subcategories = $this->em->getRepository(CategoryEntity::class)
-            ->findBy(['parent' => $category, 'active' => true], ['sortOrder' => 'ASC']);
-        $this->template->forums = $this->em->getRepository(ForumEntity::class)
-            ->findBy(['category' => $category, 'parent' => null, 'active' => true], ['sortOrder' => 'ASC']);
+        $this->template->subcategories = $this->em
+            ->getRepository(CategoryEntity::class)
+            ->findBy(
+                [
+                    'parent' => $category,
+                    'active' => true,
+                ],
+                ['sortOrder' => 'ASC'],
+            );
+        $this->template->forums = $this->em
+            ->getRepository(ForumEntity::class)
+            ->findBy(
+                [
+                    'category' => $category,
+                    'parent' => null,
+                    'active' => true,
+                ],
+                ['sortOrder' => 'ASC'],
+            );
     }
-
 }

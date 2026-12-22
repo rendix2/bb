@@ -47,5 +47,4 @@ final class Version20260718085213 extends AbstractMigration
     {
         $schema->dropTable('public.group_member');
     }
-
 }

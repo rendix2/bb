@@ -15,7 +15,6 @@ use Doctrine\ORM\EntityRepository;
  */
 class PostRepository extends EntityRepository
 {
-
     /**
      * One page of the posts of a topic, oldest first, with their authors and the special ranks of the authors.
      *
@@ -64,7 +63,11 @@ class PostRepository extends EntityRepository
 
         return $counts;
     }
-    public function findByUserId(int $userId): array
+
+    /**
+     * @return list<PostEntity>
+     */
+    public function findByUserId(int $userId) : array
     {
         return $this->findBy(
             [
@@ -73,7 +76,10 @@ class PostRepository extends EntityRepository
         );
     }
 
-    public function findByUser(UserEntity $userEntity): array
+    /**
+     * @return list<PostEntity>
+     */
+    public function findByUser(UserEntity $userEntity) : array
     {
         return $this->findBy(
             [
@@ -82,7 +88,10 @@ class PostRepository extends EntityRepository
         );
     }
 
-    public function findByTopicId(int $topicId): array
+    /**
+     * @return list<PostEntity>
+     */
+    public function findByTopicId(int $topicId) : array
     {
         return $this->findBy(
             [
@@ -91,7 +100,10 @@ class PostRepository extends EntityRepository
         );
     }
 
-    public function findByTopic(TopicEntity $topicEntity): array
+    /**
+     * @return list<PostEntity>
+     */
+    public function findByTopic(TopicEntity $topicEntity) : array
     {
         return $this->findBy(
             [
@@ -100,7 +112,7 @@ class PostRepository extends EntityRepository
         );
     }
 
-    public function findFirstByTopicId(int $topicId): ?PostEntity
+    public function findFirstByTopicId(int $topicId) : ?PostEntity
     {
         $qb = $this->createQueryBuilder('p');
         $subQb = $this->createQueryBuilder('p2');
@@ -115,7 +127,7 @@ class PostRepository extends EntityRepository
             ->getOneOrNullResult();
     }
 
-    public function findLastByTopicId(int $topicId): ?PostEntity
+    public function findLastByTopicId(int $topicId) : ?PostEntity
     {
         $qb = $this->createQueryBuilder('p');
         $subQb = $this->createQueryBuilder('p2');
@@ -130,8 +142,7 @@ class PostRepository extends EntityRepository
             ->getOneOrNullResult();
     }
 
-
-    public function findLastByForumId(int $forumId): ?PostEntity
+    public function findLastByForumId(int $forumId) : ?PostEntity
     {
         $qb = $this->createQueryBuilder('_p');
         $subQb = $this->createQueryBuilder('_p2');
@@ -146,7 +157,7 @@ class PostRepository extends EntityRepository
             ->getOneOrNullResult();
     }
 
-    public function findFirstByForumId(int $forumId): ?PostEntity
+    public function findFirstByForumId(int $forumId) : ?PostEntity
     {
         $qb = $this->createQueryBuilder('_p');
         $subQb = $this->createQueryBuilder('_p2');
@@ -161,7 +172,10 @@ class PostRepository extends EntityRepository
             ->getOneOrNullResult();
     }
 
-    public function findNewerPosts(int $forum_id, \DateTimeImmutable $post_time): array
+    /**
+     * @return list<PostEntity>
+     */
+    public function findNewerPosts(int $forum_id, \DateTimeImmutable $post_time) : array
     {
         return $this->createQueryBuilder('_p')
             ->innerJoin('_p.topic', '_t')
@@ -175,7 +189,10 @@ class PostRepository extends EntityRepository
             ->getResult();
     }
 
-    public function getCountOfUsersByTopicId(int $topicId): array
+    /**
+     * @return list<array{post_count: int, post_user_id: int}>
+     */
+    public function getCountOfUsersByTopicId(int $topicId) : array
     {
         return $this->createQueryBuilder('_p')
             ->select('COUNT(_p.id) AS post_count')
@@ -191,12 +208,7 @@ class PostRepository extends EntityRepository
             ->getResult();
     }
 
-    /**
-     * @param int $topicId
-     * @param int $userId
-     * @return int
-     */
-    public function getCountByUserId(int $topicId, int $userId): int
+    public function getCountByUserId(int $topicId, int $userId) : int
     {
         return (int) $this->createQueryBuilder('_p')
             ->select('COUNT(_p.id)')
@@ -211,7 +223,7 @@ class PostRepository extends EntityRepository
             ->getSingleScalarResult();
     }
 
-    public function getCountByPost(PostEntity $postEntity): int
+    public function getCountByPost(PostEntity $postEntity) : int
     {
         return (int) $this->createQueryBuilder('_p')
             ->select('COUNT(_p.id)')
@@ -226,11 +238,7 @@ class PostRepository extends EntityRepository
             ->getSingleScalarResult();
     }
 
-    /**
-     * @param int $userId
-     * @return PostEntity|null
-     */
-    public function findLastByUserId(int $userId): ?PostEntity
+    public function findLastByUserId(int $userId) : ?PostEntity
     {
         $qb = $this->createQueryBuilder('_p');
         $subQb = $this->createQueryBuilder('_p2');
@@ -246,5 +254,4 @@ class PostRepository extends EntityRepository
             ->getQuery()
             ->getOneOrNullResult();
     }
-
 }

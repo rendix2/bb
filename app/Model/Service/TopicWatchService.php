@@ -7,8 +7,8 @@ use App\Model\Entity\TopicEntity;
 use App\Model\Entity\TopicWatchEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Security\ForumPermissionService;
-use App\Model\Security\ForumVisibilityService;
 use App\Model\Security\ForumPrivilege;
+use App\Model\Security\ForumVisibilityService;
 
 /**
  * A logged-in user watches a topic: he gets a mail about a new reply (queued, one until his next visit of the topic).
@@ -19,7 +19,8 @@ class TopicWatchService
         private readonly EntityManagerDecorator $em,
         private readonly ForumPermissionService $permissions,
         private readonly ForumVisibilityService $visibility,
-    ) {
+    )
+    {
     }
 
     /**
@@ -34,7 +35,8 @@ class TopicWatchService
         $forumIds = $this->visibility->visibleForumIds($user);
 
         /** @var list<TopicWatchEntity> $watches */
-        $watches = $this->em->getRepository(TopicWatchEntity::class)
+        $watches = $this->em
+            ->getRepository(TopicWatchEntity::class)
             ->createQueryBuilder('_w')
             ->select('_w', '_t', '_f', '_tc')
             ->innerJoin('_w.topic', '_t')
@@ -48,10 +50,12 @@ class TopicWatchService
             ->getResult();
 
         return array_map(
-            static fn (TopicWatchEntity $watch) : array => [
-                'watch' => $watch,
-                'readable' => in_array($watch->topic->forum->id, $forumIds, true) && $watch->topic->category->active,
-            ],
+            static function (TopicWatchEntity $watch) use ($forumIds) : array {
+                return [
+                    'watch' => $watch,
+                    'readable' => in_array($watch->topic->forum->id, $forumIds, true) && $watch->topic->category->active,
+                ];
+            },
             $watches,
         );
     }
@@ -72,8 +76,9 @@ class TopicWatchService
             throw new PostWriteException(PostWriteService::ERROR_NOT_ALLOWED);
         }
 
-        /** @var list<TopicWatchEntity> */
-        return $this->em->getRepository(TopicWatchEntity::class)
+        /** @var list<TopicWatchEntity> $result */
+        $result = $this->em
+            ->getRepository(TopicWatchEntity::class)
             ->createQueryBuilder('_w')
             ->addSelect('_u')
             ->join('_w.user', '_u')
@@ -82,6 +87,8 @@ class TopicWatchService
             ->orderBy('_u.username', 'ASC')
             ->getQuery()
             ->getResult();
+
+        return $result;
     }
 
     public function watch(UserEntity $user, TopicEntity $topic) : void
@@ -112,7 +119,8 @@ class TopicWatchService
      */
     public function visited(UserEntity $user, TopicEntity $topic) : void
     {
-        $this->em->getRepository(TopicWatchEntity::class)
+        $this->em
+            ->getRepository(TopicWatchEntity::class)
             ->createQueryBuilder('_w')
             ->update()
             ->set('_w.isNotified', ':notNotified')
@@ -128,6 +136,13 @@ class TopicWatchService
 
     private function find(UserEntity $user, TopicEntity $topic) : ?TopicWatchEntity
     {
-        return $this->em->getRepository(TopicWatchEntity::class)->findOneBy(['user' => $user, 'topic' => $topic]);
+        return $this->em
+            ->getRepository(TopicWatchEntity::class)
+            ->findOneBy(
+                [
+                    'user' => $user,
+                    'topic' => $topic,
+                ],
+            );
     }
 }

@@ -46,5 +46,4 @@ class RegisteredUserGetsALanguageCest
             $em->clear();
         }
     }
-
 }

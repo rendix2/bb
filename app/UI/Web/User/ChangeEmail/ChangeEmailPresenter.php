@@ -85,7 +85,10 @@ class ChangeEmailPresenter extends Presenter
          * @var ?UserEntity $userEntity
          */
         $userEntity = $userRepository
-            ->findOneById((string) $this->getUser()->getId());
+            ->findOneById(
+                (string) $this->getUser()
+                    ->getId(),
+            );
 
         if ($userEntity === null) {
             $this->error('user not found');

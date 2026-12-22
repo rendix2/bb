@@ -15,7 +15,8 @@ class PrivateMessageException extends RuntimeException
     public function __construct(
         string $message,
         public readonly array $parameters = [],
-    ) {
+    )
+    {
         parent::__construct($message);
     }
 }

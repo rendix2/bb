@@ -6,8 +6,8 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\ForumEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
-use App\Model\Service\PostWriteException;
 use App\Model\Service\ForumTreeService;
+use App\Model\Service\PostWriteException;
 use App\Model\Service\TopicMoveService;
 use App\UI\Forum\ForumBasePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
@@ -31,7 +31,8 @@ class MovePresenter extends ForumBasePresenter
         private readonly TopicMoveService $topicMove,
         private readonly ForumTreeService $forumTree,
         private readonly Translator $translator,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
@@ -78,8 +79,14 @@ class MovePresenter extends ForumBasePresenter
         // the names of the forums are not translated: no translator for the select, its texts translated here
         $form->addSelect('forum', $this->translator->translate('forum-topic-move.forum.label'), $choices)
             ->setTranslator(null)
-            ->setPrompt($this->translator->translate('forum-topic-move.forum.prompt'))
-            ->setRequired($this->translator->translate('forum-topic-move.forum.required'));
+            ->setPrompt(
+                $this->translator
+                    ->translate('forum-topic-move.forum.prompt'),
+            )
+            ->setRequired(
+                $this->translator
+                    ->translate('forum-topic-move.forum.required'),
+            );
         $form->addSubmit('send', 'forum-topic-move.send');
 
         $form->onSuccess[] = $this->moveFormSucceeded(...);

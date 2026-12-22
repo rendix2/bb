@@ -28,7 +28,8 @@ class AttachmentService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly PostSetting $postSetting,
-    ) {
+    )
+    {
     }
 
     /**
@@ -133,7 +134,8 @@ class AttachmentService
     public function newest(int $offset, int $limit) : array
     {
         /** @var list<FileEntity> $files */
-        $files = $this->em->getRepository(FileEntity::class)
+        $files = $this->em
+            ->getRepository(FileEntity::class)
             ->createQueryBuilder('_f')
             ->select('_f', '_u', '_p', '_t')
             ->join('_f.user', '_u')
@@ -154,13 +156,17 @@ class AttachmentService
     public function totals() : array
     {
         /** @var array{count: int|string, size: int|string|null} $row */
-        $row = $this->em->getRepository(FileEntity::class)
+        $row = $this->em
+            ->getRepository(FileEntity::class)
             ->createQueryBuilder('_f')
             ->select('COUNT(_f.id) AS count', 'SUM(_f.size) AS size')
             ->getQuery()
             ->getSingleResult();
 
-        return ['count' => (int) $row['count'], 'size' => (int) $row['size']];
+        return [
+            'count' => (int) $row['count'],
+            'size' => (int) $row['size'],
+        ];
     }
 
     /**
@@ -189,8 +195,9 @@ class AttachmentService
      */
     public function attachmentsOfTopic(TopicEntity $topic) : array
     {
-        /** @var list<FileEntity> */
-        return $this->em->getRepository(FileEntity::class)
+        /** @var list<FileEntity> $result */
+        $result = $this->em
+            ->getRepository(FileEntity::class)
             ->createQueryBuilder('_f')
             ->addSelect('_p', '_u')
             ->join('_f.post', '_p')
@@ -202,6 +209,8 @@ class AttachmentService
             ->addOrderBy('_f.id', 'ASC')
             ->getQuery()
             ->getResult();
+
+        return $result;
     }
 
     /**

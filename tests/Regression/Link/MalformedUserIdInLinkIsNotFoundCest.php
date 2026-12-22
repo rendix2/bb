@@ -19,7 +19,7 @@ class MalformedUserIdInLinkIsNotFoundCest
      * @param Example<int, string> $example
      */
     #[DataProvider('linksProvider')]
-    public function aUserIdThatIsNotANumberIsNotFound(RegressionTester $I, Example $example) : void
+    public function aUserIdThatIsNotNumberIsNotFound(RegressionTester $I, Example $example) : void
     {
         $link = $example[0];
         assert(is_string($link));

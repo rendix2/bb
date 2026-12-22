@@ -34,7 +34,8 @@ class ForumPresenter extends AdminBasePresenter
         private readonly UserAvatarService $userAvatar,
         private readonly MenuComponentFactory $menuFactory,
         private readonly Translator $translator,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
@@ -72,7 +73,17 @@ class ForumPresenter extends AdminBasePresenter
         $ranks = [];
 
         /** @var list<RankEntity> $allRanks */
-        $allRanks = $this->em->createQueryBuilder()->select('_r')->from(RankEntity::class, '_r')->where('_r.minPosts IS NULL')->orderBy('_r.name', 'ASC')->getQuery()->getResult();
+        $allRanks = $this->em
+            ->createQueryBuilder()
+            ->select('_r')
+            ->from(RankEntity::class, '_r')
+            ->where('_r.minPosts IS NULL')
+            ->orderBy(
+                '_r.name',
+                'ASC'
+            )
+            ->getQuery()
+            ->getResult();
 
         foreach ($allRanks as $rank) {
             $ranks[$rank->id] = $rank->name;
@@ -86,11 +97,18 @@ class ForumPresenter extends AdminBasePresenter
             ->setDefaultValue($this->userEntity->language->id);
         $form->addTextArea('signature', 'admin-user-forum.form.signature', rows: 3)
             ->setMaxLength($maxLength)
-            ->setOption('description', $this->translator->translate('admin-user-forum.form.signatureHelp', ['maxChars' => $maxLength]))
+            ->setOption(
+                'description',
+                $this->translator
+                    ->translate('admin-user-forum.form.signatureHelp', ['maxChars' => $maxLength]),
+            )
             ->setDefaultValue($this->userEntity->signature);
         $form->addSelect('rank', $this->translator->translate('admin-user-forum.form.rank'), $ranks)
             ->setTranslator(null)
-            ->setPrompt($this->translator->translate('admin-user-forum.form.rankByPosts'))
+            ->setPrompt(
+                $this->translator
+                    ->translate('admin-user-forum.form.rankByPosts'),
+            )
             ->setDefaultValue($this->userEntity->rank?->id);
         $form->addSubmit('send', 'admin-forum.save');
 

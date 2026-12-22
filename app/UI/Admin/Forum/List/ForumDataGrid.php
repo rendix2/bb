@@ -18,7 +18,8 @@ class ForumDataGrid
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly Translator $translator,
-    ) {
+    )
+    {
     }
 
     public function create() : Datagrid
@@ -28,7 +29,8 @@ class ForumDataGrid
         $grid->setDefaultPerPage(20);
         $grid->setTranslator($this->translator);
         $grid->setDataSource(
-            $this->em->getRepository(ForumEntity::class)
+            $this->em
+                ->getRepository(ForumEntity::class)
                 ->createQueryBuilder('_f')
                 ->select('_f', '_c', '_p')
                 ->leftJoin('_f.category', '_c')
@@ -39,20 +41,36 @@ class ForumDataGrid
         $grid->addColumnText('name', 'admin-forum-list.name')
             ->setSortable()
             ->setFilterText()
-            ->setCondition(function (QueryBuilder $queryBuilder, string $value) : void {
-                $queryBuilder->andWhere('LOWER(_f.name) LIKE :name')
-                    ->setParameter('name', '%' . addcslashes(Strings::lower($value), '%_\\') . '%');
-            });
+            ->setCondition(
+                function (QueryBuilder $queryBuilder, string $value) : void {
+                    $queryBuilder->andWhere('LOWER(_f.name) LIKE :name')
+                        ->setParameter('name', '%' . addcslashes(Strings::lower($value), '%_\\') . '%');
+                },
+            );
         $grid->addColumnText('place', 'admin-forum-list.place')
-            ->setRenderer(fn (ForumEntity $forum) : string => $forum->parent !== null
-                ? $this->translator->translate('admin-forum-list.subforumOf', ['forum' => $forum->parent->name])
-                : ($forum->category->name ?? ''));
+            ->setRenderer(
+                function (ForumEntity $forum) : string {
+                    return $forum->parent !== null
+                        ? $this->translator->translate('admin-forum-list.subforumOf', ['forum' => $forum->parent->name])
+                        : ($forum->category->name ?? '');
+                },
+            );
         $grid->addColumnNumber('sortOrder', 'admin-forum-list.sortOrder')
             ->setSortable();
         $grid->addColumnText('active', 'admin-forum-list.active')
-            ->setRenderer(fn (ForumEntity $forum) : string => $this->translator->translate($forum->active ? 'admin-forum-list.yes' : 'admin-forum-list.no'));
+            ->setRenderer(
+                function (ForumEntity $forum) : string {
+                    return $this->translator
+                        ->translate($forum->active ? 'admin-forum-list.yes' : 'admin-forum-list.no');
+                },
+            );
         $grid->addColumnNumber('topics', 'admin-forum-list.topics')
-            ->setRenderer(fn (ForumEntity $forum) : string => (string) $forum->topics->count());
+            ->setRenderer(
+                function (ForumEntity $forum) : string {
+                    return (string) $forum->topics
+                        ->count();
+                },
+            );
 
         $grid->addAction('edit', 'admin-forum-list.edit', ':Admin:Forum:Edit:default')
             ->setIcon('edit')

@@ -32,11 +32,26 @@ class GroupMemberCest
             $em->persist($first);
             $em->flush();
 
-            $I->assertNotNull($I->reload(UserGroupMemberEntity::class, ['user' => $user->id, 'group' => $group->id]));
+            $I->assertNotNull(
+                $I->reload(
+                    UserGroupMemberEntity::class,
+                    [
+                        'user' => $user->id,
+                        'group' => $group->id,
+                    ],
+                ),
+            );
 
-            $duplicate = $em->getConnection()->createQueryBuilder()
+            $duplicate = $em->getConnection()
+                ->createQueryBuilder()
                 ->insert('group_member')
-                ->values(['user_id' => ':user', 'group_id' => ':group', 'created_at' => 'now()'])
+                ->values(
+                    [
+                        'user_id' => ':user',
+                        'group_id' => ':group',
+                        'created_at' => 'now()',
+                    ],
+                )
                 ->setParameter('user', $user->id)
                 ->setParameter('group', $group->id);
 
@@ -50,5 +65,4 @@ class GroupMemberCest
             $em->clear();
         }
     }
-
 }

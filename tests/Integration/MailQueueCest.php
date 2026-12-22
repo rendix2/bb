@@ -8,7 +8,6 @@ use App\Model\Entity\LanguageEntity;
 use App\Model\Entity\MailEntity;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
-use App\Model\Entity\TopicWatchEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Service\MailQueueService;
 use App\Model\Service\PostWriteService;
@@ -51,7 +50,13 @@ class MailQueueCest
         $I->grabService(PostWriteService::class)->reply($replier, $topic, 'A reply for the watchers', null, '127.0.0.1');
 
         $queued = $this->queuedTo($I, [$watcher1, $watcher2, $replier, $author]);
-        $I->assertSame([$watcher1->email => 1, $watcher2->email => 1], $queued);
+        $I->assertSame(
+            [
+                $watcher1->email => 1,
+                $watcher2->email => 1,
+            ],
+            $queued,
+        );
         $I->assertStringContainsString('/forum.topic.view/' . $topic->uuid->toString(), $this->lastMailTo($I, $watcher1)->body);
     }
 
@@ -109,7 +114,7 @@ class MailQueueCest
      * Regression: a watcher who may not read the topic any more (forum or category deactivated; later rights by groups) got
      * the mail with the name of the topic and the author of the reply.
      */
-    public function onlyAWatcherWhoMayReadTheTopicGetsTheMail(IntegrationTester $I) : void
+    public function onlyWatcherWhoMayReadTheTopicGetsTheMail(IntegrationTester $I) : void
     {
         [$topic] = $this->createTopic($I);
         $watcher = $I->createUser('Watcher', role: 'Normal');
@@ -136,7 +141,18 @@ class MailQueueCest
     {
         $queue = $I->grabService(MailQueueService::class);
         // older queued mails of the dev database must not be sent by the test: mark them as sent within the transaction
-        $I->em()->getRepository(MailEntity::class)->createQueryBuilder('_m')->update()->set('_m.sentAt', ':now')->where('_m.sentAt IS NULL')->setParameter('now', new DateTimeImmutable())->getQuery()->execute();
+        $I->em()
+            ->getRepository(MailEntity::class)
+            ->createQueryBuilder('_m')
+            ->update()
+            ->set('_m.sentAt', ':now')
+            ->where('_m.sentAt IS NULL')
+            ->setParameter(
+                'now',
+                new DateTimeImmutable()
+            )
+            ->getQuery()
+            ->execute();
 
         $mail = $queue->enqueue('queue-test@example.com', 'Subject', '<p>Body</p>');
         $I->em()->flush();
@@ -155,7 +171,14 @@ class MailQueueCest
         $counts = [];
 
         foreach ($users as $user) {
-            $count = $I->em()->getRepository(MailEntity::class)->count(['emailTo' => $user->email, 'sentAt' => null]);
+            $count = $I->em()
+                ->getRepository(MailEntity::class)
+                ->count(
+                    [
+                        'emailTo' => $user->email,
+                        'sentAt' => null,
+                    ],
+                );
 
             if ($count > 0) {
                 $counts[$user->email] = $count;
@@ -241,5 +264,4 @@ class MailQueueCest
 
         return [$topic, $author];
     }
-
 }

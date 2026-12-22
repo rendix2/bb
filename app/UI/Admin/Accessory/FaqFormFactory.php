@@ -19,7 +19,8 @@ class FaqFormFactory
     public function __construct(
         private readonly FaqService $faqService,
         private readonly Translator $translator,
-    ) {
+    )
+    {
     }
 
     /**
@@ -38,11 +39,17 @@ class FaqFormFactory
             $container = $texts->addContainer((string) $language->id);
             $container->addText('question', $this->translator->translate('admin-faq.question', ['language' => $language->name]))
                 ->setTranslator(null)
-                ->setRequired($this->translator->translate('admin-faq.error.question', ['language' => $language->name]))
+                ->setRequired(
+                    $this->translator
+                        ->translate('admin-faq.error.question', ['language' => $language->name]),
+                )
                 ->setDefaultValue($existing[$language->id]->question ?? null);
             $container->addTextArea('answer', $this->translator->translate('admin-faq.answer', ['language' => $language->name]), rows: 6)
                 ->setTranslator(null)
-                ->setRequired($this->translator->translate('admin-faq.error.answer', ['language' => $language->name]))
+                ->setRequired(
+                    $this->translator
+                        ->translate('admin-faq.error.answer', ['language' => $language->name]),
+                )
                 ->setDefaultValue($existing[$language->id]->answer ?? null);
         }
 

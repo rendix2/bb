@@ -28,7 +28,8 @@ class PollPresenter extends ForumBasePresenter
         private readonly EntityManagerDecorator $em,
         private readonly PollService $pollService,
         private readonly Translator $translator,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
@@ -87,7 +88,14 @@ class PollPresenter extends ForumBasePresenter
         $values = $form->getValues(AddPollValues::class);
 
         try {
-            $this->pollService->addPoll($this->currentUser, $this->topic, $values->question, Strings::split(Strings::unixNewLines($values->answers), '~\n~'), $values->endsAt);
+            $this->pollService
+                ->addPoll(
+                    $this->currentUser,
+                    $this->topic,
+                    $values->question,
+                    Strings::split(Strings::unixNewLines($values->answers), '~\n~'),
+                    $values->endsAt
+                );
         } catch (PostWriteException $exception) {
             $form->addError($exception->getMessage());
 

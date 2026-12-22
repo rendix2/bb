@@ -41,7 +41,11 @@ class PasswordFormControl extends TextInput
 
         $this
             ->setRequired('admin-user-edit.form.password.required')
-            ->addRule(Form::MinLength, (string) $this->translator->translate('admin-user-edit.form.password.ruleMinLength', ['minChars' => self::MIN_LENGTH]), self::MIN_LENGTH)
+            ->addRule(
+                Form::MinLength,
+                (string) $this->translator->translate('admin-user-edit.form.password.ruleMinLength', ['minChars' => self::MIN_LENGTH]),
+                self::MIN_LENGTH
+            )
             ->addRule(
                 function (Control $control) : bool {
                     $password = $control->getValue();
@@ -120,10 +124,12 @@ class PasswordFormControl extends TextInput
             $button = Html::el('button')
                 ->addClass('btn btn-outline-secondary')
                 ->type('button')
-                ->addAttributes([
-                    'data-password-toggle' => 'password',
-                    'data-password-target' => $control->id,
-                ]);
+                ->addAttributes(
+                    [
+                        'data-password-toggle' => 'password',
+                        'data-password-target' => $control->id,
+                    ],
+                );
 
             $icon = Html::el('i')->addClass('fa fa-eye');
             $button->addHtml($icon);

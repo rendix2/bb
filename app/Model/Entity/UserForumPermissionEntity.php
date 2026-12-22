@@ -27,7 +27,6 @@ use Ramsey\Uuid\UuidInterface;
 #[UniqueConstraint(name: 'UK__User_forum__User_id_forum_id', columns: ['user_id', 'forum_id'])]
 class UserForumPermissionEntity
 {
-
     #[Id()]
     #[GeneratedValue()]
     #[Column(type: Types::BIGINT, options: ['comment' => 'ID'])]
@@ -44,7 +43,7 @@ class UserForumPermissionEntity
     #[JoinColumn(nullable: false, onDelete: 'CASCADE', options: ['comment' => 'Forum ID'])]
     public ForumEntity $forum;
 
-    // the flag columns without a prefix (topic_add, post_add, ...)
+    /** the flag columns without a prefix (topic_add, post_add, ...) */
     #[Embedded(class: ForumPermissions::class, columnPrefix: false)]
     public ForumPermissions $permissions;
 
@@ -61,5 +60,4 @@ class UserForumPermissionEntity
         $this->createdAt = new DateTimeImmutable();
         $this->updatedAt = null;
     }
-
 }

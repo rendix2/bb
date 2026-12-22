@@ -43,7 +43,7 @@ class UserAutoLoginEntity
     #[Column(length: 512, nullable: true, options: ['comment' => 'User agent'])]
     public ?string $userAgent;
 
-    // GeoIpService answers 'Local' for a private address: 2 characters were too few (the login with "stay logged in" failed)
+    /** GeoIpService answers 'Local' for a private address: 2 characters were too few (the login with "stay logged in" failed) */
     #[Column(length: 16, nullable: true, options: ['comment' => 'Country code'])]
     public ?string $countryCode;
 

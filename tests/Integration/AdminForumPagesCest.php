@@ -27,28 +27,42 @@ class AdminForumPagesCest
         $I->em()->clear();
     }
 
-    public function theAdminCreatesACategoryAndAForumWithItsPermissions(IntegrationTester $I) : void
+    public function theAdminCreatesCategoryAndForumWithItsPermissions(IntegrationTester $I) : void
     {
         $I->loginAsAdmin();
 
         $I->amOnPage('/admin.category.list/');
         $I->click('.category-create-link');
-        $I->submitForm('#frm-categoryForm', ['name' => '  Admin category  ', 'sortOrder' => '7', 'active' => '1']);
+        $I->submitForm(
+            '#frm-categoryForm',
+            [
+                'name' => '  Admin category  ',
+                'sortOrder' => '7',
+                'active' => '1',
+            ],
+        );
         $category = $I->em()->getRepository(CategoryEntity::class)->findOneBy(['name' => 'Admin category']);
         $I->assertNotNull($category);
         $I->assertSame(7, $category->sortOrder);
         $I->assertTrue($category->active);
 
         $I->amOnPage('/admin.forum.create/');
-        $I->submitForm('#frm-forumForm', [
-            'name' => 'Admin forum',
-            'description' => '',
-            'place' => 'c' . $category->id,
-            'sortOrder' => '1',
-            'active' => '1',
-            'rules' => 'Be *nice*',
-            'permissions' => ['topicAdd' => '1', 'postAdd' => '1', 'topicThank' => false],
-        ]);
+        $I->submitForm(
+            '#frm-forumForm',
+            [
+                'name' => 'Admin forum',
+                'description' => '',
+                'place' => 'c' . $category->id,
+                'sortOrder' => '1',
+                'active' => '1',
+                'rules' => 'Be *nice*',
+                'permissions' => [
+                    'topicAdd' => '1',
+                    'postAdd' => '1',
+                    'topicThank' => false,
+                ],
+            ],
+        );
         $forum = $I->em()->getRepository(ForumEntity::class)->findOneBy(['name' => 'Admin forum']);
         $I->assertNotNull($forum);
         $I->assertSame($category->id, $forum->category?->id);
@@ -65,7 +79,7 @@ class AdminForumPagesCest
         $I->see('Admin category');
     }
 
-    public function movingAForumToAnotherCategoryMovesTheTopicsOfItsSubforumsToo(IntegrationTester $I) : void
+    public function movingForumToAnotherCategoryMovesTheTopicsOfItsSubforumsToo(IntegrationTester $I) : void
     {
         $service = $I->grabService(ForumAdminService::class);
         $first = $service->saveCategory(null, 'First', 1, true);
@@ -89,10 +103,26 @@ class AdminForumPagesCest
         $forum = $service->saveForum(null, 'Root', null, $category, null, true, null, 1, new ForumPermissions());
         $subforum = $service->saveForum(null, 'Sub', null, null, $forum, true, null, 1, new ForumPermissions());
 
-        $this->expectError($I, ForumAdminService::ERROR_PLACE, fn () => $service->saveForum($forum, 'Root', null, $category, $subforum, true, null, 1, new ForumPermissions()));
-        $this->expectError($I, ForumAdminService::ERROR_PLACE, fn () => $service->saveForum($forum, 'Root', null, null, null, true, null, 1, new ForumPermissions()));
-        $this->expectError($I, ForumAdminService::ERROR_CYCLE, fn () => $service->saveForum($forum, 'Root', null, null, $subforum, true, null, 1, new ForumPermissions()));
-        $this->expectError($I, ForumAdminService::ERROR_CYCLE, fn () => $service->saveForum($forum, 'Root', null, null, $forum, true, null, 1, new ForumPermissions()));
+        $this->expectError(
+            $I,
+            ForumAdminService::ERROR_PLACE,
+            fn () => $service->saveForum($forum, 'Root', null, $category, $subforum, true, null, 1, new ForumPermissions())
+        );
+        $this->expectError(
+            $I,
+            ForumAdminService::ERROR_PLACE,
+            fn () => $service->saveForum($forum, 'Root', null, null, null, true, null, 1, new ForumPermissions())
+        );
+        $this->expectError(
+            $I,
+            ForumAdminService::ERROR_CYCLE,
+            fn () => $service->saveForum($forum, 'Root', null, null, $subforum, true, null, 1, new ForumPermissions())
+        );
+        $this->expectError(
+            $I,
+            ForumAdminService::ERROR_CYCLE,
+            fn () => $service->saveForum($forum, 'Root', null, null, $forum, true, null, 1, new ForumPermissions())
+        );
         $this->expectError($I, ForumAdminService::ERROR_NAME, fn () => $service->saveCategory(null, '   ', 1, true));
 
         // the edit form does not offer the forum itself nor its subforum as the parent
@@ -137,7 +167,16 @@ class AdminForumPagesCest
         $user = $I->createUser('NotAdmin', role: 'Normal');
         $I->login($user->username, IntegrationTester::PASSWORD);
 
-        foreach (['/admin.category.list/', '/admin.category.create/', '/admin.category.edit/default/' . $category->id, '/admin.category.delete/default/' . $category->id, '/admin.forum.list/', '/admin.forum.create/'] as $url) {
+        $items = [
+            '/admin.category.list/',
+            '/admin.category.create/',
+            '/admin.category.edit/default/' . $category->id,
+            '/admin.category.delete/default/' . $category->id,
+            '/admin.forum.list/',
+            '/admin.forum.create/',
+        ];
+
+        foreach ($items as $url) {
             $I->seePageIsRefused($url, 403);
         }
 

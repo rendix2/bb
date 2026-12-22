@@ -29,7 +29,7 @@ use Throwable;
 class UserAvatarService
 {
     public const string SCOPE = 'avatars';
-    /** @var list<string> the thumbnails made on upload (and served by Web:Image) */
+
     public const array FILTERS = ['avatar128', 'avatar48'];
     public const int SIZE = 256;
     public const int QUALITY = 85;
@@ -45,7 +45,8 @@ class UserAvatarService
         private readonly ImageStorageInterface $imageStorage,
         private readonly Avatars $avatars,
         private readonly UploadedImageReader $imageReader,
-    ) {
+    )
+    {
     }
 
     /**
@@ -57,9 +58,10 @@ class UserAvatarService
     {
         $webp = $this->reencode($upload);
 
-        $image = $this->imageStorage->persist(
-            new StorableImage(new StringUploader($webp), Random::generate(32) . '.webp', new Scope(self::SCOPE)),
-        );
+        $image = $this->imageStorage
+            ->persist(
+                new StorableImage(new StringUploader($webp), Random::generate(32) . '.webp', new Scope(self::SCOPE)),
+            );
 
         $old = $user->avatar;
 
@@ -101,7 +103,8 @@ class UserAvatarService
     public function usersWithAvatar(int $offset, int $limit) : array
     {
         /** @var list<UserEntity> $users */
-        $users = $this->em->getRepository(UserEntity::class)
+        $users = $this->em
+            ->getRepository(UserEntity::class)
             ->createQueryBuilder('_u')
             ->where('_u.avatar IS NOT NULL')
             ->orderBy('_u.username', 'ASC')
@@ -115,7 +118,8 @@ class UserAvatarService
 
     public function countUsersWithAvatar() : int
     {
-        return (int) $this->em->getRepository(UserEntity::class)
+        return (int) $this->em
+            ->getRepository(UserEntity::class)
             ->createQueryBuilder('_u')
             ->select('COUNT(_u.id)')
             ->where('_u.avatar IS NOT NULL')
@@ -144,13 +148,15 @@ class UserAvatarService
         try {
             $image = $this->imageReader->read($upload, $this->avatars->getMaxFileSize(), $this->avatars->getMaxWidth(), $this->avatars->getMaxHeight());
         } catch (UploadedImageException $exception) {
-            throw new AvatarException(match ($exception->getMessage()) {
-                UploadedImageReader::ERROR_SIZE => self::ERROR_SIZE,
-                UploadedImageReader::ERROR_TYPE => self::ERROR_TYPE,
-                UploadedImageReader::ERROR_DIMENSIONS => self::ERROR_DIMENSIONS,
-                UploadedImageReader::ERROR_ANIMATED => self::ERROR_ANIMATED,
-                default => self::ERROR_UPLOAD,
-            });
+            throw new AvatarException(
+                match ($exception->getMessage()) {
+                    UploadedImageReader::ERROR_SIZE => self::ERROR_SIZE,
+                    UploadedImageReader::ERROR_TYPE => self::ERROR_TYPE,
+                    UploadedImageReader::ERROR_DIMENSIONS => self::ERROR_DIMENSIONS,
+                    UploadedImageReader::ERROR_ANIMATED => self::ERROR_ANIMATED,
+                    default => self::ERROR_UPLOAD,
+                },
+            );
         }
 
         $image->resize(self::SIZE, self::SIZE, Image::Cover);

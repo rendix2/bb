@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace App\Model\Repository;
 
@@ -13,8 +13,10 @@ use Doctrine\ORM\EntityRepository;
  */
 class CategoryRepository extends EntityRepository
 {
-
-    public function findPairs(): array
+    /**
+     * @return array<int, string>
+     */
+    public function findPairs() : array
     {
         return $this->createQueryBuilder('_c')
             ->select('_c.id')
@@ -23,5 +25,4 @@ class CategoryRepository extends EntityRepository
             ->getQuery()
             ->getArrayResult();
     }
-
 }

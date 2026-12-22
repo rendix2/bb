@@ -101,15 +101,24 @@ class ForgetPasswordCest
         $I->dontSeeInSource('id="tracy-bs"');
         $I->see('Nastavení nového hesla');
 
-        $I->submitForm('#frm-changePasswordForm', [
-            'password' => self::NEW_PASSWORD,
-            'password2' => self::NEW_PASSWORD,
-        ]);
+        $I->submitForm(
+            '#frm-changePasswordForm',
+            [
+                'password' => self::NEW_PASSWORD,
+                'password2' => self::NEW_PASSWORD,
+            ],
+        );
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
 
         $I->amOnPage('/web.user.login/');
-        $I->submitForm('#frm-loginForm', ['username' => $userEntity->username, 'password' => self::NEW_PASSWORD]);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $userEntity->username,
+                'password' => self::NEW_PASSWORD,
+            ],
+        );
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
         $I->seeInSource('Úspěšně přihlášen'); // bb: see() fails on the home page (PCRE limit of the script removal in InnerBrowser)
@@ -137,6 +146,20 @@ class ForgetPasswordCest
         $I->see('expirovaný');
     }
 
+    /**
+     * bb: a failed test stops before its cleanupAttempts() - its attempts stayed and blocked the IP of the tests for 15 minutes,
+     * so the next run failed in repeatedRequestsForTheSameEmailAreRateLimited. The attempts of the test addresses go here.
+     */
+    public function _failed(FunctionalTester $I) : void
+    {
+        /** @var EntityManagerDecorator $em */
+        $em = $I->grabService(EntityManagerDecorator::class);
+
+        $em->createQuery('DELETE FROM ' . UserPasswordRequestAttemptEntity::class . ' e WHERE e.email LIKE :domain')
+            ->setParameter('domain', '%@example.com')
+            ->execute();
+    }
+
     private function createActiveUser(FunctionalTester $I, EntityManagerDecorator $em, string $label) : UserEntity
     {
         $tag = $label . random_int(100000, 999999);
@@ -157,20 +180,6 @@ class ForgetPasswordCest
         $I->trackCreatedEntity(UserEntity::class, $userEntity->id);
 
         return $userEntity;
-    }
-
-    /**
-     * bb: a failed test stops before its cleanupAttempts() - its attempts stayed and blocked the IP of the tests for 15 minutes,
-     * so the next run failed in repeatedRequestsForTheSameEmailAreRateLimited. The attempts of the test addresses go here.
-     */
-    public function _failed(FunctionalTester $I) : void
-    {
-        /** @var EntityManagerDecorator $em */
-        $em = $I->grabService(EntityManagerDecorator::class);
-
-        $em->createQuery('DELETE FROM ' . UserPasswordRequestAttemptEntity::class . ' e WHERE e.email LIKE :domain')
-            ->setParameter('domain', '%@example.com')
-            ->execute();
     }
 
     /**

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace App\UI\Forum\Index;
 
@@ -19,7 +19,6 @@ class IndexPresenter extends Presenter
         private readonly CategoryRepository $categoryRepository,
         private readonly TopicRepository    $topicRepository,
         private readonly PostRepository     $postRepository,
-
         private readonly UserRepository $userRepository,
     )
     {
@@ -29,7 +28,7 @@ class IndexPresenter extends Presenter
     /**
      * renders index page
      */
-    public function renderDefault(): void
+    public function renderDefault() : void
     {
         $categories = $this->categoryRepository
             ->findBy(
@@ -37,7 +36,7 @@ class IndexPresenter extends Presenter
                     'active' => true,
                 ],
                 [
-                    'sortOrder' => 'ASC'
+                    'sortOrder' => 'ASC',
                 ]
             );
 
@@ -48,16 +47,14 @@ class IndexPresenter extends Presenter
                     'parent' => null,
                 ],
                 [
-                    'sortOrder' => 'ASC'
+                    'sortOrder' => 'ASC',
                 ]
             );
 
-        if ($this->getUser()->getIdentity() !== null) {
-            $last_login_time = $this->getUser()->getIdentity()->getData()['user_last_login_time'];
-        } else {
-            // we do not show any new posts
-            $last_login_time = new \DateTimeImmutable();
-        }
+        // a guest: we do not show any new posts
+        $last_login_time = $this->getUser()->getIdentity() !== null
+            ? $this->getUser()->getIdentity()->getData()['user_last_login_time']
+            : new \DateTimeImmutable();
 
         foreach ($categories as $category) {
             foreach ($category->forums as $forum) {

@@ -87,9 +87,14 @@ final class Version20260717220407 extends AbstractMigration
     public function postUp(Schema $schema) : void
     {
         // a CHECK constraint, DBAL cannot express it: a ban has a target (a user, an e-mail or an IP address)
-        $this->connection->executeStatement("ALTER TABLE public.ban ADD CONSTRAINT CH__Ban__Target CHECK (user_id IS NOT NULL OR email IS NOT NULL OR ip_address IS NOT NULL)");
+        $this->connection
+            ->executeStatement(
+                'ALTER TABLE public.ban ADD CONSTRAINT CH__Ban__Target CHECK (user_id IS NOT NULL OR email IS NOT NULL OR ip_address IS NOT NULL)'
+            );
         // a CHECK constraint, DBAL cannot express it: the scope is one of App\Model\Enum\BanScope (SchemaConstraintsCest compares them)
-        $this->connection->executeStatement("ALTER TABLE public.ban ADD CONSTRAINT CH__Ban__Scope CHECK (scope IN ('web', 'login', 'registration', 'writing'))");
+        $this->connection
+            ->executeStatement(
+                "ALTER TABLE public.ban ADD CONSTRAINT CH__Ban__Scope CHECK (scope IN ('web', 'login', 'registration', 'writing'))"
+            );
     }
-
 }

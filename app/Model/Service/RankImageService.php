@@ -34,7 +34,8 @@ class RankImageService
         private readonly ImageStorageInterface $imageStorage,
         private readonly RanksDir $ranks,
         private readonly UploadedImageReader $imageReader,
-    ) {
+    )
+    {
     }
 
     /**
@@ -43,15 +44,25 @@ class RankImageService
     public function change(RankEntity $rank, FileUpload $upload) : void
     {
         try {
-            $webp = $this->imageReader->read($upload, $this->ranks->getMaxFileSize(), $this->ranks->getMaxWidth(), $this->ranks->getMaxHeight())
+            $webp = $this->imageReader
+                ->read(
+                    $upload,
+                    $this->ranks
+                        ->getMaxFileSize(),
+                    $this->ranks
+                        ->getMaxWidth(),
+                    $this->ranks
+                        ->getMaxHeight(),
+                )
                 ->toString(ImageType::WEBP, self::QUALITY);
         } catch (UploadedImageException $exception) {
             throw new AdminException(self::ERROR_UPLOAD . '.' . $exception->getMessage());
         }
 
-        $image = $this->imageStorage->persist(
-            new StorableImage(new StringUploader($webp), Random::generate(32) . '.webp', new Scope(self::SCOPE)),
-        );
+        $image = $this->imageStorage
+            ->persist(
+                new StorableImage(new StringUploader($webp), Random::generate(32) . '.webp', new Scope(self::SCOPE)),
+            );
         $old = $rank->image;
 
         try {

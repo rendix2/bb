@@ -62,9 +62,12 @@ class CommandJobCest
 
     public function aNegativeSpreadIsRejected(UnitTester $I) : void
     {
-        $I->expectThrowable(InvalidArgumentException::class, static function () : void {
-            new CommandJob('0 10 * * *', new Command('test:command'), -1);
-        });
+        $I->expectThrowable(
+            InvalidArgumentException::class,
+            static function () : void {
+                new CommandJob('0 10 * * *', new Command('test:command'), -1);
+            },
+        );
     }
 
     private function at(string $time) : DateTime

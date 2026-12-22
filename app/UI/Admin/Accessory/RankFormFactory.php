@@ -19,7 +19,8 @@ class RankFormFactory
     public function __construct(
         private readonly RankAdminService $rankAdmin,
         private readonly Translator $translator,
-    ) {
+    )
+    {
     }
 
     /**
@@ -37,12 +38,20 @@ class RankFormFactory
             ->setDefaultValue($rank?->name);
         $minPosts = $form->addInteger('minPosts', 'admin-rank.form.minPosts')
             ->setNullable()
-            ->setOption('description', $this->translator->translate('admin-rank.form.minPostsHelp'))
+            ->setOption(
+                'description',
+                $this->translator
+                    ->translate('admin-rank.form.minPostsHelp'),
+            )
             ->setDefaultValue($rank?->minPosts);
         $minPosts->addCondition(Form::Filled)
             ->addRule(Form::Min, 'admin-rank.error.minPosts', 0);
         $form->addUpload('image', 'admin-rank.form.image')
-            ->setOption('description', $this->translator->translate('admin-rank.form.imageHelp'));
+            ->setOption(
+                'description',
+                $this->translator
+                    ->translate('admin-rank.form.imageHelp'),
+            );
 
         if ($rank?->image !== null) {
             $form->addCheckbox('deleteImage', 'admin-rank.form.deleteImage');

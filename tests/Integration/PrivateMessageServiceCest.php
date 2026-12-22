@@ -57,7 +57,11 @@ class PrivateMessageServiceCest
         $inactive = $I->createUser('Inactive', active: false);
         $anna = $I->createUser('Anna');
 
-        $this->expectError($I, S::ERROR_UNKNOWN_RECIPIENT, fn () => $this->service($I)->createThread($author, 'S', ['nobody-' . random_int(1, 999999)], 'Hello there'));
+        $this->expectError(
+            $I,
+            S::ERROR_UNKNOWN_RECIPIENT,
+            fn () => $this->service($I)->createThread($author, 'S', ['nobody-' . random_int(1, 999999)], 'Hello there')
+        );
         $this->expectError($I, S::ERROR_UNKNOWN_RECIPIENT, fn () => $this->service($I)->createThread($author, 'S', [$inactive->username], 'Hello there'));
         $this->expectError($I, S::ERROR_SELF, fn () => $this->service($I)->createThread($author, 'S', [mb_strtolower($author->username)], 'Hello there'));
         $this->expectError($I, S::ERROR_NO_RECIPIENT, fn () => $this->service($I)->createThread($author, 'S', [], 'Hello there'));
@@ -76,7 +80,7 @@ class PrivateMessageServiceCest
         $this->service($I)->createThread($author, 'S', $usernames, 'Hello there');
     }
 
-    public function theTextIsCheckedLikeAPostAndAgainstFlood(IntegrationTester $I) : void
+    public function theTextIsCheckedLikePostAndAgainstFlood(IntegrationTester $I) : void
     {
         $author = $I->createUser('Author');
         $anna = $I->createUser('Anna');
@@ -121,7 +125,10 @@ class PrivateMessageServiceCest
         // the column has whole seconds: the reply of Bob an hour ago
         $thread->lastMessageAt = new DateTimeImmutable('-1 hour');
         $I->em()->flush();
-        $I->assertSame([$thread->id, $older->id], array_map(static fn (PrivateMessageParticipantEntity $p) : int => $p->thread->id, $this->service($I)->threadsOf($anna, 0, 10)));
+        $I->assertSame(
+            [$thread->id, $older->id],
+            array_map(static fn (PrivateMessageParticipantEntity $p) : int => $p->thread->id, $this->service($I)->threadsOf($anna, 0, 10))
+        );
         $this->service($I)->reply($anna, $older, 'Reply of Anna');
         $list = $this->service($I)->threadsOf($anna, 0, 10);
         $I->assertSame([$older->id, $thread->id], array_map(static fn (PrivateMessageParticipantEntity $p) : int => $p->thread->id, $list));
@@ -164,7 +171,17 @@ class PrivateMessageServiceCest
         $this->service($I)->addParticipants($author, $thread, [$anna->username]);
         $I->assertNotNull($this->service($I)->participantOf($anna, $thread));
         $I->assertSame(1, $this->service($I)->unreadCount($anna));
-        $I->assertSame(1, $I->em()->getRepository(PrivateMessageParticipantEntity::class)->count(['user' => $anna, 'thread' => $thread]));
+        $I->assertSame(
+            1,
+            $I->em()
+                ->getRepository(PrivateMessageParticipantEntity::class)
+                ->count(
+                    [
+                        'user' => $anna,
+                        'thread' => $thread,
+                    ],
+                ),
+        );
 
         // the founder left: nobody adds any more
         $this->service($I)->leave($author, $thread);

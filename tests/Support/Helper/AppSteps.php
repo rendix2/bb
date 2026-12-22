@@ -36,7 +36,14 @@ class AppSteps extends Module
     public function login(string $username, string $password) : void
     {
         $this->browser()->amOnPage('/web.user.login/');
-        $this->browser()->submitForm('#frm-loginForm', ['username' => $username, 'password' => $password]);
+        $this->browser()
+            ->submitForm(
+                '#frm-loginForm',
+                [
+                    'username' => $username,
+                    'password' => $password,
+                ],
+            );
         $this->browser()->seeResponseCodeIs(200);
         $this->browser()->see('Úspěšně přihlášen');
     }

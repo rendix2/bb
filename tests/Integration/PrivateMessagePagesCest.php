@@ -48,11 +48,14 @@ class PrivateMessagePagesCest
         $I->amOnPage('/web.user.view/' . $anna->uuid->toString());
         $I->click('.profile-pm-link');
         $I->seeInField('#frm-createForm input[name=recipients]', $anna->username);
-        $I->submitForm('#frm-createForm', [
-            'recipients' => mb_strtolower($anna->username) . ', ' . $bob->username,
-            'subject' => 'Trip',
-            'text' => 'Let us go **tomorrow**',
-        ]);
+        $I->submitForm(
+            '#frm-createForm',
+            [
+                'recipients' => mb_strtolower($anna->username) . ', ' . $bob->username,
+                'subject' => 'Trip',
+                'text' => 'Let us go **tomorrow**',
+            ],
+        );
         $thread = $I->em()->getRepository(PrivateMessageThreadEntity::class)->findOneBy(['user' => $author]);
         $I->assertNotNull($thread);
         $I->seeInCurrentUrl('/forum.pm.thread/' . $thread->uuid->toString());
@@ -96,9 +99,23 @@ class PrivateMessagePagesCest
         $I->see('Píšete příliš rychle');
 
         $I->amOnPage('/forum.pm.create/');
-        $I->submitForm('#frm-createForm', ['recipients' => 'nobody-at-all', 'subject' => 'S', 'text' => 'Hello there']);
+        $I->submitForm(
+            '#frm-createForm',
+            [
+                'recipients' => 'nobody-at-all',
+                'subject' => 'S',
+                'text' => 'Hello there',
+            ],
+        );
         $I->see('Uživatel „nobody-at-all“ neexistuje nebo není aktivní.');
-        $I->submitForm('#frm-createForm', ['recipients' => $anna->username, 'subject' => 'S', 'text' => 'Hello there']);
+        $I->submitForm(
+            '#frm-createForm',
+            [
+                'recipients' => $anna->username,
+                'subject' => 'S',
+                'text' => 'Hello there',
+            ],
+        );
         $I->see('Sobě zprávu poslat nelze.');
     }
 
@@ -197,12 +214,13 @@ class PrivateMessagePagesCest
      */
     private function thread(IntegrationTester $I, UserEntity $author, array $recipients) : PrivateMessageThreadEntity
     {
-        $thread = $I->grabService(PrivateMessageService::class)->createThread(
-            $author,
-            'Subject ' . random_int(100000, 999999),
-            array_map(static fn (UserEntity $user) : string => $user->username, $recipients),
-            'The first message',
-        );
+        $thread = $I->grabService(PrivateMessageService::class)
+            ->createThread(
+                $author,
+                'Subject ' . random_int(100000, 999999),
+                array_map(static fn (UserEntity $user) : string => $user->username, $recipients),
+                'The first message',
+            );
 
         // older than the flood interval
         foreach ($I->em()->getRepository(PrivateMessageEntity::class)->findBy(['thread' => $thread]) as $message) {
@@ -217,7 +235,14 @@ class PrivateMessagePagesCest
     private function participant(IntegrationTester $I, UserEntity $user, PrivateMessageThreadEntity $thread) : PrivateMessageParticipantEntity
     {
         $I->em()->clear();
-        $participant = $I->em()->getRepository(PrivateMessageParticipantEntity::class)->findOneBy(['user' => $user->id, 'thread' => $thread->id]);
+        $participant = $I->em()
+            ->getRepository(PrivateMessageParticipantEntity::class)
+            ->findOneBy(
+                [
+                    'user' => $user->id,
+                    'thread' => $thread->id,
+                ],
+            );
         $I->assertNotNull($participant);
 
         return $participant;

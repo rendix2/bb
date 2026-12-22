@@ -5,7 +5,6 @@ namespace Tests\Functional;
 use App\Core\AutoLoginAuthenticator;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserAutoLoginEntity;
-use App\Model\Entity\UserEntity;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -18,14 +17,19 @@ use Tests\Support\FunctionalTester;
  */
 class LoginLogoutCest
 {
-
     public function stayingLoggedInPersistsAcrossNewBrowserSession(FunctionalTester $I) : void
     {
         $userEntity = $I->createUser('stay');
 
         $I->amOnPage('/web.user.login/');
         $I->checkOption('#frm-loginForm-stayLoggedIn');
-        $I->submitForm('#frm-loginForm', ['username' => $userEntity->username, 'password' => FunctionalTester::PASSWORD]);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $userEntity->username,
+                'password' => FunctionalTester::PASSWORD,
+            ],
+        );
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
         $I->seeCookie(AutoLoginAuthenticator::COOKIE_NAME);
@@ -52,7 +56,13 @@ class LoginLogoutCest
         $userEntity = $I->createUser('nostay');
 
         $I->amOnPage('/web.user.login/');
-        $I->submitForm('#frm-loginForm', ['username' => $userEntity->username, 'password' => FunctionalTester::PASSWORD]);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $userEntity->username,
+                'password' => FunctionalTester::PASSWORD,
+            ],
+        );
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
         $I->dontSeeCookie(AutoLoginAuthenticator::COOKIE_NAME);
@@ -69,7 +79,13 @@ class LoginLogoutCest
 
         $I->amOnPage('/web.user.login/');
         $I->checkOption('#frm-loginForm-stayLoggedIn');
-        $I->submitForm('#frm-loginForm', ['username' => $userEntity->username, 'password' => FunctionalTester::PASSWORD]);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $userEntity->username,
+                'password' => FunctionalTester::PASSWORD,
+            ],
+        );
         $I->seeResponseCodeIs(200);
         $I->seeCookie(AutoLoginAuthenticator::COOKIE_NAME);
 
@@ -111,7 +127,13 @@ class LoginLogoutCest
 
         $I->amOnPage('/web.user.login/');
         $I->checkOption('#frm-loginForm-stayLoggedIn');
-        $I->submitForm('#frm-loginForm', ['username' => $userEntity->username, 'password' => FunctionalTester::PASSWORD]);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $userEntity->username,
+                'password' => FunctionalTester::PASSWORD,
+            ],
+        );
         $I->resetCookie('PHPSESSID');
 
         $I->amOnPage('/forum.index/');
@@ -128,7 +150,13 @@ class LoginLogoutCest
         $userEntity = $I->createUser('wrongpw');
 
         $I->amOnPage('/web.user.login/');
-        $I->submitForm('#frm-loginForm', ['username' => $userEntity->username, 'password' => 'wrong-password']);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $userEntity->username,
+                'password' => 'wrong-password',
+            ],
+        );
         $I->seePageIsOk('a wrong password');
         $I->seeElement('#frm-loginForm');
     }

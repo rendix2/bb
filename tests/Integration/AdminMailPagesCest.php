@@ -27,7 +27,7 @@ class AdminMailPagesCest
         $I->em()->clear();
     }
 
-    public function theAdminSendsAMassMailToAllActiveUsers(IntegrationTester $I) : void
+    public function theAdminSendsMassMailToAllActiveUsers(IntegrationTester $I) : void
     {
         $active = $I->createUser('MassActive', role: 'Normal');
         $inactive = $I->createUser('MassInactive', false, 'Normal');
@@ -37,13 +37,28 @@ class AdminMailPagesCest
         $I->amOnPage('/admin.mail.list/');
         $I->click('.mail-create-link');
         $I->see((string) $activeUsers, '.mail-recipient-count');
-        $I->submitForm('#frm-mailForm', ['subject' => 'Maintenance tonight', 'body' => 'The forum is **down** at 22:00 :warning:']);
+        $I->submitForm(
+            '#frm-mailForm',
+            [
+                'subject' => 'Maintenance tonight',
+                'body' => 'The forum is **down** at 22:00 :warning:',
+            ],
+        );
 
         $massMail = $I->em()->getRepository(MassMailEntity::class)->findOneBy(['subject' => 'Maintenance tonight']) ?? $I->fail('Not in the history.');
         $I->assertSame($activeUsers, $massMail->recipientCount);
         $I->assertSame('TestUsername', $massMail->sentBy?->username);
 
-        $mail = $I->em()->getRepository(MailEntity::class)->findOneBy(['emailTo' => $active->email, 'subject' => 'Maintenance tonight']) ?? $I->fail('Not queued.');
+        $mail = $I->em()
+            ->getRepository(MailEntity::class)
+            ->findOneBy(
+                [
+                    'emailTo' => $active->email,
+                    'subject' => 'Maintenance tonight',
+                ],
+            ) ?? $I->fail(
+                'Not queued.'
+            );
         $I->assertNull($mail->sentAt);
         $I->assertStringContainsString('<strong>down</strong>', $mail->body);
         $I->assertStringContainsString('⚠️', $mail->body);
@@ -78,7 +93,16 @@ class AdminMailPagesCest
         $service = $I->grabService(MassMailService::class);
         $admin = $I->em()->getRepository(UserEntity::class)->findOneBy(['username' => 'TestUsername']) ?? $I->fail('No admin.');
 
-        foreach ([[' ', 'Text', MassMailService::ERROR_SUBJECT], [str_repeat('s', 1025), 'Text', MassMailService::ERROR_SUBJECT], ['Subject', ' ', MassMailService::ERROR_BODY]] as [$subject, $body, $error]) {
+        foreach ([
+
+            [' ', 'Text', MassMailService::ERROR_SUBJECT],
+            [
+                str_repeat(
+                    's',
+                    1025
+                ),
+                'Text', MassMailService::ERROR_SUBJECT],
+            ['Subject', ' ', MassMailService::ERROR_BODY]] as [$subject, $body, $error]) {
             try {
                 $service->send($admin, $subject, $body);
                 $I->fail('Sent without ' . $error);

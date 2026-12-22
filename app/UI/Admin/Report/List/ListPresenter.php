@@ -31,7 +31,8 @@ class ListPresenter extends AdminBasePresenter
         private readonly ReportHandleFormFactory $reportHandleFormFactory,
         private readonly MenuComponentFactory $menuFactory,
         private readonly Translator $translator,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
@@ -53,17 +54,24 @@ class ListPresenter extends AdminBasePresenter
 
     protected function createComponentHandleForm() : Multiplier
     {
-        return new Multiplier(function (string $reportId) : BootstrapForm {
-            $report = $this->em->find(ReportEntity::class, (int) $reportId);
+        return new Multiplier(
+            function (string $reportId) : BootstrapForm {
+                $report = $this->em->find(ReportEntity::class, (int) $reportId);
 
-            if ($report === null || !$this->reportService->mayHandle($this->viewer, $report)) {
-                $this->error('Report was not found.');
-            }
+                if ($report === null || !$this->reportService->mayHandle($this->viewer, $report)) {
+                    $this->error('Report was not found.');
+                }
 
-            return $this->reportHandleFormFactory->create($this->viewer, $report, function () : void {
-                $this->adminFlash($this->translator->translate('forum-moderation-reports.handled'));
-                $this->redirect('this');
-            });
-        });
+                return $this->reportHandleFormFactory
+                    ->create(
+                        $this->viewer,
+                        $report,
+                        function () : void {
+                            $this->adminFlash($this->translator->translate('forum-moderation-reports.handled'));
+                            $this->redirect('this');
+                        },
+                    );
+            },
+        );
     }
 }

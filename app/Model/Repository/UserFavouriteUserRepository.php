@@ -21,8 +21,8 @@ class UserFavouriteUserRepository extends EntityRepository
      */
     public function favouritesOf(UserEntity $user) : array
     {
-        /** @var list<UserFavouriteUserEntity> */
-        return $this->createQueryBuilder('_f')
+        /** @var list<UserFavouriteUserEntity> $result */
+        $result = $this->createQueryBuilder('_f')
             ->addSelect('_u')
             ->join('_f.favouriteUser', '_u')
             ->where('_f.user = :user')
@@ -30,5 +30,7 @@ class UserFavouriteUserRepository extends EntityRepository
             ->orderBy('_u.username', 'ASC')
             ->getQuery()
             ->getResult();
+
+        return $result;
     }
 }

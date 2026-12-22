@@ -19,7 +19,8 @@ class CreatePresenter extends AdminBasePresenter
         private readonly FaqFormFactory $faqFormFactory,
         private readonly MenuComponentFactory $menuFactory,
         private readonly Translator $translator,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
@@ -30,9 +31,13 @@ class CreatePresenter extends AdminBasePresenter
 
     protected function createComponentFaqForm() : BootstrapForm
     {
-        return $this->faqFormFactory->create(null, function (FaqEntity $faq) : void {
-            $this->adminFlash($this->translator->translate('admin-faq-create.success'));
-            $this->redirect(':Admin:Faq:List:default');
-        });
+        return $this->faqFormFactory
+            ->create(
+                null,
+                function (FaqEntity $faq) : void {
+                    $this->adminFlash($this->translator->translate('admin-faq-create.success'));
+                    $this->redirect(':Admin:Faq:List:default');
+                },
+            );
     }
 }

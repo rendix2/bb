@@ -27,7 +27,8 @@ class ForumAdminService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly ForumTreeService $forumTree,
-    ) {
+    )
+    {
     }
 
     public function saveCategory(?CategoryEntity $category, string $name, int $sortOrder, bool $active) : CategoryEntity
@@ -76,7 +77,8 @@ class ForumAdminService
         ?string $rules,
         int $sortOrder,
         ForumPermissions $permissions,
-    ) : ForumEntity {
+    ) : ForumEntity
+    {
         $name = $this->name($name);
 
         if (($category === null) === ($parent === null)) {
@@ -103,10 +105,13 @@ class ForumAdminService
         $forum->sortOrder = $sortOrder;
         $forum->permissions = $permissions;
 
-        $this->em->wrapInTransaction(function () use ($forum) : void {
-            $this->em->flush();
-            $this->syncTopicCategories($forum);
-        });
+        $this->em
+            ->wrapInTransaction(
+                function () use ($forum) : void {
+                    $this->em->flush();
+                    $this->syncTopicCategories($forum);
+                },
+            );
 
         return $forum;
     }
@@ -136,7 +141,8 @@ class ForumAdminService
                 continue;
             }
 
-            $this->em->createQueryBuilder()
+            $this->em
+                ->createQueryBuilder()
                 ->update(TopicEntity::class, '_t')
                 ->set('_t.category', ':category')
                 ->where('_t.forum = :forum')

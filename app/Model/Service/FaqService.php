@@ -21,7 +21,8 @@ class FaqService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly DefaultLanguageService $defaultLanguage,
-    ) {
+    )
+    {
     }
 
     /**
@@ -112,7 +113,8 @@ class FaqService
         $default = $this->defaultLanguage->get();
 
         /** @var list<FaqTranslationEntity> $rows */
-        $rows = $this->em->createQueryBuilder()
+        $rows = $this->em
+            ->createQueryBuilder()
             ->select('t', 'f', 'l')
             ->from(FaqTranslationEntity::class, 't')
             ->join('t.faq', 'f')

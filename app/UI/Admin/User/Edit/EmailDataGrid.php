@@ -1,19 +1,17 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace App\UI\Admin\User\Edit;
 
+use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
-use App\Model\Entity\UserPasswordEntity;
 use Contributte\Datagrid\Datagrid;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Localization\Translator;
-use App\Database\EntityManagerDecorator;
 use Nette\Utils\Html;
 
 class EmailDataGrid
 {
-
     private Datagrid $grid;
 
     private UserEntity $userEntity;
@@ -66,7 +64,7 @@ class EmailDataGrid
         $this->grid
             ->addColumnText('email', 'admin-user-edit.form.email.label')
             ->setRenderer(
-                function(UserEmailEntity $userEmailEntity) : string {
+                function (UserEmailEntity $userEmailEntity) : string {
                     return $userEmailEntity->email;
                 }
             );
@@ -74,16 +72,19 @@ class EmailDataGrid
         $this->grid
             ->addColumnDateTime('createdAt', 'admin-user-edit.emailGrid.createdAt')
             ->setRenderer(
-                function(UserEmailEntity $userEmailEntity) : string {
+                function (UserEmailEntity $userEmailEntity) : string {
                     return $userEmailEntity->createdAt->format('d.m.Y');
                 }
             );
 
-        $this->grid->setRowCallback(function(UserEmailEntity $item, Html $tr) {
-            if ($item === $this->userEntity->emails->last()) {
-                $tr->addClass('table-primary');
-            }
-        });
+        $this->grid
+            ->setRowCallback(
+                function (UserEmailEntity $item, Html $tr) : void {
+                    if ($item === $this->userEntity->emails->last()) {
+                        $tr->addClass('table-primary');
+                    }
+                },
+            );
 
         return $this->grid;
     }

@@ -18,7 +18,8 @@ class PostHistoryService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly ForumPermissionService $permissions,
-    ) {
+    )
+    {
     }
 
     public function mayView(?UserEntity $user, PostEntity $post) : bool
@@ -38,8 +39,9 @@ class PostHistoryService
      */
     public function versions(PostEntity $post) : array
     {
-        /** @var list<PostHistoryEntity> */
-        return $this->em->getRepository(PostHistoryEntity::class)
+        /** @var list<PostHistoryEntity> $result */
+        $result = $this->em
+            ->getRepository(PostHistoryEntity::class)
             ->createQueryBuilder('_h')
             ->select('_h', '_u')
             ->innerJoin('_h.user', '_u')
@@ -49,5 +51,7 @@ class PostHistoryService
             ->addOrderBy('_h.id', 'DESC')
             ->getQuery()
             ->getResult();
+
+        return $result;
     }
 }

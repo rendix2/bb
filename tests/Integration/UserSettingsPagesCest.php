@@ -46,12 +46,15 @@ class UserSettingsPagesCest
         $I->seeResponseCodeIs(200);
         $I->dontSeeElement('#frm-editForm-username');
 
-        $I->submitForm('#frm-editForm', [
-            'name' => 'In',
-            'surname' => 'Process',
-            'language' => (string) $other->id,
-            'signature' => 'My **bold** signature',
-        ]);
+        $I->submitForm(
+            '#frm-editForm',
+            [
+                'name' => 'In',
+                'surname' => 'Process',
+                'language' => (string) $other->id,
+                'signature' => 'My **bold** signature',
+            ],
+        );
         $I->seeResponseCodeIs(200);
         $I->seeInSource('<strong>bold</strong>');
 
@@ -159,5 +162,4 @@ class UserSettingsPagesCest
 
         $I->fail('The fixtures have one language only.');
     }
-
 }

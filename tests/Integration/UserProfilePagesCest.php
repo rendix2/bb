@@ -40,7 +40,13 @@ class UserProfilePagesCest
         $I->seeElement('#frm-loginForm');
         $I->dontSee($user->username);
 
-        $I->submitForm('#frm-loginForm', ['username' => $reader->username, 'password' => IntegrationTester::PASSWORD]);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $reader->username,
+                'password' => IntegrationTester::PASSWORD,
+            ],
+        );
         $I->seeResponseCodeIs(200);
         $I->see($user->username, '.profile-username');
     }
@@ -127,7 +133,7 @@ class UserProfilePagesCest
     /**
      * The links to the profile in the forum lead to Web:User:View with the uuid; a guest on them gets the login, not an error.
      */
-    public function theAuthorLinkOfATopicLeadsAGuestToTheLogin(IntegrationTester $I) : void
+    public function theAuthorLinkOfTopicLeadsGuestToTheLogin(IntegrationTester $I) : void
     {
         $author = $I->createUser('Linked', role: 'Normal');
         [, $topic] = $this->createTopic($I, $author, 'Linked forum', true, true);
@@ -142,7 +148,7 @@ class UserProfilePagesCest
      * Slice 4c: his posts and topics only from the forums the viewer may read (the old lists showed also hidden forums), the post
      * links to the page of its topic.
      */
-    public function thePostsAndTopicsOfAUserAreOnlyFromVisibleForums(IntegrationTester $I) : void
+    public function thePostsAndTopicsOfUserAreOnlyFromVisibleForums(IntegrationTester $I) : void
     {
         $author = $I->createUser('Active', role: 'Normal');
         [, $visibleTopic, $visiblePost] = $this->createTopic($I, $author, 'Open forum', true, true);
@@ -170,7 +176,7 @@ class UserProfilePagesCest
         $I->seeInCurrentUrl('/web.user.posts/');
     }
 
-    public function thePostsOfAUserArePaginatedNewestFirst(IntegrationTester $I) : void
+    public function thePostsOfUserArePaginatedNewestFirst(IntegrationTester $I) : void
     {
         $author = $I->createUser('Many', role: 'Normal');
         [, $topic, $first] = $this->createTopic($I, $author, 'Busy forum', true, true);
@@ -273,5 +279,4 @@ class UserProfilePagesCest
         $I->em()->persist($moderator);
         $I->em()->flush();
     }
-
 }

@@ -13,6 +13,7 @@ use App\Model\Service\UserAvatarService;
 use App\Settings\Avatars;
 use App\Settings\ImageDir;
 use App\Settings\ImagesDir;
+use Nette\DI\Container;
 use Nette\Http\FileUpload;
 use Nette\Http\IResponse;
 use Nette\Utils\FileSystem;
@@ -74,7 +75,7 @@ class UserAvatarCest
         }
 
         // outside the public directory www/
-        $wwwDir = (string) realpath((string) $I->grabService(\Nette\DI\Container::class)->getParameters()['wwwDir']);
+        $wwwDir = (string) realpath((string) $I->grabService(Container::class)->getParameters()['wwwDir']);
         $I->assertStringStartsNotWith($wwwDir . '/', (string) realpath($this->paths($I, $saved->avatar)[256]));
     }
 
@@ -272,7 +273,15 @@ class UserAvatarCest
         $tmp = (string) tempnam(sys_get_temp_dir(), 'avatar');
         file_put_contents($tmp, $content);
 
-        return new FileUpload(['name' => 'avatar.png', 'full_path' => 'avatar.png', 'size' => strlen($content), 'tmp_name' => $tmp, 'error' => UPLOAD_ERR_OK]);
+        return new FileUpload(
+            [
+                'name' => 'avatar.png',
+                'full_path' => 'avatar.png',
+                'size' => strlen($content),
+                'tmp_name' => $tmp,
+                'error' => UPLOAD_ERR_OK,
+            ],
+        );
     }
 
     private function png(int $width, int $height) : string

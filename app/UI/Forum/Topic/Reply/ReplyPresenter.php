@@ -16,6 +16,8 @@ use App\UI\Forum\ForumBasePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\Application\UI\Form;
+use Nette\Forms\Controls\SubmitButton;
+use Nette\Http\FileUpload;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
 
@@ -35,7 +37,8 @@ class ReplyPresenter extends ForumBasePresenter
         private readonly TopicPaginationService $topicPagination,
         private readonly Translator $translator,
         private readonly AttachmentService $attachmentService,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
@@ -62,7 +65,14 @@ class ReplyPresenter extends ForumBasePresenter
 
         if ($quote !== null && !$this['replyForm']->isSubmitted()) {
             // a post of THIS topic only; the quote is Markdown the user may still change
-            $quoted = $this->em->getRepository(PostEntity::class)->findOneBy(['uuid' => $quote, 'topic' => $topic]);
+            $quoted = $this->em
+                ->getRepository(PostEntity::class)
+                ->findOneBy(
+                    [
+                        'uuid' => $quote,
+                        'topic' => $topic,
+                    ],
+                );
 
             if ($quoted !== null) {
                 $lines = array_map(static fn (string $line) : string => '> ' . $line, explode("\n", $quoted->text));
@@ -104,7 +114,7 @@ class ReplyPresenter extends ForumBasePresenter
 
     private function replyFormSucceeded(Form $form) : void
     {
-        if ($form['preview'] instanceof \Nette\Forms\Controls\SubmitButton && $form['preview']->isSubmittedBy()) {
+        if ($form['preview'] instanceof SubmitButton && $form['preview']->isSubmittedBy()) {
             $this->template->preview = (string) $form->getUntrustedValues()->text;
 
             return;
@@ -113,11 +123,20 @@ class ReplyPresenter extends ForumBasePresenter
         $values = $form->getValues(ReplyValues::class);
 
         try {
-            /** @var list<\Nette\Http\FileUpload> $uploads */
-            $uploads = array_values(array_filter((array) $form->getValues('array')['attachments'], static fn (\Nette\Http\FileUpload $upload) : bool => $upload->hasFile()));
+            /** @var list<FileUpload> $uploads */
+            $uploads = array_values(
+                array_filter((array) $form->getValues('array')['attachments'], static fn (FileUpload $upload) : bool => $upload->hasFile())
+            );
             // a wrong attachment stops the whole post
             $this->attachmentService->validate($uploads);
-            $post = $this->postWriteService->reply($this->currentUser, $this->topic, $values->text, $values->title, (string) $this->getHttpRequest()->getRemoteAddress());
+            $post = $this->postWriteService
+                ->reply(
+                    $this->currentUser,
+                    $this->topic,
+                    $values->text,
+                    $values->title,
+                    (string) $this->getHttpRequest()->getRemoteAddress()
+                );
             $this->attachmentService->store($this->currentUser, $post, $uploads);
         } catch (PostWriteException $exception) {
             $form->addError($exception->getMessage());
@@ -126,6 +145,12 @@ class ReplyPresenter extends ForumBasePresenter
         }
 
         $this->forumFlash('forum-topic-reply.form.success', 'success');
-        $this->redirect(':Forum:Topic:View:default#post-' . $post->id, ['uuid' => $this->topic->uuid->toString(), 'page' => $this->topicPagination->pageOf($post)]);
+        $this->redirect(
+            ':Forum:Topic:View:default#post-' . $post->id,
+            [
+                'uuid' => $this->topic->uuid->toString(),
+                'page' => $this->topicPagination->pageOf($post),
+            ]
+        );
     }
 }

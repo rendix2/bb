@@ -23,7 +23,8 @@ class EditPresenter extends AdminBasePresenter
         private readonly BanReasonFormFactory $banReasonFormFactory,
         private readonly MenuComponentFactory $menuFactory,
         private readonly Translator $translator,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
@@ -44,9 +45,13 @@ class EditPresenter extends AdminBasePresenter
 
     protected function createComponentReasonForm() : BootstrapForm
     {
-        return $this->banReasonFormFactory->create($this->reason, function (BanReasonEntity $reason) : void {
-            $this->adminFlash($this->translator->translate('admin-ban-reason-edit.success', ['name' => $reason->text]));
-            $this->redirect(':Admin:BanReason:List:default');
-        });
+        return $this->banReasonFormFactory
+            ->create(
+                $this->reason,
+                function (BanReasonEntity $reason) : void {
+                    $this->adminFlash($this->translator->translate('admin-ban-reason-edit.success', ['name' => $reason->text]));
+                    $this->redirect(':Admin:BanReason:List:default');
+                },
+            );
     }
 }

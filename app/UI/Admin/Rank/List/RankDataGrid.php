@@ -16,7 +16,8 @@ class RankDataGrid
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly Translator $translator,
-    ) {
+    )
+    {
     }
 
     public function create() : Datagrid
@@ -26,7 +27,8 @@ class RankDataGrid
         $grid->setDefaultPerPage(50);
         $grid->setTranslator($this->translator);
         $grid->setDataSource(
-            $this->em->getRepository(RankEntity::class)
+            $this->em
+                ->getRepository(RankEntity::class)
                 ->createQueryBuilder('_r')
                 ->addSelect('CASE WHEN _r.minPosts IS NULL THEN 1 ELSE 0 END AS HIDDEN special'),
         );
@@ -36,11 +38,24 @@ class RankDataGrid
             ->setSortable();
         $grid->addColumnText('minPosts', 'admin-rank-list.minPosts')
             ->setSortable()
-            ->setRenderer(fn (RankEntity $rank) : string => $rank->minPosts !== null ? (string) $rank->minPosts : $this->translator->translate('admin-rank-list.special'));
+            ->setRenderer(
+                fn (RankEntity $rank) : string => $rank->minPosts !== null ? (string) $rank->minPosts : $this->translator->translate('admin-rank-list.special')
+            );
         $grid->addColumnText('image', 'admin-rank-list.image')
-            ->setRenderer(fn (RankEntity $rank) : string => $this->translator->translate($rank->image !== null ? 'admin-rank-list.yes' : 'admin-rank-list.no'));
+            ->setRenderer(
+                function (RankEntity $rank) : string {
+                    return $this->translator
+                        ->translate($rank->image !== null ? 'admin-rank-list.yes' : 'admin-rank-list.no');
+                },
+            );
         $grid->addColumnNumber('users', 'admin-rank-list.users')
-            ->setRenderer(fn (RankEntity $rank) : string => (string) $this->em->getRepository(UserEntity::class)->count(['rank' => $rank]));
+            ->setRenderer(
+                function (RankEntity $rank) : string {
+                    return (string) $this->em
+                        ->getRepository(UserEntity::class)
+                        ->count(['rank' => $rank]);
+                },
+            );
 
         $grid->addAction('edit', 'admin-rank-list.edit', ':Admin:Rank:Edit:default')
             ->setIcon('edit')

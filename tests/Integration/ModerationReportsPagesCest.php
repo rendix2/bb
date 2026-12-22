@@ -68,7 +68,7 @@ class ModerationReportsPagesCest
         $I->seeElement('#report-' . $reportB->id);
     }
 
-    public function othersHaveNoLinkAndAre403AGuestGoesToTheLogin(IntegrationTester $I) : void
+    public function othersHaveNoLinkAndAre403GuestGoesToTheLogin(IntegrationTester $I) : void
     {
         $I->amOnPage('/forum.moderation.reports/');
         $I->seeInCurrentUrl('/web.user.login');
@@ -107,7 +107,7 @@ class ModerationReportsPagesCest
         $I->assertFalse($permissions->isAllowed($user, $other, ForumPrivilege::MODERATE));
     }
 
-    public function theModeratorHandlesAReportAndTheReporterGetsAMessageInHisLanguage(IntegrationTester $I) : void
+    public function theModeratorHandlesReportAndTheReporterGetsMessageInHisLanguage(IntegrationTester $I) : void
     {
         $moderator = $I->createUser('Moderator', role: 'Normal');
         $forum = $this->createForum($I, 'Handled forum', $moderator);
@@ -118,7 +118,13 @@ class ModerationReportsPagesCest
 
         $I->login($moderator->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/forum.moderation.reports/');
-        $I->submitForm('#frm-handleForm-' . $report->id, ['status' => ReportStatus::Resolved->value, 'note' => 'Edited the post']);
+        $I->submitForm(
+            '#frm-handleForm-' . $report->id,
+            [
+                'status' => ReportStatus::Resolved->value,
+                'note' => 'Edited the post',
+            ],
+        );
 
         $handled = $I->reload(ReportEntity::class, $report->id);
         $I->assertNotNull($handled);
@@ -159,8 +165,23 @@ class ModerationReportsPagesCest
         $report = $this->createReport($I, $this->createForum($I, 'Foreign forum'), 'Not his');
 
         $service = $I->grabService(ReportService::class);
-        $this->expectError($I, PostWriteService::ERROR_NOT_ALLOWED, fn () => $service->handle($this->user($I, $moderator), $report, ReportStatus::Rejected, null));
-        $this->expectError($I, ReportService::ERROR_STATUS, fn () => $service->handle($this->user($I, $I->em()->getRepository(UserEntity::class)->findOneBy(['username' => 'TestUsername']) ?? $moderator), $report, ReportStatus::Open, null));
+        $this->expectError(
+            $I,
+            PostWriteService::ERROR_NOT_ALLOWED,
+            fn () => $service->handle($this->user($I, $moderator), $report, ReportStatus::Rejected, null)
+        );
+        $this->expectError(
+            $I,
+            ReportService::ERROR_STATUS,
+            function () use ($service, $I, $moderator, $report) {
+                return $service->handle(
+                    $this->user($I, $I->em()->getRepository(UserEntity::class)->findOneBy(['username' => 'TestUsername']) ?? $moderator),
+                    $report,
+                    ReportStatus::Open,
+                    null
+                );
+            }
+        );
 
         // the form of a foreign report does not exist for him
         $I->login($moderator->username, IntegrationTester::PASSWORD);

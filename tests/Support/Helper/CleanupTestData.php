@@ -49,24 +49,26 @@ class CleanupTestData extends Module
         $this->created = [];
         $this->em = $this->grabEm();
 
-        $this->em->getEventManager()->addEventListener(
-            [Events::postPersist],
-            new class($this) {
-                public function __construct(private readonly CleanupTestData $module)
-                {
-                }
+        $this->em
+            ->getEventManager()
+            ->addEventListener(
+                [Events::postPersist],
+                new class($this) {
+                    public function __construct(private readonly CleanupTestData $module)
+                    {
+                    }
 
-                public function postPersist(PostPersistEventArgs $args) : void
-                {
-                    $entity = $args->getObject();
-                    $id = $args->getObjectManager()->getClassMetadata($entity::class)->getIdentifierValues($entity)['id'] ?? null;
+                    public function postPersist(PostPersistEventArgs $args) : void
+                    {
+                        $entity = $args->getObject();
+                        $id = $args->getObjectManager()->getClassMetadata($entity::class)->getIdentifierValues($entity)['id'] ?? null;
 
-                    if (is_int($id) || is_string($id)) {
-                        $this->module->trackCreatedEntity($entity::class, (string) $id);
+                        if (is_int($id) || is_string($id)) {
+                            $this->module->trackCreatedEntity($entity::class, (string) $id);
+                        }
                     }
                 }
-            }
-        );
+            );
     }
 
     /**
@@ -122,11 +124,21 @@ class CleanupTestData extends Module
             $emails = array_values(array_filter(array_column($rows, 'email'), is_string(...)));
             $usernames = array_values(array_filter(array_column($rows, 'username'), is_string(...)));
 
-            $em->getConnection()->executeStatement(
-                'DELETE FROM user_role WHERE user_id IN (' . implode(',', array_map('intval', $userIds)) . ')'
-            );
+            $em->getConnection()
+                ->executeStatement(
+                    'DELETE FROM user_role WHERE user_id IN (' . implode(',', array_map('intval', $userIds)) . ')'
+                );
 
-            foreach ([UserPasswordEntity::class, UserEmailEntity::class, UserActivationEntity::class, UserAutoLoginEntity::class, UserPasswordRequestEntity::class, UserEmailChangeRequestEntity::class] as $class) {
+            $items = [
+                UserPasswordEntity::class,
+                UserEmailEntity::class,
+                UserActivationEntity::class,
+                UserAutoLoginEntity::class,
+                UserPasswordRequestEntity::class,
+                UserEmailChangeRequestEntity::class,
+            ];
+
+            foreach ($items as $class) {
                 $this->deleteWhere($class, 'e.user IN (:ids)', $userIds);
             }
 
@@ -152,7 +164,8 @@ class CleanupTestData extends Module
     private function deleteWhere(string $class, string $where, array $ids) : void
     {
         try {
-            $this->em()->createQuery('DELETE FROM ' . $class . ' e WHERE ' . $where)
+            $this->em()
+                ->createQuery('DELETE FROM ' . $class . ' e WHERE ' . $where)
                 ->setParameter('ids', $ids)
                 ->execute();
         } catch (Throwable $exception) {

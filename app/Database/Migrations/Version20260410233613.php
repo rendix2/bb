@@ -55,5 +55,4 @@ final class Version20260410233613 extends AbstractMigration
     {
         $schema->dropTable('public.geo_ip_cache');
     }
-
 }

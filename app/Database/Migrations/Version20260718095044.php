@@ -66,5 +66,4 @@ final class Version20260718095044 extends AbstractMigration
     {
         $schema->dropTable('public.session');
     }
-
 }

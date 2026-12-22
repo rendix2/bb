@@ -28,7 +28,8 @@ class PrivateMessageCest
     public function _after(FunctionalTester $I) : void
     {
         $em = $I->grabService(EntityManagerDecorator::class);
-        $em->getRepository(PrivateMessageThreadEntity::class)->createQueryBuilder('_t')
+        $em->getRepository(PrivateMessageThreadEntity::class)
+            ->createQueryBuilder('_t')
             ->delete()
             ->where('_t.subject = :subject')
             ->setParameter('subject', $this->subject)
@@ -36,7 +37,8 @@ class PrivateMessageCest
             ->execute();
 
         if ($this->emails !== []) {
-            $em->getRepository(MailEntity::class)->createQueryBuilder('_m')
+            $em->getRepository(MailEntity::class)
+                ->createQueryBuilder('_m')
                 ->delete()
                 ->where('_m.emailTo IN (:emails)')
                 ->setParameter('emails', $this->emails)
@@ -60,7 +62,13 @@ class PrivateMessageCest
         $I->login($author->username, FunctionalTester::PASSWORD);
         $I->amOnPage('/forum.pm.create/?to=' . $anna->username);
         $I->seePageIsOk('new thread');
-        $I->submitForm('#frm-createForm', ['subject' => $this->subject, 'text' => 'Hello **Anna**']);
+        $I->submitForm(
+            '#frm-createForm',
+            [
+                'subject' => $this->subject,
+                'text' => 'Hello **Anna**',
+            ],
+        );
         $I->seePageIsOk('thread after sending');
         $I->seeInSource('<strong>Anna</strong>');
         // the flash of the forum is translated once (ForumBasePresenter::forumFlash), not printed as its key

@@ -26,13 +26,15 @@ class PrivateMessageNotificationService
         private readonly LinkGenerator $linkGenerator,
         private readonly Translator $translator,
         private readonly SiteUrl $siteUrl,
-    ) {
+    )
+    {
     }
 
     public function notify(PrivateMessageEntity $message) : int
     {
         /** @var list<PrivateMessageParticipantEntity> $participants */
-        $participants = $this->em->getRepository(PrivateMessageParticipantEntity::class)
+        $participants = $this->em
+            ->getRepository(PrivateMessageParticipantEntity::class)
             ->createQueryBuilder('_p')
             ->select('_p', '_u', '_l')
             ->innerJoin('_p.user', '_u')
@@ -53,9 +55,17 @@ class PrivateMessageNotificationService
         }
 
         // against the URL of the web, not of the current request (there is none in the console / cron)
-        $url = $this->linkGenerator->withReferenceUrl((string) $this->siteUrl->get())->link('Forum:Pm:Thread:default', [
-            'uuid' => $message->thread->uuid->toString(),
-        ]) . '#message-' . $message->id;
+        $url = $this->linkGenerator
+            ->withReferenceUrl(
+                (string) $this->siteUrl
+                    ->get(),
+            )
+            ->link(
+                'Forum:Pm:Thread:default',
+                [
+                    'uuid' => $message->thread->uuid->toString(),
+                ],
+            ) . '#message-' . $message->id;
         /** @var array<string, array{string, string}> $mails locale => [subject, body], rendered once per language */
         $mails = [];
 
@@ -63,10 +73,15 @@ class PrivateMessageNotificationService
             $locale = $this->localeOf($participant);
             $mails[$locale] ??= [
                 $this->translator->translate('forum-pm-mail.newMessage.subject', ['subject' => $message->thread->subject], null, $locale),
-                $this->latteFactory->create()->renderToString(self::TEMPLATE . $locale . '.latte', [
-                    'message' => $message,
-                    'url' => $url,
-                ]),
+                $this->latteFactory
+                    ->create()
+                    ->renderToString(
+                        self::TEMPLATE . $locale . '.latte',
+                        [
+                            'message' => $message,
+                            'url' => $url,
+                        ],
+                    ),
             ];
             [$subject, $body] = $mails[$locale];
 

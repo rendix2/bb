@@ -17,11 +17,11 @@ use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
 use Nette\Utils\Random;
-use Tracy\Debugger;
-use Tracy\ILogger;
 use stdClass;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Throwable;
+use Tracy\Debugger;
+use Tracy\ILogger;
 
 class RequestPresenter extends Presenter
 {

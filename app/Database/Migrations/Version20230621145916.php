@@ -66,7 +66,6 @@ final class Version20230621145916 extends AbstractMigration
     public function postUp(Schema $schema) : void
     {
         // a CHECK constraint, DBAL cannot express it: the minimum count of posts is never negative
-        $this->connection->executeStatement("ALTER TABLE public.rank ADD CONSTRAINT CH__Rank__Min_posts CHECK (min_posts >= 0)");
+        $this->connection->executeStatement('ALTER TABLE public.rank ADD CONSTRAINT CH__Rank__Min_posts CHECK (min_posts >= 0)');
     }
-
 }

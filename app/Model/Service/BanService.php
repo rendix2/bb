@@ -21,7 +21,8 @@ class BanService
 
     public function __construct(
         private readonly EntityManagerDecorator $em,
-    ) {
+    )
+    {
         $this->found = [];
     }
 
@@ -31,7 +32,7 @@ class BanService
             return null;
         }
 
-        $email = $email ?? $user?->email;
+        $email ??= $user?->email;
         $email = $email !== null && Strings::trim($email) !== '' ? Strings::lower(Strings::trim($email)) : null;
         $ipAddress = $ipAddress !== null && filter_var($ipAddress, FILTER_VALIDATE_IP) !== false ? $ipAddress : null;
         $key = implode('|', [$user?->id, $email, $ipAddress, $scope->value]);
@@ -41,7 +42,8 @@ class BanService
         }
 
         $targets = [];
-        $query = $this->em->getRepository(BanEntity::class)
+        $query = $this->em
+            ->getRepository(BanEntity::class)
             ->createQueryBuilder('_b')
             ->where('(_b.expiresAt IS NULL OR _b.expiresAt > :now)')
             ->andWhere('_b.scope IN (:scopes)')

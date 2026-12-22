@@ -27,7 +27,8 @@ class UserListService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly ForumVisibilityService $visibility,
-    ) {
+    )
+    {
     }
 
     /**
@@ -46,7 +47,8 @@ class UserListService
         if ($forumIds === []) {
             $qb->addSelect('0 AS postCount');
         } else {
-            $posts = $this->em->getRepository(PostEntity::class)
+            $posts = $this->em
+                ->getRepository(PostEntity::class)
                 ->createQueryBuilder('_p')
                 ->select('COUNT(_p.id)')
                 ->innerJoin('_p.topic', '_pt')
@@ -76,7 +78,12 @@ class UserListService
         return [
             'count' => $count,
             'items' => array_map(
-                static fn (array $row) : array => ['user' => $row[0], 'posts' => (int) $row['postCount']],
+                static function (array $row) : array {
+                    return [
+                        'user' => $row[0],
+                        'posts' => (int) $row['postCount'],
+                    ];
+                },
                 $rows,
             ),
         ];
@@ -87,7 +94,8 @@ class UserListService
      */
     private function filtered(string $filter) : QueryBuilder
     {
-        $qb = $this->em->getRepository(UserEntity::class)
+        $qb = $this->em
+            ->getRepository(UserEntity::class)
             ->createQueryBuilder('_u')
             ->where('_u.isActive = true');
 

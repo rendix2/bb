@@ -97,9 +97,8 @@ final class Version20230621145918 extends AbstractMigration
     public function postUp(Schema $schema) : void
     {
         // the username is unique regardless of the case (the application compares it so, two parallel registrations of Petr and petr must not pass): a unique expression index, DBAL cannot express it
-        $this->connection->executeStatement("CREATE UNIQUE INDEX UK__Users__Lower_username ON public.users (lower(username))");
+        $this->connection->executeStatement('CREATE UNIQUE INDEX UK__Users__Lower_username ON public.users (lower(username))');
         // the email is unique regardless of the case (as the username)
-        $this->connection->executeStatement("CREATE UNIQUE INDEX UK__Users__Lower_email ON public.users (lower(email))");
+        $this->connection->executeStatement('CREATE UNIQUE INDEX UK__Users__Lower_email ON public.users (lower(email))');
     }
-
 }

@@ -13,7 +13,10 @@ class CrossSiteFormsAreRefusedCest
     public function aLoginFormOfAnotherSiteSignsNobodyIn(FunctionalTester $I) : void
     {
         $user = $I->createUser('crosssite');
-        $credentials = ['username' => $user->username, 'password' => FunctionalTester::PASSWORD];
+        $credentials = [
+            'username' => $user->username,
+            'password' => FunctionalTester::PASSWORD,
+        ];
 
         $I->amOnPage('/web.user.login/');
         $I->haveHttpHeader('Sec-Fetch-Site', 'cross-site');

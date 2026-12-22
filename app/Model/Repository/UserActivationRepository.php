@@ -1,10 +1,9 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace App\Model\Repository;
 
 use App\Model\Entity\UserActivationEntity;
 use Doctrine\ORM\EntityRepository;
-
 
 /**
  * class UserActivationRepository
@@ -14,8 +13,7 @@ use Doctrine\ORM\EntityRepository;
  */
 class UserActivationRepository extends EntityRepository
 {
-
-    public function findForActivation(int $userId, string $key): ?UserActivationEntity
+    public function findForActivation(int $userId, string $key) : ?UserActivationEntity
     {
         return $this->createQueryBuilder('_ua')
 
@@ -34,5 +32,4 @@ class UserActivationRepository extends EntityRepository
             ->getQuery()
             ->getOneOrNullResult();
     }
-
 }

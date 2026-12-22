@@ -20,7 +20,6 @@ use Tests\Support\FunctionalTester;
  */
 class AutoLoginSecurityCest
 {
-
     public function theDatabaseHoldsOnlyTheHashOfTheToken(FunctionalTester $I) : void
     {
         $user = $I->createUser('hash');
@@ -111,7 +110,13 @@ class AutoLoginSecurityCest
         $user = $I->createUser('session');
 
         $I->amOnPage('/web.user.login/');
-        $I->submitForm('#frm-loginForm', ['username' => $user->username, 'password' => FunctionalTester::PASSWORD]);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $user->username,
+                'password' => FunctionalTester::PASSWORD,
+            ],
+        );
         $I->amOnPage('/web.user.login/');
         $I->see('Již jste přihlášeni.');
 
@@ -151,7 +156,13 @@ class AutoLoginSecurityCest
     {
         $I->amOnPage('/web.user.login/');
         $I->checkOption('#frm-loginForm-stayLoggedIn');
-        $I->submitForm('#frm-loginForm', ['username' => $user->username, 'password' => FunctionalTester::PASSWORD]);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $user->username,
+                'password' => FunctionalTester::PASSWORD,
+            ],
+        );
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
 

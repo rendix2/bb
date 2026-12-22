@@ -40,7 +40,8 @@ class ReportService
         private readonly Translator $translator,
         private readonly LinkGenerator $linkGenerator,
         private readonly SiteUrl $siteUrl,
-    ) {
+    )
+    {
     }
 
     /**
@@ -55,7 +56,14 @@ class ReportService
 
     public function hasReported(?UserEntity $user, PostEntity $post) : bool
     {
-        return $user !== null && $this->em->getRepository(ReportEntity::class)->count(['user' => $user, 'post' => $post]) > 0;
+        return $user !== null && $this->em
+            ->getRepository(ReportEntity::class)
+            ->count(
+                [
+                    'user' => $user,
+                    'post' => $post,
+                ],
+            ) > 0;
     }
 
     public function report(UserEntity $user, PostEntity $post, string $text, string $ipAddress) : ReportEntity
@@ -124,8 +132,8 @@ class ReportService
             return [];
         }
 
-        /** @var list<ReportEntity> */
-        return $this->reportsQuery($forumIds, $open)
+        /** @var list<ReportEntity> $result */
+        $result = $this->reportsQuery($forumIds, $open)
             ->select('_r', '_p', '_t', '_f', '_u')
             ->innerJoin('_r.post', '_p')
             ->innerJoin('_t.forum', '_f')
@@ -136,6 +144,8 @@ class ReportService
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
+
+        return $result;
     }
 
     public function countFor(UserEntity $moderator, bool $open) : int
@@ -188,21 +198,30 @@ class ReportService
         $reporter = $report->user;
         $locale = $reporter->language->locale;
         // against the URL of the web, not of the current request
-        $url = $this->linkGenerator->withReferenceUrl((string) $this->siteUrl->get())->link('Forum:Topic:View:default', [
-            'uuid' => $report->topic->uuid->toString(),
-        ]);
+        $url = $this->linkGenerator
+            ->withReferenceUrl(
+                (string) $this->siteUrl
+                    ->get(),
+            )
+            ->link(
+                'Forum:Topic:View:default',
+                [
+                    'uuid' => $report->topic->uuid->toString(),
+                ],
+            );
         $parameters = [
             'topic' => $report->topic->name,
             'url' => $url,
             'date' => $report->createdAt->format('j. n. Y H:i'),
         ];
 
-        $this->privateMessages->createAutomaticThread(
-            $moderator,
-            $reporter,
-            $this->translator->translate('forum-report.message.subject', $parameters, null, $locale),
-            $this->translator->translate('forum-report.message.' . $report->status->value, $parameters, null, $locale),
-        );
+        $this->privateMessages
+            ->createAutomaticThread(
+                $moderator,
+                $reporter,
+                $this->translator->translate('forum-report.message.subject', $parameters, null, $locale),
+                $this->translator->translate('forum-report.message.' . $report->status->value, $parameters, null, $locale),
+            );
     }
 
     /**
@@ -212,7 +231,8 @@ class ReportService
      */
     private function reportsQuery(array $forumIds, bool $open) : QueryBuilder
     {
-        return $this->em->getRepository(ReportEntity::class)
+        return $this->em
+            ->getRepository(ReportEntity::class)
             ->createQueryBuilder('_r')
             ->innerJoin('_r.topic', '_t')
             ->where('_t.forum IN (:forums)')

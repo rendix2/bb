@@ -18,7 +18,8 @@ class GroupFormFactory
     public function __construct(
         private readonly ForumAccessAdminService $access,
         private readonly Translator $translator,
-    ) {
+    )
+    {
     }
 
     /**

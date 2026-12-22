@@ -118,11 +118,21 @@ final class EntityMappingRule implements Rule
         $errors = [];
 
         if ($this->enabled('entity.tableWithoutComment') && ($tables === [] || !$this->hasComment($tables[0]))) {
-            $errors[] = $this->error($class->getName(), 'entity.tableWithoutComment', $classLine, 'The table of ' . $class->getShortName() . ' has no comment: #[Table(name: \'...\', options: [\'comment\' => \'...\'])].');
+            $errors[] = $this->error(
+                $class->getName(),
+                'entity.tableWithoutComment',
+                $classLine,
+                'The table of ' . $class->getShortName() . ' has no comment: #[Table(name: \'...\', options: [\'comment\' => \'...\'])].'
+            );
         }
 
         if ($this->enabled('entity.nameNotExplicit') && ($tables === [] || !isset($tables[0]->getArguments()['name']))) {
-            $errors[] = $this->error($class->getName(), 'entity.nameNotExplicit', $classLine, $class->getShortName() . ' has no #[Table(name: \'...\')]: the table name is written out.');
+            $errors[] = $this->error(
+                $class->getName(),
+                'entity.nameNotExplicit',
+                $classLine,
+                $class->getShortName() . ' has no #[Table(name: \'...\')]: the table name is written out.'
+            );
         }
 
         return $errors;
@@ -146,7 +156,12 @@ final class EntityMappingRule implements Rule
                 $name = $index->getArguments()['name'] ?? null;
 
                 if (!is_string($name) || !str_starts_with($name, $prefix)) {
-                    $errors[] = $this->error($class->getName(), 'entity.indexName', $classLine, $short . ': #[' . substr($attribute, (int) strrpos($attribute, '\\') + 1) . '] needs name: \'' . $prefix . '<Table>__<Columns>\'.');
+                    $errors[] = $this->error(
+                        $class->getName(),
+                        'entity.indexName',
+                        $classLine,
+                        $short . ': #[' . substr($attribute, (int) strrpos($attribute, '\\') + 1) . '] needs name: \'' . $prefix . '<Table>__<Columns>\'.'
+                    );
                 }
             }
         }
@@ -154,7 +169,12 @@ final class EntityMappingRule implements Rule
         $table = $class->getAttributes(Table::class)[0] ?? null;
 
         if ($table !== null && (isset($table->getArguments()['indexes']) || isset($table->getArguments()['uniqueConstraints']))) {
-            $errors[] = $this->error($class->getName(), 'entity.indexName', $classLine, $short . ': #[Table(indexes:, uniqueConstraints:)] is deprecated and has no effect: use #[Index] / #[UniqueConstraint] attributes.');
+            $errors[] = $this->error(
+                $class->getName(),
+                'entity.indexName',
+                $classLine,
+                $short . ': #[Table(indexes:, uniqueConstraints:)] is deprecated and has no effect: use #[Index] / #[UniqueConstraint] attributes.'
+            );
         }
 
         return $errors;
@@ -172,7 +192,12 @@ final class EntityMappingRule implements Rule
             }
         }
 
-        return [$this->error($class->getName(), 'entity.withoutPrimaryKey', $classLine, $class->getShortName() . ' has no primary key: a property with #[Id] (a composite key has #[Id] on each of its properties).')];
+        return [$this->error(
+            $class->getName(),
+            'entity.withoutPrimaryKey',
+            $classLine,
+            $class->getShortName() . ' has no primary key: a property with #[Id] (a composite key has #[Id] on each of its properties).'
+        )];
     }
 
     /**
@@ -192,14 +217,26 @@ final class EntityMappingRule implements Rule
 
         if ($this->enabled('entity.nullableNotInitialised') && $property->hasType() && $property->getType()->allowsNull()
             && !$property->hasDefaultValue() && !$property->isPromoted() && !isset($assigned[$property->getName()])) {
-            $errors[] = $this->error($class->getName(), 'entity.nullableNotInitialised', $line, $where . ' is nullable but the constructor does not assign it (= null).');
+            $errors[] = $this->error(
+                $class->getName(),
+                'entity.nullableNotInitialised',
+                $line,
+                $where . ' is nullable but the constructor does not assign it (= null).'
+            );
         }
 
-        if ($this->enabled('entity.collectionNotInitialised') && ($property->getAttributes(OneToMany::class) !== [] || $property->getAttributes(ManyToMany::class) !== [])) {
+        if ($this->enabled('entity.collectionNotInitialised') && ($property->getAttributes(OneToMany::class) !== [] || $property->getAttributes(
+            ManyToMany::class
+        ) !== [])) {
             $expression = $assigned[$property->getName()] ?? null;
 
             if (!$expression instanceof New_ || !$expression->class instanceof Node\Name || !str_ends_with($expression->class->toString(), 'ArrayCollection')) {
-                $errors[] = $this->error($class->getName(), 'entity.collectionNotInitialised', $line, $where . ' is a collection: the constructor assigns new ArrayCollection().');
+                $errors[] = $this->error(
+                    $class->getName(),
+                    'entity.collectionNotInitialised',
+                    $line,
+                    $where . ' is a collection: the constructor assigns new ArrayCollection().'
+                );
             }
         }
 
@@ -209,7 +246,12 @@ final class EntityMappingRule implements Rule
                     $fetch = $attribute->getArguments()['fetch'] ?? null;
 
                     if (is_string($fetch) && strtoupper($fetch) === 'EAGER') {
-                        $errors[] = $this->error($class->getName(), 'entity.eagerFetch', $line, $where . ' is fetched EAGER: a hidden query; load the relation with addSelect + join.');
+                        $errors[] = $this->error(
+                            $class->getName(),
+                            'entity.eagerFetch',
+                            $line,
+                            $where . ' is fetched EAGER: a hidden query; load the relation with addSelect + join.'
+                        );
                     }
                 }
             }
@@ -219,7 +261,12 @@ final class EntityMappingRule implements Rule
             $type = $attribute->getArguments()['type'] ?? null;
 
             if ($this->enabled('entity.nameNotExplicit') && !isset($attribute->getArguments()['name'])) {
-                $errors[] = $this->error($class->getName(), 'entity.nameNotExplicit', $line, $where . ' has no #[Column(name: \'...\')]: the column name is written out.');
+                $errors[] = $this->error(
+                    $class->getName(),
+                    'entity.nameNotExplicit',
+                    $line,
+                    $where . ' has no #[Column(name: \'...\')]: the column name is written out.'
+                );
             }
 
             if ($this->enabled('entity.stringWithoutLength') && $type === Types::STRING && !isset($attribute->getArguments()['length'])) {
@@ -227,25 +274,50 @@ final class EntityMappingRule implements Rule
             }
 
             if ($this->enabled('entity.indexName') && ($attribute->getArguments()['unique'] ?? false) === true) {
-                $errors[] = $this->error($class->getName(), 'entity.indexName', $line, $where . ' uses unique: true (a generated UNIQ_ name): use #[UniqueConstraint(name: \'UK__...\')].');
+                $errors[] = $this->error(
+                    $class->getName(),
+                    'entity.indexName',
+                    $line,
+                    $where . ' uses unique: true (a generated UNIQ_ name): use #[UniqueConstraint(name: \'UK__...\')].'
+                );
             }
 
             if ($this->enabled('entity.dateTimeWithoutZone') && is_string($type) && in_array($type, self::DateTimeWithoutZone, true)) {
-                $errors[] = $this->error($class->getName(), 'entity.dateTimeWithoutZone', $line, $where . ' is a time without a zone (' . $type . '): use Types::DATETIMETZ_IMMUTABLE (timestamptz).');
+                $errors[] = $this->error(
+                    $class->getName(),
+                    'entity.dateTimeWithoutZone',
+                    $line,
+                    $where . ' is a time without a zone (' . $type . '): use Types::DATETIMETZ_IMMUTABLE (timestamptz).'
+                );
             }
 
             if ($this->enabled('entity.columnWithoutComment') && !$this->hasComment($attribute)) {
-                $errors[] = $this->error($class->getName(), 'entity.columnWithoutComment', $line, $where . ' has no column comment: #[Column(..., options: [\'comment\' => \'...\'])].');
+                $errors[] = $this->error(
+                    $class->getName(),
+                    'entity.columnWithoutComment',
+                    $line,
+                    $where . ' has no column comment: #[Column(..., options: [\'comment\' => \'...\'])].'
+                );
             }
         }
 
         foreach ($property->getAttributes(JoinColumn::class) as $joinColumn) {
             if ($this->enabled('entity.nameNotExplicit') && !isset($joinColumn->getArguments()['name'])) {
-                $errors[] = $this->error($class->getName(), 'entity.nameNotExplicit', $line, $where . ' has no #[JoinColumn(name: \'...\')]: the column name is written out.');
+                $errors[] = $this->error(
+                    $class->getName(),
+                    'entity.nameNotExplicit',
+                    $line,
+                    $where . ' has no #[JoinColumn(name: \'...\')]: the column name is written out.'
+                );
             }
 
             if ($this->enabled('entity.indexName') && ($joinColumn->getArguments()['unique'] ?? false) === true) {
-                $errors[] = $this->error($class->getName(), 'entity.indexName', $line, $where . ' uses unique: true (a generated UNIQ_ name): use #[UniqueConstraint(name: \'UK__...\')].');
+                $errors[] = $this->error(
+                    $class->getName(),
+                    'entity.indexName',
+                    $line,
+                    $where . ' uses unique: true (a generated UNIQ_ name): use #[UniqueConstraint(name: \'UK__...\')].'
+                );
             }
         }
 
@@ -254,12 +326,22 @@ final class EntityMappingRule implements Rule
             $owning = $property->getAttributes(ManyToOne::class) !== [] || $this->isOwningOneToOne($property);
 
             if ($owning && $joinColumns === []) {
-                $errors[] = $this->error($class->getName(), 'entity.columnWithoutComment', $line, $where . ' is an owning association without #[JoinColumn(..., options: [\'comment\' => \'...\'])].');
+                $errors[] = $this->error(
+                    $class->getName(),
+                    'entity.columnWithoutComment',
+                    $line,
+                    $where . ' is an owning association without #[JoinColumn(..., options: [\'comment\' => \'...\'])].'
+                );
             }
 
             foreach ($joinColumns as $joinColumn) {
                 if (!$this->hasComment($joinColumn)) {
-                    $errors[] = $this->error($class->getName(), 'entity.columnWithoutComment', $line, $where . ' has a join column without a comment: #[JoinColumn(..., options: [\'comment\' => \'...\'])].');
+                    $errors[] = $this->error(
+                        $class->getName(),
+                        'entity.columnWithoutComment',
+                        $line,
+                        $where . ' has a join column without a comment: #[JoinColumn(..., options: [\'comment\' => \'...\'])].'
+                    );
                 }
             }
         }

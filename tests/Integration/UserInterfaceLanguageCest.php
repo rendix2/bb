@@ -44,7 +44,13 @@ class UserInterfaceLanguageCest
         $user = $this->createUserWithLanguage($I, 'English', 'english');
 
         $I->amOnPage('/web.user.login/');
-        $I->submitForm('#frm-loginForm', ['username' => $user->username, 'password' => IntegrationTester::PASSWORD]);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $user->username,
+                'password' => IntegrationTester::PASSWORD,
+            ],
+        );
         $I->see('Successfully logged in');
 
         $I->amOnPage('/forum.index/');
@@ -68,7 +74,13 @@ class UserInterfaceLanguageCest
         $I->em()->flush();
 
         $I->amOnPage('/web.user.login/');
-        $I->submitForm('#frm-loginForm', ['username' => $user->username, 'password' => IntegrationTester::PASSWORD]);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $user->username,
+                'password' => IntegrationTester::PASSWORD,
+            ],
+        );
         $I->see('Successfully logged in');
         $I->amOnPage('/forum.index/');
         $I->see('Log out');
@@ -110,8 +122,15 @@ class UserInterfaceLanguageCest
     public function theResolverMapsTheLanguagesOfTheFixtures(IntegrationTester $I) : void
     {
         foreach ($I->em()->getRepository(LanguageEntity::class)->findAll() as $language) {
-            $I->assertContains($language->locale, $I->grabService(Translator::class)->getLocalesWhitelist() ?? [], 'The locale of the language ' . $language->name . ' is not allowed.');
-            $I->assertFileExists(dirname(__DIR__, 2) . '/app/UI/Web/User/Edit/Translations/web-user-edit.' . $language->locale . '.json', 'The language ' . $language->name . ' has no translations.');
+            $I->assertContains(
+                $language->locale,
+                $I->grabService(Translator::class)->getLocalesWhitelist() ?? [],
+                'The locale of the language ' . $language->name . ' is not allowed.'
+            );
+            $I->assertFileExists(
+                dirname(__DIR__, 2) . '/app/UI/Web/User/Edit/Translations/web-user-edit.' . $language->locale . '.json',
+                'The language ' . $language->name . ' has no translations.'
+            );
         }
 
         $I->assertSame('cs', $I->grabService(Translator::class)->getDefaultLocale());

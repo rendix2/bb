@@ -80,6 +80,7 @@ class TopicMovePagesCest
         foreach ($I->em()->getRepository(TopicMoveEntity::class)->findBy(['topic' => $old->id]) as $move) {
             $move->createdAt = new DateTimeImmutable('-8 days');
         }
+
         $I->em()->flush();
 
         $I->assertSame([], $service->recentMovesFrom($source));
@@ -103,7 +104,7 @@ class TopicMovePagesCest
         $I->assertSame($root->category?->id, $topic->category->id);
     }
 
-    public function otherUsersCannotMoveAndNotIntoAForumWithoutTopics(IntegrationTester $I) : void
+    public function otherUsersCannotMoveAndNotIntoForumWithoutTopics(IntegrationTester $I) : void
     {
         $moderator = $I->createUser('Moderator', role: 'Normal');
         $source = $this->createForum($I, 'Move source', $moderator);

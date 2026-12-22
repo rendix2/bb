@@ -23,7 +23,8 @@ class EditPresenter extends AdminBasePresenter
         private readonly CategoryFormFactory $categoryFormFactory,
         private readonly MenuComponentFactory $menuFactory,
         private readonly Translator $translator,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
@@ -44,9 +45,13 @@ class EditPresenter extends AdminBasePresenter
 
     protected function createComponentCategoryForm() : BootstrapForm
     {
-        return $this->categoryFormFactory->create($this->category, function (CategoryEntity $category) : void {
-            $this->adminFlash($this->translator->translate('admin-category-edit.success', ['name' => $category->name]));
-            $this->redirect(':Admin:Category:List:default');
-        });
+        return $this->categoryFormFactory
+            ->create(
+                $this->category,
+                function (CategoryEntity $category) : void {
+                    $this->adminFlash($this->translator->translate('admin-category-edit.success', ['name' => $category->name]));
+                    $this->redirect(':Admin:Category:List:default');
+                },
+            );
     }
 }

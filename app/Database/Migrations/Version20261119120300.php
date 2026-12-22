@@ -68,5 +68,4 @@ final class Version20261119120300 extends AbstractMigration
     {
         $schema->dropTable('public.poll_answer');
     }
-
 }

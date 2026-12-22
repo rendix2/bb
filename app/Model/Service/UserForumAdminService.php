@@ -25,7 +25,8 @@ class UserForumAdminService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly Users $users,
-    ) {
+    )
+    {
     }
 
     public function signatureMaxLength() : int
@@ -53,8 +54,9 @@ class UserForumAdminService
      */
     public function groups(UserEntity $user) : array
     {
-        /** @var list<GroupEntity> */
-        return $this->em->getRepository(GroupEntity::class)
+        /** @var list<GroupEntity> $result */
+        $result = $this->em
+            ->getRepository(GroupEntity::class)
             ->createQueryBuilder('_g')
             ->innerJoin(UserGroupMemberEntity::class, '_m', 'WITH', '_m.group = _g')
             ->where('_m.user = :user')
@@ -62,6 +64,8 @@ class UserForumAdminService
             ->orderBy('_g.name', 'ASC')
             ->getQuery()
             ->getResult();
+
+        return $result;
     }
 
     /**
@@ -69,8 +73,9 @@ class UserForumAdminService
      */
     public function grants(UserEntity $user) : array
     {
-        /** @var list<UserForumPermissionEntity> */
-        return $this->em->getRepository(UserForumPermissionEntity::class)
+        /** @var list<UserForumPermissionEntity> $result */
+        $result = $this->em
+            ->getRepository(UserForumPermissionEntity::class)
             ->createQueryBuilder('_g')
             ->select('_g', '_f')
             ->innerJoin('_g.forum', '_f')
@@ -79,6 +84,8 @@ class UserForumAdminService
             ->orderBy('_f.name', 'ASC')
             ->getQuery()
             ->getResult();
+
+        return $result;
     }
 
     /**
@@ -88,6 +95,14 @@ class UserForumAdminService
      */
     public function bans(UserEntity $user) : array
     {
-        return $this->em->getRepository(BanEntity::class)->findBy(['user' => $user], ['createdAt' => 'DESC', 'id' => 'DESC']);
+        return $this->em
+            ->getRepository(BanEntity::class)
+            ->findBy(
+                ['user' => $user],
+                [
+                    'createdAt' => 'DESC',
+                    'id' => 'DESC',
+                ],
+            );
     }
 }

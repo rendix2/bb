@@ -2,6 +2,7 @@
 
 namespace App\UI\Admin\User\List;
 
+use App\Database\EntityManagerDecorator;
 use App\Forms\EmailFormControlFactory;
 use App\Forms\UsernameFormControlFactory;
 use App\Model\Entity\UserEmailEntity;
@@ -14,10 +15,9 @@ use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Forms\Container;
 use Nette\Localization\Translator;
+use stdClass;
 use Tracy\Debugger;
 use Tracy\ILogger;
-use App\Database\EntityManagerDecorator;
-use stdClass;
 
 class UserDataGrid
 {
@@ -68,20 +68,20 @@ class UserDataGrid
         $this->grid
             ->addColumnText('fullName', 'admin-user-list.fullName.name')
             ->setRenderer(
-                function(UserEntity $userEntity) : string {
+                function (UserEntity $userEntity) : string {
                     return $userEntity->name . ' ' . $userEntity->surname;
                 }
             )
             ->setSortable(true)
             ->setSortableCallback(
-                function(QueryBuilder $queryBuilder, array $sort) : void {
+                function (QueryBuilder $queryBuilder, array $sort) : void {
                     $queryBuilder->orderBy('_user.surname', $sort['fullName'])
                         ->addOrderBy('_user.name', $sort['fullName']);
                 }
             )
             ->setFilterText()
             ->setCondition(
-                function(QueryBuilder $queryBuilder, $fullName) : void {
+                function (QueryBuilder $queryBuilder, $fullName) : void {
                     $queryBuilder->andWhere(
                         $queryBuilder->expr()
                             ->orX(
@@ -123,7 +123,10 @@ class UserDataGrid
                     1 => $this->translator->translate('messages.yes'),
                 ]
             )
-            ->setPrompt((string) $this->translator->translate('messages.select'));
+            ->setPrompt(
+                (string) $this->translator
+                    ->translate('messages.select'),
+            );
     }
 
     private function createActions() : void
@@ -133,7 +136,7 @@ class UserDataGrid
             ->setTitle('admin-user-list.edit.title')
             ->setIcon('edit');
 
-        $onClick = function(string $uuid) : void {
+        $onClick = function (string $uuid) : void {
             /**
              * @var ?UserEntity $userEntity
              */
@@ -179,7 +182,7 @@ class UserDataGrid
             ->addActionCallback('delete', 'admin-user-list.delete.name')
             ->setConfirmation(
                 new CallbackConfirmation(
-                    function(UserEntity $userEntity) : string {
+                    function (UserEntity $userEntity) : string {
                         return 'Are you sure that you want to delete User#' . $userEntity->id . ' with username ' . $userEntity->username . '?';
                     }
                 )
@@ -189,8 +192,8 @@ class UserDataGrid
             ->setIcon('trash')
             ->onClick[] = $onClick;
 
-        $allowDelete = function(UserEntity $userEntity) : bool {
-            return $userEntity->id !== (string)$this->grid->getPresenter()->getUser()->id;
+        $allowDelete = function (UserEntity $userEntity) : bool {
+            return $userEntity->id !== (string) $this->grid->getPresenter()->getUser()->id;
         };
 
         $this->grid->allowRowsAction('delete', $allowDelete);
@@ -198,11 +201,15 @@ class UserDataGrid
 
     private function createInlineEdit() : void
     {
-        $inlineEdit = $this->grid->addInlineEdit()
-            ->setText((string) $this->translator->translate('admin-user-list.edit.inline.name'))
+        $inlineEdit = $this->grid
+            ->addInlineEdit()
+            ->setText(
+                (string) $this->translator
+                    ->translate('admin-user-list.edit.inline.name'),
+            )
             ->setTitle('admin-user-list.edit.inline.title');
 
-        $setDefaultsCallback = function(Container $container, UserEntity $userEntity) : void {
+        $setDefaultsCallback = function (Container $container, UserEntity $userEntity) : void {
             $container->getComponent('username')->setExcludeUserId($userEntity->id);
             $container->getComponent('email')->setExcludeUserId($userEntity->id);
 
@@ -216,7 +223,7 @@ class UserDataGrid
             );
         };
 
-        $onSubmitEdit = function(string $uuid, UserInlineEditValues $values) : void {
+        $onSubmitEdit = function (string $uuid, UserInlineEditValues $values) : void {
             if (substr_count($values->fullName, ' ') === 0) {
                 $flash = new stdClass();
                 $flash->place = 'general';
@@ -286,7 +293,7 @@ class UserDataGrid
             }
         };
 
-        $inlineEdit->onControlAdd[] = function(Container $container) : void {
+        $inlineEdit->onControlAdd[] = function (Container $container) : void {
             $uuid = $this->grid->getPresenter()->getHttpRequest()->getPost('inline_edit')['_id'] ?? null;
             $userId = null;
 
@@ -295,7 +302,7 @@ class UserDataGrid
                     ->getRepository(UserEntity::class)
                     ->findOneBy(
                         [
-                            'uuid' => $uuid
+                            'uuid' => $uuid,
                         ]
                     );
 
@@ -321,12 +328,17 @@ class UserDataGrid
             $container->addComponent($username, 'username');
             $container->addComponent($email, 'email');
 
-            $container->addSelect('isActive', items: [0 => 'no', 1 => 'yes'])
+            $container->addSelect(
+                'isActive',
+                items: [
+                    0 => 'no',
+                    1 => 'yes',
+                ],
+            )
                 ->setPrompt('select');
         };
 
         $inlineEdit->onSetDefaults[] = $setDefaultsCallback;
         $inlineEdit->onSubmit[] = $onSubmitEdit;
     }
-
 }

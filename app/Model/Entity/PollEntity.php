@@ -1,8 +1,7 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace App\Model\Entity;
 
-use Doctrine\ORM\Mapping\UniqueConstraint;
 use App\Model\Repository\PollRepository;
 use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -16,6 +15,7 @@ use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\OneToMany;
 use Doctrine\ORM\Mapping\Table;
+use Doctrine\ORM\Mapping\UniqueConstraint;
 use Ramsey\Uuid\Doctrine\UuidType;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
@@ -26,7 +26,6 @@ use Ramsey\Uuid\UuidInterface;
 #[UniqueConstraint(name: 'UK__Poll__Topic_id', columns: ['topic_id'])]
 class PollEntity
 {
-
     #[Id()]
     #[GeneratedValue()]
     #[Column(type: Types::BIGINT, options: ['comment' => 'ID'])]
@@ -46,7 +45,7 @@ class PollEntity
     #[Column(type: Types::STRING, length: 1024, nullable: false, options: ['comment' => 'Question'])]
     public string $question;
 
-    // null = open forever
+    /** null = open forever */
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true, options: ['comment' => 'Ends at'])]
     public ?DateTimeImmutable $endsAt;
 
@@ -56,15 +55,11 @@ class PollEntity
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true, options: ['comment' => 'Updated at'])]
     public ?DateTimeImmutable $updatedAt;
 
-    /**
-     * @var Collection<int, PollVoteEntity> $votes
-     */
+    /** @var Collection<int, PollVoteEntity> $votes */
     #[OneToMany(targetEntity: PollVoteEntity::class, mappedBy: 'poll', cascade: ['persist', 'remove'])]
     public Collection $votes;
 
-    /**
-     * @var Collection<int, PollAnswerEntity> $answers
-     */
+    /** @var Collection<int, PollAnswerEntity> $answers */
     #[OneToMany(targetEntity: PollAnswerEntity::class, mappedBy: 'poll', cascade: ['persist', 'remove'])]
     public Collection $answers;
 
@@ -79,5 +74,4 @@ class PollEntity
         $this->votes = new ArrayCollection();
         $this->answers = new ArrayCollection();
     }
-
 }

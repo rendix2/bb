@@ -20,10 +20,10 @@ use Contributte\MenuControl\UI\MenuComponentFactory;
 use Nette\Application\UI\Form;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
-use Tracy\Debugger;
-use Tracy\ILogger;
 use stdClass;
 use Throwable;
+use Tracy\Debugger;
+use Tracy\ILogger;
 
 class EditPresenter extends AdminBasePresenter
 {
@@ -111,7 +111,12 @@ class EditPresenter extends AdminBasePresenter
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-lock')
             ->addConditionOn($passwordControl, Form::Filled, true)
             ->setRequired('admin-user-edit.form.password2.required')
-            ->addRule(Form::MinLength, (string) $this->translator->translate('admin-user-edit.form.password2.ruleMinLength', ['minChars' => 8]), 8)
+            ->addRule(
+                Form::MinLength,
+                (string) $this->translator
+                    ->translate('admin-user-edit.form.password2.ruleMinLength', ['minChars' => 8]),
+                8,
+            )
             ->addRule(Form::Equal, 'admin-user-edit.form.password2.ruleEqual', $passwordControl)
             ->endCondition();
 

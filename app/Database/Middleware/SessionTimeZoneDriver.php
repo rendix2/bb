@@ -16,7 +16,8 @@ final class SessionTimeZoneDriver extends AbstractDriverMiddleware
     public function __construct(
         Driver $driver,
         private readonly string $timeZone,
-    ) {
+    )
+    {
         parent::__construct($driver);
     }
 

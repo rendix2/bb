@@ -30,7 +30,8 @@ class ReportPresenter extends ForumBasePresenter
         private readonly ReportService $reportService,
         private readonly TopicPaginationService $topicPagination,
         private readonly Translator $translator,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
@@ -93,6 +94,12 @@ class ReportPresenter extends ForumBasePresenter
         }
 
         $this->forumFlash('forum-post-report.success', 'success');
-        $this->redirect(':Forum:Topic:View:default#post-' . $this->post->id, ['uuid' => $this->post->topic->uuid->toString(), 'page' => $this->topicPagination->pageOf($this->post)]);
+        $this->redirect(
+            ':Forum:Topic:View:default#post-' . $this->post->id,
+            [
+                'uuid' => $this->post->topic->uuid->toString(),
+                'page' => $this->topicPagination->pageOf($this->post),
+            ]
+        );
     }
 }

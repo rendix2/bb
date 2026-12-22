@@ -17,9 +17,9 @@ use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
 use Nette\Security\AuthenticationException;
+use stdClass;
 use Tracy\Debugger;
 use Tracy\ILogger;
-use stdClass;
 
 class LoginPresenter extends Presenter
 {

@@ -20,10 +20,19 @@ class GridSelectDropdownOnBodyCest
         foreach ($paths === false ? [] : $paths as $path) {
             $content = (string) file_get_contents($path);
 
-            foreach (['new SelectpickerPlugin(new TomSelect(Select))', "new SelectpickerPlugin(new TomSelect(Select, { dropdownParent: 'body' }))"] as $index => $call) {
+            $items = [
+                'new SelectpickerPlugin(new TomSelect(Select))',
+                "new SelectpickerPlugin(new TomSelect(Select, { dropdownParent: 'body' }))",
+            ];
+
+            foreach ($items as $index => $call) {
                 if (str_contains($content, $call)) {
                     $found++;
-                    $I->assertSame(1, $index, basename($path) . ': the dropdown of the datagrid selects is clipped by .table-responsive, give it dropdownParent: \'body\'.');
+                    $I->assertSame(
+                        1,
+                        $index,
+                        basename($path) . ': the dropdown of the datagrid selects is clipped by .table-responsive, give it dropdownParent: \'body\'.'
+                    );
                 }
             }
         }

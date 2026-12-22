@@ -23,7 +23,8 @@ class EditPresenter extends AdminBasePresenter
         private readonly FaqFormFactory $faqFormFactory,
         private readonly MenuComponentFactory $menuFactory,
         private readonly Translator $translator,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
@@ -39,9 +40,13 @@ class EditPresenter extends AdminBasePresenter
 
     protected function createComponentFaqForm() : BootstrapForm
     {
-        return $this->faqFormFactory->create($this->faq, function () : void {
-            $this->adminFlash($this->translator->translate('admin-faq-edit.success'));
-            $this->redirect(':Admin:Faq:List:default');
-        });
+        return $this->faqFormFactory
+            ->create(
+                $this->faq,
+                function () : void {
+                    $this->adminFlash($this->translator->translate('admin-faq-edit.success'));
+                    $this->redirect(':Admin:Faq:List:default');
+                },
+            );
     }
 }

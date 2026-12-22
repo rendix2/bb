@@ -30,11 +30,14 @@ class GeoIpService
         private readonly EntityManagerDecorator $em,
     )
     {
-        $this->client = $this->clientFactory->createClient([
-            'base_uri' => self::BASE_URI,
-            'timeout'  => 2.0,
-            'connect_timeout' => 1.5,
-        ]);
+        $this->client = $this->clientFactory
+            ->createClient(
+                [
+                    'base_uri' => self::BASE_URI,
+                    'timeout'  => 2.0,
+                    'connect_timeout' => 1.5,
+                ],
+            );
     }
 
     /**
@@ -65,9 +68,14 @@ class GeoIpService
         }
 
         try {
-            $response = $this->client->request('GET', rawurlencode($ip), [
-                'query' => ['fields' => 'success,country_code,city'],
-            ]);
+            $response = $this->client
+                ->request(
+                    'GET',
+                    rawurlencode($ip),
+                    [
+                        'query' => ['fields' => 'success,country_code,city'],
+                    ],
+                );
             $data = Json::decode($response->getBody()->getContents(), true);
 
             if (is_array($data) && ($data['success'] ?? null) === true) {

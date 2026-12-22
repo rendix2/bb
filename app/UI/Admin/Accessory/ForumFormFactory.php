@@ -26,7 +26,8 @@ class ForumFormFactory
         private readonly ForumAdminService $forumAdmin,
         private readonly ForumTreeService $forumTree,
         private readonly Translator $translator,
-    ) {
+    )
+    {
     }
 
     /**
@@ -46,15 +47,25 @@ class ForumFormFactory
         // the names of the categories and forums are not translated
         $form->addSelect('place', $this->translator->translate('admin-forum.forum.place'), $this->places($forum))
             ->setTranslator(null)
-            ->setPrompt($this->translator->translate('admin-forum.forum.placePrompt'))
-            ->setRequired($this->translator->translate('admin-forum.error.place'));
+            ->setPrompt(
+                $this->translator
+                    ->translate('admin-forum.forum.placePrompt'),
+            )
+            ->setRequired(
+                $this->translator
+                    ->translate('admin-forum.error.place'),
+            );
         $form->addInteger('sortOrder', 'admin-forum.sortOrder')
             ->setRequired()
             ->setDefaultValue(0);
         $form->addCheckbox('active', 'admin-forum.active')
             ->setDefaultValue(true);
         $form->addTextArea('rules', 'admin-forum.forum.rules', rows: 4)
-            ->setOption('description', $this->translator->translate('admin-forum.forum.rulesDescription'));
+            ->setOption(
+                'description',
+                $this->translator
+                    ->translate('admin-forum.forum.rulesDescription'),
+            );
 
         $permissions = $form->addContainer('permissions');
         $defaults = $forum?->permissions ?? $this->newPermissions();
@@ -67,14 +78,16 @@ class ForumFormFactory
         $form->addSubmit('send', 'admin-forum.save');
 
         if ($forum !== null) {
-            $form->setDefaults([
-                'name' => $forum->name,
-                'description' => $forum->description,
-                'place' => $forum->parent !== null ? 'f' . $forum->parent->id : 'c' . $forum->category?->id,
-                'sortOrder' => $forum->sortOrder,
-                'active' => $forum->active,
-                'rules' => $forum->rules,
-            ]);
+            $form->setDefaults(
+                [
+                    'name' => $forum->name,
+                    'description' => $forum->description,
+                    'place' => $forum->parent !== null ? 'f' . $forum->parent->id : 'c' . $forum->category?->id,
+                    'sortOrder' => $forum->sortOrder,
+                    'active' => $forum->active,
+                    'rules' => $forum->rules,
+                ],
+            );
         }
 
         $form->onSuccess[] = function (Form $form) use ($forum, $onSaved) : void {
@@ -86,7 +99,18 @@ class ForumFormFactory
             $permissions->setFlags($values['permissions']);
 
             try {
-                $saved = $this->forumAdmin->saveForum($forum, $values['name'], $values['description'], $category, $parent, $values['active'], $values['rules'], $values['sortOrder'], $permissions);
+                $saved = $this->forumAdmin
+                    ->saveForum(
+                        $forum,
+                        $values['name'],
+                        $values['description'],
+                        $category,
+                        $parent,
+                        $values['active'],
+                        $values['rules'],
+                        $values['sortOrder'],
+                        $permissions
+                    );
             } catch (AdminException $exception) {
                 $form->addError($exception->getMessage());
 
@@ -108,13 +132,29 @@ class ForumFormFactory
     {
         $categories = [];
 
-        foreach ($this->em->getRepository(CategoryEntity::class)->findBy([], ['sortOrder' => 'ASC', 'id' => 'ASC']) as $category) {
+        foreach ($this->em
+            ->getRepository(CategoryEntity::class)
+            ->findBy(
+                [],
+                [
+                    'sortOrder' => 'ASC',
+                    'id' => 'ASC',
+                ],
+            ) as $category) {
             $categories['c' . $category->id] = $category->name;
         }
 
         $forums = [];
 
-        foreach ($this->em->getRepository(ForumEntity::class)->findBy([], ['sortOrder' => 'ASC', 'id' => 'ASC']) as $candidate) {
+        foreach ($this->em
+            ->getRepository(ForumEntity::class)
+            ->findBy(
+                [],
+                [
+                    'sortOrder' => 'ASC',
+                    'id' => 'ASC',
+                ],
+            ) as $candidate) {
             if ($forum === null || !$this->forumTree->isInSubtree($forum, $candidate)) {
                 $forums['f' . $candidate->id] = $candidate->name;
             }
@@ -129,7 +169,7 @@ class ForumFormFactory
     private function newPermissions() : ForumPermissions
     {
         $permissions = new ForumPermissions();
-        $permissions->grantDefaultsOfANewForum();
+        $permissions->grantDefaultsOfNewForum();
 
         return $permissions;
     }

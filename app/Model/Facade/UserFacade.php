@@ -53,62 +53,63 @@ class UserFacade
 
     public function update(string $uuid, EditUserValues $values) : UserEntity
     {
-        return $this->em->wrapInTransaction(
-            function () use ($uuid, $values) {
-                $userRepository = $this->em->getRepository(UserEntity::class);
+        return $this->em
+            ->wrapInTransaction(
+                function () use ($uuid, $values) {
+                    $userRepository = $this->em->getRepository(UserEntity::class);
 
-            /**
-             * @var ?UserEntity $userEntity
-             */
-                $userEntity = $userRepository
-                ->findOneByUuid($uuid);
+                /**
+                 * @var ?UserEntity $userEntity
+                 */
+                    $userEntity = $userRepository
+                    ->findOneByUuid($uuid);
 
-                if ($userEntity === null) {
-                    throw new Exception('User not found');
+                    if ($userEntity === null) {
+                        throw new Exception('User not found');
+                    }
+
+                // known BEFORE the mapper overwrites the e-mail: a changed e-mail is remembered in the e-mail history
+                    $emailChanged = $userEntity->email !== $values->email;
+
+                    $this->userFormMapper->apply($values, $userEntity);
+
+                    if ($emailChanged) {
+                        $userEmailEntity = new UserEmailEntity();
+                        $userEmailEntity->email = $values->email;
+                        $userEmailEntity->user = $userEntity;
+
+                        $userEntity->addUserEmailEntity($userEmailEntity);
+                    }
+
+                    if ($values->password !== '') {
+                        // Reuse is already rejected earlier, by PasswordFormControl's own validation rule
+                        // (setHistoryUser() + its 'admin-user-edit.form.password.alreadyUsed' rule) - the
+                        // form would not have reached onSuccess otherwise.
+                        $password = $this->passwords->hash($values->password);
+
+                        $userPasswordEntity = new UserPasswordEntity();
+                        $userPasswordEntity->user = $userEntity;
+                        $userPasswordEntity->password = $password;
+
+                        $userEntity->password = $password;
+                        $userEntity->addUserPasswordEntity($userPasswordEntity);
+
+                        $userEntity->autoLogins->clear();
+                    }
+
+                    if (!$values->isActive) {
+                        // a deactivated user keeps nothing that logs him in (his session ends at the next request, AutoLoginService)
+                        $userEntity->autoLogins->clear();
+                    }
+
+                    $userEntity->updatedAt = new DateTimeImmutable();
+
+                    $this->em->persist($userEntity);
+                    $this->em->flush();
+
+                    return $userEntity;
                 }
-
-            // known BEFORE the mapper overwrites the e-mail: a changed e-mail is remembered in the e-mail history
-                $emailChanged = $userEntity->email !== $values->email;
-
-                $this->userFormMapper->apply($values, $userEntity);
-
-                if ($emailChanged) {
-                    $userEmailEntity = new UserEmailEntity();
-                    $userEmailEntity->email = $values->email;
-                    $userEmailEntity->user = $userEntity;
-
-                    $userEntity->addUserEmailEntity($userEmailEntity);
-                }
-
-                if ($values->password !== '') {
-                    // Reuse is already rejected earlier, by PasswordFormControl's own validation rule
-                    // (setHistoryUser() + its 'admin-user-edit.form.password.alreadyUsed' rule) - the
-                    // form would not have reached onSuccess otherwise.
-                    $password = $this->passwords->hash($values->password);
-
-                    $userPasswordEntity = new UserPasswordEntity();
-                    $userPasswordEntity->user = $userEntity;
-                    $userPasswordEntity->password = $password;
-
-                    $userEntity->password = $password;
-                    $userEntity->addUserPasswordEntity($userPasswordEntity);
-
-                    $userEntity->autoLogins->clear();
-                }
-
-                if (!$values->isActive) {
-                    // a deactivated user keeps nothing that logs him in (his session ends at the next request, AutoLoginService)
-                    $userEntity->autoLogins->clear();
-                }
-
-                $userEntity->updatedAt = new DateTimeImmutable();
-
-                $this->em->persist($userEntity);
-                $this->em->flush();
-
-                return $userEntity;
-            }
-        );
+            );
     }
 
     /**

@@ -30,7 +30,8 @@ class SearchService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly ForumVisibilityService $visibility,
-    ) {
+    )
+    {
     }
 
     /**
@@ -41,7 +42,10 @@ class SearchService
         $forumIds = $this->visibility->visibleForumIds($viewer);
 
         if ($forumIds === [] || trim($query) === '') {
-            return ['count' => 0, 'items' => []];
+            return [
+                'count' => 0,
+                'items' => [],
+            ];
         }
 
         $count = (int) $this->matchingPosts($forumIds, $query)
@@ -61,7 +65,10 @@ class SearchService
             ->getQuery()
             ->getResult();
 
-        return ['count' => $count, 'items' => $items];
+        return [
+            'count' => $count,
+            'items' => $items,
+        ];
     }
 
     /**
@@ -72,7 +79,10 @@ class SearchService
         $forumIds = $this->visibility->visibleForumIds($viewer);
 
         if ($forumIds === [] || trim($query) === '') {
-            return ['count' => 0, 'items' => []];
+            return [
+                'count' => 0,
+                'items' => [],
+            ];
         }
 
         $count = (int) $this->matchingTopics($forumIds, $query)
@@ -93,7 +103,10 @@ class SearchService
             ->getQuery()
             ->getResult();
 
-        return ['count' => $count, 'items' => $items];
+        return [
+            'count' => $count,
+            'items' => $items,
+        ];
     }
 
     /**
@@ -101,7 +114,8 @@ class SearchService
      */
     private function matchingPosts(array $forumIds, string $query) : QueryBuilder
     {
-        return $this->em->getRepository(PostEntity::class)
+        return $this->em
+            ->getRepository(PostEntity::class)
             ->createQueryBuilder('_p')
             ->innerJoin('_p.topic', '_t')
             ->innerJoin('_t.category', '_tc')
@@ -117,7 +131,8 @@ class SearchService
      */
     private function matchingTopics(array $forumIds, string $query) : QueryBuilder
     {
-        return $this->em->getRepository(TopicEntity::class)
+        return $this->em
+            ->getRepository(TopicEntity::class)
             ->createQueryBuilder('_t')
             ->innerJoin('_t.category', '_tc')
             ->where('TS_MATCH(' . self::TopicDocument . ', :query) = true')

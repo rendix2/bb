@@ -35,7 +35,13 @@ class PostEditPagesCest
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
         $I->click('#post-' . $post->id . ' .post-edit-link');
         $I->seeInField('text', 'The original text');
-        $I->submitForm('#frm-editPostForm', ['title' => '', 'text' => 'The **edited** text']);
+        $I->submitForm(
+            '#frm-editPostForm',
+            [
+                'title' => '',
+                'text' => 'The **edited** text',
+            ],
+        );
 
         $I->seeInCurrentUrl('/forum.topic.view/' . $topic->uuid->toString());
         $I->seeInSource('<strong>edited</strong>');
@@ -97,5 +103,4 @@ class PostEditPagesCest
 
         return [$topic, $post];
     }
-
 }

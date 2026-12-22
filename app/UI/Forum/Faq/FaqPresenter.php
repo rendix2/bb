@@ -14,7 +14,8 @@ class FaqPresenter extends Presenter
     public function __construct(
         private readonly FaqService $faqService,
         private readonly Translator $translator,
-    ) {
+    )
+    {
         parent::__construct();
     }
 

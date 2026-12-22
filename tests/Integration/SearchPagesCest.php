@@ -44,7 +44,13 @@ class SearchPagesCest
 
         $I->amOnPage('/forum.index/');
         $I->click('.search-link');
-        $I->submitForm('.forum-search-form', ['query' => mb_strtoupper($word), 'in' => 'posts']);
+        $I->submitForm(
+            '.forum-search-form',
+            [
+                'query' => mb_strtoupper($word),
+                'in' => 'posts',
+            ],
+        );
         $I->seeInCurrentUrl('q=');
         $I->seeNumberOfElements('.forum-search-post', 2);
         $I->see('relevant', '(//div[contains(@class, "forum-search-post")])[1]');
@@ -89,7 +95,13 @@ class SearchPagesCest
         $I->dontSeeElement('input[name="in"][value="users"]');
         $I->amOnPage('/forum.search/?q=' . strtolower($tag) . '&type=users');
         $I->seeElement('#frm-loginForm');
-        $I->submitForm('#frm-loginForm', ['username' => $viewer->username, 'password' => IntegrationTester::PASSWORD]);
+        $I->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $viewer->username,
+                'password' => IntegrationTester::PASSWORD,
+            ],
+        );
         $I->seeNumberOfElements('.forum-search-user', 1);
         $I->see($found->username, '.forum-search-username');
         $I->seeElement('input[name="in"][value="users"]');
@@ -127,9 +139,13 @@ class SearchPagesCest
         $connection = $em->getConnection();
         $connection->executeStatement('SET LOCAL enable_seqscan = off');
         $queries = [
-            'k__post__search' => $em->getRepository(PostEntity::class)->createQueryBuilder('_p')->select('_p.id')
+            'k__post__search' => $em->getRepository(PostEntity::class)
+                ->createQueryBuilder('_p')
+                ->select('_p.id')
                 ->where('TS_MATCH(' . SearchService::PostDocument . ', :query) = true'),
-            'k__topic__search' => $em->getRepository(TopicEntity::class)->createQueryBuilder('_t')->select('_t.id')
+            'k__topic__search' => $em->getRepository(TopicEntity::class)
+                ->createQueryBuilder('_t')
+                ->select('_t.id')
                 ->where('TS_MATCH(' . SearchService::TopicDocument . ', :query) = true'),
         ];
 

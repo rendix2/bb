@@ -14,7 +14,8 @@ class TopicPaginationService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly TopicsSetting $topicsSetting,
-    ) {
+    )
+    {
     }
 
     public function postsPerPage() : int
@@ -24,7 +25,8 @@ class TopicPaginationService
 
     public function pageOf(PostEntity $post) : int
     {
-        $before = (int) $this->em->getRepository(PostEntity::class)
+        $before = (int) $this->em
+            ->getRepository(PostEntity::class)
             ->createQueryBuilder('_p')
             ->select('COUNT(_p.id)')
             ->where('_p.topic = :topic')

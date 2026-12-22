@@ -67,5 +67,4 @@ final class Version20261119121100 extends AbstractMigration
     {
         $schema->dropTable('public.faq_translation');
     }
-
 }

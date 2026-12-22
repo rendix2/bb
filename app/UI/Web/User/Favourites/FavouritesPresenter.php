@@ -38,21 +38,23 @@ class FavouritesPresenter extends ProfilePresenter
      */
     protected function createComponentRemoveForm() : Multiplier
     {
-        return new Multiplier(function (string $userId) : IconBootstrapForm {
-            $form = $this->buttonForm('web-user-favourites.remove', 'fas fa-star', 'btn btn-outline-danger btn-sm');
-            $form->onSuccess[] = function () use ($userId) : void {
-                $favourite = $this->em->find(UserEntity::class, (int) $userId);
+        return new Multiplier(
+            function (string $userId) : IconBootstrapForm {
+                $form = $this->buttonForm('web-user-favourites.remove', 'fas fa-star', 'btn btn-outline-danger btn-sm');
+                $form->onSuccess[] = function () use ($userId) : void {
+                    $favourite = $this->em->find(UserEntity::class, (int) $userId);
 
-                if ($favourite === null) {
-                    $this->error('User not found');
-                }
+                    if ($favourite === null) {
+                        $this->error('User not found');
+                    }
 
-                $this->userFavouriteService->remove($this->viewer, $favourite);
-                $this->flash('web-user-favourites.removed');
-                $this->redirect('this');
-            };
+                    $this->userFavouriteService->remove($this->viewer, $favourite);
+                    $this->flash('web-user-favourites.removed');
+                    $this->redirect('this');
+                };
 
-            return $form;
-        });
+                return $form;
+            },
+        );
     }
 }

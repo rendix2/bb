@@ -16,7 +16,6 @@ use Doctrine\ORM\EntityRepository;
  */
 class TopicRepository extends EntityRepository
 {
-
     /**
      * One page of the topics of a forum with their author, number of posts and time of the last post; the topic with the
      * newest post first (a topic without posts by its creation).
@@ -55,16 +54,22 @@ class TopicRepository extends EntityRepository
         return $page;
     }
 
-    public function findByForumId(int $forumId): array
+    /**
+     * @return list<TopicEntity>
+     */
+    public function findByForumId(int $forumId) : array
     {
         return $this->findBy(
             [
-                'forum' => $forumId
+                'forum' => $forumId,
             ]
         );
     }
 
-    public function findByForum(ForumEntity $forumEntity): array
+    /**
+     * @return list<TopicEntity>
+     */
+    public function findByForum(ForumEntity $forumEntity) : array
     {
         return $this->findBy(
             [
@@ -73,7 +78,10 @@ class TopicRepository extends EntityRepository
         );
     }
 
-    public function findByUser(UserEntity $userEntity): array
+    /**
+     * @return list<TopicEntity>
+     */
+    public function findByUser(UserEntity $userEntity) : array
     {
         return $this->findBy(
             [
@@ -82,7 +90,10 @@ class TopicRepository extends EntityRepository
         );
     }
 
-    public function findPairs(): array
+    /**
+     * @return array<int, string>
+     */
+    public function findPairs() : array
     {
         return $this->createQueryBuilder('_t')
             ->select('_t.id')
@@ -92,7 +103,7 @@ class TopicRepository extends EntityRepository
             ->getArrayResult();
     }
 
-    public function findFirstByForumId(int $forumId): ?TopicEntity
+    public function findFirstByForumId(int $forumId) : ?TopicEntity
     {
         $qb = $this->createQueryBuilder('_t');
         $subQb = $this->createQueryBuilder('_t2');
@@ -106,7 +117,7 @@ class TopicRepository extends EntityRepository
             ->getOneOrNullResult();
     }
 
-    public function findLastByForumId(int $forumId): ?TopicEntity
+    public function findLastByForumId(int $forumId) : ?TopicEntity
     {
         $qb = $this->createQueryBuilder('_t');
         $subQb = $this->createQueryBuilder('_t2');
@@ -120,7 +131,10 @@ class TopicRepository extends EntityRepository
             ->getOneOrNullResult();
     }
 
-    public function findNewerTopics(int $forum_id, \DateTimeImmutable $topic_time): array
+    /**
+     * @return list<TopicEntity>
+     */
+    public function findNewerTopics(int $forum_id, \DateTimeImmutable $topic_time) : array
     {
         return $this->createQueryBuilder('_t')
 
@@ -133,5 +147,4 @@ class TopicRepository extends EntityRepository
             ->getQuery()
             ->getResult();
     }
-
 }

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace App\UI\Admin\Role\Edit;
 
@@ -24,7 +24,6 @@ use Tracy\ILogger;
  */
 class EditPresenter extends AdminBasePresenter
 {
-
     private RoleEntity $roleEntity;
 
     public function __construct(
@@ -64,11 +63,6 @@ class EditPresenter extends AdminBasePresenter
         $this->template->roleEntity = $this->roleEntity;
     }
 
-    protected function createComponentMenu() : MenuComponent
-    {
-        return $this->menuFactory->create('admin');
-    }
-
     public function createComponentEditForm() : BootstrapForm
     {
         $form = new BootstrapForm();
@@ -83,14 +77,9 @@ class EditPresenter extends AdminBasePresenter
 
         $form->addSubmit('send', 'admin-role-edit.form.submit.label');
 
-        $form->onValidate[] = [$this, 'editFormOnValidate'];
         $form->onSuccess[] = [$this, 'editFormSuccess'];
 
         return $form;
-    }
-
-    public function editFormOnValidate(Form $form) : void
-    {
     }
 
     public function editFormSuccess(Form $form) : void
@@ -147,4 +136,8 @@ class EditPresenter extends AdminBasePresenter
         }
     }
 
+    protected function createComponentMenu() : MenuComponent
+    {
+        return $this->menuFactory->create('admin');
+    }
 }

@@ -52,5 +52,4 @@ final class Version20261119121000 extends AbstractMigration
     {
         $schema->dropTable('public.faq');
     }
-
 }

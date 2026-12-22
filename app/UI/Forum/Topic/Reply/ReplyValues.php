@@ -2,6 +2,8 @@
 
 namespace App\UI\Forum\Topic\Reply;
 
+use Nette\Http\FileUpload;
+
 /**
  * Values of the reply form (title is optional).
  */
@@ -11,6 +13,6 @@ final class ReplyValues
 
     public string $text;
 
-    /** @var list<\Nette\Http\FileUpload> */
+    /** @var list<FileUpload> */
     public array $attachments;
 }

@@ -87,6 +87,14 @@ phpstan:
 	php vendor/bin/codecept build
 	php vendor/bin/phpstan analyse -vvv --memory-limit 2048M
 
+# coding standard: ruleset.xml (contributte/qa adjusted; the same file in alfred, web-project and family-tree)
+qa:
+	composer qa
+
+# phpcbf fixes what it can, the rest of `make qa` is fixed by hand
+cs-fix:
+	composer cs-fix
+
 rector:
 	vendor/bin/rector
 

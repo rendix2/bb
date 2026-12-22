@@ -23,7 +23,8 @@ class EditPresenter extends AdminBasePresenter
         private readonly RankFormFactory $rankFormFactory,
         private readonly MenuComponentFactory $menuFactory,
         private readonly Translator $translator,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
@@ -44,9 +45,13 @@ class EditPresenter extends AdminBasePresenter
 
     protected function createComponentRankForm() : BootstrapForm
     {
-        return $this->rankFormFactory->create($this->rank, function (RankEntity $rank) : void {
-            $this->adminFlash($this->translator->translate('admin-rank-edit.success', ['name' => $rank->name]));
-            $this->redirect(':Admin:Rank:List:default');
-        });
+        return $this->rankFormFactory
+            ->create(
+                $this->rank,
+                function (RankEntity $rank) : void {
+                    $this->adminFlash($this->translator->translate('admin-rank-edit.success', ['name' => $rank->name]));
+                    $this->redirect(':Admin:Rank:List:default');
+                },
+            );
     }
 }

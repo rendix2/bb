@@ -28,11 +28,11 @@ class RankEntity
     #[Column(type: Types::STRING, length: 512, options: ['comment' => 'Name'])]
     public string $name;
 
-    // the rank of a user with at least this many posts; null for a special rank (given by the admin)
+    /** the rank of a user with at least this many posts; null for a special rank (given by the admin) */
     #[Column(type: Types::INTEGER, nullable: true, options: ['comment' => 'Minimum posts'])]
     public ?int $minPosts;
 
-    // the image id of contributte/imagist (ranks/<name>.webp, RankImageService); a rank needs no image
+    /** the image id of contributte/imagist (ranks/<name>.webp, RankImageService); a rank needs no image */
     #[Column(type: Types::STRING, length: 255, nullable: true, options: ['comment' => 'Image: the image id of contributte/imagist (ranks/<name>.webp)'])]
     public ?string $image;
 

@@ -20,7 +20,8 @@ class ForumVisibilityService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly ForumPermissionService $permissions,
-    ) {
+    )
+    {
         $this->visible = [];
     }
 
@@ -36,7 +37,8 @@ class ForumVisibilityService
         }
 
         /** @var list<ForumEntity> $forums */
-        $forums = $this->em->getRepository(ForumEntity::class)
+        $forums = $this->em
+            ->getRepository(ForumEntity::class)
             ->createQueryBuilder('_f')
             ->leftJoin('_f.category', '_c')
             ->where('_f.active = true')
@@ -68,5 +70,4 @@ class ForumVisibilityService
             && $topic->category->active
             && $this->permissions->isAllowed($viewer, $forum, ForumPrivilege::VIEW);
     }
-
 }

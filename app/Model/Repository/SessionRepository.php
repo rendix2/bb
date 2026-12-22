@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace App\Model\Repository;
 
@@ -17,23 +17,23 @@ class SessionRepository extends EntityRepository
     /**
      * @return SessionEntity[]
      */
-    public function findLoggedInUsers(): array
+    public function findLoggedInUsers() : array
     {
         return $this->createQueryBuilder('_s')
 
-        ->addSelect('_u')
-        ->innerJoin('_s.user', '_u')
+            ->addSelect('_u')
+            ->innerJoin('_s.user', '_u')
 
-        ->groupBy('_u.id')
-        ->orderBy('_s.lastActivity', 'DESC')
+            ->groupBy('_u.id')
+            ->orderBy('_s.lastActivity', 'DESC')
 
-        ->getQuery()
-        ->getResult();
+            ->getQuery()
+            ->getResult();
     }
 
-    public function findCountOfLoggedUsers(): int
+    public function findCountOfLoggedUsers() : int
     {
-        return $this->createQueryBuilder('s')
+        return (int) $this->createQueryBuilder('s')
 
             ->select('COUNT(DISTINCT s.user)')
 
@@ -41,7 +41,10 @@ class SessionRepository extends EntityRepository
             ->getSingleScalarResult();
     }
 
-    public function findBySession(Session $session): array
+    /**
+     * @return list<SessionEntity>
+     */
+    public function findBySession(Session $session) : array
     {
         return $this
             ->findBy(
@@ -50,5 +53,4 @@ class SessionRepository extends EntityRepository
                 ]
             );
     }
-
 }

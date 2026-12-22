@@ -61,5 +61,4 @@ final class Version20260718082646 extends AbstractMigration
     {
         $schema->dropTable('public.moderator_user');
     }
-
 }

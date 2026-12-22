@@ -6,6 +6,7 @@ use App\Model\Service\PrivateMessageException;
 use App\UI\Forum\Pm\Accessory\PrivateMessagePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Nette\Application\UI\Form;
+use Nette\Forms\Controls\SubmitButton;
 
 /**
  * A new thread: recipients by username (separated by commas), subject and the first message (Markdown); ?to=<username> fills
@@ -33,7 +34,11 @@ class CreatePresenter extends PrivateMessagePresenter
 
         $form->addText('recipients', 'forum-pm-create.form.recipients.label')
             ->setRequired('forum-pm-create.form.recipients.required')
-            ->setOption('description', $this->translator->translate('forum-pm-create.form.recipients.description'));
+            ->setOption(
+                'description',
+                $this->translator
+                    ->translate('forum-pm-create.form.recipients.description'),
+            );
 
         $form->addText('subject', 'forum-pm-create.form.subject.label')
             ->setRequired('forum-pm-create.form.subject.required')
@@ -53,7 +58,7 @@ class CreatePresenter extends PrivateMessagePresenter
 
     private function createFormSucceeded(Form $form) : void
     {
-        if ($form['preview'] instanceof \Nette\Forms\Controls\SubmitButton && $form['preview']->isSubmittedBy()) {
+        if ($form['preview'] instanceof SubmitButton && $form['preview']->isSubmittedBy()) {
             $this->template->preview = (string) $form->getUntrustedValues()->text;
 
             return;
@@ -62,12 +67,13 @@ class CreatePresenter extends PrivateMessagePresenter
         $values = $form->getValues(CreateThreadValues::class);
 
         try {
-            $thread = $this->privateMessages->createThread(
-                $this->viewer,
-                $values->subject,
-                $this->privateMessages->parseUsernames($values->recipients),
-                $values->text,
-            );
+            $thread = $this->privateMessages
+                ->createThread(
+                    $this->viewer,
+                    $values->subject,
+                    $this->privateMessages->parseUsernames($values->recipients),
+                    $values->text,
+                );
         } catch (PrivateMessageException $exception) {
             $this->formError($form, $exception);
 

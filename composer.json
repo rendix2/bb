@@ -71,7 +71,8 @@
     "require-dev": {
         "nette/tester": "^v2.3.5",
         "dg/composer-frontline": "v0.2",
-        "ninjify/coding-standard": "^0.12.1",
+        "contributte/qa": "^0.4",
+        "php-parallel-lint/php-parallel-lint": "^1.4",
         "phpstan/extension-installer": "^1.4",
         "phpstan/phpstan": "^2.1",
         "phpstan/phpstan-deprecation-rules": "^2.0",
@@ -110,6 +111,13 @@
             "php-http/discovery": true,
             "infection/extension-installer": true
         }
+    },
+    "scripts": {
+        "qa": [
+            "parallel-lint app tests",
+            "phpcs --standard=ruleset.xml app tests"
+        ],
+        "cs-fix": "phpcbf --standard=ruleset.xml app tests"
     },
     "conflict": {
         "contributte/codeception": "1.6.1",

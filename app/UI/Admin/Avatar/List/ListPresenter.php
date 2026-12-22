@@ -18,7 +18,8 @@ class ListPresenter extends AdminBasePresenter
     public function __construct(
         private readonly UserAvatarService $avatarService,
         private readonly MenuComponentFactory $menuFactory,
-    ) {
+    )
+    {
         parent::__construct();
     }
 

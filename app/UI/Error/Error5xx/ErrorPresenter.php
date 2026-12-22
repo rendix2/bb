@@ -18,7 +18,6 @@ use Tracy\ILogger;
 #[Requires(forward: true)]
 final class ErrorPresenter implements IPresenter
 {
-
     public function __construct(
         private readonly ILogger $logger,
     )
@@ -32,13 +31,14 @@ final class ErrorPresenter implements IPresenter
         $this->logger->log($exception, ILogger::EXCEPTION);
 
         // Display a generic error message to the user
-        return new CallbackResponse(function(IRequest $httpRequest, IResponse $httpResponse) : void {
-            $contentType = (string) $httpResponse->getHeader('Content-Type');
+        return new CallbackResponse(
+            function (IRequest $httpRequest, IResponse $httpResponse) : void {
+                $contentType = (string) $httpResponse->getHeader('Content-Type');
 
-            if (Strings::match($contentType, '#^text/html(?:;|$)#') !== null) {
-                require __DIR__ . '/500.phtml';
-            }
-        });
+                if (Strings::match($contentType, '#^text/html(?:;|$)#') !== null) {
+                    require __DIR__ . '/500.phtml';
+                }
+            },
+        );
     }
-
 }

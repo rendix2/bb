@@ -43,7 +43,7 @@ class LockPagesCest
         $I->assertFalse($this->reloadTopic($I, $topic)->isLocked);
     }
 
-    public function aModeratorLocksAPostAndItsAuthorLosesTheEditLink(IntegrationTester $I) : void
+    public function aModeratorLocksPostAndItsAuthorLosesTheEditLink(IntegrationTester $I) : void
     {
         [$topic, $moderator, $author, $post] = $this->createTopicWithModerator($I);
         $I->login($moderator->username, IntegrationTester::PASSWORD);
@@ -140,5 +140,4 @@ class LockPagesCest
 
         return [$topic, $moderator, $author, $post];
     }
-
 }

@@ -58,5 +58,4 @@ final class Version20261119120600 extends AbstractMigration
     {
         $schema->dropTable('public.user_email_change_request');
     }
-
 }

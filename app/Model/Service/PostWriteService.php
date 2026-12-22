@@ -38,7 +38,8 @@ class PostWriteService
         private readonly TopicNotificationService $topicNotification,
         private readonly AttachmentService $attachments,
         private readonly ForumTreeService $forumTree,
-    ) {
+    )
+    {
     }
 
     public function reply(UserEntity $user, TopicEntity $topic, string $text, ?string $title, string $ipAddress, bool $fastReply = false) : PostEntity
@@ -84,10 +85,13 @@ class PostWriteService
         $topic->forum = $forum;
         $topic->category = $this->forumTree->categoryOf($forum) ?? throw new PostWriteException(self::ERROR_NOT_ALLOWED);
 
-        $this->em->wrapInTransaction(function () use ($user, $topic, $text, $ipAddress) : void {
-            $this->em->persist($topic);
-            $this->em->persist($this->newPost($user, $topic, $text, null, $ipAddress));
-        });
+        $this->em
+            ->wrapInTransaction(
+                function () use ($user, $topic, $text, $ipAddress) : void {
+                    $this->em->persist($topic);
+                    $this->em->persist($this->newPost($user, $topic, $text, null, $ipAddress));
+                },
+            );
 
         return $topic;
     }
@@ -121,14 +125,18 @@ class PostWriteService
         $post->editIpAddress = $ipAddress;
         $post->updatedAt = new DateTimeImmutable();
 
-        $this->em->wrapInTransaction(function () use ($history) : void {
-            $this->em->persist($history);
-        });
+        $this->em
+            ->wrapInTransaction(
+                function () use ($history) : void {
+                    $this->em->persist($history);
+                },
+            );
     }
 
     public function isFirstPost(PostEntity $post) : bool
     {
-        $first = $this->em->getRepository(PostEntity::class)
+        $first = $this->em
+            ->getRepository(PostEntity::class)
             ->createQueryBuilder('_p')
             ->select('MIN(_p.id)')
             ->where('_p.topic = :topic')
@@ -227,7 +235,8 @@ class PostWriteService
     {
         $since = new DateTimeImmutable('-' . (int) $this->postSetting->get()['minUserTimeInterval'] . ' seconds');
 
-        $recent = $this->em->getRepository(PostEntity::class)
+        $recent = $this->em
+            ->getRepository(PostEntity::class)
             ->createQueryBuilder('_p')
             ->select('COUNT(_p.id)')
             ->where('_p.user = :user')
@@ -246,7 +255,8 @@ class PostWriteService
     {
         $since = new DateTimeImmutable('-' . (int) $this->postSetting->get()['minDoublePostTimeInterval'] . ' seconds');
 
-        $same = $this->em->getRepository(PostEntity::class)
+        $same = $this->em
+            ->getRepository(PostEntity::class)
             ->createQueryBuilder('_p')
             ->select('COUNT(_p.id)')
             ->where('_p.user = :user')

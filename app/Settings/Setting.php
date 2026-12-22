@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace App\Settings;
 
@@ -10,35 +10,14 @@ namespace App\Settings;
  */
 abstract class Setting
 {
-    /**
-     *
-     * @var string|array $setting
-     */
-    private $setting;
-    
-    /**
-     * Setting constructor.
-     *
-     * @param string|array $setting
-     */
-    public function __construct($setting)
+    private string|array $setting;
+
+    public function __construct(string|array $setting)
     {
         $this->setting = $setting;
     }
-    
-    /**
-     * Setting destructor.
-     */
-    public function __destruct()
-    {
-        $this->setting = null;
-    }
 
-    /**
-     *
-     * @return string|array
-     */
-    public function get()
+    public function get() : string|array
     {
         return $this->setting;
     }

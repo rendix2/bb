@@ -81,7 +81,6 @@ final class Version20260718085905 extends AbstractMigration
         // the full-text search (Forum:Search): a GIN expression index, DBAL cannot express it; the expression must stay the same as in App\Database\Query\TsMatchFunction (simple, name)
         $this->connection->executeStatement("CREATE INDEX K__Topic__Search ON public.topic USING GIN (to_tsvector('simple', name))");
         // a CHECK constraint, DBAL cannot express it: the count of views is never negative
-        $this->connection->executeStatement("ALTER TABLE public.topic ADD CONSTRAINT CH__Topic__View_count CHECK (view_count >= 0)");
+        $this->connection->executeStatement('ALTER TABLE public.topic ADD CONSTRAINT CH__Topic__View_count CHECK (view_count >= 0)');
     }
-
 }

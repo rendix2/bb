@@ -22,7 +22,8 @@ class ThankService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly ForumPermissionService $permissions,
-    ) {
+    )
+    {
     }
 
     public function thankTopic(UserEntity $user, TopicEntity $topic, string $ipAddress) : void
@@ -40,7 +41,16 @@ class ThankService
     {
         $this->check($user, $post->topic, $post->user);
 
-        if ($this->em->getRepository(ThankEntity::class)->count(['user' => $user, 'post' => $post]) > 0) {
+        $count = $this->em
+            ->getRepository(ThankEntity::class)
+            ->count(
+                [
+                    'user' => $user,
+                    'post' => $post,
+                ],
+            );
+
+        if ($count > 0) {
             throw new PostWriteException(self::ERROR_ALREADY);
         }
 
@@ -49,12 +59,27 @@ class ThankService
 
     public function hasThankedTopic(?UserEntity $user, TopicEntity $topic) : bool
     {
-        return $user !== null && $this->em->getRepository(ThankEntity::class)->count(['user' => $user, 'topic' => $topic, 'post' => null]) > 0;
+        return $user !== null && $this->em
+            ->getRepository(ThankEntity::class)
+            ->count(
+                [
+                    'user' => $user,
+                    'topic' => $topic,
+                    'post' => null,
+                ],
+            ) > 0;
     }
 
     public function topicThankCount(TopicEntity $topic) : int
     {
-        return $this->em->getRepository(ThankEntity::class)->count(['topic' => $topic, 'post' => null]);
+        return $this->em
+            ->getRepository(ThankEntity::class)
+            ->count(
+                [
+                    'topic' => $topic,
+                    'post' => null,
+                ],
+            );
     }
 
     /**
@@ -64,8 +89,9 @@ class ThankService
      */
     public function thanksOf(TopicEntity $topic) : array
     {
-        /** @var list<ThankEntity> */
-        return $this->em->getRepository(ThankEntity::class)
+        /** @var list<ThankEntity> $result */
+        $result = $this->em
+            ->getRepository(ThankEntity::class)
             ->createQueryBuilder('_t')
             ->addSelect('_u', '_p', 'CASE WHEN _p.id IS NULL THEN 0 ELSE 1 END AS HIDDEN topicFirst')
             ->join('_t.user', '_u')
@@ -78,6 +104,8 @@ class ThankService
             ->addOrderBy('_t.createdAt', 'ASC')
             ->getQuery()
             ->getResult();
+
+        return $result;
     }
 
     /**
@@ -93,10 +121,14 @@ class ThankService
         $thanked = [];
 
         if ($ids === []) {
-            return ['counts' => $counts, 'thankedByUser' => $thanked];
+            return [
+                'counts' => $counts,
+                'thankedByUser' => $thanked,
+            ];
         }
 
-        $rows = $this->em->getRepository(ThankEntity::class)
+        $rows = $this->em
+            ->getRepository(ThankEntity::class)
             ->createQueryBuilder('_t')
             ->select('IDENTITY(_t.post) AS postId', 'COUNT(_t.id) AS thankCount')
             ->where('_t.post IN (:posts)')
@@ -110,7 +142,8 @@ class ThankService
         }
 
         if ($user !== null) {
-            $rows = $this->em->getRepository(ThankEntity::class)
+            $rows = $this->em
+                ->getRepository(ThankEntity::class)
                 ->createQueryBuilder('_t')
                 ->select('IDENTITY(_t.post) AS postId')
                 ->where('_t.post IN (:posts)')
@@ -125,7 +158,10 @@ class ThankService
             }
         }
 
-        return ['counts' => $counts, 'thankedByUser' => $thanked];
+        return [
+            'counts' => $counts,
+            'thankedByUser' => $thanked,
+        ];
     }
 
     private function check(UserEntity $user, TopicEntity $topic, UserEntity $author) : void

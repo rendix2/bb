@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace App\Model\Repository;
 
@@ -14,8 +14,6 @@ use Doctrine\ORM\EntityRepository;
 class ForumRepository extends EntityRepository
 {
     /**
-     * @param int $id
-     *
      * @return ForumEntity[]
      */
     public function findByCategoryId(int $id) : array
@@ -28,11 +26,9 @@ class ForumRepository extends EntityRepository
     }
 
     /**
-     * @param int $id
-     *
      * @return ForumEntity[]
      */
-    public function findByParentId(int $id): array
+    public function findByParentId(int $id) : array
     {
         return $this->findBy(
             [
@@ -41,7 +37,10 @@ class ForumRepository extends EntityRepository
         );
     }
 
-    public function findPairs(): array
+    /**
+     * @return array<int, string>
+     */
+    public function findPairs() : array
     {
         return $this->createQueryBuilder('_f')
             ->select('_f.id')
@@ -50,5 +49,4 @@ class ForumRepository extends EntityRepository
             ->getQuery()
             ->getArrayResult();
     }
-
 }

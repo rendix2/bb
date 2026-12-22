@@ -6,9 +6,9 @@ use App\Model\Entity\CategoryEntity;
 use App\Model\Entity\ForumEntity;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\PostHistoryEntity;
-use App\Model\Entity\UserModeratorEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Entity\UserModeratorEntity;
 use App\Model\Service\PostWriteException;
 use App\Model\Service\PostWriteService;
 use DateTimeImmutable;
@@ -71,8 +71,16 @@ class PostWriteServiceCest
         $I->em()->flush();
 
         $this->expectError($I, PostWriteService::ERROR_NOT_ALLOWED, fn () => $this->service->reply($user, $topic, 'A reply text', null, '127.0.0.1'));
-        $this->expectError($I, PostWriteService::ERROR_NOT_ALLOWED, fn () => $this->service->reply($user, $topic, 'A reply text', null, '127.0.0.1', fastReply: true));
-        $this->expectError($I, PostWriteService::ERROR_NOT_ALLOWED, fn () => $this->service->createTopic($user, $topic->forum, 'Name', 'A topic text', '127.0.0.1'));
+        $this->expectError(
+            $I,
+            PostWriteService::ERROR_NOT_ALLOWED,
+            fn () => $this->service->reply($user, $topic, 'A reply text', null, '127.0.0.1', fastReply: true)
+        );
+        $this->expectError(
+            $I,
+            PostWriteService::ERROR_NOT_ALLOWED,
+            fn () => $this->service->createTopic($user, $topic->forum, 'Name', 'A topic text', '127.0.0.1')
+        );
     }
 
     /**
@@ -86,7 +94,11 @@ class PostWriteServiceCest
         // posts.minLength = 5, maxLength = 100000 (config/common.neon)
         $this->expectError($I, PostWriteService::ERROR_TOO_SHORT, fn () => $this->service->reply($user, $topic, '   abc   ', null, '127.0.0.1'));
         $this->expectError($I, PostWriteService::ERROR_TOO_LONG, fn () => $this->service->reply($user, $topic, str_repeat('x', 100001), null, '127.0.0.1'));
-        $this->expectError($I, PostWriteService::ERROR_TOPIC_NAME, fn () => $this->service->createTopic($user, $topic->forum, '   ', 'A topic text', '127.0.0.1'));
+        $this->expectError(
+            $I,
+            PostWriteService::ERROR_TOPIC_NAME,
+            fn () => $this->service->createTopic($user, $topic->forum, '   ', 'A topic text', '127.0.0.1')
+        );
     }
 
     public function aUserCannotWriteTooFastNorTheSamePostTwice(IntegrationTester $I) : void
@@ -131,7 +143,7 @@ class PostWriteServiceCest
         $I->assertSame(1, $I->em()->getRepository(PostHistoryEntity::class)->count(['post' => $post]));
     }
 
-    public function aLockedPostIsEditedOnlyByAModerator(IntegrationTester $I) : void
+    public function aLockedPostIsEditedOnlyByModerator(IntegrationTester $I) : void
     {
         $author = $I->createUser('Author', role: 'Normal');
         $other = $I->createUser('Other', role: 'Normal');
@@ -203,5 +215,4 @@ class PostWriteServiceCest
 
         return $topic;
     }
-
 }

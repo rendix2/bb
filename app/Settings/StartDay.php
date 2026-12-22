@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace App\Settings;
 
@@ -13,24 +13,16 @@ use Nette\Utils\DateTime;
  */
 class StartDay extends Setting
 {
-    
-    /**
-     *
-     * @return DateInterval
-     */
-    public function getDiff()
+    public function getDiff() : DateInterval
     {
         $start = new DateTime($this->get());
         $end   = new DateTime();
-                
+
         return $end->diff($start);
     }
 
-    /**
-     *
-     */
-    public function getRunningDays()
+    public function getRunningDays() : int
     {
-        return $this->getDiff()->days;
+        return (int) $this->getDiff()->days;
     }
 }

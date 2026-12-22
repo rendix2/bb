@@ -33,10 +33,11 @@ class SchemaConstraintsCest
     /**
      * A time without a zone is right only while PHP and the database run in the same zone.
      */
-    public function timesHaveATimeZone(IntegrationTester $I) : void
+    public function timesHaveTimeZone(IntegrationTester $I) : void
     {
         /** @var list<string> $columns */
-        $columns = $this->connection($I)->createQueryBuilder()
+        $columns = $this->connection($I)
+            ->createQueryBuilder()
             ->select("table_name || '.' || column_name")
             ->from('information_schema.columns')
             ->where("table_schema = 'public'")
@@ -72,22 +73,42 @@ class SchemaConstraintsCest
         $first = $I->createUser('Petr');
         $second = $I->createUser('Pavel');
 
-        $this->expectViolation($I, UniqueConstraintViolationException::class, fn () => $this->updateUser($I, $second->id, 'username', mb_strtoupper($first->username)));
-        $this->expectViolation($I, UniqueConstraintViolationException::class, fn () => $this->updateUser($I, $second->id, 'email', mb_strtoupper($first->email)));
+        $this->expectViolation(
+            $I,
+            UniqueConstraintViolationException::class,
+            fn () => $this->updateUser($I, $second->id, 'username', mb_strtoupper($first->username))
+        );
+        $this->expectViolation(
+            $I,
+            UniqueConstraintViolationException::class,
+            fn () => $this->updateUser($I, $second->id, 'email', mb_strtoupper($first->email))
+        );
     }
 
     public function checkConstraintsRefuseNegativeCounts(IntegrationTester $I) : void
     {
         $connection = $this->connection($I);
 
-        $this->expectViolation($I, DriverException::class, fn () => $connection->createQueryBuilder()
-            ->update('topic')
-            ->set('view_count', '-1')
-            ->executeStatement());
-        $this->expectViolation($I, DriverException::class, fn () => $connection->createQueryBuilder()
-            ->update('rank')
-            ->set('min_posts', '-1')
-            ->executeStatement());
+        $this->expectViolation(
+            $I,
+            DriverException::class,
+            function () use ($connection) {
+                return $connection->createQueryBuilder()
+                    ->update('topic')
+                    ->set('view_count', '-1')
+                    ->executeStatement();
+            },
+        );
+        $this->expectViolation(
+            $I,
+            DriverException::class,
+            function () use ($connection) {
+                return $connection->createQueryBuilder()
+                    ->update('rank')
+                    ->set('min_posts', '-1')
+                    ->executeStatement();
+            },
+        );
     }
 
     /**
@@ -97,8 +118,12 @@ class SchemaConstraintsCest
     {
         $translator = $I->grabService(Translator::class);
 
-        foreach (['ch__report__status' => ReportStatus::cases(), 'ch__ban__scope' => BanScope::cases()] as $constraint => $enumCases) {
-            $definition = (string) $this->connection($I)->createQueryBuilder()
+        foreach ([
+            'ch__report__status' => ReportStatus::cases(),
+            'ch__ban__scope' => BanScope::cases(),
+        ] as $constraint => $enumCases) {
+            $definition = (string) $this->connection($I)
+                ->createQueryBuilder()
                 ->select('pg_get_constraintdef(oid)')
                 ->from('pg_constraint')
                 ->where('conname = :name')
@@ -115,7 +140,11 @@ class SchemaConstraintsCest
 
             foreach (['cs', 'en'] as $locale) {
                 foreach ($enumCases as $case) {
-                    $I->assertNotSame($case->translationKey(), $translator->translate($case->translationKey(), [], null, $locale), "Missing $locale translation of {$case->translationKey()}.");
+                    $I->assertNotSame(
+                        $case->translationKey(),
+                        $translator->translate($case->translationKey(), [], null, $locale),
+                        "Missing $locale translation of {$case->translationKey()}."
+                    );
                 }
             }
         }
@@ -123,7 +152,8 @@ class SchemaConstraintsCest
 
     private function updateUser(IntegrationTester $I, int $id, string $column, string $value) : void
     {
-        $this->connection($I)->createQueryBuilder()
+        $this->connection($I)
+            ->createQueryBuilder()
             ->update('users')
             ->set($column, ':value')
             ->where('id = :id')

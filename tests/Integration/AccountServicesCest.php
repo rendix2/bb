@@ -81,17 +81,25 @@ class AccountServicesCest
 
     public function aPublicAddressIsLookedUpOnceAndThenTakenFromTheCache(IntegrationTester $I) : void
     {
-        $mock = new MockHandler([
-            new Response(200, [], '{"success":true,"country_code":"CZ","city":"Praha"}'),
-            new Response(200, [], '{"success":true,"country_code":"XX","city":"Nowhere"}'),
-        ]);
+        $mock = new MockHandler(
+            [
+                new Response(200, [], '{"success":true,"country_code":"CZ","city":"Praha"}'),
+                new Response(200, [], '{"success":true,"country_code":"XX","city":"Nowhere"}'),
+            ],
+        );
         $service = $this->geoIp($I, $mock);
         $ip = $this->publicIp();
 
         $lookedUp = $service->getInfo($ip);
         $cached = $service->getInfo($ip);
 
-        $I->assertSame(['country' => 'CZ', 'city' => 'Praha'], $lookedUp);
+        $I->assertSame(
+            [
+                'country' => 'CZ',
+                'city' => 'Praha',
+            ],
+            $lookedUp,
+        );
         $I->assertSame($lookedUp, $cached);
         $I->assertSame(1, $mock->count(), 'The cached address was looked up again.');
 
@@ -111,14 +119,28 @@ class AccountServicesCest
         $I->em()->persist($cache);
         $I->em()->flush();
 
-        $mock = new MockHandler([
-            new Response(500, [], 'down'),
-            new Response(200, [], '{"success":false}'),
-        ]);
+        $mock = new MockHandler(
+            [
+                new Response(500, [], 'down'),
+                new Response(200, [], '{"success":false}'),
+            ],
+        );
         $service = $this->geoIp($I, $mock);
 
-        $I->assertSame(['country' => 'SK', 'city' => 'Bratislava'], $service->getInfo($ip));
-        $I->assertSame(['country' => '??', 'city' => '??'], $service->getInfo($this->publicIp()));
+        $I->assertSame(
+            [
+                'country' => 'SK',
+                'city' => 'Bratislava',
+            ],
+            $service->getInfo($ip),
+        );
+        $I->assertSame(
+            [
+                'country' => '??',
+                'city' => '??',
+            ],
+            $service->getInfo($this->publicIp()),
+        );
         $I->assertSame(0, $mock->count());
     }
 

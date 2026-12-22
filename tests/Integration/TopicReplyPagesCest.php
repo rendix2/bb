@@ -6,7 +6,6 @@ use App\Model\Entity\CategoryEntity;
 use App\Model\Entity\ForumEntity;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
-use App\Model\Entity\UserEntity;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -69,7 +68,7 @@ class TopicReplyPagesCest
         $I->assertSame(1, $I->em()->getRepository(PostEntity::class)->count(['topic' => $topic]));
     }
 
-    public function aUserRepliesWithATitleOnTheReplyPage(IntegrationTester $I) : void
+    public function aUserRepliesWithTitleOnTheReplyPage(IntegrationTester $I) : void
     {
         $topic = $this->createTopic($I);
         $user = $I->createUser('Reply', role: 'Normal');
@@ -77,7 +76,13 @@ class TopicReplyPagesCest
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
         $I->click('.reply-link');
-        $I->submitForm('#frm-replyForm', ['title' => 'My title', 'text' => 'A reply with a title']);
+        $I->submitForm(
+            '#frm-replyForm',
+            [
+                'title' => 'My title',
+                'text' => 'A reply with a title',
+            ],
+        );
 
         // the flash message does not survive the redirect in the test process (it does over HTTP, checked with curl)
         $post = $this->lastPostOf($I, $topic);
@@ -126,7 +131,7 @@ class TopicReplyPagesCest
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
         $I->click('.post-quote-link');
 
-        $I->seeInField('text', "> **" . $topic->user->username . "** napsal:\n>\n> First post of the topic\n\n");
+        $I->seeInField('text', '> **' . $topic->user->username . "** napsal:\n>\n> First post of the topic\n\n");
     }
 
     private function lastPostOf(IntegrationTester $I, TopicEntity $topic) : PostEntity
@@ -180,5 +185,4 @@ class TopicReplyPagesCest
 
         return $topic;
     }
-
 }

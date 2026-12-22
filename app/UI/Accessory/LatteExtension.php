@@ -24,7 +24,8 @@ class LatteExtension extends Extension
         private readonly EntityManagerDecorator $em,
         private readonly PrivateMessageService $privateMessages,
         private readonly ReportService $reports,
-    ) {
+    )
+    {
     }
 
     /**
@@ -33,9 +34,11 @@ class LatteExtension extends Extension
     public function getFunctions() : array
     {
         return [
-            'unreadPrivateMessages' => fn () : int => $this->user->isLoggedIn()
-                ? $this->privateMessages->unreadCount($this->em->getReference(UserEntity::class, $this->user->getId()))
-                : 0,
+            'unreadPrivateMessages' => function () : int {
+                return $this->user->isLoggedIn()
+                    ? $this->privateMessages->unreadCount($this->em->getReference(UserEntity::class, $this->user->getId()))
+                    : 0;
+            },
             'openReports' => function () : ?int {
                 if (!$this->user->isLoggedIn()) {
                     return null;

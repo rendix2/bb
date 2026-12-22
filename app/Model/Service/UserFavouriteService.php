@@ -18,7 +18,8 @@ class UserFavouriteService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly UserFavouriteUserRepository $repository,
-    ) {
+    )
+    {
     }
 
     /**
@@ -66,6 +67,12 @@ class UserFavouriteService
 
     private function find(UserEntity $user, UserEntity $favourite) : ?UserFavouriteUserEntity
     {
-        return $this->repository->findOneBy(['user' => $user, 'favouriteUser' => $favourite]);
+        return $this->repository
+            ->findOneBy(
+                [
+                    'user' => $user,
+                    'favouriteUser' => $favourite,
+                ],
+            );
     }
 }

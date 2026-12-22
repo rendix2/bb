@@ -15,7 +15,10 @@ use Doctrine\ORM\EntityRepository;
  */
 class TopicWatchRepository extends EntityRepository
 {
-    public function findByUserId(int $userId): array
+    /**
+     * @return list<TopicWatchEntity>
+     */
+    public function findByUserId(int $userId) : array
     {
         return $this->findBy(
             [
@@ -24,7 +27,10 @@ class TopicWatchRepository extends EntityRepository
         );
     }
 
-    public function findByUser(UserEntity $userEntity): array
+    /**
+     * @return list<TopicWatchEntity>
+     */
+    public function findByUser(UserEntity $userEntity) : array
     {
         return $this->findBy(
             [
@@ -33,7 +39,10 @@ class TopicWatchRepository extends EntityRepository
         );
     }
 
-    public function findByTopic(TopicEntity $topicEntity): array
+    /**
+     * @return list<TopicWatchEntity>
+     */
+    public function findByTopic(TopicEntity $topicEntity) : array
     {
         return $this->findBy(
             [
@@ -43,11 +52,9 @@ class TopicWatchRepository extends EntityRepository
     }
 
     /**
-     *
-     * @param TopicEntity $topicEntity
      * @return array<int|string>
      */
-    public function findUserIdsByTopic(TopicEntity $topicEntity): array
+    public function findUserIdsByTopic(TopicEntity $topicEntity) : array
     {
         return $this->createQueryBuilder('_tw')
             ->select('_u.id')
@@ -61,12 +68,9 @@ class TopicWatchRepository extends EntityRepository
     }
 
     /**
-     *
-     * @param TopicEntity $topicFrom
-     * @param TopicEntity $topicTarget
      * @return TopicWatchEntity[]
      */
-    public function findMissingWatchesByTopics(TopicEntity $topicFrom, TopicEntity $topicTarget): array
+    public function findMissingWatchesByTopics(TopicEntity $topicFrom, TopicEntity $topicTarget) : array
     {
         $targetUserIds = $this->findUserIdsByTopic($topicTarget);
 
@@ -81,5 +85,4 @@ class TopicWatchRepository extends EntityRepository
 
         return $qb->getQuery()->getResult();
     }
-
 }

@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace App\Model\Repository;
 
@@ -13,7 +13,10 @@ use Doctrine\ORM\EntityRepository;
  */
 class LanguageRepository extends EntityRepository
 {
-    public function findPairs(): array
+    /**
+     * @return array<int, string>
+     */
+    public function findPairs() : array
     {
         return $this->createQueryBuilder('_l')
             ->select('_l.id')
@@ -22,5 +25,4 @@ class LanguageRepository extends EntityRepository
             ->getQuery()
             ->getArrayResult();
     }
-
 }

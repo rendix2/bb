@@ -27,7 +27,8 @@ class TopicMoveService
         private readonly ForumPermissionService $permissions,
         private readonly ForumTreeService $forumTree,
         private readonly TopicsSetting $topicsSetting,
-    ) {
+    )
+    {
     }
 
     public function mayMove(?UserEntity $user, TopicEntity $topic) : bool
@@ -43,7 +44,8 @@ class TopicMoveService
     public function targets(UserEntity $user, TopicEntity $topic) : array
     {
         /** @var list<ForumEntity> $forums */
-        $forums = $this->em->getRepository(ForumEntity::class)
+        $forums = $this->em
+            ->getRepository(ForumEntity::class)
             ->createQueryBuilder('_f')
             ->where('_f.active = true')
             ->andWhere('_f.id != :current')
@@ -78,9 +80,12 @@ class TopicMoveService
         $topic->category = $category;
         $topic->updatedAt = new DateTimeImmutable();
 
-        $this->em->wrapInTransaction(function () use ($move) : void {
-            $this->em->persist($move);
-        });
+        $this->em
+            ->wrapInTransaction(
+                function () use ($move) : void {
+                    $this->em->persist($move);
+                },
+            );
     }
 
     /**
@@ -94,7 +99,8 @@ class TopicMoveService
         $days = (int) $this->topicsSetting->get()['movedNoticeDays'];
 
         /** @var list<TopicMoveEntity> $moves */
-        $moves = $this->em->getRepository(TopicMoveEntity::class)
+        $moves = $this->em
+            ->getRepository(TopicMoveEntity::class)
             ->createQueryBuilder('_m')
             ->select('_m', '_t', '_to')
             ->innerJoin('_m.topic', '_t')

@@ -29,7 +29,8 @@ class UserProfileCest
         [$id, $viewCount] = $this->viewedTopic;
         $this->viewedTopic = null;
 
-        $I->grabService(EntityManagerDecorator::class)->getRepository(TopicEntity::class)
+        $I->grabService(EntityManagerDecorator::class)
+            ->getRepository(TopicEntity::class)
             ->createQueryBuilder('_t')
             ->update()
             ->set('_t.viewCount', ':viewCount')
@@ -40,7 +41,7 @@ class UserProfileCest
             ->execute();
     }
 
-    public function aGuestFollowingTheAuthorOfATopicGetsTheLogin(FunctionalTester $I) : void
+    public function aGuestFollowingTheAuthorOfTopicGetsTheLogin(FunctionalTester $I) : void
     {
         $topic = $this->anyTopic($I);
 
@@ -107,5 +108,4 @@ class UserProfileCest
 
         return $topic;
     }
-
 }

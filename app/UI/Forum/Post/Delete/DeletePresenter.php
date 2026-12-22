@@ -30,7 +30,8 @@ class DeletePresenter extends ForumBasePresenter
         private readonly ForumPermissionService $permissions,
         private readonly PostWriteService $postWriteService,
         private readonly Translator $translator,
-    ) {
+    )
+    {
         parent::__construct();
     }
 

@@ -32,11 +32,6 @@ class CreatePresenter extends AdminBasePresenter
         parent::__construct();
     }
 
-    protected function createComponentMenu() : MenuComponent
-    {
-        return $this->menuFactory->create('admin');
-    }
-
     public function createComponentCreateForm() : BootstrapForm
     {
         $form = new BootstrapForm();
@@ -86,5 +81,10 @@ class CreatePresenter extends AdminBasePresenter
             $this->flashMessage($flash);
             $this->redrawControl('flashes');
         }
+    }
+
+    protected function createComponentMenu() : MenuComponent
+    {
+        return $this->menuFactory->create('admin');
     }
 }

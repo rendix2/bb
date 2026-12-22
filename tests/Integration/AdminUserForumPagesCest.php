@@ -40,7 +40,14 @@ class AdminUserForumPagesCest
         $I->amOnPage('/admin.user.edit/' . $user->uuid->toString());
         $I->click('.user-forum-link');
         $I->seeInCurrentUrl('/admin.user.forum/' . $user->uuid->toString());
-        $I->submitForm('#frm-forumForm', ['language' => (string) $english->id, 'signature' => '  *Hi*  ', 'rank' => (string) $rank->id]);
+        $I->submitForm(
+            '#frm-forumForm',
+            [
+                'language' => (string) $english->id,
+                'signature' => '  *Hi*  ',
+                'rank' => (string) $rank->id,
+            ],
+        );
 
         $saved = $I->reload(UserEntity::class, $user->id);
         $I->assertSame('en', $saved?->language->locale);
@@ -49,7 +56,13 @@ class AdminUserForumPagesCest
 
         // back to the rank by the post count and no signature
         $I->amOnPage('/admin.user.forum/' . $user->uuid->toString());
-        $I->submitForm('#frm-forumForm', ['signature' => '', 'rank' => '']);
+        $I->submitForm(
+            '#frm-forumForm',
+            [
+                'signature' => '',
+                'rank' => '',
+            ],
+        );
         $saved = $I->reload(UserEntity::class, $user->id);
         $I->assertNull($saved?->signature);
         $I->assertNull($saved->rank);
@@ -87,7 +100,7 @@ class AdminUserForumPagesCest
         $I->seeInField('username', $user->username);
     }
 
-    public function theForumSideOfAUserIsOnlyForTheAdmin(IntegrationTester $I) : void
+    public function theForumSideOfUserIsOnlyForTheAdmin(IntegrationTester $I) : void
     {
         $user = $I->createUser('NotAdmin', role: 'Normal');
         $I->login($user->username, IntegrationTester::PASSWORD);

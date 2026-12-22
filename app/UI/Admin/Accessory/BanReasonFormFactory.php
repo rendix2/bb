@@ -18,7 +18,8 @@ class BanReasonFormFactory
     public function __construct(
         private readonly BanAdminService $banAdmin,
         private readonly Translator $translator,
-    ) {
+    )
+    {
     }
 
     /**

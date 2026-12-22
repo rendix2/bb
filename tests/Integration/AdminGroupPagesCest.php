@@ -36,7 +36,7 @@ class AdminGroupPagesCest
         $I->em()->clear();
     }
 
-    public function theAdminCreatesAGroupAndManagesItsMembers(IntegrationTester $I) : void
+    public function theAdminCreatesGroupAndManagesItsMembers(IntegrationTester $I) : void
     {
         $member = $I->createUser('Member', role: 'Normal');
         $I->loginAsAdmin();
@@ -49,7 +49,17 @@ class AdminGroupPagesCest
         $I->seeInCurrentUrl('/admin.group.edit/default/' . $group->id);
 
         $I->submitForm('#frm-addMemberForm', ['username' => mb_strtoupper($member->username)]);
-        $I->assertSame(1, $I->em()->getRepository(UserGroupMemberEntity::class)->count(['group' => $group->id, 'user' => $member->id]));
+        $I->assertSame(
+            1,
+            $I->em()
+                ->getRepository(UserGroupMemberEntity::class)
+                ->count(
+                    [
+                        'group' => $group->id,
+                        'user' => $member->id,
+                    ],
+                ),
+        );
         $I->see($member->username, '.group-member');
 
         $I->submitForm('#frm-addMemberForm', ['username' => $member->username]);
@@ -61,7 +71,7 @@ class AdminGroupPagesCest
         $I->assertSame(0, $I->em()->getRepository(UserGroupMemberEntity::class)->count(['group' => $group->id]));
     }
 
-    public function theAccessOfAGroupAddsPermissionsAndModeration(IntegrationTester $I) : void
+    public function theAccessOfGroupAddsPermissionsAndModeration(IntegrationTester $I) : void
     {
         $member = $I->createUser('Member', role: 'Normal');
         $forum = $this->createForum($I);
@@ -71,22 +81,54 @@ class AdminGroupPagesCest
         $I->loginAsAdmin();
 
         $I->amOnPage('/admin.group.edit/default/' . $group->id);
-        $I->submitForm('#frm-accessForm', ['a' . $forum->id . '_topicAdd' => true, 'a' . $forum->id . '_moderator' => true]);
+        $I->submitForm(
+            '#frm-accessForm',
+            [
+                'a' . $forum->id . '_topicAdd' => true,
+                'a' . $forum->id . '_moderator' => true,
+            ],
+        );
 
-        $grant = $I->em()->getRepository(GroupForumPermissionEntity::class)->findOneBy(['group' => $group->id, 'forum' => $forum->id]);
+        $grant = $I->em()
+            ->getRepository(GroupForumPermissionEntity::class)
+            ->findOneBy(
+                [
+                    'group' => $group->id,
+                    'forum' => $forum->id,
+                ],
+            );
         $I->assertTrue($grant?->permissions->topicAdd);
         $I->assertFalse($grant->permissions->postAdd);
-        $I->assertSame(1, $I->em()->getRepository(GroupModeratorEntity::class)->count(['group' => $group->id, 'forum' => $forum->id]));
-        $I->assertTrue($I->grabService(ForumPermissionService::class)->isAllowed($I->reload(UserEntity::class, $member->id), $I->reload(ForumEntity::class, $forum->id) ?? $forum, ForumPrivilege::MODERATE));
+        $I->assertSame(
+            1,
+            $I->em()
+                ->getRepository(GroupModeratorEntity::class)
+                ->count(
+                    [
+                        'group' => $group->id,
+                        'forum' => $forum->id,
+                    ],
+                ),
+        );
+        $I->assertTrue(
+            $I->grabService(ForumPermissionService::class)
+                ->isAllowed($I->reload(UserEntity::class, $member->id), $I->reload(ForumEntity::class, $forum->id) ?? $forum, ForumPrivilege::MODERATE)
+        );
 
         // nothing checked: the grant and the moderation are gone
         $I->amOnPage('/admin.group.edit/default/' . $group->id);
-        $I->submitForm('#frm-accessForm', ['a' . $forum->id . '_topicAdd' => false, 'a' . $forum->id . '_moderator' => false]);
+        $I->submitForm(
+            '#frm-accessForm',
+            [
+                'a' . $forum->id . '_topicAdd' => false,
+                'a' . $forum->id . '_moderator' => false,
+            ],
+        );
         $I->assertSame(0, $I->em()->getRepository(GroupForumPermissionEntity::class)->count(['group' => $group->id]));
         $I->assertSame(0, $I->em()->getRepository(GroupModeratorEntity::class)->count(['group' => $group->id]));
     }
 
-    public function theAccessPageOfAForumSetsModeratorsAndGrantsOfUsers(IntegrationTester $I) : void
+    public function theAccessPageOfForumSetsModeratorsAndGrantsOfUsers(IntegrationTester $I) : void
     {
         $user = $I->createUser('Granted', role: 'Normal');
         $forum = $this->createForum($I);
@@ -94,13 +136,36 @@ class AdminGroupPagesCest
 
         $I->amOnPage('/admin.forum.access/default/' . $forum->id);
         $I->submitForm('#frm-addModeratorForm', ['username' => $user->username]);
-        $moderator = $I->em()->getRepository(UserModeratorEntity::class)->findOneBy(['forum' => $forum->id, 'user' => $user->id]);
+        $moderator = $I->em()
+            ->getRepository(UserModeratorEntity::class)
+            ->findOneBy(
+                [
+                    'forum' => $forum->id,
+                    'user' => $user->id,
+                ],
+            );
         $I->assertNotNull($moderator);
         $I->submitForm('#frm-addModeratorForm', ['username' => $user->username]);
         $I->see('už fórum moderuje');
 
-        $I->submitForm('#frm-grantForm', ['username' => $user->username, 'permissions' => ['postAdd' => true, 'topicThank' => true]]);
-        $grant = $I->em()->getRepository(UserForumPermissionEntity::class)->findOneBy(['forum' => $forum->id, 'user' => $user->id]);
+        $I->submitForm(
+            '#frm-grantForm',
+            [
+                'username' => $user->username,
+                'permissions' => [
+                    'postAdd' => true,
+                    'topicThank' => true,
+                ],
+            ],
+        );
+        $grant = $I->em()
+            ->getRepository(UserForumPermissionEntity::class)
+            ->findOneBy(
+                [
+                    'forum' => $forum->id,
+                    'user' => $user->id,
+                ],
+            );
         $I->assertTrue($grant?->permissions->postAdd);
         $I->assertTrue($grant->permissions->topicThank);
         $I->assertFalse($grant->permissions->topicAdd);
@@ -112,7 +177,7 @@ class AdminGroupPagesCest
         $I->assertSame(0, $I->em()->getRepository(UserModeratorEntity::class)->count(['forum' => $forum->id]));
     }
 
-    public function theNameOfAGroupIsUniqueRegardlessOfTheCase(IntegrationTester $I) : void
+    public function theNameOfGroupIsUniqueRegardlessOfTheCase(IntegrationTester $I) : void
     {
         $service = $I->grabService(ForumAccessAdminService::class);
         $group = $service->saveGroup(null, 'Unique group');
@@ -133,7 +198,13 @@ class AdminGroupPagesCest
         try {
             $connection->createQueryBuilder()
                 ->insert('groups')
-                ->values(['uuid' => ':uuid', 'name' => ':name', 'created_at' => 'NOW()'])
+                ->values(
+                    [
+                        'uuid' => ':uuid',
+                        'name' => ':name',
+                        'created_at' => 'NOW()',
+                    ],
+                )
                 ->setParameter('uuid', '00000000-0000-4000-8000-000000000001')
                 ->setParameter('name', 'unique GROUP')
                 ->executeStatement();
@@ -152,12 +223,20 @@ class AdminGroupPagesCest
         $user = $I->createUser('NotAdmin', role: 'Normal');
         $I->login($user->username, IntegrationTester::PASSWORD);
 
-        foreach (['/admin.group.list/', '/admin.group.create/', '/admin.group.edit/default/' . $group->id, '/admin.group.delete/default/' . $group->id, '/admin.forum.access/default/' . $forum->id] as $url) {
+        $items = [
+            '/admin.group.list/',
+            '/admin.group.create/',
+            '/admin.group.edit/default/' . $group->id,
+            '/admin.group.delete/default/' . $group->id,
+            '/admin.forum.access/default/' . $forum->id,
+        ];
+
+        foreach ($items as $url) {
             $I->seePageIsRefused($url, 403);
         }
     }
 
-    public function deletingAGroupKeepsItsUsers(IntegrationTester $I) : void
+    public function deletingGroupKeepsItsUsers(IntegrationTester $I) : void
     {
         $member = $I->createUser('Member', role: 'Normal');
         $service = $I->grabService(ForumAccessAdminService::class);

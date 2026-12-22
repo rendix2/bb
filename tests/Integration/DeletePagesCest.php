@@ -57,7 +57,7 @@ class DeletePagesCest
         $I->seePageIsRefused('/forum.post.delete/' . $first->uuid->toString(), 403);
     }
 
-    public function anotherUserCannotDeleteAReply(IntegrationTester $I) : void
+    public function anotherUserCannotDeleteReply(IntegrationTester $I) : void
     {
         [$topic, , $reply] = $this->createTopic($I, $I->createUser('Author', role: 'Normal'));
         $other = $I->createUser('Other', role: 'Normal');
@@ -140,5 +140,4 @@ class DeletePagesCest
 
         return [$topic, $posts[0], $posts[1]];
     }
-
 }

@@ -52,7 +52,7 @@ class TopicListsPagesCest
         $I->seeElement('#post-thanks-' . $post->id . ' a[href$="#post-' . $post->id . '"]');
     }
 
-    public function onlyAModeratorSeesTheWatchers(IntegrationTester $I) : void
+    public function onlyModeratorSeesTheWatchers(IntegrationTester $I) : void
     {
         $author = $I->createUser('Author', role: 'Normal');
         [$topic] = $this->createTopic($I, $author);
@@ -82,6 +82,7 @@ class TopicListsPagesCest
             $service->watchersOf($I->em()->find(UserEntity::class, $author->id), $I->em()->find(TopicEntity::class, $topic->id) ?? $topic);
             $I->fail('The author must not get the watchers.');
         } catch (PostWriteException) {
+            // expected: only a moderator may see the watchers
         }
 
         $I->login($moderator->username, IntegrationTester::PASSWORD);

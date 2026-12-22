@@ -15,7 +15,7 @@ use Tests\Support\RegressionTester;
  */
 class DeletingARoleKeepsItsUsersCest
 {
-    public function deletingARoleKeepsItsUsers(RegressionTester $I) : void
+    public function deletingRoleKeepsItsUsers(RegressionTester $I) : void
     {
         $em = $I->em();
         $connection = $em->getConnection();
@@ -53,5 +53,4 @@ class DeletingARoleKeepsItsUsersCest
             $em->clear();
         }
     }
-
 }

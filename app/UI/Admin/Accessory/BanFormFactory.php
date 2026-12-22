@@ -21,7 +21,8 @@ class BanFormFactory
     public function __construct(
         private readonly BanAdminService $banAdmin,
         private readonly Translator $translator,
-    ) {
+    )
+    {
     }
 
     /**
@@ -36,7 +37,11 @@ class BanFormFactory
         $form->addText('username', 'admin-ban.form.username');
         $form->addText('email', 'admin-ban.form.email');
         $form->addText('ipAddress', 'admin-ban.form.ipAddress')
-            ->setOption('description', $this->translator->translate('admin-ban.form.targetHelp'));
+            ->setOption(
+                'description',
+                $this->translator
+                    ->translate('admin-ban.form.targetHelp'),
+            );
 
         $scopes = [];
 
@@ -50,22 +55,35 @@ class BanFormFactory
         // the texts of the reasons are not translated
         $form->addSelect('reasonPreset', $this->translator->translate('admin-ban.form.reasonPreset'), $this->banAdmin->reasonChoices())
             ->setTranslator(null)
-            ->setPrompt($this->translator->translate('admin-ban.form.reasonPresetPrompt'));
+            ->setPrompt(
+                $this->translator
+                    ->translate('admin-ban.form.reasonPresetPrompt'),
+            );
         $form->addTextArea('reason', 'admin-ban.form.reason', rows: 3)
-            ->setOption('description', $this->translator->translate('admin-ban.form.reasonHelp'));
+            ->setOption(
+                'description',
+                $this->translator
+                    ->translate('admin-ban.form.reasonHelp'),
+            );
         $form->addDateTime('expiresAt', 'admin-ban.form.expiresAt')
-            ->setOption('description', $this->translator->translate('admin-ban.form.expiresAtHelp'));
+            ->setOption(
+                'description',
+                $this->translator
+                    ->translate('admin-ban.form.expiresAtHelp'),
+            );
         $form->addSubmit('send', 'admin-forum.save');
 
         if ($ban !== null) {
-            $form->setDefaults([
-                'username' => $ban->user?->username,
-                'email' => $ban->email,
-                'ipAddress' => $ban->ipAddress,
-                'scope' => $ban->scope->value,
-                'reason' => $ban->reason,
-                'expiresAt' => $ban->expiresAt,
-            ]);
+            $form->setDefaults(
+                [
+                    'username' => $ban->user?->username,
+                    'email' => $ban->email,
+                    'ipAddress' => $ban->ipAddress,
+                    'scope' => $ban->scope->value,
+                    'reason' => $ban->reason,
+                    'expiresAt' => $ban->expiresAt,
+                ],
+            );
         }
 
         $form->onSuccess[] = function (Form $form) use ($ban, $admin, $onSaved) : void {
@@ -73,7 +91,17 @@ class BanFormFactory
             $reason = trim($values->reason) !== '' ? $values->reason : (string) $values->reasonPreset;
 
             try {
-                $saved = $this->banAdmin->saveBan($ban, $values->username, $values->email, $values->ipAddress, BanScope::from($values->scope), $reason, $values->expiresAt, $admin);
+                $saved = $this->banAdmin
+                    ->saveBan(
+                        $ban,
+                        $values->username,
+                        $values->email,
+                        $values->ipAddress,
+                        BanScope::from($values->scope),
+                        $reason,
+                        $values->expiresAt,
+                        $admin
+                    );
             } catch (AdminException $exception) {
                 $form->addError($this->translator->translate($exception->getMessage(), $exception->parameters), false);
 

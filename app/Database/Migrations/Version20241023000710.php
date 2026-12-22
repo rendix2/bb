@@ -54,5 +54,4 @@ final class Version20241023000710 extends AbstractMigration
     {
         $schema->dropTable('public.user_password');
     }
-
 }

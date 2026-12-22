@@ -34,7 +34,15 @@ class IconBootstrapRenderer extends BootstrapRenderer
 
         // Bootstrap 5: the addon is a direct child of .input-group (Bootstrap 4 wrapped it in an extra element)
         $addon = Html::el('span', ['class' => 'input-group-text'])
-            ->addHtml(Html::el('i', ['class' => $icon . ' fa-fw', 'aria-hidden' => 'true']));
+            ->addHtml(
+                Html::el(
+                    'i',
+                    [
+                        'class' => $icon . ' fa-fw',
+                        'aria-hidden' => 'true',
+                    ],
+                ),
+            );
 
         return (string) Html::el('div', ['class' => 'input-group'])
             ->addHtml($addon)
@@ -58,7 +66,13 @@ class IconBootstrapRenderer extends BootstrapRenderer
         $element = $control->getControl();
         $control->setOption(RendererOptions::_RENDERED, true);
 
-        $iconHtml = Html::el('i', ['class' => $icon . ' fa-fw', 'aria-hidden' => 'true']);
+        $iconHtml = Html::el(
+            'i',
+            [
+                'class' => $icon . ' fa-fw',
+                'aria-hidden' => 'true',
+            ],
+        );
 
         if ($element->getName() === 'button') {
             $element->insert(0, $iconHtml);

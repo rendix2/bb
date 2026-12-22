@@ -36,7 +36,14 @@ class ListPresenter extends ProfilePresenter
         $this->loadViewer();
 
         if (!in_array($sort, UserListService::Sorts, true) || !in_array($order, ['asc', 'desc'], true)) {
-            $this->redirect('this', ['sort' => UserListService::SortUsername, 'order' => 'asc', 'page' => 1]);
+            $this->redirect(
+                'this',
+                [
+                    'sort' => UserListService::SortUsername,
+                    'order' => 'asc',
+                    'page' => 1,
+                ],
+            );
         }
 
         $this['filterForm']->setDefaults(['username' => $filter]);
@@ -86,7 +93,13 @@ class ListPresenter extends ProfilePresenter
             ->setHtmlAttribute('class', 'btn btn-outline-secondary btn-sm');
 
         $form->onSuccess[] = function (Form $form) : void {
-            $this->redirect('this', ['filter' => trim((string) $form->getValues('array')['username']), 'page' => 1]);
+            $this->redirect(
+                'this',
+                [
+                    'filter' => trim((string) $form->getValues('array')['username']),
+                    'page' => 1,
+                ],
+            );
         };
 
         return $form;

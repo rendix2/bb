@@ -25,7 +25,8 @@ class DeletePresenter extends AdminBasePresenter
         private readonly FaqService $faqService,
         private readonly MenuComponentFactory $menuFactory,
         private readonly Translator $translator,
-    ) {
+    )
+    {
         parent::__construct();
     }
 

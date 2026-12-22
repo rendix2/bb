@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace App\Model\Entity;
 
@@ -14,7 +14,6 @@ use Ramsey\Uuid\Doctrine\UuidType;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
 
-
 #[Entity(repositoryClass: GroupRepository::class)]
 // plural like users: `group` is an SQL keyword (INSERT INTO group ... was a syntax error)
 #[Table(name: 'groups', options: ['comment' => 'Groups'])]
@@ -28,7 +27,7 @@ class GroupEntity
     #[Column(type: UuidType::NAME, unique: true, options: ['comment' => 'UUID'])]
     public UuidInterface $uuid;
 
-    // unique regardless of the case: the index UK__Groups__Lower_name on lower(name) (postUp() of the migration)
+    /** unique regardless of the case: the index UK__Groups__Lower_name on lower(name) (postUp() of the migration) */
     #[Column(type: Types::STRING, length: 512, nullable: false, options: ['comment' => 'Name'])]
     public string $name;
 
@@ -45,5 +44,4 @@ class GroupEntity
         $this->createdAt = new DateTimeImmutable();
         $this->updatedAt = null;
     }
-
 }

@@ -24,7 +24,8 @@ class CreatePresenter extends AdminBasePresenter
         private readonly MassMailService $massMailService,
         private readonly MenuComponentFactory $menuFactory,
         private readonly Translator $translator,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
@@ -48,7 +49,11 @@ class CreatePresenter extends AdminBasePresenter
             ->setRequired('admin-mail.error.subject')
             ->addRule($form::MaxLength, 'admin-mail.error.subject', 1024);
         $form->addTextArea('body', 'admin-mail-create.body', rows: 12)
-            ->setOption('description', $this->translator->translate('admin-mail-create.bodyHelp'))
+            ->setOption(
+                'description',
+                $this->translator
+                    ->translate('admin-mail-create.bodyHelp'),
+            )
             ->setRequired('admin-mail.error.body');
         $form->addSubmit('send', 'admin-mail-create.send')
             ->setHtmlAttribute('class', 'btn btn-danger');

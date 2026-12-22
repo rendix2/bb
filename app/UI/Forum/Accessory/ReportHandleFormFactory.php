@@ -21,7 +21,8 @@ class ReportHandleFormFactory
     public function __construct(
         private readonly ReportService $reportService,
         private readonly Translator $translator,
-    ) {
+    )
+    {
     }
 
     /**

@@ -3,8 +3,8 @@
 namespace App\UI\Web\Image;
 
 use App\Database\EntityManagerDecorator;
-use App\Model\Entity\UserEntity;
 use App\Model\Entity\RankEntity;
+use App\Model\Entity\UserEntity;
 use App\Model\Service\RankImageService;
 use App\Model\Service\UserAvatarService;
 use App\Settings\ImagesDir;
@@ -22,7 +22,8 @@ class ImagePresenter extends Presenter
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly ImagesDir $imagesDir,
-    ) {
+    )
+    {
         parent::__construct();
     }
 

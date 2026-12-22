@@ -20,7 +20,8 @@ class UserRankService
 
     public function __construct(
         private readonly EntityManagerDecorator $em,
-    ) {
+    )
+    {
         $this->ranksByPosts = null;
     }
 
@@ -56,5 +57,4 @@ class UserRankService
 
         return $this->ranksByPosts;
     }
-
 }

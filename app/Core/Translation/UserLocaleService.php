@@ -17,7 +17,8 @@ class UserLocaleService
 {
     public function __construct(
         private readonly Translator $translator,
-    ) {
+    )
+    {
     }
 
     public function onPresenter(Application $application, IPresenter $presenter) : void

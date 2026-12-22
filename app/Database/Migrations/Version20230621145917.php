@@ -62,5 +62,4 @@ final class Version20230621145917 extends AbstractMigration
     {
         $schema->dropTable('public.language');
     }
-
 }

@@ -43,11 +43,11 @@ class UserEntity
     #[Column(type: Types::STRING, length: 512, options: ['comment' => 'Surname'])]
     public string $surname;
 
-    // unique regardless of the case: the index UK__Users__Lower_username on lower(username) (postUp() of the migration)
+    /** unique regardless of the case: the index UK__Users__Lower_username on lower(username) (postUp() of the migration) */
     #[Column(type: Types::STRING, length: 512, options: ['comment' => 'Username'])]
     public string $username;
 
-    // unique regardless of the case: the index UK__Users__Lower_email on lower(email) (postUp() of the migration)
+    /** unique regardless of the case: the index UK__Users__Lower_email on lower(email) (postUp() of the migration) */
     #[Column(type: Types::STRING, length: 512, options: ['comment' => 'Email'])]
     public string $email;
 
@@ -63,7 +63,7 @@ class UserEntity
     #[Column(type: Types::TEXT, nullable: true, options: ['comment' => 'Signature'])]
     public ?string $signature;
 
-    // a special rank given by the admin; without it the rank follows the post count (RankEntity::$minPosts)
+    /** a special rank given by the admin; without it the rank follows the post count (RankEntity::$minPosts) */
     #[ManyToOne(targetEntity: RankEntity::class, cascade: ['persist'])]
     #[JoinColumn(nullable: true, onDelete: 'SET NULL', options: ['comment' => 'Special rank ID'])]
     public ?RankEntity $rank;
@@ -78,101 +78,71 @@ class UserEntity
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true, options: ['comment' => 'Updated at'])]
     public ?DateTimeImmutable $updatedAt;
 
-    /**
-     * @var Collection<int, UserPasswordEntity> $passwords
-     */
+    /** @var Collection<int, UserPasswordEntity> $passwords */
     #[OneToMany(targetEntity: UserPasswordEntity::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
     public Collection $passwords;
 
-    /**
-     * @var Collection<int, UserPasswordRequestEntity> $passwordRequests
-     */
+    /** @var Collection<int, UserPasswordRequestEntity> $passwordRequests */
     #[OneToMany(targetEntity: UserPasswordRequestEntity::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
     public Collection $passwordRequests;
 
-    /**
-     * @var Collection<int, UserActivationEntity> $activationKeys
-     */
+    /** @var Collection<int, UserActivationEntity> $activationKeys */
     #[OneToMany(targetEntity: UserActivationEntity::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
     public Collection $activationKeys;
 
-    /**
-     * @var Collection<int, UserAutoLoginEntity> $autoLogins
-     */
+    /** @var Collection<int, UserAutoLoginEntity> $autoLogins */
     #[OneToMany(targetEntity: UserAutoLoginEntity::class, mappedBy: 'user', cascade: ['persist', 'remove'], orphanRemoval: true)]
     public Collection $autoLogins;
 
-    /**
-     * @var Collection<int, UserEmailEntity> $emails
-     */
+    /** @var Collection<int, UserEmailEntity> $emails */
     #[OneToMany(targetEntity: UserEmailEntity::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
     public Collection $emails;
 
     /**
+     * no cascade 'remove': it would delete the roles themselves, not the join rows (see RoleEntity::$users)
+     *
      * @var Collection<int, RoleEntity> $roles
      */
-    // no cascade 'remove': it would delete the roles themselves, not the join rows (see RoleEntity::$users)
     #[ManyToMany(targetEntity: RoleEntity::class, mappedBy: 'users', cascade: ['persist'])]
     public Collection $roles;
 
-    /**
-     * @var Collection<int, SessionEntity> $sessions
-     */
+    /** @var Collection<int, SessionEntity> $sessions */
     #[OneToMany(targetEntity: SessionEntity::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
     public Collection $sessions;
 
-
-    /**
-     * @var Collection<int, TopicEntity> $topics
-     */
+    /** @var Collection<int, TopicEntity> $topics */
     #[OneToMany(targetEntity: TopicEntity::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
     public Collection $topics;
 
-    /**
-     * @var Collection<int, PostEntity> $posts
-     */
+    /** @var Collection<int, PostEntity> $posts */
     #[OneToMany(targetEntity: PostEntity::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
     public Collection $posts;
 
-    /**
-     * @var Collection<int, PollEntity> $polls
-     */
+    /** @var Collection<int, PollEntity> $polls */
     #[OneToMany(targetEntity: PollEntity::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
     public Collection $polls;
 
-    /**
-     * @var Collection<int, PollAnswerEntity> $pollAnswers
-     */
+    /** @var Collection<int, PollAnswerEntity> $pollAnswers */
     #[OneToMany(targetEntity: PollAnswerEntity::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
     public Collection $pollAnswers;
 
-    /**
-     * @var Collection<int, PollVoteEntity> $pollVotes
-     */
+    /** @var Collection<int, PollVoteEntity> $pollVotes */
     #[OneToMany(targetEntity: PollVoteEntity::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
     public Collection $pollVotes;
 
-    /**
-     * @var Collection<int, TopicWatchEntity> $watches
-     */
+    /** @var Collection<int, TopicWatchEntity> $watches */
     #[OneToMany(targetEntity: TopicWatchEntity::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
     public Collection $watches;
 
-    /**
-     * @var Collection<int, FileEntity> $files
-     */
+    /** @var Collection<int, FileEntity> $files */
     #[OneToMany(targetEntity: FileEntity::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
     public Collection $files;
 
-    /**
-     * @var Collection<int, ThankEntity> $thanks
-     */
+    /** @var Collection<int, ThankEntity> $thanks */
     #[OneToMany(targetEntity: ThankEntity::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
     public Collection $thanks;
 
-    /**
-     * @var Collection<int, UserModeratorEntity> $moderatorUsers
-     */
+    /** @var Collection<int, UserModeratorEntity> $moderatorUsers */
     #[OneToMany(targetEntity: UserModeratorEntity::class, mappedBy: 'user', cascade: ['persist', 'remove'])]
     public Collection $moderatorUsers;
 
@@ -264,6 +234,4 @@ class UserEntity
 
         $this->addUserEmailEntity($userEmail);
     }
-
-
 }

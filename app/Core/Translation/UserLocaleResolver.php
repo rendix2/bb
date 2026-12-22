@@ -18,7 +18,8 @@ class UserLocaleResolver implements ResolverInterface
     public function __construct(
         private readonly User $user,
         private readonly EntityManagerDecorator $em,
-    ) {
+    )
+    {
     }
 
     public function resolve(Translator $translator) : ?string
@@ -27,12 +28,17 @@ class UserLocaleResolver implements ResolverInterface
             return null;
         }
 
-        $locale = $this->em->getRepository(UserEntity::class)
+        $locale = $this->em
+            ->getRepository(UserEntity::class)
             ->createQueryBuilder('_u')
             ->select('_l.locale')
             ->join('_u.language', '_l')
             ->where('_u.id = :id')
-            ->setParameter('id', $this->user->getId())
+            ->setParameter(
+                'id',
+                $this->user
+                    ->getId(),
+            )
             ->getQuery()
             ->getOneOrNullResult();
 

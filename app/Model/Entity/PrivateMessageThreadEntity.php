@@ -26,7 +26,6 @@ use Ramsey\Uuid\UuidInterface;
 #[Table(name: 'private_message_thread', options: ['comment' => 'Private message threads'])]
 class PrivateMessageThreadEntity
 {
-
     #[Id()]
     #[GeneratedValue()]
     #[Column(type: Types::BIGINT, options: ['comment' => 'ID'])]
@@ -42,7 +41,7 @@ class PrivateMessageThreadEntity
     #[Column(type: Types::TEXT, options: ['comment' => 'Subject'])]
     public string $subject;
 
-    // the list of threads is ordered by it (the newest message first)
+    /** the list of threads is ordered by it (the newest message first) */
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, options: ['comment' => 'Last message at'])]
     public DateTimeImmutable $lastMessageAt;
 
@@ -52,15 +51,11 @@ class PrivateMessageThreadEntity
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true, options: ['comment' => 'Updated at'])]
     public ?DateTimeImmutable $updatedAt;
 
-    /**
-     * @var Collection<int, PrivateMessageEntity>
-     */
+    /** @var Collection<int, PrivateMessageEntity> */
     #[OneToMany(targetEntity: PrivateMessageEntity::class, mappedBy: 'thread')]
     public Collection $messages;
 
-    /**
-     * @var Collection<int, PrivateMessageParticipantEntity>
-     */
+    /** @var Collection<int, PrivateMessageParticipantEntity> */
     #[OneToMany(targetEntity: PrivateMessageParticipantEntity::class, mappedBy: 'thread')]
     public Collection $participants;
 
@@ -75,5 +70,4 @@ class PrivateMessageThreadEntity
         $this->messages = new ArrayCollection();
         $this->participants = new ArrayCollection();
     }
-
 }

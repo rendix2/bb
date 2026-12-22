@@ -12,7 +12,7 @@ use Tests\Support\FunctionalTester;
  */
 class UserInterfaceLanguageCest
 {
-    public function aUserWithEnglishSeesEnglishAndAGuestCzech(FunctionalTester $I) : void
+    public function aUserWithEnglishSeesEnglishAndGuestCzech(FunctionalTester $I) : void
     {
         $I->amOnPage('/forum.index/');
         $I->seePageIsOk('index of a guest');

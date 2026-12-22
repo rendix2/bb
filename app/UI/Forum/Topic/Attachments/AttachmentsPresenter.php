@@ -17,7 +17,8 @@ class AttachmentsPresenter extends Presenter
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly AttachmentService $attachmentService,
-    ) {
+    )
+    {
         parent::__construct();
     }
 

@@ -24,7 +24,6 @@ use Ramsey\Uuid\UuidInterface;
 #[UniqueConstraint(name: 'UK__Report__User_id_post_id', columns: ['user_id', 'post_id'])]
 class ReportEntity
 {
-
     #[Id()]
     #[GeneratedValue()]
     #[Column(type: Types::BIGINT, options: ['comment' => 'ID'])]
@@ -54,7 +53,7 @@ class ReportEntity
     #[Column(type: Types::STRING, length: 16, nullable: false, enumType: ReportStatus::class, options: ['comment' => 'Status (ReportStatus)'])]
     public ReportStatus $status;
 
-    // the moderator who handled the report; the report stays when his account is deleted
+    /** the moderator who handled the report; the report stays when his account is deleted */
     #[ManyToOne(targetEntity: UserEntity::class, cascade: ['persist'])]
     #[JoinColumn(nullable: true, onDelete: 'SET NULL', options: ['comment' => 'Handled by (user ID)'])]
     public ?UserEntity $handledBy;
@@ -83,5 +82,4 @@ class ReportEntity
         $this->createdAt = new DateTimeImmutable();
         $this->updatedAt = null;
     }
-
 }

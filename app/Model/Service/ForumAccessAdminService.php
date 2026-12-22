@@ -33,7 +33,8 @@ class ForumAccessAdminService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly UserRepository $users,
-    ) {
+    )
+    {
     }
 
     public function saveGroup(?GroupEntity $group, string $name) : GroupEntity
@@ -44,7 +45,8 @@ class ForumAccessAdminService
             throw new AdminException(self::ERROR_GROUP_NAME);
         }
 
-        $same = $this->em->getRepository(GroupEntity::class)
+        $same = $this->em
+            ->getRepository(GroupEntity::class)
             ->createQueryBuilder('_g')
             ->select('COUNT(_g.id)')
             ->where('LOWER(_g.name) = :name')
@@ -85,8 +87,9 @@ class ForumAccessAdminService
      */
     public function members(GroupEntity $group) : array
     {
-        /** @var list<UserEntity> */
-        return $this->em->getRepository(UserEntity::class)
+        /** @var list<UserEntity> $result */
+        $result = $this->em
+            ->getRepository(UserEntity::class)
             ->createQueryBuilder('_u')
             ->innerJoin(UserGroupMemberEntity::class, '_m', 'WITH', '_m.user = _u')
             ->where('_m.group = :group')
@@ -95,13 +98,24 @@ class ForumAccessAdminService
             ->orderBy('sortName', 'ASC')
             ->getQuery()
             ->getResult();
+
+        return $result;
     }
 
     public function addMember(GroupEntity $group, string $username) : UserEntity
     {
         $user = $this->user($username);
 
-        if ($this->em->getRepository(UserGroupMemberEntity::class)->count(['group' => $group, 'user' => $user]) > 0) {
+        $count = $this->em
+            ->getRepository(UserGroupMemberEntity::class)
+            ->count(
+                [
+                    'group' => $group,
+                    'user' => $user,
+                ],
+            );
+
+        if ($count > 0) {
             throw new AdminException(self::ERROR_ALREADY_MEMBER, ['username' => $user->username]);
         }
 
@@ -116,7 +130,8 @@ class ForumAccessAdminService
 
     public function removeMember(GroupEntity $group, UserEntity $user) : void
     {
-        $this->em->createQueryBuilder()
+        $this->em
+            ->createQueryBuilder()
             ->delete(UserGroupMemberEntity::class, '_m')
             ->where('_m.group = :group')
             ->andWhere('_m.user = :user')
@@ -136,11 +151,17 @@ class ForumAccessAdminService
         $access = [];
 
         foreach ($this->em->getRepository(GroupForumPermissionEntity::class)->findBy(['group' => $group]) as $grant) {
-            $access[$grant->forum->id] = ['permissions' => $grant->permissions, 'moderator' => false];
+            $access[$grant->forum->id] = [
+                'permissions' => $grant->permissions,
+                'moderator' => false,
+            ];
         }
 
         foreach ($this->em->getRepository(GroupModeratorEntity::class)->findBy(['group' => $group]) as $moderator) {
-            $access[$moderator->forum->id] ??= ['permissions' => new ForumPermissions(), 'moderator' => false];
+            $access[$moderator->forum->id] ??= [
+                'permissions' => new ForumPermissions(),
+                'moderator' => false,
+            ];
             $access[$moderator->forum->id]['moderator'] = true;
         }
 
@@ -152,37 +173,54 @@ class ForumAccessAdminService
      */
     public function setGroupAccess(GroupEntity $group, ForumEntity $forum, ForumPermissions $permissions, bool $moderator) : void
     {
-        $this->em->wrapInTransaction(function () use ($group, $forum, $permissions, $moderator) : void {
-            $grant = $this->em->getRepository(GroupForumPermissionEntity::class)->findOneBy(['group' => $group, 'forum' => $forum]);
+        $this->em
+            ->wrapInTransaction(
+                function () use ($group, $forum, $permissions, $moderator) : void {
+                    $grant = $this->em
+                        ->getRepository(GroupForumPermissionEntity::class)
+                        ->findOneBy(
+                            [
+                                'group' => $group,
+                                'forum' => $forum,
+                            ],
+                        );
 
-            if ($permissions->isEmpty()) {
-                if ($grant !== null) {
-                    $this->em->remove($grant);
-                }
-            } elseif ($grant === null) {
-                $grant = new GroupForumPermissionEntity();
-                $grant->group = $group;
-                $grant->forum = $forum;
-                $grant->permissions = $permissions;
-                $this->em->persist($grant);
-            } else {
-                $grant->permissions = $permissions;
-                $grant->updatedAt = new DateTimeImmutable();
-            }
+                    if ($permissions->isEmpty()) {
+                        if ($grant !== null) {
+                            $this->em->remove($grant);
+                        }
+                    } elseif ($grant === null) {
+                        $grant = new GroupForumPermissionEntity();
+                        $grant->group = $group;
+                        $grant->forum = $forum;
+                        $grant->permissions = $permissions;
+                        $this->em->persist($grant);
+                    } else {
+                        $grant->permissions = $permissions;
+                        $grant->updatedAt = new DateTimeImmutable();
+                    }
 
-            $moderation = $this->em->getRepository(GroupModeratorEntity::class)->findOneBy(['group' => $group, 'forum' => $forum]);
+                    $moderation = $this->em
+                        ->getRepository(GroupModeratorEntity::class)
+                        ->findOneBy(
+                            [
+                                'group' => $group,
+                                'forum' => $forum,
+                            ],
+                        );
 
-            if ($moderator && $moderation === null) {
-                $moderation = new GroupModeratorEntity();
-                $moderation->group = $group;
-                $moderation->forum = $forum;
-                $this->em->persist($moderation);
-            } elseif (!$moderator && $moderation !== null) {
-                $this->em->remove($moderation);
-            }
+                    if ($moderator && $moderation === null) {
+                        $moderation = new GroupModeratorEntity();
+                        $moderation->group = $group;
+                        $moderation->forum = $forum;
+                        $this->em->persist($moderation);
+                    } elseif (!$moderator && $moderation !== null) {
+                        $this->em->remove($moderation);
+                    }
 
-            $this->em->flush();
-        });
+                    $this->em->flush();
+                },
+            );
     }
 
     /**
@@ -190,8 +228,9 @@ class ForumAccessAdminService
      */
     public function userModerators(ForumEntity $forum) : array
     {
-        /** @var list<UserModeratorEntity> */
-        return $this->em->getRepository(UserModeratorEntity::class)
+        /** @var list<UserModeratorEntity> $result */
+        $result = $this->em
+            ->getRepository(UserModeratorEntity::class)
             ->createQueryBuilder('_m')
             ->select('_m', '_u')
             ->innerJoin('_m.user', '_u')
@@ -201,13 +240,24 @@ class ForumAccessAdminService
             ->orderBy('sortName', 'ASC')
             ->getQuery()
             ->getResult();
+
+        return $result;
     }
 
     public function addUserModerator(ForumEntity $forum, string $username) : UserEntity
     {
         $user = $this->user($username);
 
-        if ($this->em->getRepository(UserModeratorEntity::class)->count(['forum' => $forum, 'user' => $user]) > 0) {
+        $count = $this->em
+            ->getRepository(UserModeratorEntity::class)
+            ->count(
+                [
+                    'forum' => $forum,
+                    'user' => $user,
+                ],
+            );
+
+        if ($count > 0) {
             throw new AdminException(self::ERROR_ALREADY_MODERATOR, ['username' => $user->username]);
         }
 
@@ -231,8 +281,9 @@ class ForumAccessAdminService
      */
     public function userGrants(ForumEntity $forum) : array
     {
-        /** @var list<UserForumPermissionEntity> */
-        return $this->em->getRepository(UserForumPermissionEntity::class)
+        /** @var list<UserForumPermissionEntity> $result */
+        $result = $this->em
+            ->getRepository(UserForumPermissionEntity::class)
             ->createQueryBuilder('_g')
             ->select('_g', '_u')
             ->innerJoin('_g.user', '_u')
@@ -242,6 +293,8 @@ class ForumAccessAdminService
             ->orderBy('sortName', 'ASC')
             ->getQuery()
             ->getResult();
+
+        return $result;
     }
 
     /**
@@ -250,7 +303,14 @@ class ForumAccessAdminService
     public function setUserGrant(ForumEntity $forum, string $username, ForumPermissions $permissions) : UserEntity
     {
         $user = $this->user($username);
-        $grant = $this->em->getRepository(UserForumPermissionEntity::class)->findOneBy(['forum' => $forum, 'user' => $user]);
+        $grant = $this->em
+            ->getRepository(UserForumPermissionEntity::class)
+            ->findOneBy(
+                [
+                    'forum' => $forum,
+                    'user' => $user,
+                ],
+            );
 
         if ($permissions->isEmpty()) {
             if ($grant !== null) {

@@ -85,5 +85,4 @@ final class Version20260718085638 extends AbstractMigration
     {
         $schema->dropTable('public.user_forum');
     }
-
 }

@@ -4,7 +4,6 @@ namespace App\Model\Entity;
 
 use App\Model\Repository\LanguageRepository;
 use DateTimeImmutable;
-use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\Column;
 use Doctrine\ORM\Mapping\Entity;
@@ -19,7 +18,6 @@ use Ramsey\Uuid\UuidInterface;
 #[Table(name: 'language', options: ['comment' => 'Languages'])]
 class LanguageEntity
 {
-
     #[Id()]
     #[GeneratedValue()]
     #[Column(type: Types::BIGINT, options: ['comment' => 'ID'])]
@@ -46,7 +44,6 @@ class LanguageEntity
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true, options: ['comment' => 'Updated at'])]
     public ?DateTimeImmutable $updatedAt;
 
-
     public function __construct()
     {
         $this->uuid = Uuid::uuid4();
@@ -54,5 +51,4 @@ class LanguageEntity
         $this->createdAt = new DateTimeImmutable();
         $this->updatedAt = null;
     }
-
 }

@@ -27,5 +27,4 @@ final class ErrorPresenter extends Presenter
 
         $this->template->httpCode = $code;
     }
-
 }

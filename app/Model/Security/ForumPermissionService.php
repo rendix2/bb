@@ -2,9 +2,6 @@
 
 namespace App\Model\Security;
 
-use App\Model\Enum\BanScope;
-use App\Model\Service\BanService;
-use Nette\Http\IRequest;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\ForumEntity;
 use App\Model\Entity\ForumPermissions;
@@ -16,6 +13,9 @@ use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserForumPermissionEntity;
 use App\Model\Entity\UserGroupMemberEntity;
 use App\Model\Entity\UserModeratorEntity;
+use App\Model\Enum\BanScope;
+use App\Model\Service\BanService;
+use Nette\Http\IRequest;
 use Nette\Security\Permission;
 
 /**
@@ -35,7 +35,8 @@ class ForumPermissionService
         ForumAclFactory $aclFactory,
         private readonly BanService $banService,
         private readonly IRequest $httpRequest,
-    ) {
+    )
+    {
         $this->forumRoles = [];
 
         $this->acl = $aclFactory->create();
@@ -84,7 +85,8 @@ class ForumPermissionService
             }
         }
 
-        $own = $this->em->getRepository(UserModeratorEntity::class)
+        $own = $this->em
+            ->getRepository(UserModeratorEntity::class)
             ->createQueryBuilder('_m')
             ->select('IDENTITY(_m.forum) AS forumId')
             ->where('_m.user = :user')
@@ -92,7 +94,8 @@ class ForumPermissionService
             ->getQuery()
             ->getArrayResult();
 
-        $groups = $this->em->getRepository(GroupModeratorEntity::class)
+        $groups = $this->em
+            ->getRepository(GroupModeratorEntity::class)
             ->createQueryBuilder('_gm')
             ->select('IDENTITY(_gm.forum) AS forumId')
             ->innerJoin(UserGroupMemberEntity::class, '_m', 'WITH', '_m.group = _gm.group')
@@ -117,7 +120,10 @@ class ForumPermissionService
             return $roles;
         }
 
-        ['flags' => $flags, 'moderator' => $moderator] = $this->forumRoles($user, $forum);
+        [
+            'flags' => $flags,
+            'moderator' => $moderator,
+        ] = $this->forumRoles($user, $forum);
 
         if ($moderator) {
             $roles[] = ForumPrivilege::ROLE_MODERATOR;
@@ -141,7 +147,10 @@ class ForumPermissionService
             return $roles;
         }
 
-        ['flags' => $flags, 'moderator' => $moderator] = $this->forumRoles($user, $topic->forum);
+        [
+            'flags' => $flags,
+            'moderator' => $moderator,
+        ] = $this->forumRoles($user, $topic->forum);
         $open = !$topic->isLocked;
         $author = $topic->user->id === $user->id;
 
@@ -183,7 +192,10 @@ class ForumPermissionService
             return $roles;
         }
 
-        ['flags' => $flags, 'moderator' => $moderator] = $this->forumRoles($user, $post->topic->forum);
+        [
+            'flags' => $flags,
+            'moderator' => $moderator,
+        ] = $this->forumRoles($user, $post->topic->forum);
         // a locked topic or a locked post takes the rights of the author (not of a moderator)
         $open = !$post->topic->isLocked && !$post->isLocked;
         $author = $post->user->id === $user->id;
@@ -241,7 +253,8 @@ class ForumPermissionService
 
         $groupIds = array_map(
             static fn (array $row) : int => (int) $row['groupId'],
-            $this->em->getRepository(UserGroupMemberEntity::class)
+            $this->em
+                ->getRepository(UserGroupMemberEntity::class)
                 ->createQueryBuilder('_m')
                 ->select('IDENTITY(_m.group) AS groupId')
                 ->where('_m.user = :user')
@@ -252,20 +265,50 @@ class ForumPermissionService
 
         $flags = $forum->permissions;
 
-        foreach ($this->em->getRepository(UserForumPermissionEntity::class)->findBy(['user' => $user, 'forum' => $forum]) as $grant) {
+        foreach ($this->em
+            ->getRepository(UserForumPermissionEntity::class)
+            ->findBy(
+                [
+                    'user' => $user,
+                    'forum' => $forum,
+                ],
+            ) as $grant) {
             $flags = $flags->union($grant->permissions);
         }
 
         if ($groupIds !== []) {
-            foreach ($this->em->getRepository(GroupForumPermissionEntity::class)->findBy(['forum' => $forum, 'group' => $groupIds]) as $grant) {
+            foreach ($this->em
+                ->getRepository(GroupForumPermissionEntity::class)
+                ->findBy(
+                    [
+                        'forum' => $forum,
+                        'group' => $groupIds,
+                    ],
+                ) as $grant) {
                 $flags = $flags->union($grant->permissions);
             }
         }
 
-        $moderator = $this->em->getRepository(UserModeratorEntity::class)->count(['user' => $user, 'forum' => $forum]) > 0
-            || ($groupIds !== [] && $this->em->getRepository(GroupModeratorEntity::class)->count(['forum' => $forum, 'group' => $groupIds]) > 0);
+        $moderator = $this->em
+            ->getRepository(UserModeratorEntity::class)
+            ->count(
+                [
+                    'user' => $user,
+                    'forum' => $forum,
+                ],
+            ) > 0
+            || ($groupIds !== [] && $this->em
+                ->getRepository(GroupModeratorEntity::class)
+                ->count(
+                    [
+                        'forum' => $forum,
+                        'group' => $groupIds,
+                    ],
+                ) > 0);
 
-        return $this->forumRoles[$key] = ['flags' => $flags, 'moderator' => $moderator];
+        return $this->forumRoles[$key] = [
+            'flags' => $flags,
+            'moderator' => $moderator,
+        ];
     }
-
 }

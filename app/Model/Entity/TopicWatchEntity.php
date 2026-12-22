@@ -19,8 +19,6 @@ use Ramsey\Uuid\UuidInterface;
 #[Table(name: 'topic_watch', options: ['comment' => 'Topic watches'])]
 class TopicWatchEntity
 {
-
-
     #[Column(type: UuidType::NAME, unique: true, options: ['comment' => 'UUID'])]
     public UuidInterface $uuid;
 
@@ -34,7 +32,7 @@ class TopicWatchEntity
     #[JoinColumn(nullable: false, onDelete: 'CASCADE', options: ['comment' => 'Topic ID'])]
     public TopicEntity $topic;
 
-    // a mail about a new reply was queued; reset when the user opens the topic again (one mail until the next visit)
+    /** a mail about a new reply was queued; reset when the user opens the topic again (one mail until the next visit) */
     #[Column(type: Types::BOOLEAN, options: ['comment' => 'Is notified?'])]
     public bool $isNotified;
 

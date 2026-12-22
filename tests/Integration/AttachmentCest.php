@@ -11,6 +11,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Service\AttachmentService;
 use App\Model\Service\PostWriteException;
 use App\Model\Service\PostWriteService;
+use Nette\DI\Container;
 use Nette\Http\FileUpload;
 use Tests\Support\IntegrationTester;
 
@@ -55,7 +56,7 @@ class AttachmentCest
         $this->written[] = $path;
         $I->assertFileExists($path);
         // not under the public directory www/ of the application
-        $wwwDir = (string) realpath((string) $I->grabService(\Nette\DI\Container::class)->getParameters()['wwwDir']);
+        $wwwDir = (string) realpath((string) $I->grabService(Container::class)->getParameters()['wwwDir']);
         $I->assertStringStartsNotWith($wwwDir . '/', (string) realpath($path));
         $I->assertSame('image/png', $file->mimeType);
         $I->assertStringEndsWith('.png', $file->storedName);
@@ -109,7 +110,15 @@ class AttachmentCest
         $tmp = tempnam(sys_get_temp_dir(), 'att');
         copy(codecept_data_dir('attachments/' . $fixture), (string) $tmp);
 
-        return new FileUpload(['name' => $name, 'full_path' => $name, 'size' => filesize((string) $tmp), 'tmp_name' => $tmp, 'error' => UPLOAD_ERR_OK]);
+        return new FileUpload(
+            [
+                'name' => $name,
+                'full_path' => $name,
+                'size' => filesize((string) $tmp),
+                'tmp_name' => $tmp,
+                'error' => UPLOAD_ERR_OK,
+            ],
+        );
     }
 
     private function expectError(IntegrationTester $I, string $message, callable $action) : void
@@ -174,5 +183,4 @@ class AttachmentCest
 
         return [$user, $posts[1], $topic];
     }
-
 }

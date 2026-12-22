@@ -99,7 +99,12 @@ class ThreadPresenter extends PrivateMessagePresenter
 
         $form->onSuccess[] = function (Form $form) : void {
             try {
-                $this->privateMessages->addParticipants($this->viewer, $this->thread, $this->privateMessages->parseUsernames((string) $form->getValues('array')['usernames']));
+                $this->privateMessages
+                    ->addParticipants(
+                        $this->viewer,
+                        $this->thread,
+                        $this->privateMessages->parseUsernames((string) $form->getValues('array')['usernames'])
+                    );
             } catch (PrivateMessageException $exception) {
                 $this->formError($form, $exception);
 
@@ -160,7 +165,13 @@ class ThreadPresenter extends PrivateMessagePresenter
 
         if ($send instanceof SubmitButton) {
             $send->setHtmlAttribute('class', 'btn btn-outline-danger btn-sm')
-                ->setHtmlAttribute('onclick', 'return confirm(' . Json::encode($this->translator->translate('forum-pm-thread.leaveConfirm')) . ')');
+                ->setHtmlAttribute(
+                    'onclick',
+                    'return confirm(' . Json::encode(
+                        $this->translator
+                            ->translate('forum-pm-thread.leaveConfirm'),
+                    ) . ')',
+                );
         }
 
         return $form;

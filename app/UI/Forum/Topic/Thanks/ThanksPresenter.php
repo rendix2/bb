@@ -21,7 +21,8 @@ class ThanksPresenter extends Presenter
         private readonly EntityManagerDecorator $em,
         private readonly ThankService $thankService,
         private readonly TopicPaginationService $topicPagination,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
@@ -49,7 +50,11 @@ class ThanksPresenter extends Presenter
                 continue;
             }
 
-            $postThanks[$thank->post->id] ??= ['post' => $thank->post, 'page' => $this->topicPagination->pageOf($thank->post), 'thanks' => []];
+            $postThanks[$thank->post->id] ??= [
+                'post' => $thank->post,
+                'page' => $this->topicPagination->pageOf($thank->post),
+                'thanks' => [],
+            ];
             $postThanks[$thank->post->id]['thanks'][] = $thank;
         }
 

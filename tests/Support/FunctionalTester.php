@@ -58,7 +58,13 @@ class FunctionalTester extends Actor
     public function login(string $username, string $password) : void
     {
         $this->amOnPage('/web.user.login/');
-        $this->submitForm('#frm-loginForm', ['username' => $username, 'password' => $password]);
+        $this->submitForm(
+            '#frm-loginForm',
+            [
+                'username' => $username,
+                'password' => $password,
+            ],
+        );
         $this->seeResponseCodeIs(200);
         $this->dontSeeElement('#frm-loginForm');
     }
@@ -130,6 +136,20 @@ class FunctionalTester extends Actor
         return $user;
     }
 
+    /**
+     * bb: users.language_id is NOT NULL; a user made by a test gets the first language of the fixtures.
+     */
+    public function firstLanguage() : LanguageEntity
+    {
+        $language = $this->grabService(EntityManagerDecorator::class)->getRepository(LanguageEntity::class)->findOneBy([], ['id' => 'ASC']);
+
+        if ($language === null) {
+            throw new \LogicException('The fixtures have no language.');
+        }
+
+        return $language;
+    }
+
     private function createPlainUser() : UserEntity
     {
         $em = $this->grabService(EntityManagerDecorator::class);
@@ -154,19 +174,5 @@ class FunctionalTester extends Actor
         $this->trackCreatedEntity(UserEntity::class, $user->id);
 
         return $user;
-    }
-
-    /**
-     * bb: users.language_id is NOT NULL; a user made by a test gets the first language of the fixtures.
-     */
-    public function firstLanguage() : LanguageEntity
-    {
-        $language = $this->grabService(EntityManagerDecorator::class)->getRepository(LanguageEntity::class)->findOneBy([], ['id' => 'ASC']);
-
-        if ($language === null) {
-            throw new \LogicException('The fixtures have no language.');
-        }
-
-        return $language;
     }
 }

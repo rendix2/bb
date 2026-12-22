@@ -29,7 +29,7 @@ class ThankWatchPagesCest
         $I->em()->clear();
     }
 
-    public function aUserThanksAPostOnceAndNotHisOwn(IntegrationTester $I) : void
+    public function aUserThanksPostOnceAndNotHisOwn(IntegrationTester $I) : void
     {
         $author = $I->createUser('Author', role: 'Normal');
         [$topic, $post] = $this->createTopic($I, $author);
@@ -44,8 +44,28 @@ class ThankWatchPagesCest
         $I->assertSame(1, $I->em()->getRepository(ThankEntity::class)->count(['post' => $post->id]));
 
         $service = $I->grabService(ThankService::class);
-        $this->expectError($I, ThankService::ERROR_ALREADY, fn () => $service->thankPost($I->em()->find(UserEntity::class, $reader->id) ?? $reader, $I->em()->find(PostEntity::class, $post->id) ?? $post, '127.0.0.1'));
-        $this->expectError($I, ThankService::ERROR_OWN, fn () => $service->thankPost($I->em()->find(UserEntity::class, $author->id) ?? $author, $I->em()->find(PostEntity::class, $post->id) ?? $post, '127.0.0.1'));
+        $this->expectError(
+            $I,
+            ThankService::ERROR_ALREADY,
+            function () use ($service, $I, $reader, $post) {
+                return $service->thankPost(
+                    $I->em()->find(UserEntity::class, $reader->id) ?? $reader,
+                    $I->em()->find(PostEntity::class, $post->id) ?? $post,
+                    '127.0.0.1'
+                );
+            }
+        );
+        $this->expectError(
+            $I,
+            ThankService::ERROR_OWN,
+            function () use ($service, $I, $author, $post) {
+                return $service->thankPost(
+                    $I->em()->find(UserEntity::class, $author->id) ?? $author,
+                    $I->em()->find(PostEntity::class, $post->id) ?? $post,
+                    '127.0.0.1'
+                );
+            }
+        );
     }
 
     public function theAuthorSeesNoThankButtonsAtHisOwnTopic(IntegrationTester $I) : void
@@ -70,10 +90,20 @@ class ThankWatchPagesCest
 
         $I->see('1', '.topic-thank-count');
         $I->dontSeeElement('#frm-thankTopicForm');
-        $I->assertSame(1, $I->em()->getRepository(ThankEntity::class)->count(['topic' => $topic->id, 'post' => null]));
+        $I->assertSame(
+            1,
+            $I->em()
+                ->getRepository(ThankEntity::class)
+                ->count(
+                    [
+                        'topic' => $topic->id,
+                        'post' => null,
+                    ],
+                ),
+        );
     }
 
-    public function aUserWatchesAndUnwatchesAndAVisitResetsTheNotification(IntegrationTester $I) : void
+    public function aUserWatchesAndUnwatchesAndVisitResetsTheNotification(IntegrationTester $I) : void
     {
         [$topic] = $this->createTopic($I, $I->createUser('Author', role: 'Normal'));
         $reader = $I->createUser('Reader', role: 'Normal');
@@ -81,7 +111,14 @@ class ThankWatchPagesCest
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
         $I->submitForm('#frm-watchForm', []);
-        $watch = $I->em()->getRepository(TopicWatchEntity::class)->findOneBy(['user' => $reader->id, 'topic' => $topic->id]);
+        $watch = $I->em()
+            ->getRepository(TopicWatchEntity::class)
+            ->findOneBy(
+                [
+                    'user' => $reader->id,
+                    'topic' => $topic->id,
+                ],
+            );
         $I->assertNotNull($watch);
 
         // a mail was queued (slice 3i); opening the topic again allows the next one
@@ -89,12 +126,29 @@ class ThankWatchPagesCest
         $I->em()->flush();
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
         $I->em()->clear();
-        $watch = $I->em()->getRepository(TopicWatchEntity::class)->findOneBy(['user' => $reader->id, 'topic' => $topic->id]);
+        $watch = $I->em()
+            ->getRepository(TopicWatchEntity::class)
+            ->findOneBy(
+                [
+                    'user' => $reader->id,
+                    'topic' => $topic->id,
+                ],
+            );
         $I->assertNotNull($watch);
         $I->assertFalse($watch->isNotified);
 
         $I->submitForm('#frm-watchForm', []);
-        $I->assertSame(0, $I->em()->getRepository(TopicWatchEntity::class)->count(['user' => $reader->id, 'topic' => $topic->id]));
+        $I->assertSame(
+            0,
+            $I->em()
+                ->getRepository(TopicWatchEntity::class)
+                ->count(
+                    [
+                        'user' => $reader->id,
+                        'topic' => $topic->id,
+                    ],
+                ),
+        );
     }
 
     public function aGuestHasNoThankOrWatchForms(IntegrationTester $I) : void
@@ -164,5 +218,4 @@ class ThankWatchPagesCest
 
         return [$topic, $post];
     }
-
 }

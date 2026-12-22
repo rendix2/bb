@@ -23,7 +23,8 @@ abstract class PrivateMessagePresenter extends ForumBasePresenter
         protected readonly EntityManagerDecorator $em,
         protected readonly PrivateMessageService $privateMessages,
         protected readonly Translator $translator,
-    ) {
+    )
+    {
         parent::__construct();
     }
 

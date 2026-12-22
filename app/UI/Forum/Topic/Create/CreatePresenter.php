@@ -14,6 +14,8 @@ use App\UI\Forum\ForumBasePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\Application\UI\Form;
+use Nette\Forms\Controls\SubmitButton;
+use Nette\Http\FileUpload;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
 
@@ -32,7 +34,8 @@ class CreatePresenter extends ForumBasePresenter
         private readonly PostWriteService $postWriteService,
         private readonly Translator $translator,
         private readonly AttachmentService $attachmentService,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
@@ -92,7 +95,7 @@ class CreatePresenter extends ForumBasePresenter
 
     private function createTopicFormSucceeded(Form $form) : void
     {
-        if ($form['preview'] instanceof \Nette\Forms\Controls\SubmitButton && $form['preview']->isSubmittedBy()) {
+        if ($form['preview'] instanceof SubmitButton && $form['preview']->isSubmittedBy()) {
             $this->template->preview = (string) $form->getUntrustedValues()->text;
 
             return;
@@ -101,11 +104,20 @@ class CreatePresenter extends ForumBasePresenter
         $values = $form->getValues(CreateTopicValues::class);
 
         try {
-            /** @var list<\Nette\Http\FileUpload> $uploads */
-            $uploads = array_values(array_filter((array) $form->getValues('array')['attachments'], static fn (\Nette\Http\FileUpload $upload) : bool => $upload->hasFile()));
+            /** @var list<FileUpload> $uploads */
+            $uploads = array_values(
+                array_filter((array) $form->getValues('array')['attachments'], static fn (FileUpload $upload) : bool => $upload->hasFile())
+            );
             // a wrong attachment stops the whole post
             $this->attachmentService->validate($uploads);
-            $topic = $this->postWriteService->createTopic($this->currentUser, $this->forum, $values->name, $values->text, (string) $this->getHttpRequest()->getRemoteAddress());
+            $topic = $this->postWriteService
+                ->createTopic(
+                    $this->currentUser,
+                    $this->forum,
+                    $values->name,
+                    $values->text,
+                    (string) $this->getHttpRequest()->getRemoteAddress()
+                );
             $this->attachmentService->store($this->currentUser, $this->postWriteService->firstPostOf($topic), $uploads);
         } catch (PostWriteException $exception) {
             $form->addError($exception->getMessage());

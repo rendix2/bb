@@ -15,7 +15,6 @@ use Doctrine\ORM\Mapping\Table;
 #[Table(name: 'user_login_attempt', options: ['comment' => 'User login attempts'])]
 class UserLoginAttemptEntity
 {
-
     #[Id()]
     #[GeneratedValue()]
     #[Column(type: Types::BIGINT, unique: true, options: ['comment' => 'ID'])]
@@ -30,7 +29,7 @@ class UserLoginAttemptEntity
     #[Column(length: 512, nullable: true, options: ['comment' => 'User agent'])]
     public ?string $userAgent;
 
-    // GeoIpService answers 'Local' for a private address: 2 characters were too few (every wrong password ended in a 500)
+    /** GeoIpService answers 'Local' for a private address: 2 characters were too few (every wrong password ended in a 500) */
     #[Column(length: 16, nullable: true, options: ['comment' => 'Country code'])]
     public ?string $countryCode;
 
@@ -44,5 +43,4 @@ class UserLoginAttemptEntity
 
         $this->createdAt = new DateTimeImmutable();
     }
-
 }

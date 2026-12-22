@@ -106,14 +106,22 @@ class UserFavouritePagesCest
         $I->assertSame(1, $this->count($I, $viewer, $shown));
 
         // also the database refuses a second row (unique index user_id + favourite_user_id)
-        $I->expectThrowable(UniqueConstraintViolationException::class, function () use ($I, $viewer, $shown) : void {
-            $I->em()->getConnection()->insert('user_favourite', [
-                'uuid' => '00000000-0000-4000-8000-000000000001',
-                'user_id' => $viewer->id,
-                'favourite_user_id' => $shown->id,
-                'created_at' => '2026-11-23 10:00:00',
-            ]);
-        });
+        $I->expectThrowable(
+            UniqueConstraintViolationException::class,
+            function () use ($I, $viewer, $shown) : void {
+                $I->em()
+                    ->getConnection()
+                    ->insert(
+                        'user_favourite',
+                        [
+                            'uuid' => '00000000-0000-4000-8000-000000000001',
+                            'user_id' => $viewer->id,
+                            'favourite_user_id' => $shown->id,
+                            'created_at' => '2026-11-23 10:00:00',
+                        ],
+                    );
+            },
+        );
     }
 
     /**
@@ -173,6 +181,13 @@ class UserFavouritePagesCest
 
     private function count(IntegrationTester $I, UserEntity $user, UserEntity $favourite) : int
     {
-        return $I->em()->getRepository(UserFavouriteUserEntity::class)->count(['user' => $user, 'favouriteUser' => $favourite]);
+        return $I->em()
+            ->getRepository(UserFavouriteUserEntity::class)
+            ->count(
+                [
+                    'user' => $user,
+                    'favouriteUser' => $favourite,
+                ],
+            );
     }
 }

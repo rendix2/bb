@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace App\Model\Repository;
 
@@ -13,8 +13,10 @@ use Doctrine\ORM\EntityRepository;
  */
 class PollAnswerRepository extends EntityRepository
 {
-
-    public function findByPollId(int $pollId): array
+    /**
+     * @return list<PollAnswerEntity>
+     */
+    public function findByPollId(int $pollId) : array
     {
         return $this->findBy(
             [
@@ -22,5 +24,4 @@ class PollAnswerRepository extends EntityRepository
             ]
         );
     }
-
 }

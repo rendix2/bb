@@ -23,7 +23,8 @@ class UserProfileService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly ForumVisibilityService $visibility,
-    ) {
+    )
+    {
     }
 
     /**
@@ -35,7 +36,11 @@ class UserProfileService
         $forumIds = $this->visibility->visibleForumIds($viewer);
 
         if ($forumIds === []) {
-            return ['posts' => 0, 'topics' => 0, 'thanks' => 0];
+            return [
+                'posts' => 0,
+                'topics' => 0,
+                'thanks' => 0,
+            ];
         }
 
         $posts = $this->visiblePosts($user, $forumIds)
@@ -53,7 +58,11 @@ class UserProfileService
             ->getQuery()
             ->getSingleScalarResult();
 
-        return ['posts' => (int) $posts, 'topics' => (int) $topics, 'thanks' => (int) $thanks];
+        return [
+            'posts' => (int) $posts,
+            'topics' => (int) $topics,
+            'thanks' => (int) $thanks,
+        ];
     }
 
     /**
@@ -71,7 +80,8 @@ class UserProfileService
 
         $moderated = array_map(
             static fn (array $row) : int => (int) $row['forumId'],
-            $this->em->getRepository(UserModeratorEntity::class)
+            $this->em
+                ->getRepository(UserModeratorEntity::class)
                 ->createQueryBuilder('_m')
                 ->select('IDENTITY(_m.forum) AS forumId')
                 ->where('_m.user = :user')
@@ -80,7 +90,8 @@ class UserProfileService
                 ->getArrayResult(),
         );
 
-        $byGroups = $this->em->getRepository(GroupModeratorEntity::class)
+        $byGroups = $this->em
+            ->getRepository(GroupModeratorEntity::class)
             ->createQueryBuilder('_gm')
             ->select('IDENTITY(_gm.forum) AS forumId')
             ->innerJoin(UserGroupMemberEntity::class, '_member', 'WITH', '_member.group = _gm.group')
@@ -100,7 +111,8 @@ class UserProfileService
         }
 
         /** @var list<ForumEntity> $forums */
-        $forums = $this->em->getRepository(ForumEntity::class)
+        $forums = $this->em
+            ->getRepository(ForumEntity::class)
             ->createQueryBuilder('_f')
             ->where('_f.id IN (:ids)')
             ->setParameter('ids', $ids)
@@ -121,7 +133,10 @@ class UserProfileService
         $forumIds = $this->visibility->visibleForumIds($viewer);
 
         if ($forumIds === []) {
-            return ['count' => 0, 'items' => []];
+            return [
+                'count' => 0,
+                'items' => [],
+            ];
         }
 
         $count = $this->visiblePosts($user, $forumIds)
@@ -139,7 +154,10 @@ class UserProfileService
             ->getQuery()
             ->getResult();
 
-        return ['count' => (int) $count, 'items' => $posts];
+        return [
+            'count' => (int) $count,
+            'items' => $posts,
+        ];
     }
 
     /**
@@ -152,7 +170,10 @@ class UserProfileService
         $forumIds = $this->visibility->visibleForumIds($viewer);
 
         if ($forumIds === []) {
-            return ['count' => 0, 'items' => []];
+            return [
+                'count' => 0,
+                'items' => [],
+            ];
         }
 
         $count = $this->visibleTopics($user, $forumIds)
@@ -171,7 +192,10 @@ class UserProfileService
             ->getQuery()
             ->getResult();
 
-        return ['count' => (int) $count, 'items' => $topics];
+        return [
+            'count' => (int) $count,
+            'items' => $topics,
+        ];
     }
 
     /**
@@ -185,7 +209,10 @@ class UserProfileService
         $forumIds = $this->visibility->visibleForumIds($viewer);
 
         if ($forumIds === []) {
-            return ['count' => 0, 'items' => []];
+            return [
+                'count' => 0,
+                'items' => [],
+            ];
         }
 
         $count = $this->visibleThanks($user, $forumIds)
@@ -204,7 +231,10 @@ class UserProfileService
             ->getQuery()
             ->getResult();
 
-        return ['count' => (int) $count, 'items' => $thanks];
+        return [
+            'count' => (int) $count,
+            'items' => $thanks,
+        ];
     }
 
     /**
@@ -214,7 +244,8 @@ class UserProfileService
      */
     private function visibleThanks(UserEntity $user, array $forumIds) : QueryBuilder
     {
-        return $this->em->getRepository(ThankEntity::class)
+        return $this->em
+            ->getRepository(ThankEntity::class)
             ->createQueryBuilder('_th')
             ->innerJoin('_th.topic', '_t')
             ->innerJoin('_t.category', '_tc')
@@ -233,7 +264,8 @@ class UserProfileService
      */
     private function visiblePosts(UserEntity $user, array $forumIds) : QueryBuilder
     {
-        return $this->em->getRepository(PostEntity::class)
+        return $this->em
+            ->getRepository(PostEntity::class)
             ->createQueryBuilder('_p')
             ->innerJoin('_p.topic', '_t')
             ->innerJoin('_t.category', '_tc')
@@ -249,7 +281,8 @@ class UserProfileService
      */
     private function visibleTopics(UserEntity $user, array $forumIds) : QueryBuilder
     {
-        return $this->em->getRepository(TopicEntity::class)
+        return $this->em
+            ->getRepository(TopicEntity::class)
             ->createQueryBuilder('_t')
             ->innerJoin('_t.category', '_tc')
             ->where('_t.user = :user')
@@ -258,5 +291,4 @@ class UserProfileService
             ->setParameter('user', $user)
             ->setParameter('forums', $forumIds);
     }
-
 }

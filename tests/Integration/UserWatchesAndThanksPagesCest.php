@@ -158,7 +158,14 @@ class UserWatchesAndThanksPagesCest
 
     private function watchCount(IntegrationTester $I, UserEntity $user, TopicEntity $topic) : int
     {
-        return $I->em()->getRepository(TopicWatchEntity::class)->count(['user' => $user, 'topic' => $topic]);
+        return $I->em()
+            ->getRepository(TopicWatchEntity::class)
+            ->count(
+                [
+                    'user' => $user,
+                    'topic' => $topic,
+                ],
+            );
     }
 
     /**

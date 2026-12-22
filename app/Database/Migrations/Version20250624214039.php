@@ -57,5 +57,4 @@ final class Version20250624214039 extends AbstractMigration
     {
         $schema->dropTable('public.user_login_attempt');
     }
-
 }

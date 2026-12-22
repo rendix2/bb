@@ -18,7 +18,8 @@ class CategoryFormFactory
     public function __construct(
         private readonly ForumAdminService $forumAdmin,
         private readonly Translator $translator,
-    ) {
+    )
+    {
     }
 
     /**
@@ -42,11 +43,13 @@ class CategoryFormFactory
         $form->addSubmit('send', 'admin-forum.save');
 
         if ($category !== null) {
-            $form->setDefaults([
-                'name' => $category->name,
-                'sortOrder' => $category->sortOrder,
-                'active' => $category->active,
-            ]);
+            $form->setDefaults(
+                [
+                    'name' => $category->name,
+                    'sortOrder' => $category->sortOrder,
+                    'active' => $category->active,
+                ],
+            );
         }
 
         $form->onSuccess[] = function (Form $form) use ($category, $onSaved) : void {

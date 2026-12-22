@@ -20,7 +20,8 @@ class HistoryPresenter extends Presenter
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly PostHistoryService $postHistory,
-    ) {
+    )
+    {
         parent::__construct();
     }
 

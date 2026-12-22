@@ -3,12 +3,7 @@
 namespace App\UI\Admin\Role\List;
 
 use App\Database\EntityManagerDecorator;
-use App\Forms\EmailFormControlFactory;
-use App\Forms\UsernameFormControlFactory;
 use App\Model\Entity\RoleEntity;
-use App\Model\Entity\UserEmailEntity;
-use App\Model\Entity\UserEntity;
-use App\UI\Admin\User\List\UserInlineEditValues;
 use Contributte\Datagrid\Column\Action\Confirmation\CallbackConfirmation;
 use Contributte\Datagrid\Datagrid;
 use Doctrine\DBAL\Exception as DbalException;
@@ -27,7 +22,6 @@ use Tracy\ILogger;
  */
 class RoleDataGrid
 {
-
     private Datagrid $grid;
 
     public function __construct(
@@ -72,19 +66,19 @@ class RoleDataGrid
         $this->grid
             ->addColumnText('name', 'admin-role-list.name.name')
             ->setRenderer(
-                function(RoleEntity $roleEntity) : string {
+                function (RoleEntity $roleEntity) : string {
                     return $roleEntity->name;
                 }
             )
             ->setSortable(true)
             ->setSortableCallback(
-                function(QueryBuilder $queryBuilder, array $sort) : void {
+                function (QueryBuilder $queryBuilder, array $sort) : void {
                     $queryBuilder->orderBy('_role.name', $sort['name']);
                 }
             )
             ->setFilterText()
             ->setCondition(
-                function(QueryBuilder $queryBuilder, $name) : void {
+                function (QueryBuilder $queryBuilder, $name) : void {
                     $queryBuilder->andWhere('REGEXP(_role.name, :roleName) = true')
                         ->setParameter('roleName', $name);
                 }
@@ -99,7 +93,7 @@ class RoleDataGrid
             ->setTitle('admin-role-list.edit.title')
             ->setIcon('edit');
 
-        $onClick = function(string $id) : void {
+        $onClick = function (string $id) : void {
             /**
              * @var ?RoleEntity $roleEntity
              */
@@ -145,7 +139,7 @@ class RoleDataGrid
             ->addActionCallback('delete', 'admin-role-list.delete.name')
             ->setConfirmation(
                 new CallbackConfirmation(
-                    function(RoleEntity $roleEntity) : string {
+                    function (RoleEntity $roleEntity) : string {
                         return 'Are you sure that you want to delete Role#' . $roleEntity->id . ' with name ' . $roleEntity->name . '?';
                     }
                 )
@@ -166,19 +160,23 @@ class RoleDataGrid
 
     private function createInlineEdit() : void
     {
-        $inlineEdit = $this->grid->addInlineEdit()
-            ->setText((string) $this->translator->translate('admin-role-list.edit.inline.name'))
+        $inlineEdit = $this->grid
+            ->addInlineEdit()
+            ->setText(
+                (string) $this->translator
+                    ->translate('admin-role-list.edit.inline.name'),
+            )
             ->setTitle('admin-role-list.edit.inline.title');
 
-        $setDefaultsCallback = function(Container $container, RoleEntity $roleEntity) : void {
+        $setDefaultsCallback = function (Container $container, RoleEntity $roleEntity) : void {
             $container->setDefaults(
                 [
-                    'name' => $roleEntity->name
+                    'name' => $roleEntity->name,
                 ]
             );
         };
 
-        $onSubmitEdit = function(string $id, ArrayHash $values) : void {
+        $onSubmitEdit = function (string $id, ArrayHash $values) : void {
             /**
              * @var ?RoleEntity $roleEntity
              */
@@ -222,7 +220,7 @@ class RoleDataGrid
             }
         };
 
-        $inlineEdit->onControlAdd[] = function(Container $container) : void {
+        $inlineEdit->onControlAdd[] = function (Container $container) : void {
             $container->addText('name')
                 ->setRequired();
         };
@@ -230,5 +228,4 @@ class RoleDataGrid
         $inlineEdit->onSetDefaults[] = $setDefaultsCallback;
         $inlineEdit->onSubmit[] = $onSubmitEdit;
     }
-
 }

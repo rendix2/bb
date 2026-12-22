@@ -31,7 +31,8 @@ class AccessPresenter extends AdminBasePresenter
         private readonly ForumAccessAdminService $access,
         private readonly MenuComponentFactory $menuFactory,
         private readonly Translator $translator,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
@@ -78,26 +79,28 @@ class AccessPresenter extends AdminBasePresenter
 
     protected function createComponentRemoveModeratorForm() : Multiplier
     {
-        return new Multiplier(function (string $moderatorId) : BootstrapForm {
-            $form = $this->form();
-            $form->addSubmit('remove', 'admin-forum-access.remove')
-                ->setHtmlAttribute('class', 'btn btn-outline-danger btn-sm');
+        return new Multiplier(
+            function (string $moderatorId) : BootstrapForm {
+                $form = $this->form();
+                $form->addSubmit('remove', 'admin-forum-access.remove')
+                    ->setHtmlAttribute('class', 'btn btn-outline-danger btn-sm');
 
-            $form->onSuccess[] = function () use ($moderatorId) : void {
-                $moderator = $this->em->find(UserModeratorEntity::class, (int) $moderatorId);
+                $form->onSuccess[] = function () use ($moderatorId) : void {
+                    $moderator = $this->em->find(UserModeratorEntity::class, (int) $moderatorId);
 
-                if ($moderator === null || $moderator->forum->id !== $this->forum->id) {
-                    $this->error('Moderator was not found.');
-                }
+                    if ($moderator === null || $moderator->forum->id !== $this->forum->id) {
+                        $this->error('Moderator was not found.');
+                    }
 
-                $username = $moderator->user->username;
-                $this->access->removeUserModerator($moderator);
-                $this->adminFlash($this->translator->translate('admin-forum-access.moderatorRemoved', ['username' => $username]));
-                $this->redirect('this');
-            };
+                    $username = $moderator->user->username;
+                    $this->access->removeUserModerator($moderator);
+                    $this->adminFlash($this->translator->translate('admin-forum-access.moderatorRemoved', ['username' => $username]));
+                    $this->redirect('this');
+                };
 
-            return $form;
-        });
+                return $form;
+            },
+        );
     }
 
     /**
@@ -139,26 +142,28 @@ class AccessPresenter extends AdminBasePresenter
 
     protected function createComponentRemoveGrantForm() : Multiplier
     {
-        return new Multiplier(function (string $grantId) : BootstrapForm {
-            $form = $this->form();
-            $form->addSubmit('remove', 'admin-forum-access.remove')
-                ->setHtmlAttribute('class', 'btn btn-outline-danger btn-sm');
+        return new Multiplier(
+            function (string $grantId) : BootstrapForm {
+                $form = $this->form();
+                $form->addSubmit('remove', 'admin-forum-access.remove')
+                    ->setHtmlAttribute('class', 'btn btn-outline-danger btn-sm');
 
-            $form->onSuccess[] = function () use ($grantId) : void {
-                $grant = $this->em->find(UserForumPermissionEntity::class, (int) $grantId);
+                $form->onSuccess[] = function () use ($grantId) : void {
+                    $grant = $this->em->find(UserForumPermissionEntity::class, (int) $grantId);
 
-                if ($grant === null || $grant->forum->id !== $this->forum->id) {
-                    $this->error('Grant was not found.');
-                }
+                    if ($grant === null || $grant->forum->id !== $this->forum->id) {
+                        $this->error('Grant was not found.');
+                    }
 
-                $username = $grant->user->username;
-                $this->access->setUserGrant($this->forum, $username, new ForumPermissions());
-                $this->adminFlash($this->translator->translate('admin-forum-access.grantRemoved', ['username' => $username]));
-                $this->redirect('this');
-            };
+                    $username = $grant->user->username;
+                    $this->access->setUserGrant($this->forum, $username, new ForumPermissions());
+                    $this->adminFlash($this->translator->translate('admin-forum-access.grantRemoved', ['username' => $username]));
+                    $this->redirect('this');
+                };
 
-            return $form;
-        });
+                return $form;
+            },
+        );
     }
 
     private function form() : BootstrapForm

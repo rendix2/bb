@@ -27,13 +27,15 @@ class TopicNotificationService
         private readonly TopicPaginationService $topicPagination,
         private readonly SiteUrl $siteUrl,
         private readonly ForumVisibilityService $visibility,
-    ) {
+    )
+    {
     }
 
     public function notifyWatchers(PostEntity $reply) : int
     {
         /** @var list<TopicWatchEntity> $watches */
-        $watches = $this->em->getRepository(TopicWatchEntity::class)
+        $watches = $this->em
+            ->getRepository(TopicWatchEntity::class)
             ->createQueryBuilder('_w')
             ->select('_w', '_u', '_l')
             ->innerJoin('_w.user', '_u')
@@ -48,20 +50,30 @@ class TopicNotificationService
             ->getResult();
 
         // the mail names the topic and the author of the reply: only to a watcher who may still read the topic
-        $watches = array_values(array_filter(
-            $watches,
-            fn (TopicWatchEntity $watch) : bool => $this->visibility->canReadTopic($watch->user, $reply->topic),
-        ));
+        $watches = array_values(
+            array_filter(
+                $watches,
+                fn (TopicWatchEntity $watch) : bool => $this->visibility->canReadTopic($watch->user, $reply->topic),
+            ),
+        );
 
         if ($watches === []) {
             return 0;
         }
 
         // against the URL of the web, not of the current request (there is none in the console / cron)
-        $url = $this->linkGenerator->withReferenceUrl((string) $this->siteUrl->get())->link('Forum:Topic:View:default', [
-            'uuid' => $reply->topic->uuid->toString(),
-            'page' => $this->topicPagination->pageOf($reply),
-        ]) . '#post-' . $reply->id;
+        $url = $this->linkGenerator
+            ->withReferenceUrl(
+                (string) $this->siteUrl
+                    ->get(),
+            )
+            ->link(
+                'Forum:Topic:View:default',
+                [
+                    'uuid' => $reply->topic->uuid->toString(),
+                    'page' => $this->topicPagination->pageOf($reply),
+                ],
+            ) . '#post-' . $reply->id;
         /** @var array<string, array{string, string}> $mails locale => [subject, body], rendered once per language */
         $mails = [];
 
@@ -69,11 +81,16 @@ class TopicNotificationService
             $locale = $this->localeOf($watch);
             $mails[$locale] ??= [
                 $this->translator->translate('forum-topic-mail.newReply.subject', ['topic' => $reply->topic->name], null, $locale),
-                $this->latteFactory->create()->renderToString(__DIR__ . '/../../UI/Forum/Topic/Mailing/newReply.' . $locale . '.latte', [
-                    'topic' => $reply->topic,
-                    'reply' => $reply,
-                    'url' => $url,
-                ]),
+                $this->latteFactory
+                    ->create()
+                    ->renderToString(
+                        __DIR__ . '/../../UI/Forum/Topic/Mailing/newReply.' . $locale . '.latte',
+                        [
+                            'topic' => $reply->topic,
+                            'reply' => $reply,
+                            'url' => $url,
+                        ],
+                    ),
             ];
             [$subject, $body] = $mails[$locale];
 

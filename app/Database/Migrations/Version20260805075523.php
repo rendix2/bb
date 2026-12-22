@@ -61,5 +61,4 @@ final class Version20260805075523 extends AbstractMigration
     {
         $schema->dropTable('public.user_favourite');
     }
-
 }

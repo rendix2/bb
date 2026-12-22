@@ -19,7 +19,6 @@ use Ramsey\Uuid\UuidInterface;
 #[Table(name: 'file', options: ['comment' => 'File'])]
 class FileEntity
 {
-
     #[Id()]
     #[GeneratedValue()]
     #[Column(type: Types::BIGINT, options: ['comment' => 'ID'])]
@@ -39,7 +38,7 @@ class FileEntity
     #[Column(type: Types::STRING, length: 255, options: ['comment' => 'Original name'])]
     public string $originalName;
 
-    // random name of the file in the attachment storage (outside www/)
+    /** random name of the file in the attachment storage (outside www/) */
     #[Column(type: Types::STRING, length: 64, unique: true, options: ['comment' => 'Stored name'])]
     public string $storedName;
 
@@ -62,5 +61,4 @@ class FileEntity
         $this->createdAt = new DateTimeImmutable();
         $this->updatedAt = null;
     }
-
 }

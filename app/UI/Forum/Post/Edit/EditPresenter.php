@@ -14,6 +14,7 @@ use App\UI\Forum\ForumBasePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\Application\UI\Form;
+use Nette\Forms\Controls\SubmitButton;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
 
@@ -32,7 +33,8 @@ class EditPresenter extends ForumBasePresenter
         private readonly PostWriteService $postWriteService,
         private readonly TopicPaginationService $topicPagination,
         private readonly Translator $translator,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
@@ -57,7 +59,12 @@ class EditPresenter extends ForumBasePresenter
         $this->post = $post;
         $this->currentUser = $user;
 
-        $this['editPostForm']->setDefaults(['title' => $post->title ?? '', 'text' => $post->text]);
+        $this['editPostForm']->setDefaults(
+            [
+                'title' => $post->title ?? '',
+                'text' => $post->text,
+            ],
+        );
     }
 
     public function renderDefault() : void
@@ -91,7 +98,7 @@ class EditPresenter extends ForumBasePresenter
 
     private function editPostFormSucceeded(Form $form) : void
     {
-        if ($form['preview'] instanceof \Nette\Forms\Controls\SubmitButton && $form['preview']->isSubmittedBy()) {
+        if ($form['preview'] instanceof SubmitButton && $form['preview']->isSubmittedBy()) {
             $this->template->preview = (string) $form->getUntrustedValues()->text;
 
             return;
@@ -108,6 +115,12 @@ class EditPresenter extends ForumBasePresenter
         }
 
         $this->forumFlash('forum-post-edit.form.success', 'success');
-        $this->redirect(':Forum:Topic:View:default#post-' . $this->post->id, ['uuid' => $this->post->topic->uuid->toString(), 'page' => $this->topicPagination->pageOf($this->post)]);
+        $this->redirect(
+            ':Forum:Topic:View:default#post-' . $this->post->id,
+            [
+                'uuid' => $this->post->topic->uuid->toString(),
+                'page' => $this->topicPagination->pageOf($this->post),
+            ]
+        );
     }
 }

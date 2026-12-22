@@ -43,7 +43,7 @@ class TopicMoveEntity
     #[JoinColumn(nullable: false, onDelete: 'CASCADE', options: ['comment' => 'Forum the topic was moved to'])]
     public ForumEntity $toForum;
 
-    // the moderator who moved it; the record stays when his account is deleted
+    /** the moderator who moved it; the record stays when his account is deleted */
     #[ManyToOne(targetEntity: UserEntity::class, cascade: ['persist'])]
     #[JoinColumn(nullable: true, onDelete: 'SET NULL', options: ['comment' => 'Moved by (user ID)'])]
     public ?UserEntity $user;

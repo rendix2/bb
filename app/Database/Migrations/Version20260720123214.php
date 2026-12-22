@@ -50,7 +50,13 @@ final class Version20260720123214 extends AbstractMigration
             ->addIndex(['thread_id'], 'K__Private_message__Thread_id')
             ->addIndex(['user_id'], 'K__Private_message__User_id')
 
-            ->addForeignKeyConstraint('private_message_thread', ['thread_id'], ['id'], options: ['onDelete' => 'CASCADE'], name: 'FK__Private_message__Thread_id')
+            ->addForeignKeyConstraint(
+                'private_message_thread',
+                ['thread_id'],
+                ['id'],
+                options: ['onDelete' => 'CASCADE'],
+                name: 'FK__Private_message__Thread_id'
+            )
             ->addForeignKeyConstraint('users', ['user_id'], ['id'], options: ['onDelete' => 'CASCADE'], name: 'FK__Private_message__User_id');
     }
 
@@ -58,5 +64,4 @@ final class Version20260720123214 extends AbstractMigration
     {
         $schema->dropTable('public.private_message');
     }
-
 }

@@ -17,11 +17,13 @@ class MarkdownRenderer
 
     public function __construct()
     {
-        $environment = new Environment([
-            'html_input' => 'escape',
-            'allow_unsafe_links' => false,
-            'max_nesting_level' => 20,
-        ]);
+        $environment = new Environment(
+            [
+                'html_input' => 'escape',
+                'allow_unsafe_links' => false,
+                'max_nesting_level' => 20,
+            ],
+        );
         $environment->addExtension(new CommonMarkCoreExtension());
         $environment->addInlineParser(new EmojiShortcodeParser());
 

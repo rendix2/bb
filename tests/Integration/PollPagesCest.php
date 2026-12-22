@@ -30,7 +30,7 @@ class PollPagesCest
         $I->em()->clear();
     }
 
-    public function theAuthorAddsAPollAndAUserVotesOnce(IntegrationTester $I) : void
+    public function theAuthorAddsPollAndUserVotesOnce(IntegrationTester $I) : void
     {
         $author = $I->createUser('Author', role: 'Normal');
         $topic = $this->createTopic($I, $author);
@@ -38,7 +38,13 @@ class PollPagesCest
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
         $I->click('.add-poll-link');
-        $I->submitForm('#frm-addPollForm', ['question' => 'Best colour?', 'answers' => "Red\n\nBlue\n Green "]);
+        $I->submitForm(
+            '#frm-addPollForm',
+            [
+                'question' => 'Best colour?',
+                'answers' => "Red\n\nBlue\n Green ",
+            ],
+        );
 
         $poll = $I->em()->getRepository(PollEntity::class)->findOneBy(['topic' => $topic->id]);
         $I->assertNotNull($poll);
@@ -51,13 +57,27 @@ class PollPagesCest
         $blue = $I->grabService(PollService::class)->results($poll)[1]['answer'];
         $I->submitForm('#frm-voteForm', ['answer' => (string) $blue->id]);
 
-        $I->assertSame(1, $I->em()->getRepository(PollVoteEntity::class)->count(['poll' => $poll->id, 'pollAnswer' => $blue->id]));
+        $I->assertSame(
+            1,
+            $I->em()
+                ->getRepository(PollVoteEntity::class)
+                ->count(
+                    [
+                        'poll' => $poll->id,
+                        'pollAnswer' => $blue->id,
+                    ],
+                ),
+        );
         $I->dontSeeElement('#frm-voteForm');
 
-        $this->expectError($I, PollService::ERROR_VOTED, fn () => $I->grabService(PollService::class)->vote($this->user($I, $voter), $this->poll($I, $poll), $blue->id));
+        $this->expectError(
+            $I,
+            PollService::ERROR_VOTED,
+            fn () => $I->grabService(PollService::class)->vote($this->user($I, $voter), $this->poll($I, $poll), $blue->id)
+        );
     }
 
-    public function anotherUserMayNotAddAPollAndAnswersAreValidated(IntegrationTester $I) : void
+    public function anotherUserMayNotAddPollAndAnswersAreValidated(IntegrationTester $I) : void
     {
         $author = $I->createUser('Author', role: 'Normal');
         $topic = $this->createTopic($I, $author);
@@ -149,5 +169,4 @@ class PollPagesCest
 
         return $topic;
     }
-
 }

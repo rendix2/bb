@@ -16,7 +16,6 @@ use Doctrine\ORM\Mapping\Table;
 #[Table(name: 'user_email', options: ['comment' => 'User email history'])]
 class UserEmailEntity
 {
-
     #[Id()]
     #[GeneratedValue()]
     #[Column(type: Types::BIGINT, options: ['comment' => 'ID'])]
@@ -40,5 +39,4 @@ class UserEmailEntity
         $this->createdAt = new DateTimeImmutable();
         $this->updatedAt = null;
     }
-
 }

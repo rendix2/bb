@@ -23,13 +23,15 @@ class DashboardPresenter extends AdminBasePresenter
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly MenuComponentFactory $menuFactory,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
     public function renderDefault() : void
     {
-        $activeBans = (int) $this->em->getRepository(BanEntity::class)
+        $activeBans = (int) $this->em
+            ->getRepository(BanEntity::class)
             ->createQueryBuilder('_b')
             ->select('COUNT(_b.id)')
             ->where('_b.expiresAt IS NULL OR _b.expiresAt > :now')

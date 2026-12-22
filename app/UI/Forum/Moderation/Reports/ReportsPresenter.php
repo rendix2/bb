@@ -30,7 +30,8 @@ class ReportsPresenter extends ForumBasePresenter
         private readonly ReportService $reportService,
         private readonly ReportListFactory $reportListFactory,
         private readonly ReportHandleFormFactory $reportHandleFormFactory,
-    ) {
+    )
+    {
         parent::__construct();
     }
 
@@ -59,17 +60,24 @@ class ReportsPresenter extends ForumBasePresenter
      */
     protected function createComponentHandleForm() : Multiplier
     {
-        return new Multiplier(function (string $reportId) : BootstrapForm {
-            $report = $this->em->find(ReportEntity::class, (int) $reportId);
+        return new Multiplier(
+            function (string $reportId) : BootstrapForm {
+                $report = $this->em->find(ReportEntity::class, (int) $reportId);
 
-            if ($report === null || !$this->reportService->mayHandle($this->viewer, $report)) {
-                $this->error('Report was not found.');
-            }
+                if ($report === null || !$this->reportService->mayHandle($this->viewer, $report)) {
+                    $this->error('Report was not found.');
+                }
 
-            return $this->reportHandleFormFactory->create($this->viewer, $report, function () : void {
-                $this->forumFlash('forum-moderation-reports.handled', 'success');
-                $this->redirect('this');
-            });
-        });
+                return $this->reportHandleFormFactory
+                    ->create(
+                        $this->viewer,
+                        $report,
+                        function () : void {
+                            $this->forumFlash('forum-moderation-reports.handled', 'success');
+                            $this->redirect('this');
+                        },
+                    );
+            },
+        );
     }
 }

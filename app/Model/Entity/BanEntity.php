@@ -37,7 +37,7 @@ class BanEntity
     #[JoinColumn(nullable: true, onDelete: 'CASCADE', options: ['comment' => 'Banned user ID'])]
     public ?UserEntity $user;
 
-    // compared regardless of the case
+    /** compared regardless of the case */
     #[Column(type: Types::STRING, length: 512, nullable: true, options: ['comment' => 'Banned e-mail'])]
     public ?string $email;
 
@@ -53,7 +53,7 @@ class BanEntity
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true, options: ['comment' => 'Expires at (null = for ever)'])]
     public ?DateTimeImmutable $expiresAt;
 
-    // the admin who banned; the ban stays when his account is deleted
+    /** the admin who banned; the ban stays when his account is deleted */
     #[ManyToOne(targetEntity: UserEntity::class, cascade: ['persist'])]
     #[JoinColumn(nullable: true, onDelete: 'SET NULL', options: ['comment' => 'Banned by (user ID)'])]
     public ?UserEntity $createdBy;

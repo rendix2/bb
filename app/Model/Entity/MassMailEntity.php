@@ -37,7 +37,7 @@ class MassMailEntity
     #[Column(type: Types::TEXT, options: ['comment' => 'Text (Markdown)'])]
     public string $body;
 
-    // the history stays when the admin is deleted
+    /** the history stays when the admin is deleted */
     #[ManyToOne(targetEntity: UserEntity::class, cascade: ['persist'])]
     #[JoinColumn(nullable: true, onDelete: 'SET NULL', options: ['comment' => 'Sent by (user ID)'])]
     public ?UserEntity $sentBy;
