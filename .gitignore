@@ -1,3 +1,6 @@
+# Real production secrets: prepared locally from config/env/prod.neon.dist, never committed.
+config/env/prod.neon
+
 log
 temp
 vendor

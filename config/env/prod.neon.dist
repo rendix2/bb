@@ -1,6 +1,8 @@
+# The configuration of the production: copy to config/env/prod.neon (git-ignored) and fill in the real values there.
 parameters:
     env:
-        url:
+        # the absolute URL of the web (links in mails, App\Settings\SiteUrl)
+        url: 'https://bb.tbhome.eu'
 
     database:
         default:

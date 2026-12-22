@@ -69,6 +69,7 @@ hlášení, ranky, avatary, moderace, admin). Historie od 2018 (dibi + MySQL), o
 - **Migrace: 1 tabulka = 1 migrace** (Schema API, `public.` prefix, komentáře sloupců, indexy `K__Tabulka__sloupec`, FK `FK__Tabulka__sloupec`). Migrace se smí **upravovat zpětně** (nic neběží v produkci) – změnu tabulky dej do její zakládací migrace, ne do nové ALTER migrace; DB pak znovu `make db`.
 - Nový kód jen do nové struktury (`app/UI`, `app/Model`), DB přes Doctrine/QueryBuilder, ne dibi.
 - Tajemství: `config/env/*.neon` obsahují přístupy – nevypisovat.
+- **Produkční konfigurace** (jako web-project): v gitu je jen `config/env/prod.neon.dist` (tvar bez skutečných hodnot); skutečný `config/env/prod.neon` je v `.gitignore`, vytvoří se zkopírováním `.dist` a doplněním hodnot. Načítá se, když není zapnutý debug (`BB_DEBUG`).
 
 ## Output of the test runs (decided by the user 2026-12-22, from web-project)
 
