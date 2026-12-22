@@ -13,10 +13,11 @@ hlášení, ranky, avatary, moderace, admin). Historie od 2018 (dibi + MySQL), o
   `bb-redis` 6479 (MySQL zrušena v řezu 8a, 2026-11-25). Porty jsou zvolené tak, aby běžel zároveň s alfred/web-project/family-tree.
   Příkazy: `docker compose exec -T bb-web …`.
 - Větev `master`, `composer.lock` je verzovaný, `package-lock.json` je v repu taky.
-- ⚠️ `make all` / `make dirs-build` → `create-dirs` **smaže `vendor`, `node_modules`, `temp`**. Nepouštět bez potřeby.
+- Žádný cíl Makefile nemaže nainstalované věci: `make dirs-build` (i `make` / `make all`) jen vytvoří chybějící adresáře a otevře práva. Čistou instalaci dělá jen
+  `make reinstall` (= `clean` + instalace: smaže `temp`, `vendor`, `node_modules` a **dropne DB**); hlídá `tests/Unit/MakefileDeletesDependenciesOnlyOnReinstallCest` (jako web-project).
 - `make db` = drop celé DB + migrace + fixtures (destruktivní).
 - `make phpstan` (level 2 + strict rules + doctrine, **0 nálezů od 8d** 2026-11-25; vlastní DBAL typ `ip_address` má deskriptor `app/PHPStan/IpAddressTypeDescriptor`), `make rector`.
-- **Testy: Codeception jako web-project** (od 2026-11-19): `make unit|integration|functional|acceptance|test|coverage` (bez `dirs-build`, nic nemaže).
+- **Testy: Codeception jako web-project** (od 2026-11-19): `make unit|integration|functional|acceptance|test|coverage` (nic nemaže).
   Sady Unit (bez DB), Integration (DI kontejner + dev DB), Functional (PhpBrowser na `bb-web`), Acceptance (`selenium-chrome`, porty 4744/5903/7903).
   Převzaté konvenční testy: `tests/Unit/MigrationConventionsCest`, `tests/Integration/Schema/*`, `MigrationsDownUpCest`, `BigIntIdentifiersCest`,
   `ForeignKeyOnDeleteCest` (= cíl kroku 0: srovnat entity a migrace). Skupina `known-bug` (Make ji přeskakuje) = záměrně padající do opravy:

@@ -28,11 +28,8 @@ db: guard-not-production
 
 dirs-build: create-dirs chmod-dirs data-dirs
 
-create-dirs:
-	rm temp -r -f
-	rm vendor -r -f
-	rm node_modules -r -f
-
+# only creates what is missing, deletes nothing (tests/Unit/MakefileDeletesDependenciesOnlyOnReinstallCest)
+create-dirs: guard-not-production
 	mkdir -p log backup temp
 
 	mkdir -p temp/web
@@ -59,6 +56,12 @@ chmod-dirs:
 
 	chmod 777 log/web
 	chmod 777 log/console
+
+# the ONLY target that deletes vendor, node_modules and temp: a clean install, run it on purpose (no other target depends on it)
+reinstall: clean dirs-build git php js db
+
+clean: guard-not-production
+	rm -rf temp vendor node_modules
 
 # the uploaded files outside www/ (attachments of posts, images of contributte/imagist): written by the web server (www-data);
 # nothing is deleted, safe to run any time
@@ -88,7 +91,6 @@ rector:
 	vendor/bin/rector
 
 # --- tests (Codeception, same setup as web-project; Functional/Acceptance need the running web container, Acceptance also selenium-chrome) ---
-# no dirs-build here: it deletes vendor, node_modules and temp
 test-build:
 	php vendor/bin/codecept clean
 	php vendor/bin/codecept build
