@@ -59,8 +59,8 @@
             <tbody>
                 <tr>
                     <td>{$totalUsers}</td>
-                    <td>{$totalTopics}</td>
-                    <td>{$totalPosts}</td>
+                    <td class="forum-total-topics">{$totalTopics}</td>
+                    <td class="forum-total-posts">{$totalPosts}</td>
                     <td>
                         {if $lastUser}
                             <a href="{link :Web:User:View:default, $lastUser->uuid->toString()}">{$lastUser->username}</a>

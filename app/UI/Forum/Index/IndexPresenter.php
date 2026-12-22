@@ -10,6 +10,7 @@ use App\Model\Repository\PostRepository;
 use App\Model\Repository\TopicRepository;
 use App\Model\Repository\UserRepository;
 use App\Model\Security\ForumVisibilityService;
+use Doctrine\ORM\QueryBuilder;
 use Nette\Application\UI\Presenter;
 
 /**
@@ -93,11 +94,8 @@ class IndexPresenter extends Presenter
         $totalUserCount = $this->userRepository
             ->count();
 
-        $totalTopicCount = $this->topicRepository
-            ->count();
-
-        $totalPostCount = $this->postRepository
-            ->count();
+        $totalTopicCount = $this->totalTopics($forumIds);
+        $totalPostCount = $this->totalPosts($forumIds);
 
         $mostPostUser = $this->postRepository
             ->createQueryBuilder('_p')
@@ -159,17 +157,7 @@ class IndexPresenter extends Presenter
             return null;
         }
 
-        return $this->topicRepository
-            ->createQueryBuilder('_t')
-
-            ->addSelect('_c')
-            ->innerJoin('_t.category', '_c')
-
-            ->where('_t.forum IN (:forums)')
-            ->setParameter('forums', $forumIds)
-
-            ->andWhere('_c.active = true')
-
+        return $this->topicsOf($forumIds)
             ->orderBy('_t.id', 'DESC')
             ->setMaxResults(1)
 
@@ -186,6 +174,70 @@ class IndexPresenter extends Presenter
             return null;
         }
 
+        return $this->postsOf($forumIds)
+            ->orderBy('_p.id', 'DESC')
+            ->setMaxResults(1)
+
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
+    /**
+     * @param list<int> $forumIds
+     */
+    private function totalTopics(array $forumIds) : int
+    {
+        if ($forumIds === []) {
+            return 0;
+        }
+
+        return (int) $this->topicsOf($forumIds)
+            ->select('COUNT(_t.id)')
+
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * @param list<int> $forumIds
+     */
+    private function totalPosts(array $forumIds) : int
+    {
+        if ($forumIds === []) {
+            return 0;
+        }
+
+        return (int) $this->postsOf($forumIds)
+            ->select('COUNT(_p.id)')
+
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * The topics of the forums, of an active category (as Forum:Topic:View requires).
+     *
+     * @param non-empty-list<int> $forumIds
+     */
+    private function topicsOf(array $forumIds) : QueryBuilder
+    {
+        return $this->topicRepository
+            ->createQueryBuilder('_t')
+
+            ->addSelect('_c')
+            ->innerJoin('_t.category', '_c')
+
+            ->where('_t.forum IN (:forums)')
+            ->setParameter('forums', $forumIds)
+
+            ->andWhere('_c.active = true');
+    }
+
+    /**
+     * @param non-empty-list<int> $forumIds
+     */
+    private function postsOf(array $forumIds) : QueryBuilder
+    {
         return $this->postRepository
             ->createQueryBuilder('_p')
 
@@ -198,12 +250,6 @@ class IndexPresenter extends Presenter
             ->where('_t.forum IN (:forums)')
             ->setParameter('forums', $forumIds)
 
-            ->andWhere('_c.active = true')
-
-            ->orderBy('_p.id', 'DESC')
-            ->setMaxResults(1)
-
-            ->getQuery()
-            ->getOneOrNullResult();
+            ->andWhere('_c.active = true');
     }
 }

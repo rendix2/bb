@@ -14,7 +14,8 @@ use Tests\Support\RegressionTester;
  * Cause: the page listed every forum of a category and took the newest topic and post of the whole database.
  * Fix: only the forums of ForumVisibilityService (active, of an active category, the viewer may read).
  * Found: 2026-12-22, by the audit of queries without an order
- * Fails without the fix: the names of the inactive forum, of its topic and of its post are on the page.
+ * Fails without the fix: the names of the inactive forum, of its topic and of its post are on the page, and the totals of
+ *                        topics and posts count them.
  */
 class IndexShowsOnlyActiveForumsCest
 {
@@ -53,6 +54,32 @@ class IndexShowsOnlyActiveForumsCest
         $I->dontSee('Closed forum');
         $I->dontSee('Closed topic');
         $I->dontSee('Closed post');
+    }
+
+    public function theTotalsCountOnlyWhatTheViewerMayRead(RegressionTester $I) : void
+    {
+        $user = $I->createUser('Counted');
+        $category = new CategoryEntity();
+        $category->name = 'Counted category';
+        $category->sortOrder = 1000;
+        $category->active = true;
+        $category->parent = null;
+        $I->em()->persist($category);
+        // the forums before the first visit: ForumVisibilityService keeps their list for the life of the container
+        $open = $this->forum($I, $category, 'Counted open forum', true);
+        $closed = $this->forum($I, $category, 'Counted closed forum', false);
+
+        $I->amOnPage('/forum.index/');
+        $topics = (int) $I->grabTextFrom('.forum-total-topics');
+        $posts = (int) $I->grabTextFrom('.forum-total-posts');
+
+        $this->post($I, $this->topic($I, $open, $user, 'Counted open topic'), $user, 'Counted open post');
+        $this->post($I, $this->topic($I, $closed, $user, 'Counted closed topic'), $user, 'Counted closed post');
+
+        $I->amOnPage('/forum.index/');
+
+        $I->assertSame($topics + 1, (int) $I->grabTextFrom('.forum-total-topics'));
+        $I->assertSame($posts + 1, (int) $I->grabTextFrom('.forum-total-posts'));
     }
 
     private function forum(RegressionTester $I, CategoryEntity $category, string $name, bool $active) : ForumEntity
