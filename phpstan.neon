@@ -78,3 +78,5 @@ rules:
     - App\PHPStan\Rules\NoMatchTrueRule
     - App\PHPStan\Rules\NoSwitchRule
     - App\PHPStan\Rules\NoPropertyDefaultRule
+    # flashMessage() gets a \stdClass, never a string
+    - App\PHPStan\Rules\FlashMessageStdClassRule
