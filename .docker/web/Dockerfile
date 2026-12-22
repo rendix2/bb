@@ -17,8 +17,13 @@ RUN docker-php-ext-install -j "$(nproc)" gd
 RUN apt install libpq-dev -y --fix-missing
 RUN docker-php-ext-install -j "$(nproc)" pdo
 RUN docker-php-ext-install -j "$(nproc)" pdo_pgsql
-# MySQL: only until the legacy dibi code and MySQL are removed (see AGENTS.md)
+
+# differs from web-project: pdo_mysql is kept for now, although nothing of bb uses MySQL since it was removed (2026-11-25);
+# it goes away with the clean up of the Dockerfiles of all projects
 RUN docker-php-ext-install -j "$(nproc)" pdo_mysql
+
+# Redis: the native RedisStorage of nette/caching 4 (the cache; sessions stay on Predis through contributte/redis)
+RUN pecl install redis && docker-php-ext-enable redis
 
 # ZIP (needed by composer packages of the test tooling, php-webdriver)
 RUN apt install -y libzip-dev
@@ -52,11 +57,16 @@ RUN a2enmod rewrite
 RUN service apache2 restart
 
 # set ServerName and prevent some warning
+# differs from web-project: the name of the service of docker-compose.yml
 RUN echo "ServerName bb-web" >> /etc/apache2/apache2.conf
 
 # the web root is www/: nothing else of the project has a URL (tests/Unit/DocumentRootIsWwwCest)
 RUN sed -i 's|DocumentRoot /var/www/html$|DocumentRoot /var/www/html/www|' /etc/apache2/sites-available/000-default.conf \
     && grep -q 'DocumentRoot /var/www/html/www$' /etc/apache2/sites-available/000-default.conf
+
+# no version of Apache in the headers and on its error pages
+COPY ./.docker/web/config/apache-hide-version.conf /etc/apache2/conf-available/zz-hide-version.conf
+RUN a2enconf zz-hide-version
 
 # Installation of Composer
 RUN apt install git zip libzip-dev -y --fix-missing
