@@ -25,6 +25,7 @@
         "ext-json": "*",
         "ext-session": "*",
         "ext-pdo": "*",
+        "ext-pdo_pgsql": "*",
         "ext-intl": "*",
         "nette/application": "^3.3",
         "nette/assets": "^1.0",
