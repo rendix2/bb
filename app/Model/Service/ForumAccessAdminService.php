@@ -48,7 +48,7 @@ class ForumAccessAdminService
             ->createQueryBuilder('_g')
             ->select('COUNT(_g.id)')
             ->where('LOWER(_g.name) = :name')
-            ->setParameter('name', mb_strtolower($name));
+            ->setParameter('name', Strings::lower($name));
 
         if ($group !== null) {
             $same->andWhere('_g.id != :id')->setParameter('id', $group->id);

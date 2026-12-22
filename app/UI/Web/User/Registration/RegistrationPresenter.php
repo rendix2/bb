@@ -15,6 +15,8 @@ use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Contributte\Translation\Translator;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
+use Tracy\Debugger;
+use Tracy\ILogger;
 use stdClass;
 use Throwable;
 
@@ -102,7 +104,7 @@ class RegistrationPresenter extends Presenter
             $this->flashMessage($flash);
             $this->redrawControl('flashes');
         } catch (Throwable $exception) {
-            bdump($exception);
+            Debugger::log($exception, ILogger::EXCEPTION);
             $flash = new stdClass();
             $flash->place = 'general';
             $flash->type = 'danger';

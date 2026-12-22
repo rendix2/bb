@@ -14,6 +14,7 @@ use App\Model\Entity\UserPasswordEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
+use Nette\Utils\Random;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -398,7 +399,7 @@ class WebUserPagesCest
     private function emailChangeRequestWithToken(IntegrationTester $I, UserEntity $user, string $newEmail, DateTimeImmutable $validUntil) : string
     {
         $em = $I->em();
-        $token = bin2hex(random_bytes(32));
+        $token = Random::generate(64, '0-9a-f');
 
         $owner = $em->find(UserEntity::class, $user->id);
         $I->assertNotNull($owner);

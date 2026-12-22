@@ -8,6 +8,7 @@ use App\Model\Entity\UserGroupMemberEntity;
 use Contributte\Datagrid\Datagrid;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Localization\Translator;
+use Nette\Utils\Strings;
 
 /**
  * The groups of the administration: edit and delete are pages, the grid changes nothing.
@@ -34,7 +35,7 @@ class GroupDataGrid
             ->setFilterText()
             ->setCondition(function (QueryBuilder $queryBuilder, string $value) : void {
                 $queryBuilder->andWhere('LOWER(_g.name) LIKE :name')
-                    ->setParameter('name', '%' . addcslashes(mb_strtolower($value), '%_\\') . '%');
+                    ->setParameter('name', '%' . addcslashes(Strings::lower($value), '%_\\') . '%');
             });
         $grid->addColumnNumber('members', 'admin-group-list.members')
             ->setRenderer(fn (GroupEntity $group) : string => (string) $this->em->getRepository(UserGroupMemberEntity::class)->count(['group' => $group]));

@@ -17,6 +17,8 @@ use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
 use Nette\Security\AuthenticationException;
+use Tracy\Debugger;
+use Tracy\ILogger;
 use stdClass;
 
 class LoginPresenter extends Presenter
@@ -128,7 +130,7 @@ class LoginPresenter extends Presenter
                     // token + cookie, která přežije zavření prohlížeče (AutoLoginService::remember())
                     $this->autoLoginService->remember($this, $userEntity, $ip, $geoIpCountry);
                 } catch (DbalException $exception) {
-                    bdump($exception);
+                    Debugger::log($exception, ILogger::EXCEPTION);
                     $flash = new stdClass();
                     $flash->place = 'general';
                     $flash->type = 'danger';

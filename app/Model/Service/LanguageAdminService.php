@@ -10,6 +10,7 @@ use App\Settings\AppDir;
 use Contributte\Translation\Translator;
 use Locale;
 use Nette\Utils\Finder;
+use Nette\Utils\Strings;
 
 /**
  * The languages of the interface (slice 7d, user decision 2026-11-24): a language is a locale. The admin may add a locale of
@@ -90,7 +91,7 @@ class LanguageAdminService
         $language->locale = $locale;
         $language->name = $candidate['name'];
         // the old identifier of a language (the parameter defaultLanguage names the default one by it): "slovak"
-        $language->fileName = mb_strtolower(Locale::getDisplayLanguage($locale, 'en'));
+        $language->fileName = Strings::lower(Locale::getDisplayLanguage($locale, 'en'));
         $this->em->persist($language);
         $this->em->flush();
 

@@ -83,7 +83,8 @@
         "contributte/codeception": "^1.6",
         "nikic/php-parser": "^5.0",
         "infection/codeception-adapter": "^0.4.7",
-        "infection/infection": "^0.35.16"
+        "infection/infection": "^0.35.16",
+        "spaze/phpstan-disallowed-calls": "^4.15"
     },
     "autoload": {
         "psr-4": {

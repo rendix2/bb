@@ -7,6 +7,7 @@ use App\Model\Entity\PostEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Security\ForumVisibilityService;
 use Doctrine\ORM\QueryBuilder;
+use Nette\Utils\Strings;
 
 /**
  * The list of users (Web:User:List, only for logged-in viewers): active users, filtered by a part of the username (case-insensitive),
@@ -92,7 +93,7 @@ class UserListService
 
         if ($filter !== '') {
             $qb->andWhere('LOWER(_u.username) LIKE :filter')
-                ->setParameter('filter', '%' . addcslashes(mb_strtolower($filter), '%_\\') . '%');
+                ->setParameter('filter', '%' . addcslashes(Strings::lower($filter), '%_\\') . '%');
         }
 
         return $qb;

@@ -10,6 +10,7 @@ use App\UI\Forum\Pm\Accessory\PrivateMessagePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Nette\Application\UI\Form;
 use Nette\Forms\Controls\SubmitButton;
+use Nette\Utils\Json;
 
 /**
  * One thread: only for its active participants (404 for anyone else, also for one who left). Opening it marks it read (and the
@@ -159,7 +160,7 @@ class ThreadPresenter extends PrivateMessagePresenter
 
         if ($send instanceof SubmitButton) {
             $send->setHtmlAttribute('class', 'btn btn-outline-danger btn-sm')
-                ->setHtmlAttribute('onclick', 'return confirm(' . json_encode($this->translator->translate('forum-pm-thread.leaveConfirm')) . ')');
+                ->setHtmlAttribute('onclick', 'return confirm(' . Json::encode($this->translator->translate('forum-pm-thread.leaveConfirm')) . ')');
         }
 
         return $form;

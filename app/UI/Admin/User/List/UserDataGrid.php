@@ -273,7 +273,6 @@ class UserDataGrid
                 $this->grid->presenter->flashMessage($flash);
                 $this->grid->presenter->redrawControl('flashes');
                 $this->grid->reload();
-                bdump('OK');
             } catch (DbalException $exception) {
                 // the text of the exception goes to the log, the user gets a translated message
                 Debugger::log($exception, ILogger::EXCEPTION);
@@ -284,7 +283,6 @@ class UserDataGrid
 
                 $this->grid->presenter->flashMessage($flash);
                 $this->grid->presenter->redrawControl('flashes');
-                bdump('FAIL');
             }
         };
 

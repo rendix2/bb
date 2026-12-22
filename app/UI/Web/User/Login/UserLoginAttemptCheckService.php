@@ -8,6 +8,7 @@ use App\Model\Service\BrowserNameService;
 use App\Model\Service\GeoIpService;
 use DateTimeImmutable;
 use InvalidArgumentException;
+use Nette\Utils\Strings;
 
 class UserLoginAttemptCheckService
 {
@@ -113,6 +114,6 @@ class UserLoginAttemptCheckService
      */
     private function normalize(string $username) : string
     {
-        return mb_strtolower($username);
+        return Strings::lower($username);
     }
 }

@@ -7,6 +7,7 @@ use App\Model\Entity\CategoryEntity;
 use Contributte\Datagrid\Datagrid;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Localization\Translator;
+use Nette\Utils\Strings;
 
 /**
  * The categories of the administration: edit and delete are pages (the delete one a POST form with CSRF), the grid itself
@@ -36,7 +37,7 @@ class CategoryDataGrid
             ->setFilterText()
             ->setCondition(function (QueryBuilder $queryBuilder, string $value) : void {
                 $queryBuilder->andWhere('LOWER(_c.name) LIKE :name')
-                    ->setParameter('name', '%' . addcslashes(mb_strtolower($value), '%_\\') . '%');
+                    ->setParameter('name', '%' . addcslashes(Strings::lower($value), '%_\\') . '%');
             });
         $grid->addColumnNumber('sortOrder', 'admin-category-list.sortOrder')
             ->setSortable();

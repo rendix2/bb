@@ -19,6 +19,8 @@ use Nette\Application\UI\Presenter;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
 use Nette\Security\Passwords;
+use Tracy\Debugger;
+use Tracy\ILogger;
 use stdClass;
 
 class ChangePresenter extends Presenter
@@ -225,7 +227,7 @@ class ChangePresenter extends Presenter
 
             $this->redirect(':Web:User:Login:default');
         } catch (DbalException $exception) {
-            bdump($exception);
+            Debugger::log($exception, ILogger::EXCEPTION);
             $flash = new stdClass();
             $flash->place = 'general';
             $flash->type = 'danger';

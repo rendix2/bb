@@ -17,6 +17,8 @@ use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
 use Nette\Utils\Random;
+use Tracy\Debugger;
+use Tracy\ILogger;
 use stdClass;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Throwable;
@@ -123,7 +125,7 @@ class RequestPresenter extends Presenter
             // Nikdy neposílat e-mail s odkazem na žádost, která se ve skutečnosti neuložila -
             // odkaz by byl po kliknutí vždy "neplatný". Chyba samotná je jen provozní (neprozrazuje
             // nic o existenci účtu), takže se dá klidně přeložená a jasně ukázat.
-            bdump($exception);
+            Debugger::log($exception, ILogger::EXCEPTION);
             $flash = new stdClass();
             $flash->place = 'general';
             $flash->type = 'danger';
@@ -155,7 +157,7 @@ class RequestPresenter extends Presenter
         try {
             $mail->send();
         } catch (Throwable $exception) {
-            bdump($exception);
+            Debugger::log($exception, ILogger::EXCEPTION);
             $flash = new stdClass();
             $flash->place = 'general';
             $flash->type = 'danger';
@@ -178,7 +180,7 @@ class RequestPresenter extends Presenter
         } catch (Throwable $exception) {
             // E-mail se v tuhle chvíli už odeslal - selhalo jen uložení do auditního logu mailů,
             // to uživateli do flash zprávy hlásit nemá smysl (nic z jeho pohledu nezhavarovalo).
-            bdump($exception);
+            Debugger::log($exception, ILogger::EXCEPTION);
         }
 
         return true;

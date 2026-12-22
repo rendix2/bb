@@ -11,6 +11,8 @@ use Contributte\Mailing\IMailBuilderFactory;
 use DateTimeImmutable;
 use Exception;
 use Nette\Localization\Translator;
+use Nette\Utils\Random;
+use Nette\Utils\Strings;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Throwable;
 use Tracy\Debugger;
@@ -47,7 +49,7 @@ class UserEmailChangeService
             ->getQuery()
             ->execute();
 
-        $token = bin2hex(random_bytes(32));
+        $token = Random::generate(64, '0-9a-f');
 
         $request = new UserEmailChangeRequestEntity();
         $request->user = $user;
@@ -73,7 +75,7 @@ class UserEmailChangeService
      */
     public function confirm(string $userId, string $token) : UserEntity
     {
-        $request = ctype_digit($userId) && preg_match('~^[0-9a-f]{64}$~', $token) === 1
+        $request = ctype_digit($userId) && Strings::match($token, '~^[0-9a-f]{64}$~') !== null
             ? $this->em->getRepository(UserEmailChangeRequestEntity::class)->findOneBy(['user' => $userId, 'tokenHash' => hash('sha256', $token)])
             : null;
 
@@ -176,6 +178,6 @@ class UserEmailChangeService
 
     private function normalize(string $email) : string
     {
-        return mb_strtolower(trim($email));
+        return Strings::lower(trim($email));
     }
 }

@@ -1,3 +1,6 @@
+includes:
+    - phpstan.disallowed.neon
+
 parameters:
     level: 2
     stubFiles:

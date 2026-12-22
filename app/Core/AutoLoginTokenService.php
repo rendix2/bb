@@ -6,6 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
 use DateTimeImmutable;
+use Nette\Utils\Random;
 
 /**
  * The "stay logged in" tokens. The cookie holds a random token, the database only its SHA-256 hash (UNIQUE): somebody who reads the
@@ -108,6 +109,6 @@ class AutoLoginTokenService
 
     private function generate() : string
     {
-        return bin2hex(random_bytes(32));
+        return Random::generate(64, '0-9a-f');
     }
 }

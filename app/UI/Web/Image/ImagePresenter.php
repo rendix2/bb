@@ -10,6 +10,7 @@ use App\Model\Service\UserAvatarService;
 use App\Settings\ImagesDir;
 use Nette\Application\Responses\FileResponse;
 use Nette\Application\UI\Presenter;
+use Nette\Utils\Strings;
 
 /**
  * Sends a thumbnail of contributte/imagist (the files are outside www/, route cache/<scope>/_<filter>/<name>, the links
@@ -37,7 +38,7 @@ class ImagePresenter extends Presenter
             $owner = RankEntity::class;
         }
 
-        if ($owner === null || preg_match('#^[a-zA-Z0-9]{32}\.webp$#D', $name) !== 1) {
+        if ($owner === null || Strings::match($name, '#^[a-zA-Z0-9]{32}\.webp$#D') === null) {
             $this->error('Image was not found.');
         }
 

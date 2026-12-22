@@ -17,6 +17,7 @@ use App\Model\Security\ForumPrivilege;
 use App\Model\Service\AdminException;
 use App\Model\Service\ForumAccessAdminService;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Nette\Utils\Random;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -53,7 +54,7 @@ class AdminGroupPagesCest
 
         $I->submitForm('#frm-addMemberForm', ['username' => $member->username]);
         $I->see('už ve skupině je');
-        $I->submitForm('#frm-addMemberForm', ['username' => 'nobody-' . bin2hex(random_bytes(4))]);
+        $I->submitForm('#frm-addMemberForm', ['username' => 'nobody-' . Random::generate(8, '0-9a-f')]);
         $I->see('neexistuje');
 
         $I->submitForm('#frm-removeMemberForm-' . $member->id, []);

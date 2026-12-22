@@ -7,6 +7,7 @@ use App\Model\Entity\ForumEntity;
 use Contributte\Datagrid\Datagrid;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Localization\Translator;
+use Nette\Utils\Strings;
 
 /**
  * The forums of the administration (also subforums and inactive ones): edit and delete are pages (the delete one a POST form
@@ -40,7 +41,7 @@ class ForumDataGrid
             ->setFilterText()
             ->setCondition(function (QueryBuilder $queryBuilder, string $value) : void {
                 $queryBuilder->andWhere('LOWER(_f.name) LIKE :name')
-                    ->setParameter('name', '%' . addcslashes(mb_strtolower($value), '%_\\') . '%');
+                    ->setParameter('name', '%' . addcslashes(Strings::lower($value), '%_\\') . '%');
             });
         $grid->addColumnText('place', 'admin-forum-list.place')
             ->setRenderer(fn (ForumEntity $forum) : string => $forum->parent !== null

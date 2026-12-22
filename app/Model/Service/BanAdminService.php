@@ -90,7 +90,7 @@ class BanAdminService
         }
 
         $ban->user = $user;
-        $ban->email = $email !== null ? mb_strtolower($email) : null;
+        $ban->email = $email !== null ? Strings::lower($email) : null;
         $ban->ipAddress = $ipAddress;
         $ban->scope = $scope;
         $ban->reason = $reason;

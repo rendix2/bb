@@ -11,6 +11,7 @@ use App\Settings\PostSetting;
 use Nette\Http\FileUpload;
 use Nette\Utils\FileSystem;
 use Nette\Utils\Random;
+use Nette\Utils\Strings;
 
 /**
  * Attachments of posts (posts.attachments): stored OUTSIDE www/ under a random name with the extension of the type
@@ -71,7 +72,7 @@ class AttachmentService
             $file = new FileEntity();
             $file->user = $user;
             $file->post = $post;
-            $file->originalName = mb_substr($upload->getSanitizedName(), 0, 255);
+            $file->originalName = Strings::substring($upload->getSanitizedName(), 0, 255);
             $file->storedName = Random::generate(32) . '.' . $settings['allowedTypes'][$type];
             $file->mimeType = $type;
             $file->size = $upload->getSize();

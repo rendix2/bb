@@ -65,13 +65,13 @@ class ForumFixture implements FixtureInterface, OrderedFixtureInterface
 
                     $manager->persist($topic);
 
-                    $replyCount = rand(5, 25);
+                    $replyCount = random_int(5, 25);
 
                     for ($r = 1; $r <= $replyCount; $r++) {
                         $reply = new PostEntity();
                         $reply->user = $faker->randomElement($users);
                         $reply->topic = $topic;
-                        $reply->text = $faker->paragraph(rand(1, 5));
+                        $reply->text = $faker->paragraph(random_int(1, 5));
                         $reply->addIpAddress = $faker->ipv4;
 
                         $manager->persist($reply);

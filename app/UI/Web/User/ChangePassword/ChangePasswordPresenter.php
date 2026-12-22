@@ -18,6 +18,8 @@ use Nette\Application\UI\Presenter;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
 use Nette\Security\Passwords;
+use Tracy\Debugger;
+use Tracy\ILogger;
 use stdClass;
 
 class ChangePasswordPresenter extends Presenter
@@ -170,7 +172,7 @@ class ChangePasswordPresenter extends Presenter
             $this->redrawControl('changePasswordFormWrapper');
             $this->redrawControl('changePasswordForm');
         } catch (DbalException $exception) {
-            bdump($exception);
+            Debugger::log($exception, ILogger::EXCEPTION);
             $flash = new stdClass();
             $flash->place = 'general';
             $flash->type = 'danger';

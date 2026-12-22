@@ -20,6 +20,8 @@ use Contributte\MenuControl\UI\MenuComponentFactory;
 use Nette\Application\UI\Form;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
+use Tracy\Debugger;
+use Tracy\ILogger;
 use stdClass;
 use Throwable;
 
@@ -148,7 +150,7 @@ class EditPresenter extends AdminBasePresenter
             $this['passwordHistoryGrid']->reload();
             $this['rolesGrid']->reload();
         } catch (Throwable $exception) {
-            bdump($exception);
+            Debugger::log($exception, ILogger::EXCEPTION);
 
             $flash = new stdClass();
             $flash->place = 'general';

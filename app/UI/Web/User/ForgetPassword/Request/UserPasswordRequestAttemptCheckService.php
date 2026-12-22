@@ -6,6 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserPasswordRequestAttemptEntity;
 use DateTimeImmutable;
 use InvalidArgumentException;
+use Nette\Utils\Strings;
 
 /**
  * class UserPasswordRequestAttemptCheckService
@@ -38,7 +39,7 @@ class UserPasswordRequestAttemptCheckService
         }
 
         $userPasswordRequestAttemptEntity = new UserPasswordRequestAttemptEntity();
-        $userPasswordRequestAttemptEntity->email = mb_strtolower($email);
+        $userPasswordRequestAttemptEntity->email = Strings::lower($email);
         $userPasswordRequestAttemptEntity->ipAddress = $ipAddress;
 
         $this->em->persist($userPasswordRequestAttemptEntity);
@@ -82,7 +83,7 @@ class UserPasswordRequestAttemptCheckService
             ->select('count(_attempt.id)')
 
             ->where('LOWER(_attempt.email) = :email')
-            ->setParameter('email', mb_strtolower($email))
+            ->setParameter('email', Strings::lower($email))
 
             ->andWhere('_attempt.createdAt >= :since')
             ->setParameter('since', $since)

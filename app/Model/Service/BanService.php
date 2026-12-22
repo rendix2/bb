@@ -32,7 +32,7 @@ class BanService
         }
 
         $email = $email ?? $user?->email;
-        $email = $email !== null && Strings::trim($email) !== '' ? mb_strtolower(Strings::trim($email)) : null;
+        $email = $email !== null && Strings::trim($email) !== '' ? Strings::lower(Strings::trim($email)) : null;
         $ipAddress = $ipAddress !== null && filter_var($ipAddress, FILTER_VALIDATE_IP) !== false ? $ipAddress : null;
         $key = implode('|', [$user?->id, $email, $ipAddress, $scope->value]);
 
