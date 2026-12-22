@@ -37,7 +37,6 @@ final class Bootstrap
         $tempContextDir = $tempDir . $sep . $context;
         $cacheDir = $tempContextDir . $sep . 'cache';
         $nettrineCacheDir = $cacheDir . $sep . 'nettrine';
-        $proxiesDir = $nettrineCacheDir . $sep . 'proxies';
         $mailDir = $tempContextDir . $sep . 'mails';
 
         $configurator = new Configurator();
@@ -51,7 +50,6 @@ final class Bootstrap
                 'migrationsDir' => $migrationsDir,
                 'fixturesDir' => $fixturesDir,
                 'rootDir' => $rootDir,
-                'proxiesDir' => $proxiesDir,
                 'mailDir' => $mailDir,
                 'logDir' => $logContextDir,
                 'assetsDir' => $assetsDir,

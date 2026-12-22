@@ -27,6 +27,8 @@ hlášení, ranky, avatary, moderace, admin). Historie od 2018 (dibi + MySQL), o
   Integration (`tests/Regression.suite.yml`, actor `RegressionTester`); sdílené kroky (`createUser`, `login`, `em`, `seePageIsRefused`) jsou v modulu `Helper\AppSteps`.
 - **Formuláře nemají CSRF token** (jako web-project, od upgradu na `nette/forms` 3.3, kde je `addProtection()` deprecated): formulář z cizího webu odmítne `nette/application` 3.3
   (`Sec-Fetch-Site`); `allowCrossOrigin()` nepoužívat. V testech `$I->comeFromAnotherSite()` / `comeFromThisSite()`, přes HTTP `Functional/CrossSiteFormsAreRefusedCest`.
+- **Žádné proxy třídy Doctrine** (jako web-project): `lazyNativeObjects: true` v `config/ext/nettrine.neon`, líné entity jsou nativní lazy objekty PHP; `symfony/cache` `^8`,
+  `symfony/var-exporter` se přímo nepožaduje.
 - Codestyle: `ruleset.xml` → **ninjify/coding-standard** (ne contributte/qa jako ostatní projekty); `composer qa` skript chybí.
 - Konzole: `php bin/console` (contributte/console; migrations, fixtures, `database:create`).
 

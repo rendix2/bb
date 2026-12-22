@@ -31,13 +31,6 @@ services:
         setup:
             - $catchExceptions = false
 
-# config/ext/nettrine.neon generates the Doctrine proxies only with %debugMode%, which is false in the Integration suite
-# (4 = AUTOGENERATE_FILE_NOT_EXISTS_OR_CHANGED)
-nettrine.orm:
-    managers:
-        default:
-            autoGenerateProxyClasses: 4
-
 parameters:
     rootDir: %appDir%/..
     binDir: %rootDir%/bin
@@ -45,7 +38,6 @@ parameters:
     cacheDir: %tempDir%/cache
     nettrineCacheDir: %cacheDir%/nettrine
     mailDir: %tempDir%/mails
-    proxiesDir: %nettrineCacheDir%/proxies
     logDir: %appDir%/../log/codeception
     migrationsDir: %appDir%/Database/Migrations
     fixturesDir: %appDir%/Database/Fixtures
