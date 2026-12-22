@@ -35,7 +35,7 @@ hlášení, ranky, avatary, moderace, admin). Historie od 2018 (dibi + MySQL), o
 ## Architektura
 - `app/Bootstrap.php` – kontext `web`/`console` (oddělené `temp/<ctx>`, `log/<ctx>`); načítá
   `config/common.neon`, `config/services.neon`, `config/env/{dev,test,prod}.neon`.
-  ⚠️ `setDebugMode(true)` je natvrdo.
+  Debug režim (Tracy) zapíná jen proměnná `BB_DEBUG=1` (nastavuje ji `docker-compose.yml`); bez ní je vypnutý (`Regression/Security/DebugModeIsOffWithoutTheVariableCest`).
 - Mapování presenterů: `App\UI\*\**Presenter` → **jen `app/UI/` je živé**. Router: `App\Core\RouterFactory`
   (`<presenter>/<action>/<uuid|id>`, výchozí `Web:Home`).
 - **Nový kód**: `app/UI/<Modul>/<Entita>/<Akce>/` (presenter + `*Values` + DataGrid + `default.latte` + `Translations/*.cs|en.json`),

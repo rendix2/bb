@@ -7,6 +7,9 @@ services:
       - "9380:80"
     volumes:
       - ./:/var/www/html/
+    environment:
+      # development only: Tracy with the source code (app/Bootstrap.php), without it the debug mode is off
+      BB_DEBUG: "1"
     depends_on:
       - bb-postgres
       - bb-redis

@@ -8,6 +8,18 @@ use Nette\Bootstrap\Configurator;
 
 final class Bootstrap
 {
+    /** `1` turns the debug mode on. Only the development container sets it (docker-compose.yml). */
+    public const string DEBUG_VARIABLE = 'BB_DEBUG';
+
+    /**
+     * Debug mode (Tracy with the source code) only where the environment asks for it: everywhere else it is off, whoever the visitor
+     * is. Not by the IP address: behind the port mapping of Docker it says nothing.
+     */
+    public function isDebugMode() : bool
+    {
+        return getenv(self::DEBUG_VARIABLE) === '1';
+    }
+
     public function boot(string $context) : Configurator
     {
         $sep = DIRECTORY_SEPARATOR;
@@ -56,17 +68,7 @@ final class Bootstrap
             ]
         );
 
-        $remoteAddress = filter_input(INPUT_SERVER, 'REMOTE_ADDR');
-
-        if (is_string($remoteAddress)) {
-            $ipAddress = getenv('NETTE_DEBUG_SECRET') . '@' . $remoteAddress;
-
-            $configurator->setDebugMode($ipAddress);
-        } else {
-            $configurator->setDebugMode(false);
-        }
-
-        $configurator->setDebugMode(true);
+        $configurator->setDebugMode($this->isDebugMode());
 
         $configurator->enableTracy($logContextDir);
         $configurator->setTempDirectory($tempContextDir);
