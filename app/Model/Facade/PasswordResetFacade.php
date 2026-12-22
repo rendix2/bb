@@ -1,0 +1,110 @@
+<?php declare(strict_types=1);
+
+namespace App\Model\Facade;
+
+use App\Database\EntityManagerDecorator;
+use App\Model\Entity\UserAutoLoginEntity;
+use App\Model\Entity\UserPasswordEntity;
+use App\Model\Entity\UserPasswordRequestEntity;
+use App\Model\Service\PasswordResetException;
+use DateTimeImmutable;
+use Nette\Security\Passwords;
+use SensitiveParameter;
+
+/**
+ * A forgotten password set by the link of the mail. Every method takes the id of the user AND the secret of the link and checks
+ * them again: no caller can set a password with an id alone, whatever action or signal of a presenter it came by.
+ */
+class PasswordResetFacade
+{
+    public function __construct(
+        private readonly EntityManagerDecorator $em,
+        private readonly Passwords $passwords,
+    )
+    {
+    }
+
+    /**
+     * The waiting request of the link. An expired one is removed.
+     *
+     * @throws PasswordResetException
+     */
+    public function requestOfLink(string $userId, #[SensitiveParameter] string $forgetKey) : UserPasswordRequestEntity
+    {
+        // an id that is not a number is no link of ours (the database would refuse the bigint with a 500)
+        $request = ctype_digit($userId) && $forgetKey !== ''
+            ? $this->em
+            ->getRepository(UserPasswordRequestEntity::class)
+            ->findOneBy(
+                [
+                    'user' => $userId,
+                    'forgetKey' => $forgetKey,
+                ],
+            )
+            : null;
+
+        if ($request === null) {
+            throw new PasswordResetException(PasswordResetException::Unknown);
+        }
+
+        if ($request->validUntil < new DateTimeImmutable()) {
+            $this->em->remove($request);
+            $this->em->flush();
+
+            throw new PasswordResetException(PasswordResetException::Expired);
+        }
+
+        return $request;
+    }
+
+    /**
+     * @throws PasswordResetException
+     */
+    public function wasUsedBefore(
+        string $userId,
+        #[SensitiveParameter] string $forgetKey,
+        #[SensitiveParameter] string $password,
+    ) : bool
+    {
+        foreach ($this->requestOfLink($userId, $forgetKey)->user->passwords as $used) {
+            if ($this->passwords->verify($password, $used->password)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Sets the password, uses up the link and forgets the "remember me" logins.
+     *
+     * @throws PasswordResetException
+     */
+    public function reset(
+        string $userId,
+        #[SensitiveParameter] string $forgetKey,
+        #[SensitiveParameter] string $password,
+    ) : void
+    {
+        $request = $this->requestOfLink($userId, $forgetKey);
+        $user = $request->user;
+        $hash = $this->passwords->hash($password);
+
+        $user->password = $hash;
+        $user->updatedAt = new DateTimeImmutable();
+
+        $used = new UserPasswordEntity();
+        $used->user = $user;
+        $used->password = $hash;
+        $user->addUserPasswordEntity($used);
+
+        foreach ($this->em->getRepository(UserAutoLoginEntity::class)->findBy(['user' => $user]) as $autoLogin) {
+            $this->em->remove($autoLogin);
+        }
+
+        // one request for a user (unique in the database)
+        $this->em->remove($request);
+        $this->em->persist($user);
+        $this->em->flush();
+    }
+}
