@@ -15,3 +15,8 @@ imagist.filters:
 		avatar48: Contributte\Imagist\Filter\CompositeFilter(avatar48, Contributte\Imagist\Filter\Operation\ResizeOperation(48, 48, exact))
 		# scope ranks: generated right on upload (RankImageService), at most 200 x 60 px
 		rank: Contributte\Imagist\Filter\CompositeFilter(rank, Contributte\Imagist\Filter\Operation\ResizeOperation(200, 60, shrink_only))
+
+services:
+	# directories 0755 instead of the 0700 of the extension's LocalFilesystem (App\Core\ImageFilesystem)
+	imagist.filesystem:
+		factory: App\Core\ImageFilesystem(%imagesDir%)
