@@ -7,14 +7,14 @@
     "$schema": "vendor/infection/infection/resources/schema.json",
     "source": {
         "directories": ["app"],
-        // code that no Unit / Integration test is meant to cover
+        // code that no Unit / Integration / Regression test is meant to cover
         "excludes": ["Database/Migrations", "Database/Fixtures", "PHPStan"]
     },
     "timeout": 120,
     "timeoutsAsEscaped": true,
     "testFramework": "codeception",
     // the tests of the known bugs fail until the bug is fixed (make test skips them too)
-    "testFrameworkOptions": "Unit,Integration --skip-group known-bug",
+    "testFrameworkOptions": "Unit,Integration,Regression --skip-group known-bug",
     "tmpDir": "temp/infection",
     // the tests share one database: never run the mutants side by side (`make infection THREADS=n` only where that is safe)
     "threads": 1,

@@ -103,6 +103,10 @@ unit: test-build
 integration: test-build
 	php vendor/bin/codecept run --steps -v --skip-group known-bug Integration
 
+# Regression = one file per bug that happened (tests/Regression.suite.yml)
+regression: test-build
+	php vendor/bin/codecept run --steps -v --skip-group known-bug Regression
+
 functional: test-build
 	php vendor/bin/codecept run --steps -v --skip-group known-bug Functional
 
@@ -113,6 +117,7 @@ acceptance: test-build
 test: test-build
 	php vendor/bin/codecept run --steps -v --skip-group known-bug Unit
 	php vendor/bin/codecept run --steps -v --skip-group known-bug Integration
+	php vendor/bin/codecept run --steps -v --skip-group known-bug Regression
 	php vendor/bin/codecept run --steps -v --skip-group known-bug Functional
 	php vendor/bin/codecept run --steps -v --skip-group known-bug Acceptance
 
@@ -140,7 +145,7 @@ scheduler-loop:
 #   that no test notices ran out of time and was reported as "timed out" instead of "escaped"
 INFECTION_COVERAGE := temp/infection/coverage
 INFECTION_PHP := PHP_INI_SCAN_DIR=/usr/local/etc/php/conf.d:$(CURDIR)/tests/infection-ini php
-INFECTION_COVERAGE_RUN = umask 000 && $(INFECTION_PHP) -d pcov.enabled=1 vendor/bin/codecept run Unit,Integration --skip-group=known-bug --skip-group=jit-settings --no-colors --coverage-phpunit coverage-xml --xml junit.xml -o "paths: output: $(CURDIR)/$(INFECTION_COVERAGE)" -o "coverage: enabled: true" -o "coverage: include: [app/*]" --disable-coverage-php > /dev/null
+INFECTION_COVERAGE_RUN = umask 000 && $(INFECTION_PHP) -d pcov.enabled=1 vendor/bin/codecept run Unit,Integration,Regression --skip-group=known-bug --skip-group=jit-settings --no-colors --coverage-phpunit coverage-xml --xml junit.xml -o "paths: output: $(CURDIR)/$(INFECTION_COVERAGE)" -o "coverage: enabled: true" -o "coverage: include: [app/*]" --disable-coverage-php > /dev/null
 infection: test-build
 	$(RM) -r $(INFECTION_COVERAGE)
 	$(INFECTION_COVERAGE_RUN)

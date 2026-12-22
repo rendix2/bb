@@ -1,18 +1,21 @@
 <?php declare(strict_types=1);
 
-namespace Tests\Integration;
+namespace Tests\Regression\Account;
 
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
-use Tests\Support\IntegrationTester;
+use Tests\Support\RegressionTester;
 
 /**
- * Roles and users are joined by user_role only. Regression 2026-11-19: cascade 'remove' on the ManyToMany removed the
- * ENTITIES on the other side - deleting a role deleted every user who had it.
+ * Symptom: deleting a role deleted every user who had it
+ * Cause: cascade "remove" on the ManyToMany removed the entities on the other side, not the rows of user_role
+ * Fix: no cascade "remove" on a ManyToMany, only user_role is deleted
+ * Found: 2026-11-19
+ * Fails without the fix: with cascade remove on RoleEntity the user is gone
  */
-class RoleUsersCest
+class DeletingARoleKeepsItsUsersCest
 {
-    public function deletingARoleKeepsItsUsers(IntegrationTester $I) : void
+    public function deletingARoleKeepsItsUsers(RegressionTester $I) : void
     {
         $em = $I->em();
         $connection = $em->getConnection();

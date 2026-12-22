@@ -22,6 +22,9 @@ hlášení, ranky, avatary, moderace, admin). Historie od 2018 (dibi + MySQL), o
   Převzaté konvenční testy: `tests/Unit/MigrationConventionsCest`, `tests/Integration/Schema/*`, `MigrationsDownUpCest`, `BigIntIdentifiersCest`,
   `ForeignKeyOnDeleteCest` (= cíl kroku 0: srovnat entity a migrace). Skupina `known-bug` (Make ji přeskakuje) = záměrně padající do opravy:
   zatím prázdná; `FlashMessageIsAnObjectCest` hlídá naostro od 8c, `NoStaticMethodsOrTraitsCest` od 8b (2026-11-25). `QueriesUseTheQueryBuilderCest` hlídá naostro od 7f (2026-11-24).
+- **Regresní sada `tests/Regression` (jako web-project, `make regression`):** jeden soubor na chybu, která se STALA (`tests/Regression/<Oblast>/<Příznak>Cest.php`), docblock
+  `Symptom` / `Cause` / `Fix` / `Found` (datum) / `Fails without the fix` (hlídá `Unit/RegressionTestsAreDocumentedCest`); test musí bez opravy padat. Kontejner a DB jako
+  Integration (`tests/Regression.suite.yml`, actor `RegressionTester`); sdílené kroky (`createUser`, `login`, `em`, `seePageIsRefused`) jsou v modulu `Helper\AppSteps`.
 - Codestyle: `ruleset.xml` → **ninjify/coding-standard** (ne contributte/qa jako ostatní projekty); `composer qa` skript chybí.
 - Konzole: `php bin/console` (contributte/console; migrations, fixtures, `database:create`).
 

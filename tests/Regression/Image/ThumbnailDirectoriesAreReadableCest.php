@@ -1,38 +1,39 @@
 <?php declare(strict_types=1);
 
-namespace Tests\Unit;
+namespace Tests\Regression\Image;
 
 use App\Core\ImageFilesystem;
 use Contributte\Imagist\PathInfo\PathInfo;
 use Nette\Utils\FileSystem;
 use Nette\Utils\Random;
-use Tests\Support\UnitTester;
+use Tests\Support\RegressionTester;
 
 /**
- * Symptom: Functional/UserAvatarCest failed: the thumbnail of an uploaded avatar "did not exist".
- * Cause: the filesystem of contributte/imagist made directories with the default of flysystem, "private" = 0700: only the web server
- * (www-data) could enter data/images/cache/avatars/_avatar48 - not the tests of the developer, ESLint or a backup.
- * Fix: App\Core\ImageFilesystem makes them 0755.
+ * Symptom: the thumbnail of an uploaded avatar "did not exist" for the developer (UserAvatarCest failed, ESLint stopped on EACCES)
+ * Cause: contributte/imagist made directories with the default of flysystem, "private" = 0700: only www-data could enter them
+ * Fix: App\Core\ImageFilesystem (config/ext/imagist.neon) makes them 0755
+ * Found: 2026-12-22
+ * Fails without the fix: without the public default both tests see 0700 instead of 0755
  */
-class ImageFilesystemCest
+class ThumbnailDirectoriesAreReadableCest
 {
     private string $root;
 
     private int $umask;
 
-    public function _before(UnitTester $I) : void
+    public function _before(RegressionTester $I) : void
     {
         $this->root = sys_get_temp_dir() . '/bb-images-' . Random::generate(16);
         $this->umask = umask(0022);
     }
 
-    public function _after(UnitTester $I) : void
+    public function _after(RegressionTester $I) : void
     {
         umask($this->umask);
         FileSystem::delete($this->root);
     }
 
-    public function theDirectoriesOfImagesCanBeReadByOtherUsers(UnitTester $I) : void
+    public function theDirectoriesOfImagesCanBeReadByOtherUsers(RegressionTester $I) : void
     {
         $filesystem = new ImageFilesystem($this->root);
         $filesystem->putWithMkdir(new PathInfo('cache', 'avatars', '_avatar48', 'a.webp'), 'image');
@@ -44,7 +45,7 @@ class ImageFilesystemCest
         }
     }
 
-    public function aPrivateDirectoryMadeBeforeIsOpened(UnitTester $I) : void
+    public function aPrivateDirectoryMadeBeforeIsOpened(RegressionTester $I) : void
     {
         FileSystem::createDir($this->root . '/cache/avatars/_avatar48', 0700);
 

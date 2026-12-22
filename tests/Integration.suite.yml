@@ -25,4 +25,6 @@ modules:
         - Contributte\Codeception\Module\NetteApplicationModule
         # after NetteDIModule: needs the container created for the test
         - Tests\Support\Helper\CleanupTestData
+        # the steps of the application (createUser, login ...): after the three modules they use
+        - Tests\Support\Helper\AppSteps
 step_decorators: ~

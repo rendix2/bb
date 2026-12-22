@@ -1,20 +1,22 @@
 <?php declare(strict_types=1);
 
-namespace Tests\Integration;
+namespace Tests\Regression\Account;
 
 use App\Model\Entity\UserEntity;
 use App\Model\Facade\UserFacade;
 use App\UI\Web\User\Registration\RegistrationValues;
-use Tests\Support\IntegrationTester;
+use Tests\Support\RegressionTester;
 
 /**
- * Regression 2026-11-19: users.language_id is NOT NULL and neither the registration nor the admin "create user" set a
- * language - every new account failed with a NOT NULL violation. A new user gets the language of the parameter
- * defaultLanguage (DefaultLanguageService).
+ * Symptom: every new account failed with a NOT NULL violation
+ * Cause: users.language_id is NOT NULL and neither the registration nor the admin "create user" set it
+ * Fix: a new user gets the language of the parameter defaultLanguage (DefaultLanguageService)
+ * Found: 2026-11-19
+ * Fails without the fix: without the language in UserFacade::register() the insert is refused
  */
-class RegistrationCest
+class RegisteredUserGetsALanguageCest
 {
-    public function aRegisteredUserGetsTheDefaultLanguage(IntegrationTester $I) : void
+    public function aRegisteredUserGetsTheDefaultLanguage(RegressionTester $I) : void
     {
         $em = $I->em();
         $connection = $em->getConnection();
@@ -28,7 +30,7 @@ class RegistrationCest
             $values->surname = 'Istration';
             $values->username = $username;
             $values->email = strtolower($username) . '@example.com';
-            $values->password = IntegrationTester::PASSWORD;
+            $values->password = RegressionTester::PASSWORD;
 
             $I->grabService(UserFacade::class)->register($values);
 

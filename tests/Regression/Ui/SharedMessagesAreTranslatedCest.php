@@ -1,17 +1,20 @@
 <?php declare(strict_types=1);
 
-namespace Tests\Integration;
+namespace Tests\Regression\Ui;
 
 use Nette\Localization\Translator;
-use Tests\Support\IntegrationTester;
+use Tests\Support\RegressionTester;
 
 /**
- * bb regression 2026-11-19: the pages use the shared keys `messages.*` (operationFailed, yes, no, select), but bb had no
- * `messages.*.json`, so the user saw the bare key. The file is app/Core/Translations/messages.{cs,en}.json (as in web-project).
+ * Symptom: the user saw bare keys such as messages.operationFailed
+ * Cause: the pages use the shared keys messages.*, but there was no messages.*.json
+ * Fix: app/Core/Translations/messages.{cs,en}.json, as in web-project
+ * Found: 2026-11-19
+ * Fails without the fix: without messages.cs.json the key comes back untranslated
  */
-class CommonTranslationsCest
+class SharedMessagesAreTranslatedCest
 {
-    public function theSharedMessagesAreTranslated(IntegrationTester $I) : void
+    public function theSharedMessagesAreTranslated(RegressionTester $I) : void
     {
         $translator = $I->grabService(Translator::class);
 
