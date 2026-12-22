@@ -35,7 +35,10 @@ class ViewPresenter extends Presenter
                     'parent' => $category,
                     'active' => true,
                 ],
-                ['sortOrder' => 'ASC'],
+                [
+                    'sortOrder' => 'ASC',
+                    'id' => 'ASC',
+                ],
             );
         $this->template->forums = $this->em
             ->getRepository(ForumEntity::class)
@@ -45,7 +48,10 @@ class ViewPresenter extends Presenter
                     'parent' => null,
                     'active' => true,
                 ],
-                ['sortOrder' => 'ASC'],
+                [
+                    'sortOrder' => 'ASC',
+                    'id' => 'ASC',
+                ],
             );
     }
 }

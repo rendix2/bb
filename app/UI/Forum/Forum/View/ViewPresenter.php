@@ -53,7 +53,10 @@ class ViewPresenter extends Presenter
                     'parent' => $forum,
                     'active' => true,
                 ],
-                ['sortOrder' => 'ASC'],
+                [
+                    'sortOrder' => 'ASC',
+                    'id' => 'ASC',
+                ],
             );
         $this->template->topics = $this->topicRepository->findPageOfForum($forum, $paginator->getOffset(), $paginator->getLength());
         $this->template->paginator = $paginator;

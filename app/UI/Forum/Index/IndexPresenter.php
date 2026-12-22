@@ -37,6 +37,7 @@ class IndexPresenter extends Presenter
                 ],
                 [
                     'sortOrder' => 'ASC',
+                    'id' => 'ASC',
                 ]
             );
 
@@ -48,6 +49,7 @@ class IndexPresenter extends Presenter
                 ],
                 [
                     'sortOrder' => 'ASC',
+                    'id' => 'ASC',
                 ]
             );
 
@@ -58,8 +60,6 @@ class IndexPresenter extends Presenter
 
         foreach ($categories as $category) {
             foreach ($category->forums as $forum) {
-                $category->forums[$forum->id] = $forum;
-
                 $forum->hasNewPosts  = count(
                     $this->postRepository->findNewerPosts($forum->id, $last_login_time)
                 );
@@ -100,6 +100,7 @@ class IndexPresenter extends Presenter
 
             ->groupBy('_u.id')
             ->orderBy('COUNT(_p.id)', 'DESC')
+            ->addOrderBy('_u.id', 'ASC')
 
             ->setMaxResults(1)
 
@@ -118,6 +119,7 @@ class IndexPresenter extends Presenter
 
             ->groupBy('_u.id')
             ->orderBy('COUNT(_t.id)', 'DESC')
+            ->addOrderBy('_u.id', 'ASC')
 
             ->setMaxResults(1)
 

@@ -15,6 +15,7 @@ use Doctrine\ORM\Mapping\Id;
 use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\OneToMany;
+use Doctrine\ORM\Mapping\OrderBy;
 use Doctrine\ORM\Mapping\Table;
 use Ramsey\Uuid\Doctrine\UuidType;
 use Ramsey\Uuid\Uuid;
@@ -71,6 +72,7 @@ class ForumEntity
 
     /** @var Collection<int, UserModeratorEntity> $moderatorUsers */
     #[OneToMany(targetEntity: UserModeratorEntity::class, mappedBy: 'forum', cascade: ['persist', 'remove'])]
+    #[OrderBy(['id' => 'ASC'])]
     public Collection $moderatorUsers;
 
     /** @var Collection<int, ForumEntity> $children */

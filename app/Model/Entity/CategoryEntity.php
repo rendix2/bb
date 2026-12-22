@@ -14,6 +14,7 @@ use Doctrine\ORM\Mapping\Id;
 use Doctrine\ORM\Mapping\JoinColumn;
 use Doctrine\ORM\Mapping\ManyToOne;
 use Doctrine\ORM\Mapping\OneToMany;
+use Doctrine\ORM\Mapping\OrderBy;
 use Doctrine\ORM\Mapping\Table;
 use Ramsey\Uuid\Doctrine\UuidType;
 use Ramsey\Uuid\Uuid;
@@ -56,6 +57,12 @@ class CategoryEntity
 
     /** @var Collection<int, ForumEntity> $forums */
     #[OneToMany(targetEntity: ForumEntity::class, mappedBy: 'category', cascade: ['persist', 'remove'])]
+    #[OrderBy(
+        [
+            'sortOrder' => 'ASC',
+            'id' => 'ASC',
+        ],
+    )]
     public Collection $forums;
 
     /** @var Collection<int, TopicEntity> $topics */
