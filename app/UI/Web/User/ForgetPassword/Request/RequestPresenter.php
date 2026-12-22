@@ -9,6 +9,7 @@ use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
 use Contributte\Mailing\IMailBuilderFactory;
+use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
 use Exception;
 use Nette\Application\UI\Form;
@@ -168,6 +169,8 @@ class RequestPresenter extends Presenter
         $mailEntity = new MailEntity();
         $mailEntity->emailTo = $userEntity->email;
         $mailEntity->body = $mail->getMessage()->getHtmlBody();
+        // sent above: without the time the queue would send it again
+        $mailEntity->sentAt = new DateTimeImmutable();
         $mailEntity->subject = (string) $this->translator->translate('web-user-forgetPassword-request.subject');
 
         try {

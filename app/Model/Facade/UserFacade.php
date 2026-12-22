@@ -216,6 +216,8 @@ class UserFacade
         $mailEntity->emailTo = $userEntity->email;
         $mailEntity->subject = $subject;
         $mailEntity->body = $mail->getMessage()->getHtmlBody();
+        // sent above: without the time the queue would send it again
+        $mailEntity->sentAt = new DateTimeImmutable();
 
         $this->em->persist($mailEntity);
     }

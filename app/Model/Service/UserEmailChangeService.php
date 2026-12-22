@@ -203,6 +203,8 @@ class UserEmailChangeService
         $mailEntity->subject = $subject;
         // the token of the link is the secret of the request: the log of the mails (a table) must not keep a working one
         $mailEntity->body = is_string($token) ? str_replace($token, '[token]', $body) : $body;
+        // sent above: without the time the queue would send it again
+        $mailEntity->sentAt = new DateTimeImmutable();
 
         $this->em->persist($mailEntity);
         $this->em->flush();
