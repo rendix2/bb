@@ -80,7 +80,6 @@ abstract class ProfilePresenter extends Presenter
         BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
 
         $form->setTranslator($this->translator);
-        $form->addProtection('web-user-view.form.protection');
 
         $form->addSubmit('send', $caption)
             ->setHtmlAttribute('class', $class)

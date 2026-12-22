@@ -10,7 +10,7 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Tests\Support\IntegrationTester;
 
 /**
- * The favourite users (slice 4f): added / removed on the profile by a POST form with a CSRF token (the old code did it by a GET
+ * The favourite users (slice 4f): added / removed on the profile by a POST form that another site cannot send (the old code did it by a GET
  * link), never the user himself, everyone only once (unique index), the list "My favourites" only for its owner (decision of
  * 2026-11-19: private). Every test runs in a transaction that is rolled back.
  */
@@ -62,7 +62,7 @@ class UserFavouritePagesCest
     /**
      * Regression: the old code added a favourite by a GET link (?do=setFavourite), any page could do it for the user (CSRF).
      */
-    public function aFavouriteIsNotAddedByGetNorWithoutTheToken(IntegrationTester $I) : void
+    public function aFavouriteIsNotAddedByGetNorFromAnotherSite(IntegrationTester $I) : void
     {
         $viewer = $I->createUser('Fan', role: 'Normal');
         $shown = $I->createUser('Star', role: 'Normal');
@@ -73,7 +73,9 @@ class UserFavouritePagesCest
         $I->assertSame(0, $this->count($I, $viewer, $shown));
 
         $I->amOnPage('/web.user.view/' . $shown->uuid->toString());
-        $I->submitForm('#frm-favouriteForm', ['_token_' => 'forged']);
+        $I->comeFromAnotherSite();
+        $I->submitForm('#frm-favouriteForm', []);
+        $I->comeFromThisSite();
         $I->assertSame(0, $this->count($I, $viewer, $shown));
     }
 
@@ -159,7 +161,9 @@ class UserFavouritePagesCest
         $I->login($owner->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/web.user.favourites/');
-        $I->submitForm('#frm-removeForm-' . $star->id, ['_token_' => 'forged']);
+        $I->comeFromAnotherSite();
+        $I->submitForm('#frm-removeForm-' . $star->id, []);
+        $I->comeFromThisSite();
         $I->assertSame(1, $this->count($I, $owner, $star));
 
         $I->amOnPage('/web.user.favourites/');

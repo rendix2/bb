@@ -67,7 +67,6 @@ class DeletePresenter extends ForumBasePresenter
         BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
 
         $form->setTranslator($this->translator);
-        $form->addProtection('forum-post-delete.protection');
         $form->addSubmit('delete', 'forum-post-delete.confirm');
 
         $form->onSuccess[] = $this->deleteFormSucceeded(...);

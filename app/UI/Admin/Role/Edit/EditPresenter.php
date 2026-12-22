@@ -36,7 +36,6 @@ class EditPresenter extends AdminBasePresenter
         parent::__construct();
     }
 
-
     public function actionDefault(string $id) : void
     {
         $roleEntity = $this->em
@@ -76,7 +75,6 @@ class EditPresenter extends AdminBasePresenter
         BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
 
         $form->setTranslator($this->translator);
-        $form->addProtection('Please try again.');
         $form->setAjax(true);
 
         $form->addText('name', 'admin-role-edit.form.name.label')

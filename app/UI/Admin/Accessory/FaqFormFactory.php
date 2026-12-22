@@ -30,7 +30,6 @@ class FaqFormFactory
         $form = new BootstrapForm();
         BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
         $form->setTranslator($this->translator);
-        $form->addProtection('admin-forum.protection');
 
         $existing = $faq === null ? [] : $this->faqService->texts($faq);
         $texts = $form->addContainer('texts');

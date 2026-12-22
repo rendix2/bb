@@ -1,7 +1,6 @@
 {
   "title": "Nová anketa",
   "form": {
-    "protection": "Platnost formuláře vypršela, odešlete ho prosím znovu.",
     "question": {
       "label": "Otázka",
       "required": "Zadejte otázku ankety."

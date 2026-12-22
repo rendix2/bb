@@ -207,9 +207,9 @@ class UserAvatarCest
     }
 
     /**
-     * The removal is a POST form with a CSRF token (the old code deleted the avatar by a GET link).
+     * The removal is a POST form that another site cannot send (the old code deleted the avatar by a GET link).
      */
-    public function theAvatarIsNotRemovedWithoutTheToken(IntegrationTester $I) : void
+    public function theAvatarIsNotRemovedFromAnotherSite(IntegrationTester $I) : void
     {
         $user = $I->createUser('Token', role: 'Normal');
         $this->service($I)->change($user, $this->upload($this->png(50, 50)));
@@ -217,7 +217,9 @@ class UserAvatarCest
         $I->login($user->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/web.user.edit/');
-        $I->submitForm('#frm-avatarDeleteForm', ['_token_' => 'forged']);
+        $I->comeFromAnotherSite();
+        $I->submitForm('#frm-avatarDeleteForm', []);
+        $I->comeFromThisSite();
         $I->assertSame($avatar, $I->reload(UserEntity::class, $user->id)?->avatar);
         $I->assertFileExists($this->paths($I, (string) $avatar)[48]);
 

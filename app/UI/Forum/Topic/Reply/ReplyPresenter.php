@@ -83,7 +83,6 @@ class ReplyPresenter extends ForumBasePresenter
         BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
 
         $form->setTranslator($this->translator);
-        $form->addProtection('forum-topic-reply.form.protection');
 
         $form->addText('title', 'forum-topic-reply.form.title.label')
             ->setMaxLength(1024);

@@ -25,6 +25,8 @@ hlášení, ranky, avatary, moderace, admin). Historie od 2018 (dibi + MySQL), o
 - **Regresní sada `tests/Regression` (jako web-project, `make regression`):** jeden soubor na chybu, která se STALA (`tests/Regression/<Oblast>/<Příznak>Cest.php`), docblock
   `Symptom` / `Cause` / `Fix` / `Found` (datum) / `Fails without the fix` (hlídá `Unit/RegressionTestsAreDocumentedCest`); test musí bez opravy padat. Kontejner a DB jako
   Integration (`tests/Regression.suite.yml`, actor `RegressionTester`); sdílené kroky (`createUser`, `login`, `em`, `seePageIsRefused`) jsou v modulu `Helper\AppSteps`.
+- **Formuláře nemají CSRF token** (jako web-project, od upgradu na `nette/forms` 3.3, kde je `addProtection()` deprecated): formulář z cizího webu odmítne `nette/application` 3.3
+  (`Sec-Fetch-Site`); `allowCrossOrigin()` nepoužívat. V testech `$I->comeFromAnotherSite()` / `comeFromThisSite()`, přes HTTP `Functional/CrossSiteFormsAreRefusedCest`.
 - Codestyle: `ruleset.xml` → **ninjify/coding-standard** (ne contributte/qa jako ostatní projekty); `composer qa` skript chybí.
 - Konzole: `php bin/console` (contributte/console; migrations, fixtures, `database:create`).
 

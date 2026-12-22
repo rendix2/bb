@@ -1,7 +1,6 @@
 {
   "title": "Move the topic",
   "intro": "The topic is in the forum %forum% now. The old forum shows \"moved to ...\" for a few days.",
-  "protection": "The form has expired, please submit it again.",
   "forum": {
     "label": "Move to the forum",
     "prompt": "Choose a forum",

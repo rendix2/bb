@@ -5,7 +5,6 @@
   "reply": "Odpovědět",
   "fastReply": "Rychlá odpověď",
   "form": {
-    "protection": "Platnost formuláře vypršela, odešlete ho prosím znovu.",
     "text": {
       "label": "Text (Markdown)",
       "required": "Napište text odpovědi."

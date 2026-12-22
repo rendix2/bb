@@ -168,14 +168,16 @@ class ModerationReportsPagesCest
         $I->assertSame(ReportStatus::Open, $I->reload(ReportEntity::class, $report->id)?->status);
     }
 
-    public function theHandleFormNeedsTheToken(IntegrationTester $I) : void
+    public function theHandleFormRefusesAnotherSite(IntegrationTester $I) : void
     {
         $moderator = $I->createUser('Moderator', role: 'Normal');
         $report = $this->createReport($I, $this->createForum($I, 'Token forum', $moderator), 'Token');
 
         $I->login($moderator->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/forum.moderation.reports/');
-        $I->submitForm('#frm-handleForm-' . $report->id, ['status' => ReportStatus::Rejected->value, '_token_' => 'wrong']);
+        $I->comeFromAnotherSite();
+        $I->submitForm('#frm-handleForm-' . $report->id, ['status' => ReportStatus::Rejected->value]);
+        $I->comeFromThisSite();
         $I->assertSame(ReportStatus::Open, $I->reload(ReportEntity::class, $report->id)?->status);
         $I->assertSame(0, $I->em()->getRepository(PrivateMessageParticipantEntity::class)->count(['user' => $report->user->id]));
     }

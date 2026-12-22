@@ -29,7 +29,6 @@ class BanReasonFormFactory
         $form = new BootstrapForm();
         BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
         $form->setTranslator($this->translator);
-        $form->addProtection('admin-forum.protection');
 
         $form->addTextArea('text', 'admin-ban.reason.text', rows: 2)
             ->setRequired('admin-ban.error.reason')

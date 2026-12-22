@@ -48,7 +48,6 @@ abstract class PrivateMessagePresenter extends ForumBasePresenter
         BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
 
         $form->setTranslator($this->translator);
-        $form->addProtection('forum-pm.form.protection');
 
         return $form;
     }

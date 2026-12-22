@@ -132,9 +132,9 @@ class PrivateMessagePagesCest
     }
 
     /**
-     * Star, mark unread, mails and leaving only with the token; mark unread goes back to the list (the thread would read it).
+     * Star, mark unread, mails and leaving refuse a request of another site; mark unread goes back to the list (the thread would read it).
      */
-    public function theButtonsNeedTheToken(IntegrationTester $I) : void
+    public function theButtonsRefuseAnotherSite(IntegrationTester $I) : void
     {
         $author = $I->createUser('Author');
         $anna = $I->createUser('Anna');
@@ -144,8 +144,10 @@ class PrivateMessagePagesCest
         $I->login($anna->username, IntegrationTester::PASSWORD);
         $I->amOnPage($url . '?do=starForm-submit');
         $I->amOnPage($url);
-        $I->submitForm('#frm-starForm', ['_token_' => 'forged']);
-        $I->submitForm('#frm-leaveForm', ['_token_' => 'forged']);
+        $I->comeFromAnotherSite();
+        $I->submitForm('#frm-starForm', []);
+        $I->submitForm('#frm-leaveForm', []);
+        $I->comeFromThisSite();
         $I->assertFalse($this->participant($I, $anna, $thread)->isStarred);
         $I->assertFalse($this->participant($I, $anna, $thread)->isDeleted);
 

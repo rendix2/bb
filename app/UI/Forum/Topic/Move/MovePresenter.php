@@ -68,7 +68,6 @@ class MovePresenter extends ForumBasePresenter
         BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
 
         $form->setTranslator($this->translator);
-        $form->addProtection('forum-topic-move.protection');
 
         $choices = [];
 

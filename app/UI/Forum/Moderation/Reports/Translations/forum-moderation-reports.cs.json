@@ -14,7 +14,6 @@
     "rejected": "Zamítnuto"
   },
   "form": {
-    "protection": "Platnost formuláře vypršela, odešlete ho prosím znovu.",
     "status": {
       "label": "Výsledek",
       "required": "Zvolte výsledek."

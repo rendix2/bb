@@ -1,7 +1,6 @@
 {
   "title": "New poll",
   "form": {
-    "protection": "The form has expired, please send it again.",
     "question": {
       "label": "Question",
       "required": "Enter the question of the poll."

@@ -33,7 +33,6 @@ class ReportHandleFormFactory
         BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
 
         $form->setTranslator($this->translator);
-        $form->addProtection('forum-moderation-reports.form.protection');
 
         $results = [];
 

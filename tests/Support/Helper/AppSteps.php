@@ -10,8 +10,10 @@ use Codeception\Module;
 use Contributte\Codeception\Module\NetteApplicationModule;
 use Contributte\Codeception\Module\NetteDIModule;
 use Nette\Application\BadRequestException;
+use Nette\Http\IRequest;
 use Nette\Security\Passwords;
 use PHPUnit\Framework\Assert;
+use Tests\Support\Http\Request;
 
 /**
  * The steps of the application every suite with the container and the database shares (Integration, Regression): an account for a
@@ -124,6 +126,27 @@ class AppSteps extends Module
         }
 
         return $language;
+    }
+
+    /**
+     * The next forms are sent by another site: nette/application refuses them (the CSRF protection of the application).
+     */
+    public function comeFromAnotherSite() : void
+    {
+        $this->request()->comeFromAnotherSite(true);
+    }
+
+    public function comeFromThisSite() : void
+    {
+        $this->request()->comeFromAnotherSite(false);
+    }
+
+    private function request() : Request
+    {
+        $request = $this->service(IRequest::class);
+        assert($request instanceof Request);
+
+        return $request;
     }
 
     /**

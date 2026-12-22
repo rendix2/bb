@@ -169,7 +169,6 @@ class ViewPresenter extends ForumBasePresenter
         BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
 
         $form->setTranslator($this->translator);
-        $form->addProtection('forum-topic-view.form.protection');
 
         $form->addTextArea('text', 'forum-topic-view.form.text.label', rows: 5)
             ->setRequired('forum-topic-view.form.text.required');
@@ -303,7 +302,6 @@ class ViewPresenter extends ForumBasePresenter
         BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
 
         $form->setTranslator($this->translator);
-        $form->addProtection('forum-topic-view.form.protection');
 
         $answers = [];
 
@@ -332,7 +330,6 @@ class ViewPresenter extends ForumBasePresenter
         BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
 
         $form->setTranslator($this->translator);
-        $form->addProtection('forum-topic-view.form.protection');
         $form->addSubmit('toggle', $caption)
             ->setHtmlAttribute('class', 'btn btn-outline-secondary btn-sm');
 

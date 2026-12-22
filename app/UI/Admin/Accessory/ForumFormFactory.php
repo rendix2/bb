@@ -38,7 +38,6 @@ class ForumFormFactory
         BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
 
         $form->setTranslator($this->translator);
-        $form->addProtection('admin-forum.protection');
 
         $form->addText('name', 'admin-forum.forum.name')
             ->setRequired('admin-forum.error.name')

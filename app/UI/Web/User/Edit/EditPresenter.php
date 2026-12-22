@@ -192,7 +192,6 @@ class EditPresenter extends Presenter
 
         $form->setTranslator($this->translator);
         // bb: the CSRF token (web-project relies on the same-origin check of Nette only)
-        $form->addProtection('web-user-edit.form.protection');
 
         if ($this->canChangeUsername()) {
             $minLength = (int) $this->users->get()['minUserNameLength'];
@@ -247,7 +246,6 @@ class EditPresenter extends Presenter
         BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
 
         $form->setTranslator($this->translator);
-        $form->addProtection('web-user-edit.form.protection');
 
         $maxSize = $this->avatars->getMaxFileSize();
         // the browser check only; UserAvatarService judges the content (type, dimensions, animation) and re-encodes it
@@ -276,7 +274,6 @@ class EditPresenter extends Presenter
         BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
 
         $form->setTranslator($this->translator);
-        $form->addProtection('web-user-edit.form.protection');
 
         $form->addSubmit('delete', 'web-user-edit.avatar.delete')
             ->setHtmlAttribute('class', 'btn btn-outline-danger btn-sm')

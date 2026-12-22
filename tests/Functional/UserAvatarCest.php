@@ -9,7 +9,7 @@ use Nette\Utils\Finder;
 use Tests\Support\FunctionalTester;
 
 /**
- * The avatar over HTTP (slice 4e): uploaded on Web:User:Edit (POST, CSRF token of the form, multipart), shown on the profile,
+ * The avatar over HTTP (slice 4e): uploaded on Web:User:Edit (POST of this site, multipart), shown on the profile,
  * served by Web:Image as a WebP never sniffed, removed again with its files. The web server writes to data/images of the
  * application: the files of the test are deleted after it.
  */

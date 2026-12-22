@@ -76,7 +76,7 @@ class UserWatchesAndThanksPagesCest
         $I->dontSeeElement('.profile-watches-link');
     }
 
-    public function aWatchIsStoppedOnlyWithTheToken(IntegrationTester $I) : void
+    public function aWatchIsNotStoppedFromAnotherSite(IntegrationTester $I) : void
     {
         $owner = $I->createUser('Watcher', role: 'Normal');
         [, $topic] = $this->createTopic($I, $owner, 'Watched forum', true, true);
@@ -85,7 +85,9 @@ class UserWatchesAndThanksPagesCest
 
         $I->amOnPage('/web.user.watches/?do=unwatchForm-' . $topic->id . '-submit');
         $I->amOnPage('/web.user.watches/');
-        $I->submitForm('#frm-unwatchForm-' . $topic->id, ['_token_' => 'forged']);
+        $I->comeFromAnotherSite();
+        $I->submitForm('#frm-unwatchForm-' . $topic->id, []);
+        $I->comeFromThisSite();
         $I->assertSame(1, $this->watchCount($I, $owner, $topic));
 
         $I->amOnPage('/web.user.watches/');

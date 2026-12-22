@@ -32,7 +32,6 @@ class BanFormFactory
         $form = new BootstrapForm();
         BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
         $form->setTranslator($this->translator);
-        $form->addProtection('admin-forum.protection');
 
         $form->addText('username', 'admin-ban.form.username');
         $form->addText('email', 'admin-ban.form.email');

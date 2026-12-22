@@ -29,7 +29,6 @@ class GroupFormFactory
         $form = new BootstrapForm();
         BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
         $form->setTranslator($this->translator);
-        $form->addProtection('admin-forum.protection');
 
         $form->addText('name', 'admin-access.groupName')
             ->setRequired('admin-access.error.groupName')

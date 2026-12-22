@@ -49,7 +49,6 @@ class DeletePresenter extends AdminBasePresenter
         $form = new BootstrapForm();
         BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
         $form->setTranslator($this->translator);
-        $form->addProtection('admin-forum.protection');
         $form->addSubmit('delete', 'admin-faq-delete.confirm')
             ->setHtmlAttribute('class', 'btn btn-danger');
 

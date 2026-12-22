@@ -1,7 +1,6 @@
 {
   "title": "Přesun tématu",
   "intro": "Téma je teď ve fóru %forum%. Ve starém fóru bude několik dní vidět odkaz „přesunuto do …“.",
-  "protection": "Platnost formuláře vypršela, odešlete ho prosím znovu.",
   "forum": {
     "label": "Přesunout do fóra",
     "prompt": "Vyberte fórum",

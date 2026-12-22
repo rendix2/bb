@@ -30,7 +30,6 @@ class CategoryFormFactory
         BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
 
         $form->setTranslator($this->translator);
-        $form->addProtection('admin-forum.protection');
 
         $form->addText('name', 'admin-forum.category.name')
             ->setRequired('admin-forum.error.name')

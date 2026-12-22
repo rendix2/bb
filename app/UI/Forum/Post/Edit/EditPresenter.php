@@ -72,7 +72,6 @@ class EditPresenter extends ForumBasePresenter
         BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
 
         $form->setTranslator($this->translator);
-        $form->addProtection('forum-post-edit.form.protection');
 
         $form->addText('title', 'forum-post-edit.form.title.label')
             ->setMaxLength(1024);

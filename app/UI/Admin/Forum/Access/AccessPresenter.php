@@ -166,7 +166,6 @@ class AccessPresenter extends AdminBasePresenter
         $form = new BootstrapForm();
         BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
         $form->setTranslator($this->translator);
-        $form->addProtection('admin-forum.protection');
 
         return $form;
     }

@@ -68,7 +68,6 @@ class ReportPresenter extends ForumBasePresenter
         BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
 
         $form->setTranslator($this->translator);
-        $form->addProtection('forum-post-report.protection');
 
         $form->addTextArea('text', 'forum-post-report.text.label', rows: 5)
             ->setRequired('forum-post-report.text.required')

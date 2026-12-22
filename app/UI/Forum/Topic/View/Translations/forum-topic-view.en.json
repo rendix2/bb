@@ -5,7 +5,6 @@
   "reply": "Reply",
   "fastReply": "Fast reply",
   "form": {
-    "protection": "The form has expired, please send it again.",
     "text": {
       "label": "Text (Markdown)",
       "required": "Write the text of the reply."

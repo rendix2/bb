@@ -70,7 +70,6 @@ class CreatePresenter extends ForumBasePresenter
         BootstrapForm::switchBootstrapVersion(BootstrapVersion::V5);
 
         $form->setTranslator($this->translator);
-        $form->addProtection('forum-topic-create.form.protection');
 
         $form->addText('name', 'forum-topic-create.form.name.label')
             ->setRequired('forum-topic-create.form.name.required')
