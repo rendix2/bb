@@ -122,6 +122,13 @@ di:
 
 http:
     cookieSecure: auto
+    # X-Frame-Options: nobody shows the application in a frame
+    frames: DENY
+    headers:
+        X-Content-Type-Options: nosniff
+        Referrer-Policy: strict-origin-when-cross-origin
+        # browsers obey it only over HTTPS
+        Strict-Transport-Security: 'max-age=31536000'
 
 security:
     debugger: true
