@@ -51,6 +51,7 @@ class UserRankService
                 ->createQueryBuilder('_r')
                 ->where('_r.minPosts IS NOT NULL')
                 ->orderBy('_r.minPosts', 'DESC')
+                ->addOrderBy('_r.id', 'ASC')
                 ->getQuery()
                 ->getResult();
         }

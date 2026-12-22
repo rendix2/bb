@@ -219,7 +219,15 @@ class EditPresenter extends Presenter
 
         $languages = [];
 
-        foreach ($this->em->getRepository(LanguageEntity::class)->findBy([], ['name' => 'ASC']) as $language) {
+        foreach ($this->em
+            ->getRepository(LanguageEntity::class)
+            ->findBy(
+                [],
+                [
+                    'name' => 'ASC',
+                    'id' => 'ASC',
+                ],
+            ) as $language) {
             $languages[$language->id] = $language->name;
         }
 

@@ -117,6 +117,7 @@ class UserProfileService
             ->where('_f.id IN (:ids)')
             ->setParameter('ids', $ids)
             ->orderBy('_f.name', 'ASC')
+            ->addOrderBy('_f.id', 'ASC')
             ->getQuery()
             ->getResult();
 

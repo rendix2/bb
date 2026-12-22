@@ -31,7 +31,15 @@ class FaqService
     public function languages() : array
     {
         $default = $this->defaultLanguage->get();
-        $languages = $this->em->getRepository(LanguageEntity::class)->findBy([], ['name' => 'ASC']);
+        $languages = $this->em
+            ->getRepository(LanguageEntity::class)
+            ->findBy(
+                [],
+                [
+                    'name' => 'ASC',
+                    'id' => 'ASC',
+                ],
+            );
         usort($languages, fn (LanguageEntity $a, LanguageEntity $b) : int => ($b->id === $default->id) <=> ($a->id === $default->id));
 
         return $languages;
@@ -44,7 +52,7 @@ class FaqService
     {
         $texts = [];
 
-        foreach ($this->em->getRepository(FaqTranslationEntity::class)->findBy(['faq' => $faq]) as $text) {
+        foreach ($this->em->getRepository(FaqTranslationEntity::class)->findBy(['faq' => $faq], ['id' => 'ASC']) as $text) {
             $texts[$text->language->id] = $text;
         }
 

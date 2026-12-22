@@ -82,6 +82,7 @@ class UserForumAdminService
             ->where('_g.user = :user')
             ->setParameter('user', $user)
             ->orderBy('_f.name', 'ASC')
+            ->addOrderBy('_f.id', 'ASC')
             ->getQuery()
             ->getResult();
 

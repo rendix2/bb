@@ -57,7 +57,11 @@ class GeoIpService
             ->findOneBy(
                 [
                     'ipAddress' => $ip,
-                ]
+                ],
+                [
+                    'updatedAt' => 'DESC',
+                    'id' => 'DESC',
+                ],
             );
 
         if ($cache !== null && $cache->updatedAt > new DateTimeImmutable('-7 days')) {

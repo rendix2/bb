@@ -33,7 +33,15 @@ class ListPresenter extends AdminBasePresenter
 
     public function renderDefault() : void
     {
-        $languages = $this->em->getRepository(LanguageEntity::class)->findBy([], ['name' => 'ASC']);
+        $languages = $this->em
+            ->getRepository(LanguageEntity::class)
+            ->findBy(
+                [],
+                [
+                    'name' => 'ASC',
+                    'id' => 'ASC',
+                ],
+            );
         $users = [];
 
         foreach ($languages as $language) {

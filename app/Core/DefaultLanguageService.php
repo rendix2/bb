@@ -28,7 +28,8 @@ class DefaultLanguageService
             ->findOneBy(
                 [
                     'fileName' => $fileName,
-                ]
+                ],
+                ['id' => 'ASC'],
             );
 
         if ($language === null) {
