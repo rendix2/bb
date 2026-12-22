@@ -2,12 +2,12 @@
 
 namespace Tests\Unit;
 
-use Nette\Utils\FileSystem;
+use Codeception\Attribute\DataProvider;
+use Codeception\Example;
 use Tests\Support\UnitTester;
 
 /**
- * The server does not tell what it runs and shows no PHP errors: the settings of the image (from web-project; bb has no production
- * image, so only the development one is checked).
+ * The server does not tell what it runs and shows no PHP errors: the settings of the images (php.ini is copied into both).
  */
 class ServerHidesItsVersionCest
 {
@@ -23,11 +23,26 @@ class ServerHidesItsVersionCest
         }
     }
 
-    public function theImageHidesTheVersionOfApache(UnitTester $I) : void
+    /**
+     * @param Example<int, string> $example
+     */
+    #[DataProvider('images')]
+    public function theImageHidesTheVersionOfApache(UnitTester $I, Example $example) : void
     {
-        $content = FileSystem::read(dirname(__DIR__, 2) . '/.docker/web/Dockerfile');
+        $dockerfile = $example[0];
+        assert(is_string($dockerfile));
+
+        $content = (string) file_get_contents(dirname(__DIR__, 2) . '/.docker/web/' . $dockerfile);
 
         $I->assertStringContainsString('RUN a2enconf zz-hide-version', $content);
-        $I->assertStringContainsString('COPY ./.docker/web/config/php.ini', $content);
+        $I->assertStringContainsString('COPY ./.docker/web/config/php.ini', str_replace('COPY .docker', 'COPY ./.docker', $content));
+    }
+
+    /**
+     * @return list<list<string>>
+     */
+    protected function images() : array
+    {
+        return [['Dockerfile'], ['prod.Dockerfile']];
     }
 }

@@ -1,0 +1,17 @@
+.git
+.github
+.idea
+.docker/mysql
+.docker/postgres
+.docker/redis
+node_modules
+vendor
+temp
+log
+backup
+tests
+www/assets
+www/dist
+# differs from web-project: uploaded files (attachments, images) and the old SQL scripts never go into the image
+data
+dev
