@@ -69,7 +69,6 @@
         "league/flysystem-local": "^3.23"
     },
     "require-dev": {
-        "nette/tester": "^v2.3.5",
         "dg/composer-frontline": "v0.2",
         "contributte/qa": "^0.4",
         "php-parallel-lint/php-parallel-lint": "^1.4",
