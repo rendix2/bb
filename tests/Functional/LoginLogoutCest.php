@@ -23,9 +23,9 @@ class LoginLogoutCest
         $userEntity = $I->createUser('stay');
 
         $I->amOnPage('/web.user.login/');
-        $I->checkOption('#frm-loginForm-stayLoggedIn');
+        $I->checkOption(Locator::firstElement('#frm-loginForm-stayLoggedIn'));
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $userEntity->username,
                 'password' => FunctionalTester::PASSWORD,
@@ -58,7 +58,7 @@ class LoginLogoutCest
 
         $I->amOnPage('/web.user.login/');
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $userEntity->username,
                 'password' => FunctionalTester::PASSWORD,
@@ -79,9 +79,9 @@ class LoginLogoutCest
         $userEntity = $I->createUser('logout');
 
         $I->amOnPage('/web.user.login/');
-        $I->checkOption('#frm-loginForm-stayLoggedIn');
+        $I->checkOption(Locator::firstElement('#frm-loginForm-stayLoggedIn'));
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $userEntity->username,
                 'password' => FunctionalTester::PASSWORD,
@@ -128,9 +128,9 @@ class LoginLogoutCest
         $userEntity = $I->createUser('cookieforum');
 
         $I->amOnPage('/web.user.login/');
-        $I->checkOption('#frm-loginForm-stayLoggedIn');
+        $I->checkOption(Locator::firstElement('#frm-loginForm-stayLoggedIn'));
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $userEntity->username,
                 'password' => FunctionalTester::PASSWORD,
@@ -153,13 +153,13 @@ class LoginLogoutCest
 
         $I->amOnPage('/web.user.login/');
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $userEntity->username,
                 'password' => 'wrong-password',
             ],
         );
         $I->seePageIsOk('a wrong password');
-        $I->seeElement('#frm-loginForm');
+        $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
     }
 }

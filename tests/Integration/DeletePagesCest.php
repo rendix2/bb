@@ -8,6 +8,7 @@ use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserModeratorEntity;
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -38,10 +39,10 @@ class DeletePagesCest
         $I->login($author->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->click('#post-' . $replyId . ' .post-delete-link');
+        $I->click(Locator::firstElement('#post-' . $replyId . ' .post-delete-link'));
         $I->assertNotNull($I->reload(PostEntity::class, $replyId), 'Opening the delete page deleted the post.');
 
-        $I->submitForm('#frm-deleteForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-deleteForm']), []);
         $I->seeInCurrentUrl('/forum.topic.view/' . $topic->uuid->toString());
         $I->assertNull($I->reload(PostEntity::class, $replyId));
     }
@@ -53,7 +54,7 @@ class DeletePagesCest
         $I->login($author->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->dontSeeElement('#post-' . $first->id . ' .post-delete-link');
+        $I->dontSeeElement(Locator::firstElement('#post-' . $first->id . ' .post-delete-link'));
         $I->seePageIsRefused('/forum.post.delete/' . $first->uuid->toString(), 403);
     }
 
@@ -64,8 +65,8 @@ class DeletePagesCest
         $I->login($other->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->dontSeeElement('.post-delete-link');
-        $I->dontSeeElement('.topic-delete-link');
+        $I->dontSeeElement(Locator::firstElement('.post-delete-link'));
+        $I->dontSeeElement(Locator::firstElement('.topic-delete-link'));
         $I->seePageIsRefused('/forum.post.delete/' . $reply->uuid->toString(), 403);
         $I->seePageIsRefused('/forum.topic.delete/' . $topic->uuid->toString(), 403);
     }
@@ -83,8 +84,8 @@ class DeletePagesCest
         $I->login($moderator->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->click('.topic-delete-link');
-        $I->submitForm('#frm-deleteForm', []);
+        $I->click(Locator::firstElement('.topic-delete-link'));
+        $I->submitForm(Locator::find('form', ['id' => 'frm-deleteForm']), []);
 
         $I->seeInCurrentUrl('/forum.forum.view/' . $forumUuid);
         $I->assertNull($I->reload(TopicEntity::class, $topicId));

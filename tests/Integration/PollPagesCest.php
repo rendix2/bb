@@ -11,6 +11,7 @@ use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Service\PollService;
 use App\Model\Service\PostWriteException;
+use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Tests\Support\IntegrationTester;
 
@@ -37,9 +38,9 @@ class PollPagesCest
         $I->login($author->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->click('.add-poll-link');
+        $I->click(Locator::firstElement('.add-poll-link'));
         $I->submitForm(
-            '#frm-addPollForm',
+            Locator::find('form', ['id' => 'frm-addPollForm']),
             [
                 'question' => 'Best colour?',
                 'answers' => "Red\n\nBlue\n Green ",
@@ -53,9 +54,9 @@ class PollPagesCest
         $voter = $I->createUser('Voter', role: 'Normal');
         $I->login($voter->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->see('Best colour?', '.poll-question');
+        $I->see('Best colour?', Locator::contains('.poll-question', ''));
         $blue = $I->grabService(PollService::class)->results($poll)[1]['answer'];
-        $I->submitForm('#frm-voteForm', ['answer' => (string) $blue->id]);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-voteForm']), ['answer' => (string) $blue->id]);
 
         $I->assertSame(
             1,
@@ -68,7 +69,7 @@ class PollPagesCest
                     ],
                 ),
         );
-        $I->dontSeeElement('#frm-voteForm');
+        $I->dontSeeElement(Locator::find('form', ['id' => 'frm-voteForm']));
 
         $this->expectError(
             $I,
@@ -86,7 +87,7 @@ class PollPagesCest
 
         $I->login($other->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->dontSeeElement('.add-poll-link');
+        $I->dontSeeElement(Locator::firstElement('.add-poll-link'));
         $I->seePageIsRefused('/forum.topic.poll/' . $topic->uuid->toString(), 403);
 
         $this->expectError($I, PollService::ERROR_ANSWERS, fn () => $service->addPoll($author, $topic, 'Question?', ['Only one'], null));

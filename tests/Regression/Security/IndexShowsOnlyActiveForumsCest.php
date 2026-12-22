@@ -7,6 +7,7 @@ use App\Model\Entity\ForumEntity;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
+use Codeception\Util\Locator;
 use Tests\Support\RegressionTester;
 
 /**
@@ -70,16 +71,16 @@ class IndexShowsOnlyActiveForumsCest
         $closed = $this->forum($I, $category, 'Counted closed forum', false);
 
         $I->amOnPage('/forum.index/');
-        $topics = (int) $I->grabTextFrom('.forum-total-topics');
-        $posts = (int) $I->grabTextFrom('.forum-total-posts');
+        $topics = (int) $I->grabTextFrom(Locator::firstElement('.forum-total-topics'));
+        $posts = (int) $I->grabTextFrom(Locator::firstElement('.forum-total-posts'));
 
         $this->post($I, $this->topic($I, $open, $user, 'Counted open topic'), $user, 'Counted open post');
         $this->post($I, $this->topic($I, $closed, $user, 'Counted closed topic'), $user, 'Counted closed post');
 
         $I->amOnPage('/forum.index/');
 
-        $I->assertSame($topics + 1, (int) $I->grabTextFrom('.forum-total-topics'));
-        $I->assertSame($posts + 1, (int) $I->grabTextFrom('.forum-total-posts'));
+        $I->assertSame($topics + 1, (int) $I->grabTextFrom(Locator::firstElement('.forum-total-topics')));
+        $I->assertSame($posts + 1, (int) $I->grabTextFrom(Locator::firstElement('.forum-total-posts')));
     }
 
     private function forum(RegressionTester $I, CategoryEntity $category, string $name, bool $active) : ForumEntity

@@ -11,6 +11,7 @@ use App\Model\Entity\TopicWatchEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Service\PostWriteException;
 use App\Model\Service\ThankService;
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -37,10 +38,10 @@ class ThankWatchPagesCest
         $I->login($reader->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->submitForm('#frm-thankPostForm-' . $post->id, []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-thankPostForm-' . $post->id]), []);
 
-        $I->see('1', '#post-' . $post->id . ' .post-thank-count');
-        $I->dontSeeElement('#frm-thankPostForm-' . $post->id);
+        $I->see('1', Locator::contains('#post-' . $post->id . ' .post-thank-count', ''));
+        $I->dontSeeElement(Locator::find('form', ['id' => 'frm-thankPostForm-' . $post->id]));
         $I->assertSame(1, $I->em()->getRepository(ThankEntity::class)->count(['post' => $post->id]));
 
         $service = $I->grabService(ThankService::class);
@@ -75,8 +76,8 @@ class ThankWatchPagesCest
         $I->login($author->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->dontSeeElement('#frm-thankPostForm-' . $post->id);
-        $I->dontSeeElement('#frm-thankTopicForm');
+        $I->dontSeeElement(Locator::find('form', ['id' => 'frm-thankPostForm-' . $post->id]));
+        $I->dontSeeElement(Locator::find('form', ['id' => 'frm-thankTopicForm']));
     }
 
     public function aUserThanksTheTopic(IntegrationTester $I) : void
@@ -86,10 +87,10 @@ class ThankWatchPagesCest
         $I->login($reader->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->submitForm('#frm-thankTopicForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-thankTopicForm']), []);
 
-        $I->see('1', '.topic-thank-count');
-        $I->dontSeeElement('#frm-thankTopicForm');
+        $I->see('1', Locator::contains('.topic-thank-count', ''));
+        $I->dontSeeElement(Locator::find('form', ['id' => 'frm-thankTopicForm']));
         $I->assertSame(
             1,
             $I->em()
@@ -110,7 +111,7 @@ class ThankWatchPagesCest
         $I->login($reader->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->submitForm('#frm-watchForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-watchForm']), []);
         $watch = $I->em()
             ->getRepository(TopicWatchEntity::class)
             ->findOneBy(
@@ -137,7 +138,7 @@ class ThankWatchPagesCest
         $I->assertNotNull($watch);
         $I->assertFalse($watch->isNotified);
 
-        $I->submitForm('#frm-watchForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-watchForm']), []);
         $I->assertSame(
             0,
             $I->em()
@@ -156,9 +157,9 @@ class ThankWatchPagesCest
         [$topic, $post] = $this->createTopic($I, $I->createUser('Author', role: 'Normal'));
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->dontSeeElement('#frm-thankTopicForm');
-        $I->dontSeeElement('#frm-thankPostForm-' . $post->id);
-        $I->dontSeeElement('#frm-watchForm');
+        $I->dontSeeElement(Locator::find('form', ['id' => 'frm-thankTopicForm']));
+        $I->dontSeeElement(Locator::find('form', ['id' => 'frm-thankPostForm-' . $post->id]));
+        $I->dontSeeElement(Locator::find('form', ['id' => 'frm-watchForm']));
     }
 
     private function expectError(IntegrationTester $I, string $message, callable $action) : void

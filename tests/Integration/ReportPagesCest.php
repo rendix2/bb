@@ -11,6 +11,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Enum\ReportStatus;
 use App\Model\Service\PostWriteException;
 use App\Model\Service\ReportService;
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -38,8 +39,8 @@ class ReportPagesCest
         $I->login($reader->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->click('#post-' . $post->id . ' .post-report-link');
-        $I->submitForm('#frm-reportForm', ['text' => 'Spam with links']);
+        $I->click(Locator::firstElement('#post-' . $post->id . ' .post-report-link'));
+        $I->submitForm(Locator::find('form', ['id' => 'frm-reportForm']), ['text' => 'Spam with links']);
 
         $I->seeInCurrentUrl('/forum.topic.view/' . $topic->uuid->toString());
         $report = $I->em()->getRepository(ReportEntity::class)->findOneBy(['post' => $post->id]);
@@ -51,8 +52,8 @@ class ReportPagesCest
 
         // the second time the page only says it was reported, the service refuses it
         $I->amOnPage('/forum.post.report/' . $post->uuid->toString());
-        $I->seeElement('.report-already');
-        $I->dontSeeElement('#frm-reportForm');
+        $I->seeElement(Locator::firstElement('.report-already'));
+        $I->dontSeeElement(Locator::find('form', ['id' => 'frm-reportForm']));
 
         $service = $I->grabService(ReportService::class);
         $this->expectError(
@@ -69,13 +70,13 @@ class ReportPagesCest
         [$topic, $post] = $this->createTopic($I, $author);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->dontSeeElement('#post-' . $post->id . ' .post-report-link');
+        $I->dontSeeElement(Locator::firstElement('#post-' . $post->id . ' .post-report-link'));
         $I->amOnPage('/forum.post.report/' . $post->uuid->toString());
         $I->seeInCurrentUrl('/web.user.login');
 
         $I->login($author->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->dontSeeElement('#post-' . $post->id . ' .post-report-link');
+        $I->dontSeeElement(Locator::firstElement('#post-' . $post->id . ' .post-report-link'));
         $I->seePageIsRefused('/forum.post.report/' . $post->uuid->toString(), 403);
 
         $service = $I->grabService(ReportService::class);

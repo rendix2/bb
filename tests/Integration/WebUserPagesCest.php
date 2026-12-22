@@ -41,7 +41,7 @@ class WebUserPagesCest
 
         $I->amOnPage('/web.user.registration/');
         $I->submitForm(
-            '#frm-registrationForm',
+            Locator::find('form', ['id' => 'frm-registrationForm']),
             [
                 'name' => 'Reg',
                 'surname' => 'Istration',
@@ -82,7 +82,7 @@ class WebUserPagesCest
 
         $I->amOnPage('/web.user.registration/');
         $I->submitForm(
-            '#frm-registrationForm',
+            Locator::find('form', ['id' => 'frm-registrationForm']),
             [
                 'name' => 'Reg',
                 'surname' => 'Taken',
@@ -132,7 +132,7 @@ class WebUserPagesCest
 
         $I->amOnPage('/web.user.login/');
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $inactive->username,
                 'password' => 'definitely-wrong',
@@ -141,7 +141,7 @@ class WebUserPagesCest
         $I->see('Nesprávné uživatelské jméno nebo heslo.');
 
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $inactive->username,
                 'password' => IntegrationTester::PASSWORD,
@@ -156,9 +156,9 @@ class WebUserPagesCest
         $user = $I->createUser('instay');
 
         $I->amOnPage('/web.user.login/');
-        $I->checkOption('#frm-loginForm-stayLoggedIn');
+        $I->checkOption(Locator::firstElement('#frm-loginForm-stayLoggedIn'));
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $user->username,
                 'password' => IntegrationTester::PASSWORD,
@@ -184,7 +184,7 @@ class WebUserPagesCest
 
         $I->logout();
         $I->seeResponseCodeIs(200);
-        $I->seeElement('#frm-loginForm');
+        $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
 
         $I->assertSame(0, $I->em()->getRepository(UserAutoLoginEntity::class)->count(['user' => $user->id]), 'The logout left the token.');
         $I->seePageIsRefused('/web.user.change-password/', 403);
@@ -194,7 +194,7 @@ class WebUserPagesCest
     {
         $I->amOnPage('/web.user.logout/');
         $I->seeResponseCodeIs(200);
-        $I->seeElement('#frm-loginForm');
+        $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
     }
 
     public function theAccountPagesNeedLogin(IntegrationTester $I) : void
@@ -211,10 +211,10 @@ class WebUserPagesCest
 
         $I->amOnPage('/web.user.edit/');
         $I->seeResponseCodeIs(200);
-        $I->assertSame('In', $I->grabValueFrom('#frm-editForm-name'));
+        $I->assertSame('In', $I->grabValueFrom(Locator::firstElement('#frm-editForm-name')));
 
         $I->submitForm(
-            '#frm-editForm',
+            Locator::find('form', ['id' => 'frm-editForm']),
             [
                 'name' => 'Renamed',
                 'surname' => 'Person',
@@ -253,7 +253,7 @@ class WebUserPagesCest
         $I->seeResponseCodeIs(200);
 
         $I->submitForm(
-            '#frm-changePasswordForm',
+            Locator::find('form', ['id' => 'frm-changePasswordForm']),
             [
                 'currentPassword' => 'Wrong1234!xyz',
                 'password' => self::NEW_PASSWORD,
@@ -263,7 +263,7 @@ class WebUserPagesCest
         $I->see('Současné heslo nesouhlasí');
 
         $I->submitForm(
-            '#frm-changePasswordForm',
+            Locator::find('form', ['id' => 'frm-changePasswordForm']),
             [
                 'currentPassword' => IntegrationTester::PASSWORD,
                 'password' => IntegrationTester::PASSWORD,
@@ -283,7 +283,7 @@ class WebUserPagesCest
 
         $I->amOnPage('/web.user.change-password/');
         $I->submitForm(
-            '#frm-changePasswordForm',
+            Locator::find('form', ['id' => 'frm-changePasswordForm']),
             [
                 'currentPassword' => IntegrationTester::PASSWORD,
                 'password' => self::NEW_PASSWORD,
@@ -307,7 +307,7 @@ class WebUserPagesCest
         $I->seeResponseCodeIs(200);
 
         $I->submitForm(
-            '#frm-changeEmailForm',
+            Locator::find('form', ['id' => 'frm-changeEmailForm']),
             [
                 'currentPassword' => 'Wrong1234!xyz',
                 'email' => $newEmail,
@@ -317,7 +317,7 @@ class WebUserPagesCest
         $I->assertNull($this->emailChangeRequest($I, $user->id));
 
         $I->submitForm(
-            '#frm-changeEmailForm',
+            Locator::find('form', ['id' => 'frm-changeEmailForm']),
             [
                 'currentPassword' => IntegrationTester::PASSWORD,
                 'email' => strtoupper($user->email),
@@ -327,7 +327,7 @@ class WebUserPagesCest
 
         $I->amOnPage('/web.user.change-email/');
         $I->submitForm(
-            '#frm-changeEmailForm',
+            Locator::find('form', ['id' => 'frm-changeEmailForm']),
             [
                 'currentPassword' => IntegrationTester::PASSWORD,
                 'email' => $newEmail,
@@ -404,7 +404,7 @@ class WebUserPagesCest
         $user = $I->createUser('inforget');
 
         $I->amOnPage('/web.user.forget-password.request/');
-        $I->submitForm('#frm-requestForm', ['email' => strtoupper($user->email)]);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-requestForm']), ['email' => strtoupper($user->email)]);
         $I->see('Pokud tento e-mail existuje v naší databázi');
 
         $I->assertSame(1, $I->em()->getRepository(UserPasswordRequestEntity::class)->count(['user' => $user->id]));
@@ -412,7 +412,7 @@ class WebUserPagesCest
 
         $unknown = 'nobody-' . random_int(100000, 999999) . '@example.com';
         $I->amOnPage('/web.user.forget-password.request/');
-        $I->submitForm('#frm-requestForm', ['email' => $unknown]);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-requestForm']), ['email' => $unknown]);
         $I->see('Pokud tento e-mail existuje v naší databázi');
         $I->assertSame(0, $I->em()->getRepository(MailEntity::class)->count(['emailTo' => $unknown]));
     }
@@ -428,7 +428,7 @@ class WebUserPagesCest
         $I->see('Nastavení nového hesla');
 
         $I->submitForm(
-            '#frm-changePasswordForm',
+            Locator::find('form', ['id' => 'frm-changePasswordForm']),
             [
                 'password' => IntegrationTester::PASSWORD,
                 'password2' => IntegrationTester::PASSWORD,
@@ -437,14 +437,14 @@ class WebUserPagesCest
         $I->see('Heslo už bylo použité');
 
         $I->submitForm(
-            '#frm-changePasswordForm',
+            Locator::find('form', ['id' => 'frm-changePasswordForm']),
             [
                 'password' => self::NEW_PASSWORD,
                 'password2' => self::NEW_PASSWORD,
             ],
         );
         $I->seeResponseCodeIs(200);
-        $I->seeElement('#frm-loginForm');
+        $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
 
         $this->assertPassword($I, $user->id, self::NEW_PASSWORD);
         $I->assertSame(0, $I->em()->getRepository(UserPasswordRequestEntity::class)->count(['user' => $user->id]));

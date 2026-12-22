@@ -216,7 +216,7 @@ class EmailChangeConfirmationCest
     {
         $I->amOnPage('/web.user.change-email/');
         $I->submitForm(
-            '#frm-changeEmailForm',
+            Locator::find('form', ['id' => 'frm-changeEmailForm']),
             [
                 'currentPassword' => $password,
                 'email' => $email,
@@ -308,7 +308,7 @@ class EmailChangeConfirmationCest
 
         $I->amOnPage('/web.user.login/');
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $user->username,
                 'password' => self::PASSWORD,

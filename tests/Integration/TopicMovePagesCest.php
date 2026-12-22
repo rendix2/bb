@@ -12,6 +12,7 @@ use App\Model\Entity\UserModeratorEntity;
 use App\Model\Service\PostWriteException;
 use App\Model\Service\PostWriteService;
 use App\Model\Service\TopicMoveService;
+use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Tests\Support\IntegrationTester;
 
@@ -42,10 +43,10 @@ class TopicMovePagesCest
         $I->login($moderator->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->click('.topic-move-link');
+        $I->click(Locator::firstElement('.topic-move-link'));
         $I->seeInCurrentUrl('/forum.topic.move/' . $topic->uuid->toString());
-        $I->dontSee('Move source', '#frm-moveForm option');
-        $I->submitForm('#frm-moveForm', ['forum' => $target->uuid->toString()]);
+        $I->dontSee('Move source', Locator::contains('#frm-moveForm option', ''));
+        $I->submitForm(Locator::find('form', ['id' => 'frm-moveForm']), ['forum' => $target->uuid->toString()]);
 
         $moved = $I->reload(TopicEntity::class, $topic->id);
         $I->assertSame($target->id, $moved?->forum->id);
@@ -56,11 +57,11 @@ class TopicMovePagesCest
         $I->assertSame($moderator->id, $move->user?->id);
 
         $I->amOnPage('/forum.forum.view/' . $source->uuid->toString());
-        $I->see('History of a move', '.topic-moved');
-        $I->see('Move target', '.topic-moved');
+        $I->see('History of a move', Locator::contains('.topic-moved', ''));
+        $I->see('Move target', Locator::contains('.topic-moved', ''));
         $I->amOnPage('/forum.forum.view/' . $target->uuid->toString());
-        $I->see('History of a move', '[data-topic="' . $topic->uuid->toString() . '"]');
-        $I->dontSeeElement('.topic-moved');
+        $I->see('History of a move', Locator::contains('[data-topic="' . $topic->uuid->toString() . '"]', ''));
+        $I->dontSeeElement(Locator::firstElement('.topic-moved'));
     }
 
     public function theNoticeEndsAfterTheDaysAndWhenTheTopicComesBack(IntegrationTester $I) : void
@@ -127,12 +128,12 @@ class TopicMovePagesCest
 
         $I->login($reader->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->dontSeeElement('.topic-move-link');
+        $I->dontSeeElement(Locator::firstElement('.topic-move-link'));
         $I->seePageIsRefused($url, 403);
 
         $I->loginAsAdmin();
         $I->amOnPage($url);
-        $I->seeElement('#frm-moveForm');
+        $I->seeElement(Locator::find('form', ['id' => 'frm-moveForm']));
     }
 
     private function createForum(IntegrationTester $I, string $name, ?UserEntity $moderator) : ForumEntity

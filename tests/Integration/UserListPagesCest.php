@@ -7,6 +7,7 @@ use App\Model\Entity\ForumEntity;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -31,22 +32,22 @@ class UserListPagesCest
         $viewer = $I->createUser('Viewer', role: 'Normal');
 
         $I->amOnPage('/forum.index/');
-        $I->dontSeeElement('.user-list-link');
+        $I->dontSeeElement(Locator::firstElement('.user-list-link'));
 
         $I->amOnPage('/web.user.list/');
-        $I->seeElement('#frm-loginForm');
+        $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $viewer->username,
                 'password' => IntegrationTester::PASSWORD,
             ],
         );
-        $I->seeElement('.user-list');
+        $I->seeElement(Locator::firstElement('.user-list'));
 
         $I->amOnPage('/forum.index/');
-        $I->click('.user-list-link');
-        $I->seeElement('.user-list');
+        $I->click(Locator::firstElement('.user-list-link'));
+        $I->seeElement(Locator::firstElement('.user-list'));
     }
 
     public function theFilterIsCaseInsensitiveAndShowsNoRealName(IntegrationTester $I) : void
@@ -60,10 +61,10 @@ class UserListPagesCest
         $I->login($other->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/web.user.list/');
-        $I->submitForm('.user-list-filter', ['username' => mb_strtoupper($tag)]);
+        $I->submitForm(Locator::firstElement('.user-list-filter'), ['username' => mb_strtoupper($tag)]);
         $I->seeInCurrentUrl('filter=');
-        $I->seeNumberOfElements('.user-list-item', 1);
-        $I->see($found->username, '.user-list-username');
+        $I->seeNumberOfElements(Locator::contains('.user-list-item', ''), 1);
+        $I->see($found->username, Locator::contains('.user-list-username', ''));
         $I->dontSee($inactive->username);
         $I->dontSee($found->name . ' ' . $found->surname);
 
@@ -90,22 +91,22 @@ class UserListPagesCest
         $I->login($few->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/web.user.list/?filter=' . $tag . '&sort=posts&order=desc');
-        $I->see($many->username, 'tr.user-list-item:nth-child(1) .user-list-username');
-        $I->see('2', 'tr.user-list-item:nth-child(1) .user-list-posts');
-        $I->see('1', 'tr.user-list-item:nth-child(2) .user-list-posts');
+        $I->see($many->username, Locator::contains('tr.user-list-item:nth-child(1) .user-list-username', ''));
+        $I->see('2', Locator::contains('tr.user-list-item:nth-child(1) .user-list-posts', ''));
+        $I->see('1', Locator::contains('tr.user-list-item:nth-child(2) .user-list-posts', ''));
 
         $I->amOnPage('/web.user.list/?filter=' . $tag . '&sort=username&order=desc');
-        $I->see($many->username, 'tr.user-list-item:nth-child(1) .user-list-username');
+        $I->see($many->username, Locator::contains('tr.user-list-item:nth-child(1) .user-list-username', ''));
         $I->amOnPage('/web.user.list/?filter=' . $tag . '&sort=username&order=asc');
-        $I->see($few->username, 'tr.user-list-item:nth-child(1) .user-list-username');
+        $I->see($few->username, Locator::contains('tr.user-list-item:nth-child(1) .user-list-username', ''));
 
         $I->amOnPage('/web.user.list/?filter=' . $tag . '&sort=registered&order=desc');
-        $I->see($many->username, 'tr.user-list-item:nth-child(1) .user-list-username');
+        $I->see($many->username, Locator::contains('tr.user-list-item:nth-child(1) .user-list-username', ''));
 
         // an unknown sorting goes back to the default
         $I->amOnPage('/web.user.list/?sort=password');
         $I->dontSeeInCurrentUrl('password');
-        $I->seeElement('.user-list');
+        $I->seeElement(Locator::firstElement('.user-list'));
     }
 
     public function theListHasPagesOf25(IntegrationTester $I) : void
@@ -120,10 +121,10 @@ class UserListPagesCest
 
         $I->login($last->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/web.user.list/?filter=' . $tag);
-        $I->seeNumberOfElements('.user-list-item', 25);
+        $I->seeNumberOfElements(Locator::contains('.user-list-item', ''), 25);
         $I->click('2', '.pagination');
-        $I->seeNumberOfElements('.user-list-item', 1);
-        $I->see($tag . '26', '.user-list-username');
+        $I->seeNumberOfElements(Locator::contains('.user-list-item', ''), 1);
+        $I->see($tag . '26', Locator::contains('.user-list-username', ''));
     }
 
     private function createNamed(IntegrationTester $I, string $username) : UserEntity

@@ -7,6 +7,7 @@ use App\Model\Entity\PrivateMessageParticipantEntity;
 use App\Model\Entity\PrivateMessageThreadEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Service\PrivateMessageService;
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -38,18 +39,18 @@ class PrivateMessagePagesCest
         $bob = $I->createUser('Bob');
 
         $I->amOnPage('/forum.pm.list/');
-        $I->seeElement('#frm-loginForm');
+        $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
         $I->amOnPage('/forum.pm.create/');
-        $I->seeElement('#frm-loginForm');
+        $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
 
         $I->login($author->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/forum.pm.list/');
         $I->see('Zatím nemáte žádné soukromé zprávy.');
         $I->amOnPage('/web.user.view/' . $anna->uuid->toString());
-        $I->click('.profile-pm-link');
-        $I->seeInField('#frm-createForm input[name=recipients]', $anna->username);
+        $I->click(Locator::firstElement('.profile-pm-link'));
+        $I->seeInField(Locator::firstElement('#frm-createForm input[name=recipients]'), $anna->username);
         $I->submitForm(
-            '#frm-createForm',
+            Locator::find('form', ['id' => 'frm-createForm']),
             [
                 'recipients' => mb_strtolower($anna->username) . ', ' . $bob->username,
                 'subject' => 'Trip',
@@ -59,23 +60,23 @@ class PrivateMessagePagesCest
         $thread = $I->em()->getRepository(PrivateMessageThreadEntity::class)->findOneBy(['user' => $author]);
         $I->assertNotNull($thread);
         $I->seeInCurrentUrl('/forum.pm.thread/' . $thread->uuid->toString());
-        $I->see('tomorrow', '.pm-message-text strong');
-        $I->seeNumberOfElements('.pm-participant', 3);
-        $I->seeElement('#frm-addParticipantsForm');
-        $I->dontSeeElement('.pm-unread-count');
+        $I->see('tomorrow', Locator::contains('.pm-message-text strong', ''));
+        $I->seeNumberOfElements(Locator::contains('.pm-participant', ''), 3);
+        $I->seeElement(Locator::find('form', ['id' => 'frm-addParticipantsForm']));
+        $I->dontSeeElement(Locator::firstElement('.pm-unread-count'));
 
         $I->logout();
         $I->login($anna->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/forum.index/');
-        $I->see('1', '.pm-link .pm-unread-count');
-        $I->click('.pm-link');
-        $I->seeElement('tr.pm-thread-unread');
-        $I->click('.pm-thread-link');
-        $I->see('Trip', 'h1');
-        $I->dontSeeElement('#frm-addParticipantsForm');
+        $I->see('1', Locator::contains('.pm-link .pm-unread-count', ''));
+        $I->click(Locator::firstElement('.pm-link'));
+        $I->seeElement(Locator::firstElement('tr.pm-thread-unread'));
+        $I->click(Locator::firstElement('.pm-thread-link'));
+        $I->see('Trip', Locator::contains('h1', ''));
+        $I->dontSeeElement(Locator::find('form', ['id' => 'frm-addParticipantsForm']));
         $I->amOnPage('/forum.pm.list/');
-        $I->dontSeeElement('tr.pm-thread-unread');
-        $I->dontSeeElement('.pm-unread-count');
+        $I->dontSeeElement(Locator::firstElement('tr.pm-thread-unread'));
+        $I->dontSeeElement(Locator::firstElement('.pm-unread-count'));
     }
 
     /**
@@ -89,18 +90,18 @@ class PrivateMessagePagesCest
 
         $I->login($anna->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/forum.pm.thread/' . $thread->uuid->toString());
-        $I->submitForm('#frm-replyForm', ['text' => 'Sure, *see you*']);
-        $I->see('see you', '.pm-message-text em');
+        $I->submitForm(Locator::find('form', ['id' => 'frm-replyForm']), ['text' => 'Sure, *see you*']);
+        $I->see('see you', Locator::contains('.pm-message-text em', ''));
         $I->assertFalse($this->participant($I, $author, $thread)->isRead);
         $I->assertTrue($this->participant($I, $anna, $thread)->isRead);
 
         $I->amOnPage('/forum.pm.thread/' . $thread->uuid->toString());
-        $I->submitForm('#frm-replyForm', ['text' => 'Too fast']);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-replyForm']), ['text' => 'Too fast']);
         $I->see('Píšete příliš rychle');
 
         $I->amOnPage('/forum.pm.create/');
         $I->submitForm(
-            '#frm-createForm',
+            Locator::find('form', ['id' => 'frm-createForm']),
             [
                 'recipients' => 'nobody-at-all',
                 'subject' => 'S',
@@ -109,7 +110,7 @@ class PrivateMessagePagesCest
         );
         $I->see('Uživatel „nobody-at-all“ neexistuje nebo není aktivní.');
         $I->submitForm(
-            '#frm-createForm',
+            Locator::find('form', ['id' => 'frm-createForm']),
             [
                 'recipients' => $anna->username,
                 'subject' => 'S',
@@ -131,7 +132,7 @@ class PrivateMessagePagesCest
         $url = '/forum.pm.thread/' . $thread->uuid->toString();
 
         $I->amOnPage($url);
-        $I->seeElement('#frm-loginForm');
+        $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
 
         $I->login($outsider->username, IntegrationTester::PASSWORD);
         $I->seePageIsRefused($url, 404);
@@ -142,7 +143,7 @@ class PrivateMessagePagesCest
         $I->logout();
         $I->login($anna->username, IntegrationTester::PASSWORD);
         $I->amOnPage($url);
-        $I->submitForm('#frm-leaveForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-leaveForm']), []);
         $I->seeInCurrentUrl('/forum.pm.list/');
         $I->dontSee($thread->subject);
         $I->seePageIsRefused($url, 404);
@@ -162,25 +163,25 @@ class PrivateMessagePagesCest
         $I->amOnPage($url . '?do=starForm-submit');
         $I->amOnPage($url);
         $I->comeFromAnotherSite();
-        $I->submitForm('#frm-starForm', []);
-        $I->submitForm('#frm-leaveForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-starForm']), []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-leaveForm']), []);
         $I->comeFromThisSite();
         $I->assertFalse($this->participant($I, $anna, $thread)->isStarred);
         $I->assertFalse($this->participant($I, $anna, $thread)->isDeleted);
 
         $I->amOnPage($url);
-        $I->submitForm('#frm-starForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-starForm']), []);
         $I->assertTrue($this->participant($I, $anna, $thread)->isStarred);
-        $I->seeElement('h1 .pm-starred');
+        $I->seeElement(Locator::firstElement('h1 .pm-starred'));
 
         // off by default (user 2026-11-24): the button turns the mails on
-        $I->submitForm('#frm-mailForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-mailForm']), []);
         $I->assertTrue($this->participant($I, $anna, $thread)->wantsMail);
-        $I->seeElement('.pm-mail-form[data-mail=yes]');
+        $I->seeElement(Locator::firstElement('.pm-mail-form[data-mail=yes]'));
 
-        $I->submitForm('#frm-unreadForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-unreadForm']), []);
         $I->seeInCurrentUrl('/forum.pm.list/');
-        $I->seeElement('tr.pm-thread-unread .pm-starred');
+        $I->seeElement(Locator::firstElement('tr.pm-thread-unread .pm-starred'));
         $I->assertFalse($this->participant($I, $anna, $thread)->isRead);
     }
 
@@ -197,15 +198,15 @@ class PrivateMessagePagesCest
 
         $I->login($anna->username, IntegrationTester::PASSWORD);
         $I->amOnPage($url);
-        $I->dontSeeElement('#frm-addParticipantsForm');
+        $I->dontSeeElement(Locator::find('form', ['id' => 'frm-addParticipantsForm']));
 
         $I->logout();
         $I->login($author->username, IntegrationTester::PASSWORD);
         $I->amOnPage($url);
-        $I->submitForm('#frm-addParticipantsForm', ['usernames' => $anna->username]);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-addParticipantsForm']), ['usernames' => $anna->username]);
         $I->see('už je účastníkem konverzace');
-        $I->submitForm('#frm-addParticipantsForm', ['usernames' => mb_strtoupper($bob->username)]);
-        $I->seeNumberOfElements('.pm-participant', 3);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-addParticipantsForm']), ['usernames' => mb_strtoupper($bob->username)]);
+        $I->seeNumberOfElements(Locator::contains('.pm-participant', ''), 3);
         $I->assertNotNull($I->grabService(PrivateMessageService::class)->participantOf($bob, $thread));
     }
 

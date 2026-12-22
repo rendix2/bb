@@ -4,6 +4,7 @@ namespace Tests\Functional;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\TopicEntity;
+use Codeception\Util\Locator;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -49,19 +50,19 @@ class UserProfileCest
         $I->seePageIsOk('topic');
         $I->click($topic->user->username, '.post-author');
         $I->seePageIsOk('profile of a guest');
-        $I->seeElement('#frm-loginForm');
+        $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
     }
 
     public function aGuestOnTheIndexLinksGetsTheLogin(FunctionalTester $I) : void
     {
         $I->amOnPage('/forum.index/');
         $I->seePageIsOk('index');
-        $links = $I->grabMultiple('a[href*="/web.user.view/"]', 'href');
+        $links = $I->grabMultiple(Locator::contains('a[href*="/web.user.view/"]', ''), 'href');
         $I->assertNotEmpty($links, 'The index of the fixtures links no profile.');
 
         $I->amOnPage($links[0]);
         $I->seePageIsOk('profile from the index');
-        $I->seeElement('#frm-loginForm');
+        $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
     }
 
     public function aLoggedInUserSeesTheProfileAndHisOwnFromTheLayout(FunctionalTester $I) : void
@@ -73,12 +74,12 @@ class UserProfileCest
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
         $I->click($topic->user->username, '.post-author');
         $I->seePageIsOk('profile');
-        $I->see($topic->user->username, '.profile-username');
+        $I->see($topic->user->username, Locator::contains('.profile-username', ''));
 
         $I->amOnPage('/forum.index/');
-        $I->click('.own-profile-link');
+        $I->click(Locator::firstElement('.own-profile-link'));
         $I->seePageIsOk('own profile');
-        $I->see($user->username, '.profile-username');
+        $I->see($user->username, Locator::contains('.profile-username', ''));
         $I->seeInCurrentUrl($user->uuid->toString());
     }
 
@@ -92,7 +93,7 @@ class UserProfileCest
 
         $I->amOnPage('/web.user.edit/');
         $I->seePageIsOk('settings');
-        $I->submitForm('#frm-editForm', ['signature' => 'Signed *in italics*']);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-editForm']), ['signature' => 'Signed *in italics*']);
         $I->seePageIsOk('settings saved');
 
         $I->amOnPage('/web.user.view/' . $user->uuid->toString());

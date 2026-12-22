@@ -10,6 +10,7 @@ use App\Model\Entity\TopicEntity;
 use App\Model\Entity\TopicWatchEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Service\TopicWatchService;
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -48,32 +49,32 @@ class UserWatchesAndThanksPagesCest
         $watches->watch($other, $foreign);
 
         $I->amOnPage('/web.user.watches/');
-        $I->seeElement('#frm-loginForm');
+        $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
 
         $I->login($owner->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/web.user.view/');
-        $I->click('.profile-watches-link');
+        $I->click(Locator::firstElement('.profile-watches-link'));
         $I->seeResponseCodeIs(200);
-        $I->seeElement('a.user-watch-topic[href*="' . $visible->uuid->toString() . '"]');
+        $I->seeElement(Locator::firstElement('a.user-watch-topic[href*="' . $visible->uuid->toString() . '"]'));
         // a topic he may not read any more: listed as inaccessible without its name and forum, only to stop watching it
         $I->dontSee($inactive->name);
         $I->dontSee($hidden->name);
         $I->dontSee('Closed watched forum');
         $I->dontSee('Watched forum of closed category');
-        $I->seeNumberOfElements('tr.user-watch-inaccessible', 2);
-        $I->see('Nepřístupné téma', 'tr.user-watch-inaccessible');
+        $I->seeNumberOfElements(Locator::contains('tr.user-watch-inaccessible', ''), 2);
+        $I->see('Nepřístupné téma', Locator::contains('tr.user-watch-inaccessible', ''));
         $I->dontSee($foreign->name);
-        $I->submitForm('#frm-unwatchForm-' . $inactive->id, []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-unwatchForm-' . $inactive->id]), []);
         $I->assertSame(0, $this->watchCount($I, $owner, $inactive));
         $I->amOnPage('/web.user.watches/');
-        $I->seeNumberOfElements('tr.user-watch-inaccessible', 1);
+        $I->seeNumberOfElements(Locator::contains('tr.user-watch-inaccessible', ''), 1);
 
         $I->amOnPage('/web.user.watches/' . $other->uuid->toString());
-        $I->see($visible->name, '.user-watch-topic');
+        $I->see($visible->name, Locator::contains('.user-watch-topic', ''));
         $I->dontSee($foreign->name);
 
         $I->amOnPage('/web.user.view/' . $other->uuid->toString());
-        $I->dontSeeElement('.profile-watches-link');
+        $I->dontSeeElement(Locator::firstElement('.profile-watches-link'));
     }
 
     public function aWatchIsNotStoppedFromAnotherSite(IntegrationTester $I) : void
@@ -86,12 +87,12 @@ class UserWatchesAndThanksPagesCest
         $I->amOnPage('/web.user.watches/?do=unwatchForm-' . $topic->id . '-submit');
         $I->amOnPage('/web.user.watches/');
         $I->comeFromAnotherSite();
-        $I->submitForm('#frm-unwatchForm-' . $topic->id, []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-unwatchForm-' . $topic->id]), []);
         $I->comeFromThisSite();
         $I->assertSame(1, $this->watchCount($I, $owner, $topic));
 
         $I->amOnPage('/web.user.watches/');
-        $I->submitForm('#frm-unwatchForm-' . $topic->id, []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-unwatchForm-' . $topic->id]), []);
         $I->assertSame(0, $this->watchCount($I, $owner, $topic));
         $I->amOnPage('/web.user.watches/');
         $I->dontSee($topic->name);
@@ -124,23 +125,23 @@ class UserWatchesAndThanksPagesCest
         $this->thank($I, $thanker, $hiddenTopic, null);
 
         $I->amOnPage('/web.user.thanks/' . $author->uuid->toString());
-        $I->seeElement('#frm-loginForm');
+        $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
 
         $I->login($someone->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/web.user.view/' . $author->uuid->toString());
-        $I->see('3', '.profile-thank-count');
-        $I->click('.profile-thank-count');
+        $I->see('3', Locator::contains('.profile-thank-count', ''));
+        $I->click(Locator::firstElement('.profile-thank-count'));
         $I->seeResponseCodeIs(200);
         $I->seeInCurrentUrl('/web.user.thanks/' . $author->uuid->toString());
 
-        $I->seeNumberOfElements('.user-thank', 3);
-        $I->seeElement('a.user-thank-post[href*="' . $topic->uuid->toString() . '"][href*="#post-' . $post->id . '"]');
-        $I->seeElement('a.user-thank-post[href*="#post-' . $hisReply->id . '"]');
-        $I->seeElement('a.user-thank-topic[href*="' . $topic->uuid->toString() . '"]');
-        $I->dontSeeElement('a[href*="#post-' . $reply->id . '"]');
-        $I->dontSeeElement('a.user-thank-topic[href*="' . $otherTopic->uuid->toString() . '"]');
-        $I->see($thanker->username, '.user-thank-who');
-        $I->see($someone->username, '.user-thank-who');
+        $I->seeNumberOfElements(Locator::contains('.user-thank', ''), 3);
+        $I->seeElement(Locator::firstElement('a.user-thank-post[href*="' . $topic->uuid->toString() . '"][href*="#post-' . $post->id . '"]'));
+        $I->seeElement(Locator::firstElement('a.user-thank-post[href*="#post-' . $hisReply->id . '"]'));
+        $I->seeElement(Locator::firstElement('a.user-thank-topic[href*="' . $topic->uuid->toString() . '"]'));
+        $I->dontSeeElement(Locator::firstElement('a[href*="#post-' . $reply->id . '"]'));
+        $I->dontSeeElement(Locator::firstElement('a.user-thank-topic[href*="' . $otherTopic->uuid->toString() . '"]'));
+        $I->see($thanker->username, Locator::contains('.user-thank-who', ''));
+        $I->see($someone->username, Locator::contains('.user-thank-who', ''));
         $I->dontSee($closedTopic->name);
         $I->dontSee($hiddenTopic->name);
     }
@@ -153,7 +154,7 @@ class UserWatchesAndThanksPagesCest
         $I->amOnPage('/web.user.thanks/');
         $I->seeResponseCodeIs(200);
         $I->seeInCurrentUrl($author->uuid->toString());
-        $I->dontSeeElement('.user-thank');
+        $I->dontSeeElement(Locator::firstElement('.user-thank'));
     }
 
     private function watchCount(IntegrationTester $I, UserEntity $user, TopicEntity $topic) : int

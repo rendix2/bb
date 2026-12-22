@@ -6,6 +6,7 @@ use App\Model\Entity\CategoryEntity;
 use App\Model\Entity\ForumEntity;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -37,12 +38,12 @@ class ForumJumpCest
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
         $I->seeOptionIsSelected('#frm-forumJumpForm select[name=forum]', 'Jump forum');
-        $I->seeElement('#frm-forumJumpForm option[value="' . $target->uuid->toString() . '"]');
-        $I->dontSeeElement('#frm-forumJumpForm option[value="' . $hidden->uuid->toString() . '"]');
-        $I->dontSeeElement('#frm-forumJumpForm option[value="' . $inHiddenCategory->uuid->toString() . '"]');
-        $I->seeElement('form#frm-forumJumpForm[method=get]');
+        $I->seeElement(Locator::firstElement('#frm-forumJumpForm option[value="' . $target->uuid->toString() . '"]'));
+        $I->dontSeeElement(Locator::firstElement('#frm-forumJumpForm option[value="' . $hidden->uuid->toString() . '"]'));
+        $I->dontSeeElement(Locator::firstElement('#frm-forumJumpForm option[value="' . $inHiddenCategory->uuid->toString() . '"]'));
+        $I->seeElement(Locator::firstElement('form#frm-forumJumpForm[method=get]'));
 
-        $I->submitForm('#frm-forumJumpForm', ['forum' => $target->uuid->toString()]);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-forumJumpForm']), ['forum' => $target->uuid->toString()]);
         $I->seeInCurrentUrl('/forum.forum.view/' . $target->uuid->toString());
         $I->seeOptionIsSelected('#frm-forumJumpForm select[name=forum]', 'Jump target');
     }

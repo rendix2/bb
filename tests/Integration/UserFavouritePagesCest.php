@@ -6,6 +6,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserFavouriteUserEntity;
 use App\Model\Service\UserFavouriteException;
 use App\Model\Service\UserFavouriteService;
+use Codeception\Util\Locator;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Tests\Support\IntegrationTester;
 
@@ -41,21 +42,21 @@ class UserFavouritePagesCest
         $I->login($viewer->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/web.user.view/' . $shown->uuid->toString());
-        $I->seeElement('.profile-favourite-form[data-favourite="no"]');
-        $I->submitForm('#frm-favouriteForm', []);
+        $I->seeElement(Locator::firstElement('.profile-favourite-form[data-favourite="no"]'));
+        $I->submitForm(Locator::find('form', ['id' => 'frm-favouriteForm']), []);
         $I->assertSame(1, $this->count($I, $viewer, $shown));
 
         $I->amOnPage('/web.user.view/' . $shown->uuid->toString());
-        $I->seeElement('.profile-favourite-form[data-favourite="yes"]');
+        $I->seeElement(Locator::firstElement('.profile-favourite-form[data-favourite="yes"]'));
 
         // the other way round he is not a favourite
         $I->login($shown->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/web.user.view/' . $viewer->uuid->toString());
-        $I->seeElement('.profile-favourite-form[data-favourite="no"]');
+        $I->seeElement(Locator::firstElement('.profile-favourite-form[data-favourite="no"]'));
 
         $I->login($viewer->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/web.user.view/' . $shown->uuid->toString());
-        $I->submitForm('#frm-favouriteForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-favouriteForm']), []);
         $I->assertSame(0, $this->count($I, $viewer, $shown));
     }
 
@@ -74,7 +75,7 @@ class UserFavouritePagesCest
 
         $I->amOnPage('/web.user.view/' . $shown->uuid->toString());
         $I->comeFromAnotherSite();
-        $I->submitForm('#frm-favouriteForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-favouriteForm']), []);
         $I->comeFromThisSite();
         $I->assertSame(0, $this->count($I, $viewer, $shown));
     }
@@ -85,8 +86,8 @@ class UserFavouritePagesCest
         $I->login($user->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/web.user.view/');
-        $I->dontSeeElement('#frm-favouriteForm');
-        $I->seeElement('.profile-favourites-link');
+        $I->dontSeeElement(Locator::find('form', ['id' => 'frm-favouriteForm']));
+        $I->seeElement(Locator::firstElement('.profile-favourites-link'));
 
         $I->expectThrowable(
             new UserFavouriteException(UserFavouriteService::ERROR_SELF),
@@ -139,26 +140,26 @@ class UserFavouritePagesCest
         $service->add($other, $secret);
 
         $I->amOnPage('/web.user.favourites/');
-        $I->seeElement('#frm-loginForm');
+        $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
 
         $I->login($owner->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/web.user.view/');
-        $I->click('.profile-favourites-link');
+        $I->click(Locator::firstElement('.profile-favourites-link'));
         $I->seeResponseCodeIs(200);
-        $I->see($star->username, '.user-favourite-name');
+        $I->see($star->username, Locator::contains('.user-favourite-name', ''));
         $I->dontSee($secret->username);
 
         $I->amOnPage('/web.user.favourites/' . $other->uuid->toString());
-        $I->see($star->username, '.user-favourite-name');
+        $I->see($star->username, Locator::contains('.user-favourite-name', ''));
         $I->dontSee($secret->username);
 
         // the other user does not see the list of the owner
         $I->login($other->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/web.user.favourites/' . $owner->uuid->toString());
-        $I->see($secret->username, '.user-favourite-name');
+        $I->see($secret->username, Locator::contains('.user-favourite-name', ''));
         $I->dontSee($star->username);
         $I->amOnPage('/web.user.view/' . $owner->uuid->toString());
-        $I->dontSeeElement('.profile-favourites-link');
+        $I->dontSeeElement(Locator::firstElement('.profile-favourites-link'));
     }
 
     public function aFavouriteIsRemovedFromTheList(IntegrationTester $I) : void
@@ -170,12 +171,12 @@ class UserFavouritePagesCest
 
         $I->amOnPage('/web.user.favourites/');
         $I->comeFromAnotherSite();
-        $I->submitForm('#frm-removeForm-' . $star->id, []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-removeForm-' . $star->id]), []);
         $I->comeFromThisSite();
         $I->assertSame(1, $this->count($I, $owner, $star));
 
         $I->amOnPage('/web.user.favourites/');
-        $I->submitForm('#frm-removeForm-' . $star->id, []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-removeForm-' . $star->id]), []);
         $I->assertSame(0, $this->count($I, $owner, $star));
     }
 

@@ -10,6 +10,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserModeratorEntity;
 use App\Model\Service\PostWriteException;
 use App\Model\Service\PostWriteService;
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -35,11 +36,11 @@ class LockPagesCest
         $I->login($moderator->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->submitForm('#frm-lockTopicForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-lockTopicForm']), []);
         $I->assertTrue($this->reloadTopic($I, $topic)->isLocked);
         $I->see('Téma je zamčené');
 
-        $I->submitForm('#frm-lockTopicForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-lockTopicForm']), []);
         $I->assertFalse($this->reloadTopic($I, $topic)->isLocked);
     }
 
@@ -49,7 +50,7 @@ class LockPagesCest
         $I->login($moderator->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->submitForm('#frm-lockPostForm-' . $post->id, []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-lockPostForm-' . $post->id]), []);
         $I->em()->clear();
         $reloaded = $I->em()->find(PostEntity::class, $post->id);
         $I->assertNotNull($reloaded);
@@ -57,8 +58,8 @@ class LockPagesCest
 
         $I->login($author->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->seeElement('#post-' . $post->id . ' .post-locked');
-        $I->dontSeeElement('#post-' . $post->id . ' .post-edit-link');
+        $I->seeElement(Locator::firstElement('#post-' . $post->id . ' .post-locked'));
+        $I->dontSeeElement(Locator::firstElement('#post-' . $post->id . ' .post-edit-link'));
     }
 
     public function othersSeeNoLockFormsAndMayNotLock(IntegrationTester $I) : void
@@ -67,8 +68,8 @@ class LockPagesCest
         $I->login($author->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->dontSeeElement('#frm-lockTopicForm');
-        $I->dontSeeElement('.post-lock-form');
+        $I->dontSeeElement(Locator::find('form', ['id' => 'frm-lockTopicForm']));
+        $I->dontSeeElement(Locator::firstElement('.post-lock-form'));
 
         $service = $I->grabService(PostWriteService::class);
         foreach ([fn () => $service->setTopicLocked($author, $topic, true), fn () => $service->setPostLocked($author, $post, true)] as $lock) {

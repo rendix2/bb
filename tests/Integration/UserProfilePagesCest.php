@@ -9,6 +9,7 @@ use App\Model\Entity\ThankEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserModeratorEntity;
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -37,18 +38,18 @@ class UserProfilePagesCest
         $reader = $I->createUser('Reader', role: 'Normal');
 
         $I->amOnPage('/web.user.view/' . $user->uuid->toString());
-        $I->seeElement('#frm-loginForm');
+        $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
         $I->dontSee($user->username);
 
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $reader->username,
                 'password' => IntegrationTester::PASSWORD,
             ],
         );
         $I->seeResponseCodeIs(200);
-        $I->see($user->username, '.profile-username');
+        $I->see($user->username, Locator::contains('.profile-username', ''));
     }
 
     public function anUnknownProfileIsNotFound(IntegrationTester $I) : void
@@ -70,10 +71,10 @@ class UserProfilePagesCest
         $I->amOnPage('/web.user.view/');
         $I->seeResponseCodeIs(200);
         $I->seeInCurrentUrl($user->uuid->toString());
-        $I->see($user->username, '.profile-username');
-        $I->see('In Process', '.profile-real-name');
-        $I->seeElement('.profile-edit-link');
-        $I->see('Č', '.profile-initials');
+        $I->see($user->username, Locator::contains('.profile-username', ''));
+        $I->see('In Process', Locator::contains('.profile-real-name', ''));
+        $I->seeElement(Locator::firstElement('.profile-edit-link'));
+        $I->see('Č', Locator::contains('.profile-initials', ''));
     }
 
     public function theRealNameIsHiddenFromOthersButNotFromTheAdmin(IntegrationTester $I) : void
@@ -83,15 +84,15 @@ class UserProfilePagesCest
         $I->login($reader->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/web.user.view/' . $user->uuid->toString());
-        $I->see($user->username, '.profile-username');
-        $I->dontSeeElement('.profile-real-name');
+        $I->see($user->username, Locator::contains('.profile-username', ''));
+        $I->dontSeeElement(Locator::firstElement('.profile-real-name'));
         $I->dontSee('Process');
-        $I->dontSeeElement('.profile-edit-link');
+        $I->dontSeeElement(Locator::firstElement('.profile-edit-link'));
 
         $admin = $I->createUser('Admin', role: 'Admin');
         $I->login($admin->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/web.user.view/' . $user->uuid->toString());
-        $I->see('In Process', '.profile-real-name');
+        $I->see('In Process', Locator::contains('.profile-real-name', ''));
     }
 
     /**
@@ -121,13 +122,13 @@ class UserProfilePagesCest
         $I->amOnPage('/web.user.view/' . $author->uuid->toString());
         $I->seeResponseCodeIs(200);
 
-        $I->see('2', '.profile-post-count');
-        $I->see('1', '.profile-topic-count');
-        $I->see('2', '.profile-thank-count');
-        $I->see('Visible forum', '.profile-moderated-forums');
+        $I->see('2', Locator::contains('.profile-post-count', ''));
+        $I->see('1', Locator::contains('.profile-topic-count', ''));
+        $I->see('2', Locator::contains('.profile-thank-count', ''));
+        $I->see('Visible forum', Locator::contains('.profile-moderated-forums', ''));
         $I->dontSee('Inactive forum');
         $I->dontSee('Forum of inactive category');
-        $I->see($author->createdAt->format('j. n. Y'), '.profile-registered');
+        $I->see($author->createdAt->format('j. n. Y'), Locator::contains('.profile-registered', ''));
     }
 
     /**
@@ -141,7 +142,7 @@ class UserProfilePagesCest
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
         $I->click($author->username, '.post-author');
         $I->seeResponseCodeIs(200);
-        $I->seeElement('#frm-loginForm');
+        $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
     }
 
     /**
@@ -160,19 +161,19 @@ class UserProfilePagesCest
 
         $I->amOnPage('/web.user.posts/' . $author->uuid->toString());
         $I->seeResponseCodeIs(200);
-        $I->see($visiblePost->text, '.user-post');
+        $I->see($visiblePost->text, Locator::contains('.user-post', ''));
         $I->dontSee($inactivePost->text);
         $I->dontSee($hiddenPost->text);
-        $I->seeElement('a.user-post-topic[href*="' . $visibleTopic->uuid->toString() . '"][href*="#post-' . $visiblePost->id . '"]');
+        $I->seeElement(Locator::firstElement('a.user-post-topic[href*="' . $visibleTopic->uuid->toString() . '"][href*="#post-' . $visiblePost->id . '"]'));
 
         $I->amOnPage('/web.user.topics/' . $author->uuid->toString());
         $I->seeResponseCodeIs(200);
-        $I->see($visibleTopic->name, '.user-topic-name');
+        $I->see($visibleTopic->name, Locator::contains('.user-topic-name', ''));
         $I->dontSee($inactiveTopic->name);
         $I->dontSee($hiddenTopic->name);
 
         $I->amOnPage('/web.user.view/' . $author->uuid->toString());
-        $I->click('.profile-post-count');
+        $I->click(Locator::firstElement('.profile-post-count'));
         $I->seeInCurrentUrl('/web.user.posts/');
     }
 
@@ -191,13 +192,13 @@ class UserProfilePagesCest
 
         $I->amOnPage('/web.user.posts/');
         $I->seeInCurrentUrl($author->uuid->toString());
-        $I->seeNumberOfElements('.user-post', $perPage);
-        $I->seeElement('a.user-post-topic[href*="#post-' . $last->id . '"]');
-        $I->dontSeeElement('a.user-post-topic[href*="#post-' . $first->id . '"]');
+        $I->seeNumberOfElements(Locator::contains('.user-post', ''), $perPage);
+        $I->seeElement(Locator::firstElement('a.user-post-topic[href*="#post-' . $last->id . '"]'));
+        $I->dontSeeElement(Locator::firstElement('a.user-post-topic[href*="#post-' . $first->id . '"]'));
 
         $I->amOnPage('/web.user.posts/' . $author->uuid->toString() . '?page=2');
-        $I->seeNumberOfElements('.user-post', 1);
-        $I->seeElement('a.user-post-topic[href*="#post-' . $first->id . '"]');
+        $I->seeNumberOfElements(Locator::contains('.user-post', ''), 1);
+        $I->seeElement(Locator::firstElement('a.user-post-topic[href*="#post-' . $first->id . '"]'));
     }
 
     public function theActivityPagesNeedLogin(IntegrationTester $I) : void
@@ -206,7 +207,7 @@ class UserProfilePagesCest
 
         foreach (['posts', 'topics'] as $page) {
             $I->amOnPage('/web.user.' . $page . '/' . $author->uuid->toString());
-            $I->seeElement('#frm-loginForm');
+            $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
         }
     }
 

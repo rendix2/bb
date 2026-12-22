@@ -6,6 +6,7 @@ use App\Model\Entity\CategoryEntity;
 use App\Model\Entity\ForumEntity;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -91,12 +92,12 @@ class ForumReadingPagesCest
         [, , $topic, $posts] = $this->createTopic($I, 'Pages', 6);
 
         $I->amOnPage($this->url('topic', $topic->uuid->toString()));
-        $I->seeElement('#post-' . $posts[0]->id);
-        $I->dontSeeElement('#post-' . $posts[5]->id);
+        $I->seeElement(Locator::firstElement('#post-' . $posts[0]->id));
+        $I->dontSeeElement(Locator::firstElement('#post-' . $posts[5]->id));
 
         $I->amOnPage($this->url('topic', $topic->uuid->toString()) . '?page=2');
-        $I->seeElement('#post-' . $posts[5]->id);
-        $I->dontSeeElement('#post-' . $posts[0]->id);
+        $I->seeElement(Locator::firstElement('#post-' . $posts[5]->id));
+        $I->dontSeeElement(Locator::firstElement('#post-' . $posts[0]->id));
     }
 
     public function theRankFollowsThePostCountUnlessTheUserHasSpecialRank(IntegrationTester $I) : void
@@ -105,8 +106,8 @@ class ForumReadingPagesCest
         [, , $topic] = $this->createTopic($I, 'Rank', 1);
 
         $I->amOnPage($this->url('topic', $topic->uuid->toString()));
-        $I->see('Nováček', '.post-rank');
-        $I->see('1', '.post-count');
+        $I->see('Nováček', Locator::contains('.post-rank', ''));
+        $I->see('1', Locator::contains('.post-count', ''));
     }
 
     /**
@@ -135,9 +136,9 @@ class ForumReadingPagesCest
         $I->em()->flush();
 
         $I->amOnPage($this->url('forum', $forum->uuid->toString()));
-        $I->click('.forum-rules-link');
+        $I->click(Locator::firstElement('.forum-rules-link'));
         $I->seeResponseCodeIs(200);
-        $I->see('Be nice.', '.forum-rules');
+        $I->see('Be nice.', Locator::contains('.forum-rules', ''));
         $I->dontSeeInSource("<script>alert('rules')</script>");
 
         $forum->active = false;
@@ -156,7 +157,7 @@ class ForumReadingPagesCest
         // the long form still opens the page (redirected to the short one)
         $I->amOnPage('/forum.topic.view/default/' . $topic->uuid->toString());
         $I->seeResponseCodeIs(200);
-        $I->see($topic->name, 'h1');
+        $I->see($topic->name, Locator::contains('h1', ''));
     }
 
     private function url(string $page, string $uuid) : string

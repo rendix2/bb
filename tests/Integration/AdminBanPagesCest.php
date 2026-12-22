@@ -16,6 +16,7 @@ use App\Model\Service\BanAdminService;
 use App\Model\Service\BanService;
 use App\Model\Service\PrivateMessageException;
 use App\Model\Service\PrivateMessageService;
+use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Nette\Security\User;
 use Tests\Support\IntegrationTester;
@@ -43,9 +44,9 @@ class AdminBanPagesCest
         $I->loginAsAdmin();
 
         $I->amOnPage('/admin.ban.list/');
-        $I->click('.ban-create-link');
+        $I->click(Locator::firstElement('.ban-create-link'));
         $I->submitForm(
-            '#frm-banForm',
+            Locator::find('form', ['id' => 'frm-banForm']),
             [
                 'username' => mb_strtoupper($user->username),
                 'reasonPreset' => 'Spam',
@@ -62,7 +63,7 @@ class AdminBanPagesCest
 
         $I->amOnPage('/admin.ban.edit/default/' . $ban->id);
         $I->submitForm(
-            '#frm-banForm',
+            Locator::find('form', ['id' => 'frm-banForm']),
             [
                 'scope' => BanScope::Writing->value,
                 'reason' => 'Own words',
@@ -75,7 +76,7 @@ class AdminBanPagesCest
         $I->assertSame('2099-01-01 12:00', $ban->expiresAt?->format('Y-m-d H:i'));
 
         $I->amOnPage('/admin.ban.delete/default/' . $ban->id);
-        $I->submitForm('#frm-deleteForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-deleteForm']), []);
         $I->assertSame(0, $I->em()->getRepository(BanEntity::class)->count(['user' => $user->id]));
     }
 
@@ -88,7 +89,7 @@ class AdminBanPagesCest
         $I->amOnPage('/forum.index/');
 
         $I->seeInCurrentUrl('/web.banned/' . $ban->uuid->toString());
-        $I->see('Go away', '.ban-reason');
+        $I->see('Go away', Locator::contains('.ban-reason', ''));
         $I->assertFalse($I->grabService(User::class)->isLoggedIn());
     }
 
@@ -161,7 +162,7 @@ class AdminBanPagesCest
 
         $I->amOnPage('/admin.ban-reason.list/');
         $I->submitForm(
-            '#frm-reasonForm',
+            Locator::find('form', ['id' => 'frm-reasonForm']),
             [
                 'text' => 'Offensive posts',
                 'sortOrder' => '2',
@@ -169,11 +170,11 @@ class AdminBanPagesCest
         );
         $reason = $I->em()->getRepository(BanReasonEntity::class)->findOneBy(['text' => 'Offensive posts']);
         $I->assertNotNull($reason);
-        $I->see('Offensive posts', '.ban-reason');
+        $I->see('Offensive posts', Locator::contains('.ban-reason', ''));
 
         $reasonId = $reason->id;
         $I->amOnPage('/admin.ban-reason.delete/default/' . $reasonId);
-        $I->submitForm('#frm-deleteForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-deleteForm']), []);
         $I->assertNull($I->reload(BanReasonEntity::class, $reasonId));
     }
 

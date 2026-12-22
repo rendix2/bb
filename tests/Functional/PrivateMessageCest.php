@@ -58,13 +58,13 @@ class PrivateMessageCest
 
         $I->amOnPage('/forum.pm.list/');
         $I->seePageIsOk('list of a guest');
-        $I->seeElement('#frm-loginForm');
+        $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
 
         $I->login($author->username, FunctionalTester::PASSWORD);
         $I->amOnPage('/forum.pm.create/?to=' . $anna->username);
         $I->seePageIsOk('new thread');
         $I->submitForm(
-            '#frm-createForm',
+            Locator::find('form', ['id' => 'frm-createForm']),
             [
                 'subject' => $this->subject,
                 'text' => 'Hello **Anna**',
@@ -73,7 +73,7 @@ class PrivateMessageCest
         $I->seePageIsOk('thread after sending');
         $I->seeInSource('<strong>Anna</strong>');
         // the flash of the forum is translated once (ForumBasePresenter::forumFlash), not printed as its key
-        $I->see('Zpráva byla odeslána.', '.alert-success');
+        $I->see('Zpráva byla odeslána.', Locator::contains('.alert-success', ''));
         $url = $I->grabFromCurrentUrl();
 
         $I->amOnPage('/web.user.logout/');
@@ -87,14 +87,14 @@ class PrivateMessageCest
         $I->login($anna->username, FunctionalTester::PASSWORD);
         $I->amOnPage('/forum.index/');
         $I->seePageIsOk('index');
-        $I->see('1', '.pm-unread-count');
+        $I->see('1', Locator::contains('.pm-unread-count', ''));
         $I->amOnPage('/forum.pm.list/');
         $I->click($this->subject);
         $I->seePageIsOk('thread of the recipient');
-        $I->submitForm('#frm-replyForm', ['text' => 'Hello *back*']);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-replyForm']), ['text' => 'Hello *back*']);
         $I->seePageIsOk('thread after the reply');
         $I->seeInSource('<em>back</em>');
         $I->amOnPage('/forum.index/');
-        $I->dontSeeElement('.pm-unread-count');
+        $I->dontSeeElement(Locator::firstElement('.pm-unread-count'));
     }
 }

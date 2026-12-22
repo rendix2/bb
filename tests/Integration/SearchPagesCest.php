@@ -8,6 +8,7 @@ use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Service\SearchService;
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -43,20 +44,20 @@ class SearchPagesCest
         $this->addPost($I, $visible, $author, 'Nothing to find here');
 
         $I->amOnPage('/forum.index/');
-        $I->click('.search-link');
+        $I->click(Locator::firstElement('.search-link'));
         $I->submitForm(
-            '.forum-search-form',
+            Locator::firstElement('.forum-search-form'),
             [
                 'query' => mb_strtoupper($word),
                 'in' => 'posts',
             ],
         );
         $I->seeInCurrentUrl('q=');
-        $I->seeNumberOfElements('.forum-search-post', 2);
-        $I->see('relevant', '(//div[contains(@class, "forum-search-post")])[1]');
-        $I->see('Only once', '(//div[contains(@class, "forum-search-post")])[2]');
+        $I->seeNumberOfElements(Locator::contains('.forum-search-post', ''), 2);
+        $I->see('relevant', Locator::elementAt('div.forum-search-post', 1));
+        $I->see('Only once', Locator::elementAt('div.forum-search-post', 2));
         $I->dontSee('Hidden');
-        $I->seeElement('.forum-search-post a[href*="' . $visible->uuid->toString() . '"][href*="#post-' . $relevant->id . '"]');
+        $I->seeElement(Locator::firstElement('.forum-search-post a[href*="' . $visible->uuid->toString() . '"][href*="#post-' . $relevant->id . '"]'));
         $I->assertGreaterThan($relevant->id, $lessRelevant->id);
 
         // the title of a post is searched too; a query with operators of the user is never a syntax error
@@ -64,7 +65,7 @@ class SearchPagesCest
         $titled->title = 'Title ' . $word . 'x';
         $I->em()->flush();
         $I->amOnPage('/forum.search/?q=' . urlencode($word . 'x') . '&type=posts');
-        $I->seeNumberOfElements('.forum-search-post', 1);
+        $I->seeNumberOfElements(Locator::contains('.forum-search-post', ''), 1);
         $I->amOnPage('/forum.search/?q=' . urlencode('"' . $word . ' or -(&!:*') . '&type=posts');
         $I->seeResponseCodeIs(200);
     }
@@ -78,8 +79,8 @@ class SearchPagesCest
         $this->createTopic($I, $author, 'Hidden too ' . $word, true, false);
 
         $I->amOnPage('/forum.search/?q=' . $word . '&type=topics');
-        $I->seeNumberOfElements('.forum-search-topic-row', 1);
-        $I->see($found->name, '.forum-search-topic');
+        $I->seeNumberOfElements(Locator::contains('.forum-search-topic-row', ''), 1);
+        $I->see($found->name, Locator::contains('.forum-search-topic', ''));
         $I->dontSee('Hidden');
     }
 
@@ -92,19 +93,19 @@ class SearchPagesCest
         $viewer = $I->createUser('Viewer', role: 'Normal');
 
         $I->amOnPage('/forum.search/');
-        $I->dontSeeElement('input[name="in"][value="users"]');
+        $I->dontSeeElement(Locator::firstElement('input[name="in"][value="users"]'));
         $I->amOnPage('/forum.search/?q=' . strtolower($tag) . '&type=users');
-        $I->seeElement('#frm-loginForm');
+        $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $viewer->username,
                 'password' => IntegrationTester::PASSWORD,
             ],
         );
-        $I->seeNumberOfElements('.forum-search-user', 1);
-        $I->see($found->username, '.forum-search-username');
-        $I->seeElement('input[name="in"][value="users"]');
+        $I->seeNumberOfElements(Locator::contains('.forum-search-user', ''), 1);
+        $I->see($found->username, Locator::contains('.forum-search-username', ''));
+        $I->seeElement(Locator::firstElement('input[name="in"][value="users"]'));
     }
 
     public function theResultsHavePagesOf25(IntegrationTester $I) : void
@@ -118,15 +119,15 @@ class SearchPagesCest
         }
 
         $I->amOnPage('/forum.search/?q=' . $word);
-        $I->see('26', '.forum-search-count');
-        $I->seeNumberOfElements('.forum-search-post', 25);
+        $I->see('26', Locator::contains('.forum-search-count', ''));
+        $I->seeNumberOfElements(Locator::contains('.forum-search-post', ''), 25);
         $I->click('2', '.pagination');
-        $I->seeNumberOfElements('.forum-search-post', 1);
+        $I->seeNumberOfElements(Locator::contains('.forum-search-post', ''), 1);
 
         // the service itself: nothing without a query, an unknown type of the address goes to the posts
         $I->assertSame(0, $I->grabService(SearchService::class)->posts(null, '  ', 0, 25)['count']);
         $I->amOnPage('/forum.search/?q=' . $word . '&type=passwords');
-        $I->seeNumberOfElements('.forum-search-post', 25);
+        $I->seeNumberOfElements(Locator::contains('.forum-search-post', ''), 25);
     }
 
     /**

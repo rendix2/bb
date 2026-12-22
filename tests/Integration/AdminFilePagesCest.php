@@ -11,6 +11,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Service\AttachmentService;
 use App\Model\Service\UserAvatarService;
 use App\Settings\ImagesDir;
+use Codeception\Util\Locator;
 use Nette\Http\FileUpload;
 use Nette\Utils\FileSystem;
 use Nette\Utils\Image;
@@ -60,11 +61,11 @@ class AdminFilePagesCest
 
         $I->loginAsAdmin();
         $I->amOnPage('/admin.file.list/');
-        $I->see('admin-test.png', '.attachment');
-        $I->see($user->username, '.attachment');
+        $I->see('admin-test.png', Locator::contains('.attachment', ''));
+        $I->see($user->username, Locator::contains('.attachment', ''));
 
         $I->amOnPage('/admin.file.delete/default/' . $fileId);
-        $I->submitForm('#frm-deleteForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-deleteForm']), []);
 
         $I->assertNull($I->reload(FileEntity::class, $fileId));
         $I->assertFileDoesNotExist($path);
@@ -81,10 +82,10 @@ class AdminFilePagesCest
 
         $I->loginAsAdmin();
         $I->amOnPage('/admin.avatar.list/');
-        $I->see($user->username, '.avatar');
+        $I->see($user->username, Locator::contains('.avatar', ''));
 
         $I->amOnPage('/admin.avatar.delete/default/' . $user->id);
-        $I->submitForm('#frm-deleteForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-deleteForm']), []);
 
         $I->assertNull($I->reload(UserEntity::class, $user->id)?->avatar);
         $I->assertFileDoesNotExist($original);

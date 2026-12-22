@@ -10,6 +10,7 @@ use App\Model\Service\BanAdminService;
 use App\Model\Service\ForumAccessAdminService;
 use App\Model\Service\RankAdminService;
 use App\Model\Service\UserForumAdminService;
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -38,10 +39,10 @@ class AdminUserForumPagesCest
         $I->loginAsAdmin();
 
         $I->amOnPage('/admin.user.edit/' . $user->uuid->toString());
-        $I->click('.user-forum-link');
+        $I->click(Locator::firstElement('.user-forum-link'));
         $I->seeInCurrentUrl('/admin.user.forum/' . $user->uuid->toString());
         $I->submitForm(
-            '#frm-forumForm',
+            Locator::find('form', ['id' => 'frm-forumForm']),
             [
                 'language' => (string) $english->id,
                 'signature' => '  *Hi*  ',
@@ -57,7 +58,7 @@ class AdminUserForumPagesCest
         // back to the rank by the post count and no signature
         $I->amOnPage('/admin.user.forum/' . $user->uuid->toString());
         $I->submitForm(
-            '#frm-forumForm',
+            Locator::find('form', ['id' => 'frm-forumForm']),
             [
                 'signature' => '',
                 'rank' => '',
@@ -90,13 +91,13 @@ class AdminUserForumPagesCest
         $I->loginAsAdmin();
 
         $I->amOnPage('/admin.user.forum/' . $user->uuid->toString());
-        $I->see('Shown group', '.user-groups');
-        $I->see('Too loud', '.user-bans');
+        $I->see('Shown group', Locator::contains('.user-groups', ''));
+        $I->see('Too loud', Locator::contains('.user-bans', ''));
 
-        $I->submitForm('#frm-deleteAvatarForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-deleteAvatarForm']), []);
         $I->assertNull($I->reload(UserEntity::class, $user->id)?->avatar);
 
-        $I->click('.user-ban-link');
+        $I->click(Locator::firstElement('.user-ban-link'));
         $I->seeInField('username', $user->username);
     }
 

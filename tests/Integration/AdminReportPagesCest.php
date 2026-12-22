@@ -10,6 +10,7 @@ use App\Model\Entity\ReportEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Enum\ReportStatus;
 use App\Model\Service\ReportService;
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -34,10 +35,10 @@ class AdminReportPagesCest
         $I->loginAsAdmin();
 
         $I->amOnPage('/admin.report.list/');
-        $I->see('Spam in the administration', '#report-' . $report->id);
-        $I->dontSeeElement('#report-' . $report->id . ' a[href*="delete"]');
+        $I->see('Spam in the administration', Locator::contains('#report-' . $report->id, ''));
+        $I->dontSeeElement(Locator::firstElement('#report-' . $report->id . ' a[href*="delete"]'));
         $I->submitForm(
-            '#frm-handleForm-' . $report->id,
+            Locator::find('form', ['id' => 'frm-handleForm-' . $report->id]),
             [
                 'status' => ReportStatus::Rejected->value,
                 'note' => 'Not spam',
@@ -50,7 +51,7 @@ class AdminReportPagesCest
         $I->seeInCurrentUrl('/admin.report.list');
 
         $I->amOnPage('/admin.report.list/?status=handled');
-        $I->see('Spam in the administration', '#report-' . $report->id);
+        $I->see('Spam in the administration', Locator::contains('#report-' . $report->id, ''));
     }
 
     public function theDashboardCountsTheForum(IntegrationTester $I) : void
@@ -61,8 +62,8 @@ class AdminReportPagesCest
         $I->amOnPage('/admin.dashboard/');
 
         $open = $I->em()->getRepository(ReportEntity::class)->count(['status' => ReportStatus::Open]);
-        $I->see((string) $open, '.dashboard-openReports .dashboard-value');
-        $I->see((string) $I->em()->getRepository(PostEntity::class)->count([]), '.dashboard-posts .dashboard-value');
+        $I->see((string) $open, Locator::contains('.dashboard-openReports .dashboard-value', ''));
+        $I->see((string) $I->em()->getRepository(PostEntity::class)->count([]), Locator::contains('.dashboard-posts .dashboard-value', ''));
     }
 
     public function theOverviewAndReportsAreOnlyForTheAdmin(IntegrationTester $I) : void

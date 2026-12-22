@@ -7,6 +7,7 @@ use App\Model\Entity\ForumEntity;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -33,10 +34,10 @@ class PostEditPagesCest
         $I->login($author->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->click('#post-' . $post->id . ' .post-edit-link');
+        $I->click(Locator::firstElement('#post-' . $post->id . ' .post-edit-link'));
         $I->seeInField('text', 'The original text');
         $I->submitForm(
-            '#frm-editPostForm',
+            Locator::find('form', ['id' => 'frm-editPostForm']),
             [
                 'title' => '',
                 'text' => 'The **edited** text',
@@ -45,7 +46,7 @@ class PostEditPagesCest
 
         $I->seeInCurrentUrl('/forum.topic.view/' . $topic->uuid->toString());
         $I->seeInSource('<strong>edited</strong>');
-        $I->see('upraveno', '#post-' . $post->id . ' .post-edited');
+        $I->see('upraveno', Locator::contains('#post-' . $post->id . ' .post-edited', ''));
     }
 
     public function anotherUserHasNoEditLinkAndTheEditPageIsForbidden(IntegrationTester $I) : void
@@ -55,7 +56,7 @@ class PostEditPagesCest
         $I->login($other->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->dontSeeElement('#post-' . $post->id . ' .post-edit-link');
+        $I->dontSeeElement(Locator::firstElement('#post-' . $post->id . ' .post-edit-link'));
         $I->seePageIsRefused('/forum.post.edit/' . $post->uuid->toString(), 403);
     }
 

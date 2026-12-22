@@ -6,6 +6,7 @@ use App\Model\Entity\CategoryEntity;
 use App\Model\Entity\ForumEntity;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -32,9 +33,9 @@ class TopicCreatePagesCest
         $I->login($user->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.forum.view/' . $forum->uuid->toString());
-        $I->click('.create-topic-link');
+        $I->click(Locator::firstElement('.create-topic-link'));
         $I->submitForm(
-            '#frm-createTopicForm',
+            Locator::find('form', ['id' => 'frm-createTopicForm']),
             [
                 'name' => 'Brand new topic',
                 'text' => 'The *first* post',
@@ -53,7 +54,7 @@ class TopicCreatePagesCest
             );
         $I->assertNotNull($topic);
         $I->seeInCurrentUrl('/forum.topic.view/' . $topic->uuid->toString());
-        $I->see('Brand new topic', 'h1');
+        $I->see('Brand new topic', Locator::contains('h1', ''));
         $I->seeInSource('<em>first</em>');
         $I->assertSame(1, $I->em()->getRepository(PostEntity::class)->count(['topic' => $topic]));
     }
@@ -66,7 +67,7 @@ class TopicCreatePagesCest
 
         $I->amOnPage('/forum.topic.create/' . $forum->uuid->toString());
         $I->submitForm(
-            '#frm-createTopicForm',
+            Locator::find('form', ['id' => 'frm-createTopicForm']),
             [
                 'name' => '   ',
                 'text' => 'A text long enough',
@@ -86,7 +87,7 @@ class TopicCreatePagesCest
         $I->login($user->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.forum.view/' . $forum->uuid->toString());
-        $I->dontSeeElement('.create-topic-link');
+        $I->dontSeeElement(Locator::firstElement('.create-topic-link'));
         $I->seePageIsRefused('/forum.topic.create/' . $forum->uuid->toString(), 403);
     }
 
@@ -95,7 +96,7 @@ class TopicCreatePagesCest
         $forum = $this->createForum($I);
 
         $I->amOnPage('/forum.forum.view/' . $forum->uuid->toString());
-        $I->dontSeeElement('.create-topic-link');
+        $I->dontSeeElement(Locator::firstElement('.create-topic-link'));
         $I->amOnPage('/forum.topic.create/' . $forum->uuid->toString());
         $I->seeInCurrentUrl('/web.user.login/');
     }

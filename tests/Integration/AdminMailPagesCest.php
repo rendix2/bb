@@ -7,6 +7,7 @@ use App\Model\Entity\MassMailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Service\AdminException;
 use App\Model\Service\MassMailService;
+use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Tests\Support\IntegrationTester;
 
@@ -35,10 +36,10 @@ class AdminMailPagesCest
         $I->loginAsAdmin();
 
         $I->amOnPage('/admin.mail.list/');
-        $I->click('.mail-create-link');
-        $I->see((string) $activeUsers, '.mail-recipient-count');
+        $I->click(Locator::firstElement('.mail-create-link'));
+        $I->see((string) $activeUsers, Locator::contains('.mail-recipient-count', ''));
         $I->submitForm(
-            '#frm-mailForm',
+            Locator::find('form', ['id' => 'frm-mailForm']),
             [
                 'subject' => 'Maintenance tonight',
                 'body' => 'The forum is **down** at 22:00 :warning:',
@@ -66,9 +67,9 @@ class AdminMailPagesCest
         $I->assertSame($activeUsers, $I->em()->getRepository(MailEntity::class)->count(['subject' => 'Maintenance tonight']));
 
         $I->amOnPage('/admin.mail.list/');
-        $I->see('Maintenance tonight', '.mass-mail');
+        $I->see('Maintenance tonight', Locator::contains('.mass-mail', ''));
         $I->amOnPage('/admin.mail.queue/');
-        $I->see($active->email, '.queued-mail');
+        $I->see($active->email, Locator::contains('.queued-mail', ''));
     }
 
     public function theDashboardCountsOnlyTheQueuedMails(IntegrationTester $I) : void
@@ -84,7 +85,7 @@ class AdminMailPagesCest
 
         $I->loginAsAdmin();
         $I->amOnPage('/admin.dashboard/');
-        $I->see((string) $service->queueCount(), '.dashboard-mailQueue .dashboard-value');
+        $I->see((string) $service->queueCount(), Locator::contains('.dashboard-mailQueue .dashboard-value', ''));
         $I->assertNotSame($service->queueCount(), $I->em()->getRepository(MailEntity::class)->count([]));
     }
 

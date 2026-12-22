@@ -8,6 +8,7 @@ use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Facade\UserFacade;
 use App\UI\Admin\User\Edit\EditUserValues;
+use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Tests\Support\FunctionalTester;
 
@@ -111,7 +112,7 @@ class AutoLoginSecurityCest
 
         $I->amOnPage('/web.user.login/');
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $user->username,
                 'password' => FunctionalTester::PASSWORD,
@@ -128,7 +129,7 @@ class AutoLoginSecurityCest
         $I->dontSeeInSource('id="tracy-bs"');
 
         $I->amOnPage('/web.user.edit/');
-        $I->dontSeeElement('#frm-editForm');
+        $I->dontSeeElement(Locator::find('form', ['id' => 'frm-editForm']));
     }
 
     public function deactivatingUserInTheAdminDeletesHisTokens(FunctionalTester $I) : void
@@ -155,9 +156,9 @@ class AutoLoginSecurityCest
     private function loginAndStay(FunctionalTester $I, UserEntity $user) : string
     {
         $I->amOnPage('/web.user.login/');
-        $I->checkOption('#frm-loginForm-stayLoggedIn');
+        $I->checkOption(Locator::firstElement('#frm-loginForm-stayLoggedIn'));
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $user->username,
                 'password' => FunctionalTester::PASSWORD,

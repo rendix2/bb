@@ -6,6 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordRequestAttemptEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
+use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
 use Tests\Support\FunctionalTester;
@@ -31,7 +32,7 @@ class ForgetPasswordCest
         $userEntity = $this->createActiveUser($I, $em, 'existing');
 
         $I->amOnPage('/web.user.forget-password.request/');
-        $I->submitForm('#frm-requestForm', ['email' => $userEntity->email]);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-requestForm']), ['email' => $userEntity->email]);
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
         $I->see('Pokud tento e-mail existuje v naší databázi');
@@ -52,7 +53,7 @@ class ForgetPasswordCest
         $email = 'definitely-not-a-real-user-' . random_int(100000, 999999) . '@example.com';
 
         $I->amOnPage('/web.user.forget-password.request/');
-        $I->submitForm('#frm-requestForm', ['email' => $email]);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-requestForm']), ['email' => $email]);
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
         $I->see('Pokud tento e-mail existuje v naší databázi');
@@ -66,7 +67,7 @@ class ForgetPasswordCest
 
         for ($i = 0; $i < 7; $i++) {
             $I->amOnPage('/web.user.forget-password.request/');
-            $I->submitForm('#frm-requestForm', ['email' => $email]);
+            $I->submitForm(Locator::find('form', ['id' => 'frm-requestForm']), ['email' => $email]);
             $I->seeResponseCodeIs(200);
         }
 
@@ -102,7 +103,7 @@ class ForgetPasswordCest
         $I->see('Nastavení nového hesla');
 
         $I->submitForm(
-            '#frm-changePasswordForm',
+            Locator::find('form', ['id' => 'frm-changePasswordForm']),
             [
                 'password' => self::NEW_PASSWORD,
                 'password2' => self::NEW_PASSWORD,
@@ -113,7 +114,7 @@ class ForgetPasswordCest
 
         $I->amOnPage('/web.user.login/');
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $userEntity->username,
                 'password' => self::NEW_PASSWORD,

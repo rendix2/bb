@@ -4,6 +4,7 @@ namespace Tests\Functional;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
+use Codeception\Util\Locator;
 use Nette\Utils\FileSystem;
 use Nette\Utils\Finder;
 use Tests\Support\FunctionalTester;
@@ -47,9 +48,9 @@ class UserAvatarCest
 
         $I->amOnPage('/web.user.edit/');
         $I->seePageIsOk('edit');
-        $I->dontSeeElement('#frm-avatarDeleteForm');
-        $I->attachFile('#frm-avatarForm input[name=avatar]', 'attachments/pixel.png');
-        $I->click('#frm-avatarForm [name=send]');
+        $I->dontSeeElement(Locator::find('form', ['id' => 'frm-avatarDeleteForm']));
+        $I->attachFile(Locator::firstElement('#frm-avatarForm input[name=avatar]'), 'attachments/pixel.png');
+        $I->click(Locator::firstElement('#frm-avatarForm [name=send]'));
         $I->seePageIsOk('upload');
 
         $avatar = $this->avatarOf($I, $user->id);
@@ -60,7 +61,7 @@ class UserAvatarCest
 
         $I->amOnPage('/web.user.view/');
         $I->seePageIsOk('profile');
-        $src = $I->grabAttributeFrom('img.profile-avatar', 'src');
+        $src = $I->grabAttributeFrom(Locator::firstElement('img.profile-avatar'), 'src');
         $I->assertStringEndsWith('/cache/avatars/_avatar128/' . $name, $src);
 
         // public: fetched without the session of the user (the avatars are shown with the posts of a public topic)
@@ -70,7 +71,7 @@ class UserAvatarCest
         $I->assertSame('nosniff', $headers['x-content-type-options'] ?? null);
 
         $I->amOnPage('/web.user.edit/');
-        $I->click('#frm-avatarDeleteForm [name=delete]');
+        $I->click(Locator::firstElement('#frm-avatarDeleteForm [name=delete]'));
         $I->seePageIsOk('delete');
         $I->assertNull($this->avatarOf($I, $user->id));
         $I->assertFileDoesNotExist(codecept_root_dir('temp/web-test/images/cache/avatars/_avatar128/' . $name));

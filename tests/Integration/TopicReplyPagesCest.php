@@ -6,6 +6,7 @@ use App\Model\Entity\CategoryEntity;
 use App\Model\Entity\ForumEntity;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -30,8 +31,8 @@ class TopicReplyPagesCest
         $topic = $this->createTopic($I);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->dontSeeElement('#frm-fastReplyForm');
-        $I->dontSeeElement('.reply-link');
+        $I->dontSeeElement(Locator::find('form', ['id' => 'frm-fastReplyForm']));
+        $I->dontSeeElement(Locator::firstElement('.reply-link'));
 
         $I->amOnPage('/forum.topic.reply/' . $topic->uuid->toString());
         $I->seeInCurrentUrl('/web.user.login/');
@@ -44,14 +45,14 @@ class TopicReplyPagesCest
         $I->login($user->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->submitForm('#frm-fastReplyForm', ['text' => 'A **fast** reply']);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-fastReplyForm']), ['text' => 'A **fast** reply']);
 
         $I->seeResponseCodeIs(200);
         // the flash message does not survive the redirect in the test process (it does over HTTP, checked with curl)
         $post = $this->lastPostOf($I, $topic);
         $I->assertSame($user->id, $post->user->id);
         $I->assertSame('A **fast** reply', $post->text);
-        $I->seeElement('#post-' . $post->id);
+        $I->seeElement(Locator::firstElement('#post-' . $post->id));
         $I->seeInSource('<strong>fast</strong>');
     }
 
@@ -62,7 +63,7 @@ class TopicReplyPagesCest
         $I->login($user->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->submitForm('#frm-fastReplyForm', ['text' => 'abc']);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-fastReplyForm']), ['text' => 'abc']);
 
         $I->see('Text příspěvku je příliš krátký.');
         $I->assertSame(1, $I->em()->getRepository(PostEntity::class)->count(['topic' => $topic]));
@@ -75,9 +76,9 @@ class TopicReplyPagesCest
         $I->login($user->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->click('.reply-link');
+        $I->click(Locator::firstElement('.reply-link'));
         $I->submitForm(
-            '#frm-replyForm',
+            Locator::find('form', ['id' => 'frm-replyForm']),
             [
                 'title' => 'My title',
                 'text' => 'A reply with a title',
@@ -87,7 +88,7 @@ class TopicReplyPagesCest
         // the flash message does not survive the redirect in the test process (it does over HTTP, checked with curl)
         $post = $this->lastPostOf($I, $topic);
         $I->assertSame('My title', $post->title);
-        $I->seeElement('#post-' . $post->id);
+        $I->seeElement(Locator::firstElement('#post-' . $post->id));
         $I->seeInCurrentUrl('/forum.topic.view/' . $topic->uuid->toString());
     }
 
@@ -100,7 +101,7 @@ class TopicReplyPagesCest
         $I->login($user->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->dontSeeElement('#frm-fastReplyForm');
+        $I->dontSeeElement(Locator::find('form', ['id' => 'frm-fastReplyForm']));
         $I->see('Téma je zamčené');
 
         $I->seePageIsRefused('/forum.topic.reply/' . $topic->uuid->toString(), 403);
@@ -117,7 +118,7 @@ class TopicReplyPagesCest
         $I->click('preview');
 
         $I->seeInSource('<em>previewed</em>');
-        $I->seeElement('.post-preview');
+        $I->seeElement(Locator::firstElement('.post-preview'));
         $I->seeInField('text', 'A *previewed* reply');
         $I->assertSame(1, $I->em()->getRepository(PostEntity::class)->count(['topic' => $topic]));
     }
@@ -129,7 +130,7 @@ class TopicReplyPagesCest
         $I->login($user->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->click('.post-quote-link');
+        $I->click(Locator::firstElement('.post-quote-link'));
 
         $I->seeInField('text', '> **' . $topic->user->username . "** napsal:\n>\n> First post of the topic\n\n");
     }

@@ -7,6 +7,7 @@ use App\Model\Entity\FaqTranslationEntity;
 use App\Model\Entity\LanguageEntity;
 use App\Model\Service\AdminException;
 use App\Model\Service\FaqService;
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -32,9 +33,9 @@ class AdminFaqPagesCest
         $I->loginAsAdmin();
 
         $I->amOnPage('/admin.faq.list/');
-        $I->click('.faq-create-link');
+        $I->click(Locator::firstElement('.faq-create-link'));
         $I->submitForm(
-            '#frm-faqForm',
+            Locator::find('form', ['id' => 'frm-faqForm']),
             [
                 'texts' => [
                     $czech->id => [
@@ -56,9 +57,9 @@ class AdminFaqPagesCest
         $I->assertCount(2, $I->em()->getRepository(FaqTranslationEntity::class)->findBy(['faq' => $faqId]));
 
         $I->amOnPage('/admin.faq.edit/default/' . $faqId);
-        $I->seeInField('#frm-faqForm input[name="texts[' . $czech->id . '][question]"]', 'Jak napsat téma?');
+        $I->seeInField(Locator::firstElement('#frm-faqForm input[name="texts[' . $czech->id . '][question]"]'), 'Jak napsat téma?');
         $I->submitForm(
-            '#frm-faqForm',
+            Locator::find('form', ['id' => 'frm-faqForm']),
             [
                 'texts' => [
                     $czech->id => [
@@ -78,11 +79,11 @@ class AdminFaqPagesCest
 
         // the public page, the answer in Markdown
         $I->amOnPage('/forum.faq/');
-        $I->see('Jak založit téma?', '.faq-question');
-        $I->seeElement('.faq-answer strong');
+        $I->see('Jak založit téma?', Locator::contains('.faq-question', ''));
+        $I->seeElement(Locator::firstElement('.faq-answer strong'));
 
         $I->amOnPage('/admin.faq.delete/default/' . $faqId);
-        $I->submitForm('#frm-deleteForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-deleteForm']), []);
         $I->assertNull($I->reload(FaqEntity::class, $faqId));
         $I->assertSame([], $I->em()->getRepository(FaqTranslationEntity::class)->findBy(['faq' => $faqId]));
     }

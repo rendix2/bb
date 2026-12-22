@@ -13,6 +13,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserModeratorEntity;
 use App\Model\Service\PostWriteException;
 use App\Model\Service\TopicWatchService;
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -42,14 +43,14 @@ class TopicListsPagesCest
         $this->thank($I, $postThanker, $topic, $post);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->click('.topic-thanks-link');
+        $I->click(Locator::firstElement('.topic-thanks-link'));
 
         $I->seeInCurrentUrl('/forum.topic.thanks/' . $topic->uuid->toString());
-        $I->see($topicThanker->username, '.topic-thanks-list .thank-user');
-        $I->dontSee($postThanker->username, '.topic-thanks-list');
-        $I->see($postThanker->username, '#post-thanks-' . $post->id . ' .thank-user');
+        $I->see($topicThanker->username, Locator::contains('.topic-thanks-list .thank-user', ''));
+        $I->dontSee($postThanker->username, Locator::contains('.topic-thanks-list', ''));
+        $I->see($postThanker->username, Locator::contains('#post-thanks-' . $post->id . ' .thank-user', ''));
         $I->seeLink($postThanker->username, '/web.user.view/' . $postThanker->uuid->toString());
-        $I->seeElement('#post-thanks-' . $post->id . ' a[href$="#post-' . $post->id . '"]');
+        $I->seeElement(Locator::firstElement('#post-thanks-' . $post->id . ' a[href$="#post-' . $post->id . '"]'));
     }
 
     public function onlyModeratorSeesTheWatchers(IntegrationTester $I) : void
@@ -73,7 +74,7 @@ class TopicListsPagesCest
 
         $I->login($author->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->dontSeeElement('.topic-watchers-link');
+        $I->dontSeeElement(Locator::firstElement('.topic-watchers-link'));
         $I->seePageIsRefused('/forum.topic.watchers/' . $topic->uuid->toString(), 403);
 
         $service = $I->grabService(TopicWatchService::class);
@@ -87,8 +88,8 @@ class TopicListsPagesCest
 
         $I->login($moderator->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->click('.topic-watchers-link');
-        $I->see($watcher->username, '.topic-watchers .watcher');
+        $I->click(Locator::firstElement('.topic-watchers-link'));
+        $I->see($watcher->username, Locator::contains('.topic-watchers .watcher', ''));
     }
 
     public function allAttachmentsOfTheTopicAreListed(IntegrationTester $I) : void
@@ -106,7 +107,7 @@ class TopicListsPagesCest
         $I->em()->flush();
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->click('.topic-attachments-link');
+        $I->click(Locator::firstElement('.topic-attachments-link'));
 
         $I->seeInCurrentUrl('/forum.topic.attachments/' . $topic->uuid->toString());
         $I->seeLink('plan.pdf', '/forum.post.attachment/' . $file->uuid->toString());

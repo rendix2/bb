@@ -13,6 +13,7 @@ use App\Model\Service\UserAvatarService;
 use App\Settings\Avatars;
 use App\Settings\ImageDir;
 use App\Settings\ImagesDir;
+use Codeception\Util\Locator;
 use Nette\DI\Container;
 use Nette\Http\FileUpload;
 use Nette\Http\IResponse;
@@ -197,8 +198,8 @@ class UserAvatarCest
         $I->amOnPage('/web.user.view/');
         $I->seeInSource('/cache/avatars/_avatar128/' . $name . '"');
         $I->amOnPage('/web.user.edit/');
-        $I->seeElement('#frm-avatarForm');
-        $I->seeElement('#frm-avatarDeleteForm');
+        $I->seeElement(Locator::find('form', ['id' => 'frm-avatarForm']));
+        $I->seeElement(Locator::find('form', ['id' => 'frm-avatarDeleteForm']));
 
         // the files of an avatar no user has (any more) are not sent
         $user->avatar = null;
@@ -219,13 +220,13 @@ class UserAvatarCest
 
         $I->amOnPage('/web.user.edit/');
         $I->comeFromAnotherSite();
-        $I->submitForm('#frm-avatarDeleteForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-avatarDeleteForm']), []);
         $I->comeFromThisSite();
         $I->assertSame($avatar, $I->reload(UserEntity::class, $user->id)?->avatar);
         $I->assertFileExists($this->paths($I, (string) $avatar)[48]);
 
         $I->amOnPage('/web.user.edit/');
-        $I->submitForm('#frm-avatarDeleteForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-avatarDeleteForm']), []);
         $I->assertNull($I->reload(UserEntity::class, $user->id)?->avatar);
         $I->assertFileDoesNotExist($this->paths($I, (string) $avatar)[48]);
     }

@@ -6,6 +6,7 @@ use App\Model\Entity\LanguageEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Service\AdminException;
 use App\Model\Service\LanguageAdminService;
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -56,14 +57,14 @@ class AdminLanguagePagesCest
         $I->loginAsAdmin();
 
         $I->amOnPage('/admin.language.list/');
-        $I->dontSeeElement('#frm-addForm option[value="sk"]');
-        $I->see('Slovenčina', '.language-incomplete');
-        $I->submitForm('#frm-addForm', ['locale' => 'en']);
+        $I->dontSeeElement(Locator::firstElement('#frm-addForm option[value="sk"]'));
+        $I->see('Slovenčina', Locator::contains('.language-incomplete', ''));
+        $I->submitForm(Locator::find('form', ['id' => 'frm-addForm']), ['locale' => 'en']);
 
         $added = $I->em()->getRepository(LanguageEntity::class)->findOneBy(['locale' => 'en']);
         $I->assertSame('English', $added?->name);
         $I->assertSame('english', $added->fileName);
-        $I->see('English', '.language');
+        $I->see('English', Locator::contains('.language', ''));
     }
 
     public function onlyAnAllowedCompleteLanguageIsAdded(IntegrationTester $I) : void
@@ -91,11 +92,11 @@ class AdminLanguagePagesCest
         $I->loginAsAdmin();
 
         $I->amOnPage('/admin.language.delete/default/' . $czech->id);
-        $I->submitForm('#frm-deleteForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-deleteForm']), []);
         $I->see('Výchozí jazyk webu nejde smazat');
 
         $I->amOnPage('/admin.language.delete/default/' . $englishId);
-        $I->submitForm('#frm-deleteForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-deleteForm']), []);
         $I->see('nejde smazat');
 
         $I->em()
@@ -108,7 +109,7 @@ class AdminLanguagePagesCest
             ->getQuery()
             ->execute();
         $I->amOnPage('/admin.language.delete/default/' . $englishId);
-        $I->submitForm('#frm-deleteForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-deleteForm']), []);
         $I->assertNull($I->reload(LanguageEntity::class, $englishId));
     }
 

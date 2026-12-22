@@ -21,6 +21,7 @@ use App\Model\Security\ForumPrivilege;
 use App\Model\Service\PostWriteException;
 use App\Model\Service\PostWriteService;
 use App\Model\Service\ReportService;
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -50,22 +51,22 @@ class ModerationReportsPagesCest
 
         $I->login($moderator->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/forum.index/');
-        $I->seeElement('.reports-link');
-        $I->see('1', '.reports-open-count');
+        $I->seeElement(Locator::firstElement('.reports-link'));
+        $I->see('1', Locator::contains('.reports-open-count', ''));
 
-        $I->click('.reports-link');
+        $I->click(Locator::firstElement('.reports-link'));
         $I->seeInCurrentUrl('/forum.moderation.reports');
-        $I->seeElement('#report-' . $reportA->id);
+        $I->seeElement(Locator::firstElement('#report-' . $reportA->id));
         $I->see('Spam in A');
-        $I->dontSeeElement('#report-' . $reportB->id);
+        $I->dontSeeElement(Locator::firstElement('#report-' . $reportB->id));
         $I->dontSee('Spam in B');
 
         // the admin sees both
         $I->logout();
         $I->loginAsAdmin();
         $I->amOnPage('/forum.moderation.reports/');
-        $I->seeElement('#report-' . $reportA->id);
-        $I->seeElement('#report-' . $reportB->id);
+        $I->seeElement(Locator::firstElement('#report-' . $reportA->id));
+        $I->seeElement(Locator::firstElement('#report-' . $reportB->id));
     }
 
     public function othersHaveNoLinkAndAre403GuestGoesToTheLogin(IntegrationTester $I) : void
@@ -76,7 +77,7 @@ class ModerationReportsPagesCest
         $user = $I->createUser('Normal', role: 'Normal');
         $I->login($user->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/forum.index/');
-        $I->dontSeeElement('.reports-link');
+        $I->dontSeeElement(Locator::firstElement('.reports-link'));
         $I->seePageIsRefused('/forum.moderation.reports/', 403);
     }
 
@@ -119,7 +120,7 @@ class ModerationReportsPagesCest
         $I->login($moderator->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/forum.moderation.reports/');
         $I->submitForm(
-            '#frm-handleForm-' . $report->id,
+            Locator::find('form', ['id' => 'frm-handleForm-' . $report->id]),
             [
                 'status' => ReportStatus::Resolved->value,
                 'note' => 'Edited the post',
@@ -148,10 +149,10 @@ class ModerationReportsPagesCest
 
         // the handled tab shows the result, the open one nothing
         $I->amOnPage('/forum.moderation.reports/');
-        $I->dontSeeElement('#report-' . $report->id);
+        $I->dontSeeElement(Locator::firstElement('#report-' . $report->id));
         $I->amOnPage('/forum.moderation.reports/?status=handled');
-        $I->see('Edited the post', '#report-' . $report->id . ' .report-note');
-        $I->see($moderator->username, '#report-' . $report->id . ' .report-result');
+        $I->see('Edited the post', Locator::contains('#report-' . $report->id . ' .report-note', ''));
+        $I->see($moderator->username, Locator::contains('#report-' . $report->id . ' .report-result', ''));
 
         // only once
         $service = $I->grabService(ReportService::class);
@@ -197,7 +198,7 @@ class ModerationReportsPagesCest
         $I->login($moderator->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/forum.moderation.reports/');
         $I->comeFromAnotherSite();
-        $I->submitForm('#frm-handleForm-' . $report->id, ['status' => ReportStatus::Rejected->value]);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-handleForm-' . $report->id]), ['status' => ReportStatus::Rejected->value]);
         $I->comeFromThisSite();
         $I->assertSame(ReportStatus::Open, $I->reload(ReportEntity::class, $report->id)?->status);
         $I->assertSame(0, $I->em()->getRepository(PrivateMessageParticipantEntity::class)->count(['user' => $report->user->id]));

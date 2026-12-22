@@ -8,6 +8,7 @@ use App\Model\Service\AdminException;
 use App\Model\Service\RankAdminService;
 use App\Model\Service\RankImageService;
 use App\Settings\ImagesDir;
+use Codeception\Util\Locator;
 use Nette\Http\FileUpload;
 use Nette\Utils\FileSystem;
 use Nette\Utils\Image;
@@ -39,9 +40,9 @@ class AdminRankPagesCest
         $I->loginAsAdmin();
 
         $I->amOnPage('/admin.rank.list/');
-        $I->click('.rank-create-link');
+        $I->click(Locator::firstElement('.rank-create-link'));
         $I->submitForm(
-            '#frm-rankForm',
+            Locator::find('form', ['id' => 'frm-rankForm']),
             [
                 'name' => 'Legend',
                 'minPosts' => '100000',
@@ -53,7 +54,7 @@ class AdminRankPagesCest
 
         $I->amOnPage('/admin.rank.create/');
         $I->submitForm(
-            '#frm-rankForm',
+            Locator::find('form', ['id' => 'frm-rankForm']),
             [
                 'name' => 'Honorary',
                 'minPosts' => '',
@@ -66,8 +67,8 @@ class AdminRankPagesCest
         // a special rank is offered to a user, a rank by posts is not
         $user = $I->createUser('Ranked', role: 'Normal');
         $I->amOnPage('/admin.user.forum/' . $user->uuid->toString());
-        $I->seeElement('#frm-forumForm option[value="' . $honorary->id . '"]');
-        $I->dontSeeElement('#frm-forumForm option[value="' . $legend->id . '"]');
+        $I->seeElement(Locator::firstElement('#frm-forumForm option[value="' . $honorary->id . '"]'));
+        $I->dontSeeElement(Locator::firstElement('#frm-forumForm option[value="' . $legend->id . '"]'));
     }
 
     public function theMinimumIsUniqueAndNotNegative(IntegrationTester $I) : void
@@ -123,7 +124,7 @@ class AdminRankPagesCest
         $I->loginAsAdmin();
 
         $I->amOnPage('/admin.rank.delete/default/' . $rankId);
-        $I->submitForm('#frm-deleteForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-deleteForm']), []);
 
         $I->assertNull($I->reload(RankEntity::class, $rankId));
         $I->assertNull($I->reload(UserEntity::class, $user->id)?->rank);

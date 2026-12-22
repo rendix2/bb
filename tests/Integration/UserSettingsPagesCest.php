@@ -6,6 +6,7 @@ use App\Model\Entity\LanguageEntity;
 use App\Model\Entity\UserEntity;
 use App\Settings\Setting;
 use App\Settings\Users;
+use Codeception\Util\Locator;
 use ReflectionProperty;
 use Tests\Support\IntegrationTester;
 
@@ -44,10 +45,10 @@ class UserSettingsPagesCest
 
         $I->amOnPage('/web.user.edit/');
         $I->seeResponseCodeIs(200);
-        $I->dontSeeElement('#frm-editForm-username');
+        $I->dontSeeElement(Locator::firstElement('#frm-editForm-username'));
 
         $I->submitForm(
-            '#frm-editForm',
+            Locator::find('form', ['id' => 'frm-editForm']),
             [
                 'name' => 'In',
                 'surname' => 'Process',
@@ -65,7 +66,7 @@ class UserSettingsPagesCest
 
         // an empty signature is no signature
         $I->amOnPage('/web.user.edit/');
-        $I->submitForm('#frm-editForm', ['signature' => '   ']);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-editForm']), ['signature' => '   ']);
         $I->assertNull($I->reload(UserEntity::class, $user->id)?->signature);
     }
 
@@ -77,11 +78,11 @@ class UserSettingsPagesCest
 
         $I->amOnPage('/web.user.edit/');
         // characters, not bytes: the limit itself in "č" passes, one more does not
-        $I->submitForm('#frm-editForm', ['signature' => str_repeat('č', $limit + 1)]);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-editForm']), ['signature' => str_repeat('č', $limit + 1)]);
         $I->assertNull($I->reload(UserEntity::class, $user->id)?->signature);
 
         $I->amOnPage('/web.user.edit/');
-        $I->submitForm('#frm-editForm', ['signature' => str_repeat('č', $limit)]);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-editForm']), ['signature' => str_repeat('č', $limit)]);
         $I->assertSame($limit, mb_strlen((string) $I->reload(UserEntity::class, $user->id)?->signature));
     }
 
@@ -95,8 +96,8 @@ class UserSettingsPagesCest
         $I->login($user->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/web.user.edit/');
-        $I->dontSeeElement('#frm-editForm-username');
-        $I->submitForm('#frm-editForm', ['username' => 'Changed' . random_int(100000, 999999)]);
+        $I->dontSeeElement(Locator::firstElement('#frm-editForm-username'));
+        $I->submitForm(Locator::find('form', ['id' => 'frm-editForm']), ['username' => 'Changed' . random_int(100000, 999999)]);
 
         $I->assertSame($user->username, $I->reload(UserEntity::class, $user->id)?->username);
     }
@@ -109,30 +110,30 @@ class UserSettingsPagesCest
         $I->login($user->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/web.user.edit/');
-        $I->assertSame($user->username, $I->grabValueFrom('#frm-editForm-username'));
+        $I->assertSame($user->username, $I->grabValueFrom(Locator::firstElement('#frm-editForm-username')));
 
         // taken by another account in other case
-        $I->submitForm('#frm-editForm', ['username' => strtoupper($taken->username)]);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-editForm']), ['username' => strtoupper($taken->username)]);
         $I->assertSame($user->username, $I->reload(UserEntity::class, $user->id)?->username);
 
         // too short
         $I->amOnPage('/web.user.edit/');
-        $I->submitForm('#frm-editForm', ['username' => 'ab']);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-editForm']), ['username' => 'ab']);
         $I->assertSame($user->username, $I->reload(UserEntity::class, $user->id)?->username);
 
         // his own in other case is his
         $I->amOnPage('/web.user.edit/');
-        $I->submitForm('#frm-editForm', ['username' => strtolower($user->username)]);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-editForm']), ['username' => strtolower($user->username)]);
         $I->assertSame(strtolower($user->username), $I->reload(UserEntity::class, $user->id)?->username);
 
         $new = 'NewName' . random_int(100000, 999999);
         $I->amOnPage('/web.user.edit/');
-        $I->submitForm('#frm-editForm', ['username' => $new]);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-editForm']), ['username' => $new]);
         $I->assertSame($new, $I->reload(UserEntity::class, $user->id)?->username);
 
         // the layout of the forum shows the username of the identity
         $I->amOnPage('/forum.index/');
-        $I->see($new, '.own-profile-link');
+        $I->see($new, Locator::contains('.own-profile-link', ''));
     }
 
     private function allowUsernameChange(IntegrationTester $I, bool $allow) : void

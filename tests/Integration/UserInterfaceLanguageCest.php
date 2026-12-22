@@ -4,6 +4,7 @@ namespace Tests\Integration;
 
 use App\Model\Entity\LanguageEntity;
 use App\Model\Entity\UserEntity;
+use Codeception\Util\Locator;
 use Contributte\Translation\Translator;
 use Tests\Support\IntegrationTester;
 
@@ -45,7 +46,7 @@ class UserInterfaceLanguageCest
 
         $I->amOnPage('/web.user.login/');
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $user->username,
                 'password' => IntegrationTester::PASSWORD,
@@ -75,7 +76,7 @@ class UserInterfaceLanguageCest
 
         $I->amOnPage('/web.user.login/');
         $I->submitForm(
-            '#frm-loginForm',
+            Locator::find('form', ['id' => 'frm-loginForm']),
             [
                 'username' => $user->username,
                 'password' => IntegrationTester::PASSWORD,

@@ -10,6 +10,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserModeratorEntity;
 use App\Model\Service\PostHistoryService;
 use App\Model\Service\PostWriteService;
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -42,17 +43,17 @@ class PostHistoryPagesCest
 
         $I->login($author->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->click('#post-' . $post->id . ' .post-history-link');
+        $I->click(Locator::firstElement('#post-' . $post->id . ' .post-history-link'));
 
         $I->seeInCurrentUrl('/forum.post.history/' . $post->uuid->toString());
-        $I->see('The third text', '.post-history-current');
-        $I->seeNumberOfElements('.post-history-version', 2);
+        $I->see('The third text', Locator::contains('.post-history-current', ''));
+        $I->seeNumberOfElements(Locator::contains('.post-history-version', ''), 2);
         // the last replaced version first: the second text replaced by the moderator, then the original by the author
-        $I->see('The second text', '.post-history-version-1');
-        $I->see('A title', '.post-history-version-1');
-        $I->see($moderator->username, '.post-history-version-1 .card-header');
-        $I->see('The original text', '.post-history-version-2');
-        $I->see($author->username, '.post-history-version-2 .card-header');
+        $I->see('The second text', Locator::contains('.post-history-version-1', ''));
+        $I->see('A title', Locator::contains('.post-history-version-1', ''));
+        $I->see($moderator->username, Locator::contains('.post-history-version-1 .card-header', ''));
+        $I->see('The original text', Locator::contains('.post-history-version-2', ''));
+        $I->see($author->username, Locator::contains('.post-history-version-2 .card-header', ''));
     }
 
     public function theModeratorsOfTheForumAndTheAdminSeeItOthersDoNot(IntegrationTester $I) : void
@@ -78,14 +79,14 @@ class PostHistoryPagesCest
 
         $I->login($moderator->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->seeElement('#post-' . $post->id . ' .post-history-link');
+        $I->seeElement(Locator::firstElement('#post-' . $post->id . ' .post-history-link'));
         $I->amOnPage($url);
-        $I->see('The original text', '.post-history-version');
+        $I->see('The original text', Locator::contains('.post-history-version', ''));
 
         $I->login($reader->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->seeElement('#post-' . $post->id . ' .post-edited');
-        $I->dontSeeElement('#post-' . $post->id . ' .post-history-link');
+        $I->seeElement(Locator::firstElement('#post-' . $post->id . ' .post-edited'));
+        $I->dontSeeElement(Locator::firstElement('#post-' . $post->id . ' .post-history-link'));
         $I->seePageIsRefused($url, 403);
 
         $I->login($otherModerator->username, IntegrationTester::PASSWORD);
@@ -93,7 +94,7 @@ class PostHistoryPagesCest
 
         $I->loginAsAdmin();
         $I->amOnPage($url);
-        $I->see('The original text', '.post-history-version');
+        $I->see('The original text', Locator::contains('.post-history-version', ''));
     }
 
     public function aGuestIsSentToTheLogin(IntegrationTester $I) : void
@@ -112,10 +113,10 @@ class PostHistoryPagesCest
         $I->login($author->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->dontSeeElement('#post-' . $post->id . ' .post-history-link');
+        $I->dontSeeElement(Locator::firstElement('#post-' . $post->id . ' .post-history-link'));
 
         $I->amOnPage('/forum.post.history/' . $post->uuid->toString());
-        $I->seeElement('.post-history-empty');
+        $I->seeElement(Locator::firstElement('.post-history-empty'));
     }
 
     /**

@@ -16,6 +16,7 @@ use App\Model\Security\ForumPermissionService;
 use App\Model\Security\ForumPrivilege;
 use App\Model\Service\AdminException;
 use App\Model\Service\ForumAccessAdminService;
+use Codeception\Util\Locator;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Nette\Utils\Random;
 use Tests\Support\IntegrationTester;
@@ -42,13 +43,13 @@ class AdminGroupPagesCest
         $I->loginAsAdmin();
 
         $I->amOnPage('/admin.group.list/');
-        $I->click('.group-create-link');
-        $I->submitForm('#frm-groupForm', ['name' => 'Admin group']);
+        $I->click(Locator::firstElement('.group-create-link'));
+        $I->submitForm(Locator::find('form', ['id' => 'frm-groupForm']), ['name' => 'Admin group']);
         $group = $I->em()->getRepository(GroupEntity::class)->findOneBy(['name' => 'Admin group']);
         $I->assertNotNull($group);
         $I->seeInCurrentUrl('/admin.group.edit/default/' . $group->id);
 
-        $I->submitForm('#frm-addMemberForm', ['username' => mb_strtoupper($member->username)]);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-addMemberForm']), ['username' => mb_strtoupper($member->username)]);
         $I->assertSame(
             1,
             $I->em()
@@ -60,14 +61,14 @@ class AdminGroupPagesCest
                     ],
                 ),
         );
-        $I->see($member->username, '.group-member');
+        $I->see($member->username, Locator::contains('.group-member', ''));
 
-        $I->submitForm('#frm-addMemberForm', ['username' => $member->username]);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-addMemberForm']), ['username' => $member->username]);
         $I->see('už ve skupině je');
-        $I->submitForm('#frm-addMemberForm', ['username' => 'nobody-' . Random::generate(8, '0-9a-f')]);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-addMemberForm']), ['username' => 'nobody-' . Random::generate(8, '0-9a-f')]);
         $I->see('neexistuje');
 
-        $I->submitForm('#frm-removeMemberForm-' . $member->id, []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-removeMemberForm-' . $member->id]), []);
         $I->assertSame(0, $I->em()->getRepository(UserGroupMemberEntity::class)->count(['group' => $group->id]));
     }
 
@@ -82,7 +83,7 @@ class AdminGroupPagesCest
 
         $I->amOnPage('/admin.group.edit/default/' . $group->id);
         $I->submitForm(
-            '#frm-accessForm',
+            Locator::find('form', ['id' => 'frm-accessForm']),
             [
                 'a' . $forum->id . '_topicAdd' => true,
                 'a' . $forum->id . '_moderator' => true,
@@ -118,7 +119,7 @@ class AdminGroupPagesCest
         // nothing checked: the grant and the moderation are gone
         $I->amOnPage('/admin.group.edit/default/' . $group->id);
         $I->submitForm(
-            '#frm-accessForm',
+            Locator::find('form', ['id' => 'frm-accessForm']),
             [
                 'a' . $forum->id . '_topicAdd' => false,
                 'a' . $forum->id . '_moderator' => false,
@@ -135,7 +136,7 @@ class AdminGroupPagesCest
         $I->loginAsAdmin();
 
         $I->amOnPage('/admin.forum.access/default/' . $forum->id);
-        $I->submitForm('#frm-addModeratorForm', ['username' => $user->username]);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-addModeratorForm']), ['username' => $user->username]);
         $moderator = $I->em()
             ->getRepository(UserModeratorEntity::class)
             ->findOneBy(
@@ -145,11 +146,11 @@ class AdminGroupPagesCest
                 ],
             );
         $I->assertNotNull($moderator);
-        $I->submitForm('#frm-addModeratorForm', ['username' => $user->username]);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-addModeratorForm']), ['username' => $user->username]);
         $I->see('už fórum moderuje');
 
         $I->submitForm(
-            '#frm-grantForm',
+            Locator::find('form', ['id' => 'frm-grantForm']),
             [
                 'username' => $user->username,
                 'permissions' => [
@@ -169,11 +170,11 @@ class AdminGroupPagesCest
         $I->assertTrue($grant?->permissions->postAdd);
         $I->assertTrue($grant->permissions->topicThank);
         $I->assertFalse($grant->permissions->topicAdd);
-        $I->see($user->username, '.forum-grant');
+        $I->see($user->username, Locator::contains('.forum-grant', ''));
 
-        $I->submitForm('#frm-removeGrantForm-' . $grant->id, []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-removeGrantForm-' . $grant->id]), []);
         $I->assertSame(0, $I->em()->getRepository(UserForumPermissionEntity::class)->count(['forum' => $forum->id]));
-        $I->submitForm('#frm-removeModeratorForm-' . $moderator->id, []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-removeModeratorForm-' . $moderator->id]), []);
         $I->assertSame(0, $I->em()->getRepository(UserModeratorEntity::class)->count(['forum' => $forum->id]));
     }
 
@@ -250,7 +251,7 @@ class AdminGroupPagesCest
         $I->loginAsAdmin();
 
         $I->amOnPage('/admin.group.delete/default/' . $groupId);
-        $I->submitForm('#frm-deleteForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-deleteForm']), []);
 
         // (Doctrine unsets the id of a removed entity)
         $I->assertNull($I->reload(GroupEntity::class, $groupId));

@@ -4,6 +4,7 @@ namespace Tests\Regression\Grid;
 
 use Codeception\Attribute\DataProvider;
 use Codeception\Example;
+use Codeception\Util\Locator;
 use Tests\Support\RegressionTester;
 
 /**
@@ -27,7 +28,7 @@ class GridTextsAreTranslatedCest
 
         $I->amOnPage($page);
 
-        $I->seeElement('.datagrid');
+        $I->seeElement(Locator::firstElement('.datagrid'));
         $I->dontSeeInSource('contributte_datagrid.');
     }
 

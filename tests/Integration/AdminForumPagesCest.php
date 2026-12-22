@@ -9,6 +9,7 @@ use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Service\AdminException;
 use App\Model\Service\ForumAdminService;
+use Codeception\Util\Locator;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -32,9 +33,9 @@ class AdminForumPagesCest
         $I->loginAsAdmin();
 
         $I->amOnPage('/admin.category.list/');
-        $I->click('.category-create-link');
+        $I->click(Locator::firstElement('.category-create-link'));
         $I->submitForm(
-            '#frm-categoryForm',
+            Locator::find('form', ['id' => 'frm-categoryForm']),
             [
                 'name' => '  Admin category  ',
                 'sortOrder' => '7',
@@ -48,7 +49,7 @@ class AdminForumPagesCest
 
         $I->amOnPage('/admin.forum.create/');
         $I->submitForm(
-            '#frm-forumForm',
+            Locator::find('form', ['id' => 'frm-forumForm']),
             [
                 'name' => 'Admin forum',
                 'description' => '',
@@ -90,7 +91,7 @@ class AdminForumPagesCest
 
         $I->loginAsAdmin();
         $I->amOnPage('/admin.forum.edit/default/' . $forum->id);
-        $I->submitForm('#frm-forumForm', ['place' => 'c' . $second->id]);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-forumForm']), ['place' => 'c' . $second->id]);
 
         $I->assertSame($second->id, $I->reload(ForumEntity::class, $forum->id)?->category?->id);
         $I->assertSame($second->id, $I->reload(TopicEntity::class, $topic->id)?->category->id);
@@ -128,10 +129,10 @@ class AdminForumPagesCest
         // the edit form does not offer the forum itself nor its subforum as the parent
         $I->loginAsAdmin();
         $I->amOnPage('/admin.forum.edit/default/' . $forum->id);
-        $I->dontSeeElement('#frm-forumForm option[value="f' . $forum->id . '"]');
-        $I->dontSeeElement('#frm-forumForm option[value="f' . $subforum->id . '"]');
+        $I->dontSeeElement(Locator::firstElement('#frm-forumForm option[value="f' . $forum->id . '"]'));
+        $I->dontSeeElement(Locator::firstElement('#frm-forumForm option[value="f' . $subforum->id . '"]'));
         $I->amOnPage('/admin.forum.edit/default/' . $subforum->id);
-        $I->seeElement('#frm-forumForm option[value="f' . $forum->id . '"]');
+        $I->seeElement(Locator::firstElement('#frm-forumForm option[value="f' . $forum->id . '"]'));
     }
 
     public function onlyAnEmptyCategoryOrForumIsDeleted(IntegrationTester $I) : void
@@ -143,10 +144,10 @@ class AdminForumPagesCest
         $I->loginAsAdmin();
 
         $I->amOnPage('/admin.forum.delete/default/' . $forum->id);
-        $I->submitForm('#frm-deleteForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-deleteForm']), []);
         $I->see('Fórum nelze smazat');
         $I->amOnPage('/admin.category.delete/default/' . $category->id);
-        $I->submitForm('#frm-deleteForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-deleteForm']), []);
         $I->see('Kategorii nelze smazat');
         $I->assertNotNull($I->reload(TopicEntity::class, $topic->id));
 
@@ -154,10 +155,10 @@ class AdminForumPagesCest
         $I->em()->flush();
 
         $I->amOnPage('/admin.forum.delete/default/' . $forum->id);
-        $I->submitForm('#frm-deleteForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-deleteForm']), []);
         $I->assertNull($I->reload(ForumEntity::class, $forum->id));
         $I->amOnPage('/admin.category.delete/default/' . $category->id);
-        $I->submitForm('#frm-deleteForm', []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-deleteForm']), []);
         $I->assertNull($I->reload(CategoryEntity::class, $category->id));
     }
 
