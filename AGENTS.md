@@ -9,7 +9,7 @@ hlášení, ranky, avatary, moderace, admin). Historie od 2018 (dibi + MySQL), o
 **přepis na Doctrine (nettrine) + PostgreSQL + nová UI struktura**.
 
 ## Prostředí
-- Docker: `docker compose up -d`, služba **`bb-web`** (PHP 8.4 Apache, http://localhost:9380), adminer 9382, `bb-postgres` 5732,
+- Docker: `docker compose up -d`, služba **`bb-web`** (PHP 8.5 Apache, http://localhost:9380), adminer 9382, `bb-postgres` 5732,
   `bb-redis` 6479 (MySQL zrušena v řezu 8a, 2026-11-25). Porty jsou zvolené tak, aby běžel zároveň s alfred/web-project/family-tree.
   Příkazy: `docker compose exec -T bb-web …`.
 - Větev `master`, `composer.lock` je verzovaný, `package-lock.json` je v repu taky.

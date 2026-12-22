@@ -19,7 +19,7 @@
         }
     ],
     "require": {
-        "php": ">= 8.3",
+        "php": ">= 8.5",
         "ext-pdo": "*",
         "ext-intl": "*",
         "nette/application": "^3.3",
