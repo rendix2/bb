@@ -45,7 +45,7 @@ class ReportHandleFormFactory
         $form->addTextArea('note', 'forum-moderation-reports.form.note.label', rows: 2)
             ->addRule(Form::MaxLength, 'forms.error.maxLength', ReportService::TEXT_MAX_LENGTH);
         $form->addSubmit('send', 'forum-moderation-reports.form.send')
-            ->setHtmlAttribute('class', 'btn btn-outline-primary btn-sm');
+            ->setBtnClass('btn-outline-primary btn-sm');
 
         $form->onSuccess[] = function (Form $form) use ($viewer, $report, $onHandled) : void {
             $values = $form->getValues('array');

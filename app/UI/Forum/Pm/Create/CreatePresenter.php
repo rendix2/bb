@@ -52,7 +52,7 @@ class CreatePresenter extends PrivateMessagePresenter
 
         $form->addSubmit('send', 'forum-pm-create.form.send');
         $form->addSubmit('preview', 'forum-pm.form.preview')
-            ->setHtmlAttribute('class', 'btn btn-outline-secondary');
+            ->setBtnClass('btn-outline-secondary');
 
         $form->onSuccess[] = $this->createFormSucceeded(...);
 

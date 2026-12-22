@@ -88,7 +88,7 @@ class EditPresenter extends ForumBasePresenter
         $form->addSubmit('send', 'forum-post-edit.form.send');
         // shows the text as it will look (Markdown), saves nothing
         $form->addSubmit('preview', 'forum-post-edit.form.preview')
-            ->setHtmlAttribute('class', 'btn btn-outline-secondary');
+            ->setBtnClass('btn-outline-secondary');
 
         $form->onSuccess[] = $this->editPostFormSucceeded(...);
 

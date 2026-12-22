@@ -46,7 +46,7 @@ class ForumJumpFormFactory
             );
 
         $form->addSubmit('jump', 'forum-jump.go')
-            ->setHtmlAttribute('class', 'btn btn-outline-secondary btn-sm');
+            ->setBtnClass('btn-outline-secondary btn-sm');
 
         $form->onSuccess[] = function (Form $form) : void {
             $form->getPresenter()?->redirect(':Forum:Forum:View:default', ['uuid' => (string) $form->getValues('array')['forum']]);

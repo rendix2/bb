@@ -9,6 +9,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Service\PrivateMessageException;
 use App\UI\Forum\Pm\Accessory\PrivateMessagePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
+use Contributte\FormsBootstrap\Inputs\SubmitButtonInput;
 use Nette\Application\UI\Form;
 use Nette\Forms\Controls\SubmitButton;
 use Nette\Utils\Json;
@@ -63,7 +64,7 @@ class ThreadPresenter extends PrivateMessagePresenter
 
         $form->addSubmit('send', 'forum-pm-thread.form.send');
         $form->addSubmit('preview', 'forum-pm.form.preview')
-            ->setHtmlAttribute('class', 'btn btn-outline-secondary');
+            ->setBtnClass('btn-outline-secondary');
 
         $form->onSuccess[] = function (Form $form) : void {
             if ($form['preview'] instanceof SubmitButton && $form['preview']->isSubmittedBy()) {
@@ -98,7 +99,7 @@ class ThreadPresenter extends PrivateMessagePresenter
             ->addRule(Form::MaxLength, 'forms.error.maxLength', IconBootstrapForm::USERNAME_LIST_MAX_LENGTH)
             ->setRequired('forum-pm-thread.form.usernames.required');
         $form->addSubmit('add', 'forum-pm-thread.form.add')
-            ->setHtmlAttribute('class', 'btn btn-outline-primary btn-sm');
+            ->setBtnClass('btn-outline-primary btn-sm');
 
         $form->onSuccess[] = function (Form $form) : void {
             try {
@@ -166,8 +167,8 @@ class ThreadPresenter extends PrivateMessagePresenter
         );
         $send = $form['send'];
 
-        if ($send instanceof SubmitButton) {
-            $send->setHtmlAttribute('class', 'btn btn-outline-danger btn-sm')
+        if ($send instanceof SubmitButtonInput) {
+            $send->setBtnClass('btn-outline-danger btn-sm')
                 ->setHtmlAttribute(
                     'onclick',
                     'return confirm(' . Json::encode(

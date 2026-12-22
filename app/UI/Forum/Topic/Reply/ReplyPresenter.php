@@ -104,7 +104,7 @@ class ReplyPresenter extends ForumBasePresenter
         $form->addSubmit('send', 'forum-topic-reply.form.send');
         // shows the text as it will look (Markdown), saves nothing
         $form->addSubmit('preview', 'forum-topic-reply.form.preview')
-            ->setHtmlAttribute('class', 'btn btn-outline-secondary');
+            ->setBtnClass('btn-outline-secondary');
 
         $form->onSuccess[] = $this->replyFormSucceeded(...);
 

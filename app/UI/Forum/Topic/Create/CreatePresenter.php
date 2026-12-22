@@ -85,7 +85,7 @@ class CreatePresenter extends ForumBasePresenter
         $form->addSubmit('send', 'forum-topic-create.form.send');
         // shows the text as it will look (Markdown), saves nothing
         $form->addSubmit('preview', 'forum-topic-create.form.preview')
-            ->setHtmlAttribute('class', 'btn btn-outline-secondary');
+            ->setBtnClass('btn-outline-secondary');
 
         $form->onSuccess[] = $this->createTopicFormSucceeded(...);
 

@@ -356,7 +356,7 @@ class ViewPresenter extends ForumBasePresenter
         $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
         $form->addSubmit('toggle', $caption)
-            ->setHtmlAttribute('class', 'btn btn-outline-secondary btn-sm');
+            ->setBtnClass('btn-outline-secondary btn-sm');
 
         return $form;
     }

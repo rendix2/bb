@@ -54,11 +54,11 @@ abstract class PrivateMessagePresenter extends ForumBasePresenter
     /**
      * A form of one button (POST with a CSRF token) for a change of the thread.
      */
-    protected function buttonForm(string $caption, string $class = 'btn btn-outline-secondary btn-sm') : BootstrapForm
+    protected function buttonForm(string $caption, string $class = 'btn-outline-secondary btn-sm') : BootstrapForm
     {
         $form = $this->newForm();
         $form->addSubmit('send', $caption)
-            ->setHtmlAttribute('class', $class);
+            ->setBtnClass($class);
 
         return $form;
     }
