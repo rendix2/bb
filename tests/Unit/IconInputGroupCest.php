@@ -46,6 +46,33 @@ class IconInputGroupCest
         $I->assertMatchesRegularExpression('~input-group-text"><i class="fas fa-lock fa-fw"[^>]*></i></span><input [^>]*type="password"~', $html);
     }
 
+    /**
+     * Regression (2026-11-25, family-tree): forms-bootstrap wraps a file input in a <div> (+ an extra label); inside the input group
+     * that div neither stretched nor matched the height of the addon.
+     */
+    public function fileInputIsPlainInputOfTheGroup(UnitTester $I) : void
+    {
+        $form = new IconBootstrapForm();
+        $form->addMultiUpload('files', 'Files')->setOption(IconBootstrapRenderer::ICON, 'fas fa-file-upload');
+
+        $pattern = '~<div class="input-group"><span class="input-group-text"><i class="fas fa-file-upload fa-fw"[^>]*></i></span>'
+            . '<input type="file" [^>]*class="form-control"></div>~';
+        $I->assertMatchesRegularExpression($pattern, (string) $form);
+    }
+
+    /**
+     * The plain input of the group still carries the state of the validation (`is-invalid`) that forms-bootstrap puts on it.
+     */
+    public function fileInputInTheGroupShowsItsError(UnitTester $I) : void
+    {
+        $form = new IconBootstrapForm();
+        $upload = $form->addUpload('file', 'File');
+        $upload->setOption(IconBootstrapRenderer::ICON, 'fas fa-file-upload');
+        $upload->addError('Too big');
+
+        $I->assertMatchesRegularExpression('~<input type="file" [^>]*class="[^"]*form-control[^"]*is-invalid[^"]*"~', (string) $form);
+    }
+
     public function aControlWithoutTheIconIsNotWrapped(UnitTester $I) : void
     {
         $form = new IconBootstrapForm();
@@ -187,11 +214,14 @@ class IconInputGroupCest
     private function phpFiles() : iterable
     {
         $root = dirname(__DIR__, 2) . '/app';
+        $files = [];
 
         foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS)) as $file) {
             if ($file instanceof \SplFileInfo && $file->getExtension() === 'php') {
-                yield substr($file->getPathname(), strlen($root) + 1) => (string) file_get_contents($file->getPathname());
+                $files[substr($file->getPathname(), strlen($root) + 1)] = (string) file_get_contents($file->getPathname());
             }
         }
+
+        return $files;
     }
 }
