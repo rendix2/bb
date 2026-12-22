@@ -18,10 +18,6 @@ RUN apt install libpq-dev -y --fix-missing
 RUN docker-php-ext-install -j "$(nproc)" pdo
 RUN docker-php-ext-install -j "$(nproc)" pdo_pgsql
 
-# differs from web-project: pdo_mysql is kept for now, although nothing of bb uses MySQL since it was removed (2026-11-25);
-# it goes away with the clean up of the Dockerfiles of all projects
-RUN docker-php-ext-install -j "$(nproc)" pdo_mysql
-
 # Redis: the native RedisStorage of nette/caching 4 (the cache; sessions stay on Predis through contributte/redis)
 RUN pecl install redis && docker-php-ext-enable redis
 
