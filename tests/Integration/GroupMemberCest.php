@@ -1,22 +1,19 @@
 <?php declare(strict_types=1);
 
-namespace Tests\Regression\Group;
+namespace Tests\Integration;
 
 use App\Model\Entity\GroupEntity;
 use App\Model\Entity\UserGroupMemberEntity;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
-use Tests\Support\RegressionTester;
+use Tests\Support\IntegrationTester;
 
 /**
- * Symptom: the same user could be a member of the same group twice
- * Cause: the table group_member had its own id and no unique key over user and group
- * Fix: the primary key of group_member is (user_id, group_id)
- * Found: 2026-11-19
- * Fails without the fix: not run (the old table is gone with its migration); without the key the second insert throws nothing
+ * Membership of a user in a group (table group_member): the primary key (user_id, group_id) makes it unique.
+ * The same membership cannot be stored a second time.
  */
-class SameMembershipIsStoredOnceCest
+class GroupMemberCest
 {
-    public function theSameMembershipCannotBeStoredTwice(RegressionTester $I) : void
+    public function theSameMembershipCannotBeStoredTwice(IntegrationTester $I) : void
     {
         $em = $I->em();
         $connection = $em->getConnection();
