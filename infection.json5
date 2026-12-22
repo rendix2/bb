@@ -21,8 +21,8 @@
     "minMsi": 0,
     "minCoveredMsi": 0,
     "logs": {
-        "text": "tests/_output/infection.log",
-        "html": "tests/_output/infection.html",
-        "summary": "tests/_output/infection-summary.log"
+        "text": "temp/infection/infection.log",
+        "html": "temp/infection/infection.html",
+        "summary": "temp/infection/infection-summary.log"
     }
 }

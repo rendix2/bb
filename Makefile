@@ -1,5 +1,13 @@
 all: dirs-build git php js db
 
+# One output directory per run AND per suite: tests/_output/<date>-<n of the run that day>/<Suite> (web-project, decided by the user
+# 2026-12-22): a suite that ran never deletes what an earlier suite or run left, and nothing runs `codecept clean`. RUN is computed
+# once per `make`; the link tests/_output/latest points to the newest run (`codecept run -g failed` of the last run:
+# `-o "paths: output: tests/_output/latest/<Suite>"`). Old runs are deleted only by `make clean-output KEEP=10`, by hand.
+RUN := $(shell d=$$(date +%F); echo $$d-$$(( $$(ls -d tests/_output/$$d-* 2>/dev/null | wc -l) + 1 )))
+export RUN
+suite-output = -o "paths: output: tests/_output/$(RUN)/$(1)"
+
 guard-not-production:
 	@if [ -f /.docker-production-build ]; then \
 		echo "Refusing to run: this is the production image (/.docker-production-build exists)."; \
@@ -100,38 +108,42 @@ rector:
 
 # --- tests (Codeception, same setup as web-project; Functional/Acceptance need the running web container, Acceptance also selenium-chrome) ---
 test-build:
-	php vendor/bin/codecept clean
+	umask 000 && mkdir -p tests/_output/$(RUN) && ln -sfn $(RUN) tests/_output/latest
 	php vendor/bin/codecept build
 
 # known-bug = failing on purpose until fixed (like alfred), not regressions
 # Unit = no container, no database (tests/Unit.suite.yml); Integration = the DI container + the database, no web server
 unit: test-build
-	php vendor/bin/codecept run --steps -v --skip-group known-bug Unit
+	php vendor/bin/codecept run --steps -v --skip-group known-bug Unit $(call suite-output,Unit)
 
 integration: test-build
-	php vendor/bin/codecept run --steps -v --skip-group known-bug Integration
+	php vendor/bin/codecept run --steps -v --skip-group known-bug Integration $(call suite-output,Integration)
 
 # Regression = one file per bug that happened (tests/Regression.suite.yml)
 regression: test-build
-	php vendor/bin/codecept run --steps -v --skip-group known-bug Regression
+	php vendor/bin/codecept run --steps -v --skip-group known-bug Regression $(call suite-output,Regression)
 
 functional: test-build
-	php vendor/bin/codecept run --steps -v --skip-group known-bug Functional
+	php vendor/bin/codecept run --steps -v --skip-group known-bug Functional $(call suite-output,Functional)
 
 acceptance: test-build
-	php vendor/bin/codecept run --steps -v --skip-group known-bug Acceptance
+	php vendor/bin/codecept run --steps -v --skip-group known-bug Acceptance $(call suite-output,Acceptance)
 
 # the suites cheapest first; stops at the first failing one
 test: test-build
-	php vendor/bin/codecept run --steps -v --skip-group known-bug Unit
-	php vendor/bin/codecept run --steps -v --skip-group known-bug Integration
-	php vendor/bin/codecept run --steps -v --skip-group known-bug Regression
-	php vendor/bin/codecept run --steps -v --skip-group known-bug Functional
-	php vendor/bin/codecept run --steps -v --skip-group known-bug Acceptance
+	php vendor/bin/codecept run --steps -v --skip-group known-bug Unit $(call suite-output,Unit)
+	php vendor/bin/codecept run --steps -v --skip-group known-bug Integration $(call suite-output,Integration)
+	php vendor/bin/codecept run --steps -v --skip-group known-bug Regression $(call suite-output,Regression)
+	php vendor/bin/codecept run --steps -v --skip-group known-bug Functional $(call suite-output,Functional)
+	php vendor/bin/codecept run --steps -v --skip-group known-bug Acceptance $(call suite-output,Acceptance)
 
 # line coverage of app/ (codeception.yml `coverage:`): pcov is in the dev image only and off by default
 coverage: test-build
-	php -d pcov.enabled=1 vendor/bin/codecept run --coverage --coverage-html --coverage-text
+	php -d pcov.enabled=1 vendor/bin/codecept run --coverage --coverage-html --coverage-text $(call suite-output,Coverage)
+
+# deletes the old runs but the newest KEEP (default 10); the only target that deletes anything of tests/_output
+clean-output: guard-not-production
+	@ls -1d tests/_output/20*-* 2>/dev/null | sort -V | head -n -$(or $(KEEP),10) | xargs -r rm -rf
 
 # contributte/scheduler (config/scheduler.neon), run inside the container (opt-in, nothing starts it on its own):
 # scheduler-run = the due jobs once (what a cron of the host runs every minute), scheduler-loop = every minute until Ctrl+C
@@ -144,7 +156,8 @@ scheduler-loop:
 	while true; do php bin/console scheduler:run; sleep 60; done
 
 # mutation testing (infection.json5): `make infection` = all of app/, slow. One part: `make infection PART=app/Core THREADS=1`
-# (PART is a path below app/, a folder or a file); the log of a part is copied to tests/_output/infection-<part>.log
+# (PART is a path below app/, a folder or a file); the log of a part is copied to
+# temp/infection/parts/infection-<part>.log (the plain log temp/infection/infection.log is overwritten by every run)
 # Run as the developer: `docker compose exec -u 1000:1000 -e HOME=/tmp bb-web make infection PART=...` (after `chmod -R a+rwX temp log tests/_output` as root)
 # Taken over from web-project (the template), explained in AGENTS.md "Mutation testing (Infection)":
 # - the JIT is off for the whole run (tests/infection-ini/jit-off.ini): pcov + JIT write a warning to stderr and Infection stops the tests on it
@@ -159,7 +172,7 @@ infection: test-build
 	$(INFECTION_COVERAGE_RUN)
 	php bin/infection-junit.php $(INFECTION_COVERAGE)/junit.xml
 	umask 000 && $(INFECTION_PHP) vendor/bin/infection --coverage=$(INFECTION_COVERAGE) --skip-initial-tests --show-mutations --only-covering-test-cases --threads=$(or $(THREADS),1) $(if $(PART),--filter=$(PART),) $(FILTER)
-	@if [ -n "$(PART)" ]; then cp tests/_output/infection.log "tests/_output/infection-$$(echo $(PART) | tr '/' '-').log"; fi
+	@if [ -n "$(PART)" ]; then mkdir -p temp/infection/parts && cp temp/infection/infection.log "temp/infection/parts/infection-$$(echo $(PART) | tr / -).log"; fi
 
 # Only the lines changed since BASE (a commit / branch, default origin/master); fails when a mutant of a changed line escapes (--min-msi=100)
 BASE ?= origin/master
