@@ -5,6 +5,7 @@ namespace Tests\Functional;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\MailEntity;
 use App\Model\Entity\PrivateMessageThreadEntity;
+use Codeception\Util\Locator;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -76,11 +77,13 @@ class PrivateMessageCest
         $url = $I->grabFromCurrentUrl();
 
         $I->amOnPage('/web.user.logout/');
+        $I->submitForm(Locator::find('form', ['id' => 'frm-logoutForm']), [], 'logout');
         $I->login($outsider->username, FunctionalTester::PASSWORD);
         $I->amOnPage($url);
         $I->seeRefused(404, 'thread of others');
 
         $I->amOnPage('/web.user.logout/');
+        $I->submitForm(Locator::find('form', ['id' => 'frm-logoutForm']), [], 'logout');
         $I->login($anna->username, FunctionalTester::PASSWORD);
         $I->amOnPage('/forum.index/');
         $I->seePageIsOk('index');

@@ -3,10 +3,16 @@
 namespace App\UI\Web\User\Logout;
 
 use App\Core\AutoLoginService;
+use App\Forms\IconBootstrapForm;
+use App\Forms\Renderer\IconBootstrapRenderer;
 use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
 use stdClass;
 
+/**
+ * Signing out is a POST (a GET must not change a state: a link on another site, an image or a prefetch would sign the visitor
+ * out). The navigation holds a small form that posts the signal of `logoutForm`; the address itself shows the same button.
+ */
 class LogoutPresenter extends Presenter
 {
     public function __construct(
@@ -19,12 +25,15 @@ class LogoutPresenter extends Presenter
 
     public function actionDefault() : void
     {
-        // Odhlášení už odhlášeného není chyba (typicky dvojklik na odkaz, otevřená druhá záložka,
+        // Odhlášení už odhlášeného není chyba (typicky dvojklik na tlačítko, otevřená druhá záložka,
         // vrácení se v historii prohlížeče zpět) - stačí ho poslat na login, ne mu ukázat error page.
         if (!$this->getUser()->isLoggedIn()) {
             $this->redirect(':Web:User:Login:default');
         }
+    }
 
+    public function logoutFormSuccess() : void
+    {
         // token "zůstat přihlášen" pryč z databáze i cookie z prohlížeče
         $this->autoLoginService->forget($this);
 
@@ -36,5 +45,19 @@ class LogoutPresenter extends Presenter
 
         $this->flashMessage($flash);
         $this->redirect(':Web:User:Login:default');
+    }
+
+    protected function createComponentLogoutForm() : IconBootstrapForm
+    {
+        $form = new IconBootstrapForm();
+        $form->setTranslator($this->translator);
+
+        $form->addSubmit('logout', 'web-user-logout.form.submit')
+            ->setBtnClass('btn-secondary')
+            ->setOption(IconBootstrapRenderer::ICON, 'fas fa-sign-out-alt');
+
+        $form->onSuccess[] = $this->logoutFormSuccess(...);
+
+        return $form;
     }
 }

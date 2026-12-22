@@ -7,6 +7,7 @@ use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEmailChangeRequestEntity;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
+use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
 use Tests\Support\FunctionalTester;
@@ -95,6 +96,7 @@ class EmailChangeConfirmationCest
         $key = $this->keyFromMail($I, $newEmail);
 
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $key);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-confirmForm']), [], 'confirm');
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
 
@@ -118,6 +120,7 @@ class EmailChangeConfirmationCest
 
         // the link works once
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $key);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-confirmForm']), [], 'confirm');
         $I->assertSame($newEmail, $this->reload($I, $user)->email);
     }
 
@@ -130,6 +133,7 @@ class EmailChangeConfirmationCest
         $key = $this->keyFromMail($I, $newEmail);
 
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . str_repeat('0', 64));
+        $I->submitForm(Locator::find('form', ['id' => 'frm-confirmForm']), [], 'confirm');
         $I->dontSeeInSource('id="tracy-bs"');
         $I->assertSame($user->email, $this->reload($I, $user)->email);
 
@@ -139,6 +143,7 @@ class EmailChangeConfirmationCest
         $this->em($I)->flush();
 
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $key);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-confirmForm']), [], 'confirm');
         $I->dontSeeInSource('id="tracy-bs"');
         $I->assertSame($user->email, $this->reload($I, $user)->email, 'An expired link changed the e-mail.');
     }
@@ -163,6 +168,7 @@ class EmailChangeConfirmationCest
             ->execute();
 
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $key);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-confirmForm']), [], 'confirm');
         $I->dontSeeInSource('id="tracy-bs"');
 
         $I->assertSame($user->email, $this->reload($I, $user)->email);
@@ -181,6 +187,7 @@ class EmailChangeConfirmationCest
         $I->assertSame(1, $this->em($I)->getRepository(UserEmailChangeRequestEntity::class)->count(['user' => $user->id]));
 
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $firstKey);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-confirmForm']), [], 'confirm');
         $I->assertSame($user->email, $this->reload($I, $user)->email, 'The link of the replaced request still works.');
     }
 

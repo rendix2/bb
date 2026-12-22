@@ -5,6 +5,7 @@ namespace Tests\Functional;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserEntity;
+use Codeception\Util\Locator;
 use Nette\Security\Passwords;
 use Tests\Support\FunctionalTester;
 
@@ -69,6 +70,7 @@ class UserAccountCest
         $em->flush();
 
         $I->amOnPage('/web.user.activation/?userId=' . $userEntity->id . '&key=' . $activationEntity->activationKey);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-activateForm']), [], 'activate');
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
         // bb: the home page (~440 kB with the Tracy bar) is over the PCRE limit of see() (strip_tags() of null)

@@ -7,6 +7,7 @@ use App\Model\Entity\LanguageEntity;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
 use Codeception\Module;
+use Codeception\Util\Locator;
 use Contributte\Codeception\Module\NetteApplicationModule;
 use Contributte\Codeception\Module\NetteDIModule;
 use Nette\Application\BadRequestException;
@@ -98,6 +99,16 @@ class AppSteps extends Module
         }
 
         Assert::fail($url . ' was not refused with ' . $code . '.');
+    }
+
+    /**
+     * Signs out as the visitor does: the button (a POST), opening the address signs nobody out.
+     */
+    public function logout() : void
+    {
+        $application = $this->browser();
+        $application->amOnPage('/web.user.logout/');
+        $application->submitForm(Locator::find('form', ['id' => 'frm-logoutForm']), [], 'logout');
     }
 
     /**

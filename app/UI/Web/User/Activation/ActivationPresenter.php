@@ -2,19 +2,23 @@
 
 namespace App\UI\Web\User\Activation;
 
-use App\Database\EntityManagerDecorator;
-use App\Model\Entity\UserActivationEntity;
-use App\Model\Entity\UserEntity;
-use DateTimeImmutable;
+use App\Forms\IconBootstrapForm;
+use App\Forms\Renderer\IconBootstrapRenderer;
+use App\Model\Facade\UserFacade;
+use App\Model\Service\ActivationException;
 use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
 use stdClass;
 
+/**
+ * The link of the registration mail. Opening it changes nothing (a mail scanner opens every link, and a GET must not change a
+ * state): the account is activated by the button, a POST of the form.
+ */
 class ActivationPresenter extends Presenter
 {
     public function __construct(
-        private readonly EntityManagerDecorator $em,
-        private readonly Translator             $translator,
+        private readonly UserFacade $userFacade,
+        private readonly Translator $translator,
     )
     {
         parent::__construct();
@@ -22,46 +26,46 @@ class ActivationPresenter extends Presenter
 
     public function actionDefault(string $userId, string $key) : void
     {
-        // an id that is not a number is no link of ours (the database would refuse the bigint with a 500)
-        $userEntity = ctype_digit($userId)
-            ? $this->em->getRepository(UserEntity::class)->findOneBy(['id' => $userId])
-            : null;
+        // the parameters are required, the form reads them
+    }
 
-        if ($userEntity === null) {
-            $this->error('User not found');
+    public function activateFormSuccess() : void
+    {
+        $userId = $this->getParameter('userId');
+        $key = $this->getParameter('key');
+        $translationKey = 'web-user-activation.invalid';
+        $type = 'danger';
+
+        if (is_string($userId) && is_string($key)) {
+            try {
+                $this->userFacade->activate($userId, $key);
+                $translationKey = 'web-user-activation.success';
+                $type = 'success';
+            } catch (ActivationException) {
+                // the message of the invalid link
+            }
         }
-
-        $userActivationEntity = $this->em
-            ->getRepository(UserActivationEntity::class)
-            ->findOneBy(
-                [
-                    'activationKey' => $key,
-                    'user' => $userEntity,
-                ]
-            );
-
-        if ($userActivationEntity === null) {
-            $this->error('Invalid activation key');
-        }
-
-        if ((new DateTimeImmutable()) > $userActivationEntity->validUntil) {
-            $this->error('Invalid activation key');
-        }
-
-        $userActivationEntity->user->isActive = true;
-        $userActivationEntity->user->updatedAt = new DateTimeImmutable();
-
-        $this->em->remove($userActivationEntity);
-        $this->em->flush();
 
         $flash = new stdClass();
         $flash->place = 'general';
-        $flash->type = 'success';
-        $flash->message = $this->translator->translate('web-user-activation.success');
+        $flash->type = $type;
+        $flash->message = $this->translator->translate($translationKey);
 
         $this->flashMessage($flash);
-        $this->redrawControl('flashes');
-
         $this->redirect(':Web:User:Login:default');
+    }
+
+    protected function createComponentActivateForm() : IconBootstrapForm
+    {
+        $form = new IconBootstrapForm();
+        $form->setTranslator($this->translator);
+
+        $form->addSubmit('activate', 'web-user-activation.form.submit')
+            ->setBtnClass('btn-success')
+            ->setOption(IconBootstrapRenderer::ICON, 'fas fa-user-check');
+
+        $form->onSuccess[] = $this->activateFormSuccess(...);
+
+        return $form;
     }
 }

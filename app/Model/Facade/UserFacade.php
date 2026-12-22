@@ -10,6 +10,7 @@ use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
+use App\Model\Service\ActivationException;
 use App\Model\Service\UserAvatarService;
 use App\UI\Admin\User\Edit\EditUserValues;
 use App\UI\Web\User\Registration\RegistrationValues;
@@ -127,6 +128,11 @@ class UserFacade
 
     public function activate(string $userId, string $key) : void
     {
+        // an id that is not a number is no link of ours (the database would refuse the bigint with a 500)
+        if (!ctype_digit($userId)) {
+            throw new ActivationException('Invalid or expired activation key');
+        }
+
         $activation = $this->em
             ->getRepository(UserActivationEntity::class)
             ->findOneBy(
@@ -137,7 +143,7 @@ class UserFacade
             );
 
         if ($activation === null || (new DateTimeImmutable()) > $activation->validUntil) {
-            throw new Exception('Invalid or expired activation key');
+            throw new ActivationException('Invalid or expired activation key');
         }
 
         $user = $activation->user;

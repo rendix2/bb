@@ -5,6 +5,7 @@ namespace Tests\Functional;
 use App\Core\AutoLoginAuthenticator;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserAutoLoginEntity;
+use Codeception\Util\Locator;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -90,6 +91,7 @@ class LoginLogoutCest
         $I->seeCookie(AutoLoginAuthenticator::COOKIE_NAME);
 
         $I->amOnPage('/web.user.logout/');
+        $I->submitForm(Locator::find('form', ['id' => 'frm-logoutForm']), [], 'logout');
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
         $I->dontSeeCookie(AutoLoginAuthenticator::COOKIE_NAME);

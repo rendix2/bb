@@ -64,7 +64,7 @@ class PrivateMessagePagesCest
         $I->seeElement('#frm-addParticipantsForm');
         $I->dontSeeElement('.pm-unread-count');
 
-        $I->amOnPage('/web.user.logout/');
+        $I->logout();
         $I->login($anna->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/forum.index/');
         $I->see('1', '.pm-link .pm-unread-count');
@@ -139,7 +139,7 @@ class PrivateMessagePagesCest
         $I->amOnPage('/forum.pm.list/');
         $I->dontSee($thread->subject);
 
-        $I->amOnPage('/web.user.logout/');
+        $I->logout();
         $I->login($anna->username, IntegrationTester::PASSWORD);
         $I->amOnPage($url);
         $I->submitForm('#frm-leaveForm', []);
@@ -199,7 +199,7 @@ class PrivateMessagePagesCest
         $I->amOnPage($url);
         $I->dontSeeElement('#frm-addParticipantsForm');
 
-        $I->amOnPage('/web.user.logout/');
+        $I->logout();
         $I->login($author->username, IntegrationTester::PASSWORD);
         $I->amOnPage($url);
         $I->submitForm('#frm-addParticipantsForm', ['usernames' => $anna->username]);

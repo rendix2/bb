@@ -12,6 +12,7 @@ use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
+use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
 use Nette\Utils\Random;
@@ -65,6 +66,7 @@ class WebUserPagesCest
         $I->assertNotNull($activation);
 
         $I->amOnPage('/web.user.activation/?userId=' . $user->id . '&key=' . $activation->activationKey);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-activateForm']), [], 'activate');
         $I->seeResponseCodeIs(200);
         $I->see('byl úspěšně aktivován');
 
@@ -96,7 +98,7 @@ class WebUserPagesCest
         $I->assertSame(1, $I->em()->getRepository(UserEntity::class)->count(['email' => $other->email]));
     }
 
-    public function aWrongOrExpiredActivationKeyIsNotFound(IntegrationTester $I) : void
+    public function aWrongOrExpiredActivationKeyActivatesNothing(IntegrationTester $I) : void
     {
         $user = $I->createUser('inactivate', false);
 
@@ -107,9 +109,17 @@ class WebUserPagesCest
         $I->em()->persist($activation);
         $I->em()->flush();
 
-        $I->seePageIsRefused('/web.user.activation/?userId=' . $user->id . '&key=wrong-key', 404);
-        $I->seePageIsRefused('/web.user.activation/?userId=' . $user->id . '&key=' . $activation->activationKey, 404);
-        $I->seePageIsRefused('/web.user.activation/?userId=0&key=' . $activation->activationKey, 404);
+        foreach (
+            [
+                '/web.user.activation/?userId=' . $user->id . '&key=wrong-key',
+                '/web.user.activation/?userId=' . $user->id . '&key=' . $activation->activationKey,
+                '/web.user.activation/?userId=0&key=' . $activation->activationKey,
+            ] as $link
+        ) {
+            $I->amOnPage($link);
+            $I->submitForm(Locator::find('form', ['id' => 'frm-activateForm']), [], 'activate');
+            $I->see('neplatný nebo vypršel');
+        }
 
         $reloaded = $I->reload(UserEntity::class, $user->id);
         $I->assertNotNull($reloaded);
@@ -172,7 +182,7 @@ class WebUserPagesCest
         $token = $I->grabService(AutoLoginTokenService::class)->issue($user, '127.0.0.1', 'Local', null);
         $I->setCookie(AutoLoginAuthenticator::COOKIE_NAME, $token);
 
-        $I->amOnPage('/web.user.logout/');
+        $I->logout();
         $I->seeResponseCodeIs(200);
         $I->seeElement('#frm-loginForm');
 
@@ -343,10 +353,12 @@ class WebUserPagesCest
         $token = $this->emailChangeRequestWithToken($I, $user, $newEmail, new DateTimeImmutable('+1 hour'));
 
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . str_repeat('0', 64));
+        $I->submitForm(Locator::find('form', ['id' => 'frm-confirmForm']), [], 'confirm');
         $I->seeResponseCodeIs(200);
         $this->assertEmail($I, $user->id, $oldEmail);
 
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $token);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-confirmForm']), [], 'confirm');
         $I->seeResponseCodeIs(200);
         $this->assertEmail($I, $user->id, $newEmail);
         $I->assertNull($this->emailChangeRequest($I, $user->id));
@@ -364,6 +376,7 @@ class WebUserPagesCest
         $I->assertSame(1, $I->em()->getRepository(MailEntity::class)->count(['emailTo' => $oldEmail]), 'The old address was not told.');
 
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $token);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-confirmForm']), [], 'confirm');
         $this->assertEmail($I, $user->id, $newEmail);
     }
 
@@ -374,12 +387,14 @@ class WebUserPagesCest
         $expired = $this->emailChangeRequestWithToken($I, $user, 'expired.' . strtolower($user->username) . '@example.com', new DateTimeImmutable('-1 minute'));
 
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $expired);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-confirmForm']), [], 'confirm');
         $this->assertEmail($I, $user->id, $user->email);
         $I->assertNull($this->emailChangeRequest($I, $user->id), 'The expired request stayed.');
 
         $taken = $this->emailChangeRequestWithToken($I, $user, $other->email, new DateTimeImmutable('+1 hour'));
 
         $I->amOnPage('/web.user.confirm-email/?userId=' . $user->id . '&key=' . $taken);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-confirmForm']), [], 'confirm');
         $this->assertEmail($I, $user->id, $user->email);
         $I->assertNull($this->emailChangeRequest($I, $user->id), 'The request for a taken address stayed.');
     }

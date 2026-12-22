@@ -1,3 +1,6 @@
 {
-  "success": "Logout was successful"
+  "success": "Logout was successful",
+  "header": "Sign out",
+  "explanation": "Sign out with the button.",
+  "form.submit": "Sign out"
 }

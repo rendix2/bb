@@ -61,7 +61,7 @@ class ModerationReportsPagesCest
         $I->dontSee('Spam in B');
 
         // the admin sees both
-        $I->amOnPage('/web.user.logout/');
+        $I->logout();
         $I->loginAsAdmin();
         $I->amOnPage('/forum.moderation.reports/');
         $I->seeElement('#report-' . $reportA->id);

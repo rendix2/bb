@@ -50,8 +50,12 @@
                     {* the own profile: Web:User:View without uuid finds it by the id of the logged-in user (the identity has no uuid) *}
                     <a class="nav-link own-profile-link" n:href=":Web:User:View:default">{$user->getIdentity()->getData()['username']}</a>
                 </li>
+                {* signing out changes a state: a POST of the signal of the form of the Logout presenter, never a link *}
                 <li class="nav-item">
-                    <a class="nav-link" n:href=":Web:User:Logout:default">{_forum-layout.logout}</a>
+                    <form method="post" action="{link :Web:User:Logout:default}" data-menu="logout">
+                        <input type="hidden" name="_do" value="logoutForm-submit">
+                        <button type="submit" name="logout" value="1" class="nav-link btn btn-link">{_forum-layout.logout}</button>
+                    </form>
                 </li>
             {else}
                 <li class="nav-item">

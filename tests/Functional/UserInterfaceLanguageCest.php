@@ -30,7 +30,7 @@ class UserInterfaceLanguageCest
         $I->login($user->username, FunctionalTester::PASSWORD);
         $I->amOnPage('/forum.index/');
         $I->seePageIsOk('index of the user');
-        $I->seeInSource('>Log out</a>');
-        $I->dontSeeInSource('>Odhlásit</a>');
+        $I->seeInSource('>Log out</button>');
+        $I->dontSeeInSource('>Odhlásit</button>');
     }
 }

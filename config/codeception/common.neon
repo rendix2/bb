@@ -30,6 +30,8 @@ services:
     application.application:
         setup:
             - $catchExceptions = false
+            # one Application serves every page of a test and counts them as forwards of one request (20 by default); web-project too
+            - $maxLoop = 100000
 
 parameters:
     rootDir: %appDir%/..

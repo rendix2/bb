@@ -1,3 +1,6 @@
 {
-  "success": "Odhlášení bylo úspěšné"
+  "success": "Odhlášení bylo úspěšné",
+  "header": "Odhlášení",
+  "explanation": "Odhlásíte se tlačítkem.",
+  "form.submit": "Odhlásit se"
 }

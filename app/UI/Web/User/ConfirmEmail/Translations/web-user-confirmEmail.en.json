@@ -1,5 +1,8 @@
 {
   "success": "The e-mail of the account was changed.",
   "invalid": "This link to confirm the e-mail is invalid or has expired.",
-  "taken": "Another account uses this address now, the e-mail was not changed."
+  "taken": "Another account uses this address now, the e-mail was not changed.",
+  "header": "Confirm the new e-mail",
+  "explanation": "Confirm the new e-mail of the account with the button.",
+  "form.submit": "Confirm the e-mail"
 }

@@ -4,6 +4,7 @@ namespace Tests\Regression\Link;
 
 use Codeception\Attribute\DataProvider;
 use Codeception\Example;
+use Codeception\Util\Locator;
 use Tests\Support\RegressionTester;
 
 /**
@@ -28,13 +29,24 @@ class MalformedUserIdInLinkIsNotFoundCest
     }
 
     /**
+     * The activation changes a state, so its link only shows a button: the malformed id arrives with the POST.
+     */
+    public function anActivationOfUserIdThatIsNotNumberIsRefused(RegressionTester $I) : void
+    {
+        foreach (['abc', '0'] as $userId) {
+            $I->amOnPage('/web.user.activation/?userId=' . $userId . '&key=none');
+            $I->submitForm(Locator::find('form', ['id' => 'frm-activateForm']), [], 'activate');
+            $I->seeResponseCodeIs(200);
+            $I->see('neplatný nebo vypršel');
+        }
+    }
+
+    /**
      * @return array<string, array{0: string}>
      */
     protected function linksProvider() : array
     {
         return [
-            'activation' => ['/web.user.activation/?userId=abc&key=none'],
-            'activation, unknown number' => ['/web.user.activation/?userId=1&key=none'],
             'new password' => ['/web.user.forget-password.change/?userId=abc&forgetKey=none'],
             'new password, unknown number' => ['/web.user.forget-password.change/?userId=1&forgetKey=none'],
         ];

@@ -1,3 +1,7 @@
 {
-  "success": "Your account has been activated, you can now log in."
+  "success": "Your account has been activated, you can now log in.",
+  "header": "Account activation",
+  "explanation": "Activate the account with the button.",
+  "form.submit": "Activate the account",
+  "invalid": "This activation link is invalid or has expired."
 }

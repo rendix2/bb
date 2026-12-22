@@ -1,3 +1,7 @@
 {
-  "success": "Váš účet byl úspěšně aktivován, nyní se můžete přihlásit."
+  "success": "Váš účet byl úspěšně aktivován, nyní se můžete přihlásit.",
+  "header": "Aktivace účtu",
+  "explanation": "Účet aktivujete tlačítkem.",
+  "form.submit": "Aktivovat účet",
+  "invalid": "Tento aktivační odkaz je neplatný nebo vypršel."
 }
