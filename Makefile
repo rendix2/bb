@@ -4,7 +4,7 @@ all: dirs-build git php js db
 # 2026-12-22): a suite that ran never deletes what an earlier suite or run left, and nothing runs `codecept clean`. RUN is computed
 # once per `make`; the link tests/_output/latest points to the newest run (`codecept run -g failed` of the last run:
 # `-o "paths: output: tests/_output/latest/<Suite>"`). Old runs are deleted only by `make clean-output KEEP=10`, by hand.
-RUN := $(shell d=$$(date +%F); echo $$d-$$(( $$(ls -d tests/_output/$$d-* 2>/dev/null | wc -l) + 1 )))
+RUN := $(shell d=$$(date +%F); n=$$(ls -d tests/_output/$$d-* 2>/dev/null | sed "s#.*/$$d-##" | sort -n | tail -n 1); echo $$d-$$(( $${n:-0} + 1 )))
 export RUN
 suite-output = -o "paths: output: tests/_output/$(RUN)/$(1)"
 
