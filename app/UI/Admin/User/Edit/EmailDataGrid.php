@@ -21,7 +21,6 @@ class EmailDataGrid
         private readonly Translator             $translator,
     )
     {
-        $this->grid = new Datagrid();
     }
 
     public function setUserEntity(UserEntity $userEntity) : EmailDataGrid
@@ -33,6 +32,9 @@ class EmailDataGrid
 
     public function create() : Datagrid
     {
+        // a new grid for every call: this class is a service, a second render must not add the columns again
+        $this->grid = new Datagrid();
+
         return $this->createColumns();
     }
 
