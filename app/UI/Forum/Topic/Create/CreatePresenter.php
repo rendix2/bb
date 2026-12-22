@@ -74,7 +74,7 @@ class CreatePresenter extends ForumBasePresenter
 
         $form->addText('name', 'forum-topic-create.form.name.label')
             ->setRequired('forum-topic-create.form.name.required')
-            ->setMaxLength(1024);
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 1024);
 
         $form->addTextArea('text', 'forum-topic-create.form.text.label', rows: 12)
             ->setRequired('forum-topic-create.form.text.required');

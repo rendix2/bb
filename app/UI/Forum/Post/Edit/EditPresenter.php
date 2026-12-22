@@ -79,7 +79,7 @@ class EditPresenter extends ForumBasePresenter
         $form->setTranslator($this->translator);
 
         $form->addText('title', 'forum-post-edit.form.title.label')
-            ->setMaxLength(1024);
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 1024);
 
         $form->addTextArea('text', 'forum-post-edit.form.text.label', rows: 12)
             ->setRequired('forum-post-edit.form.text.required');

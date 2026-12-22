@@ -32,7 +32,7 @@ class CategoryFormFactory
 
         $form->addText('name', 'admin-forum.category.name')
             ->setRequired('admin-forum.error.name')
-            ->setMaxLength(255);
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 255);
         $form->addInteger('sortOrder', 'admin-forum.sortOrder')
             ->setRequired()
             ->setDefaultValue(0);

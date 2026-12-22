@@ -40,7 +40,7 @@ class ForumFormFactory
 
         $form->addText('name', 'admin-forum.forum.name')
             ->setRequired('admin-forum.error.name')
-            ->setMaxLength(255);
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 255);
         $form->addTextArea('description', 'admin-forum.forum.description', rows: 2);
         // the names of the categories and forums are not translated
         $form->addSelect('place', $this->translator->translate('admin-forum.forum.place'), $this->places($forum))

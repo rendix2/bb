@@ -42,7 +42,7 @@ class CreatePresenter extends PrivateMessagePresenter
 
         $form->addText('subject', 'forum-pm-create.form.subject.label')
             ->setRequired('forum-pm-create.form.subject.required')
-            ->setMaxLength(1024);
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 1024);
 
         $form->addTextArea('text', 'forum-pm-create.form.text.label', rows: 10)
             ->setRequired('forum-pm-create.form.text.required');

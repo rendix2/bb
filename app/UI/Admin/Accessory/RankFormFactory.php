@@ -33,7 +33,7 @@ class RankFormFactory
 
         $form->addText('name', 'admin-rank.form.name')
             ->setRequired('admin-rank.error.name')
-            ->setMaxLength(255)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 255)
             ->setDefaultValue($rank?->name);
         $minPosts = $form->addInteger('minPosts', 'admin-rank.form.minPosts')
             ->setNullable()

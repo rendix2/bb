@@ -85,7 +85,7 @@ class ListPresenter extends ProfilePresenter
         $form->getElementPrototype()->setAttribute('class', 'user-list-filter');
 
         $form->addText('username', 'web-user-list.filter')
-            ->setMaxLength(255);
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 255);
 
         $form->addSubmit('send', 'web-user-list.search')
             ->setHtmlAttribute('class', 'btn btn-outline-secondary btn-sm');

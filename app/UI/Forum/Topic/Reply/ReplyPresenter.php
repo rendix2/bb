@@ -93,7 +93,7 @@ class ReplyPresenter extends ForumBasePresenter
         $form->setTranslator($this->translator);
 
         $form->addText('title', 'forum-topic-reply.form.title.label')
-            ->setMaxLength(1024);
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 1024);
 
         $form->addTextArea('text', 'forum-topic-reply.form.text.label', rows: 12)
             ->setRequired('forum-topic-reply.form.text.required');

@@ -32,7 +32,7 @@ class GroupFormFactory
 
         $form->addText('name', 'admin-access.groupName')
             ->setRequired('admin-access.error.groupName')
-            ->setMaxLength(255)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 255)
             ->setDefaultValue($group?->name);
         $form->addSubmit('send', 'admin-forum.save');
 

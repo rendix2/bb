@@ -43,7 +43,7 @@ class ReportHandleFormFactory
 
         $form->addRadioList('status', 'forum-moderation-reports.form.status.label', $results)->setRequired('forum-moderation-reports.form.status.required');
         $form->addTextArea('note', 'forum-moderation-reports.form.note.label', rows: 2)
-            ->setMaxLength(ReportService::TEXT_MAX_LENGTH);
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', ReportService::TEXT_MAX_LENGTH);
         $form->addSubmit('send', 'forum-moderation-reports.form.send')
             ->setHtmlAttribute('class', 'btn btn-outline-primary btn-sm');
 

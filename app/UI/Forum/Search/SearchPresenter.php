@@ -125,7 +125,7 @@ class SearchPresenter extends Presenter
         $form->getElementPrototype()->setAttribute('class', 'forum-search-form');
 
         $form->addText('query', 'forum-search.query')
-            ->setMaxLength(255)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 255)
             ->setRequired('forum-search.required');
 
         $types = [

@@ -15,8 +15,8 @@ use Tests\Support\RegressionTester;
  * type character varying(512)", the EntityManager closed, a 500) instead of a message under the field.
  * Cause: `setMaxLength(512)` of Nette is only the `maxlength` attribute of the browser, the server checks nothing; only the forms that had
  * another invalid field were refused by accident.
- * Fix: `Forms\IconBootstrapForm::validate()` adds the rule MaxLength (translated, `forms.error.maxLength`) to every text control that has a
- * maxlength.
+ * Fix: the control says `addRule(Form::MaxLength, 'forms.error.maxLength', N)`: the rule of Nette checks the server and sets the
+ * `maxlength` attribute.
  * Found: 2026-12-18 in web-project by its Negative tests, taken over 2026-12-22.
  * Fails without the fix: the page answers with the database error and the EntityManager of the test is closed (asserted by isOpen()).
  */

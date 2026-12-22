@@ -96,7 +96,7 @@ class ForumPresenter extends AdminBasePresenter
             ->setRequired()
             ->setDefaultValue($this->userEntity->language->id);
         $form->addTextArea('signature', 'admin-user-forum.form.signature', rows: 3)
-            ->setMaxLength($maxLength)
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', $maxLength)
             ->setOption(
                 'description',
                 $this->translator

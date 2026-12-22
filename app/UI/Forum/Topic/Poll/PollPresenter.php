@@ -67,7 +67,7 @@ class PollPresenter extends ForumBasePresenter
 
         $form->addText('question', 'forum-topic-poll.form.question.label')
             ->setRequired('forum-topic-poll.form.question.required')
-            ->setMaxLength(1024);
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 1024);
 
         $form->addTextArea('answers', 'forum-topic-poll.form.answers.label', rows: 6)
             ->setRequired('forum-topic-poll.form.answers.required');

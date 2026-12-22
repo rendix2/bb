@@ -70,7 +70,7 @@ class ReportPresenter extends ForumBasePresenter
 
         $form->addTextArea('text', 'forum-post-report.text.label', rows: 5)
             ->setRequired('forum-post-report.text.required')
-            ->setMaxLength(ReportService::TEXT_MAX_LENGTH);
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', ReportService::TEXT_MAX_LENGTH);
 
         $form->addSubmit('send', 'forum-post-report.send');
 

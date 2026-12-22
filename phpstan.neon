@@ -43,6 +43,8 @@ parameters:
             - tests/Support/Data/query-builder-style
             - tests/Support/Data/entity-mapping
             - tests/Support/Data/code-rules
+            # the fixture of the test of a PHPStan rule: it breaks the rule on purpose
+            - tests/Unit/PHPStan/data
         analyseAndScan:
             - tests/_output (?)
 
