@@ -6,6 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RankEntity;
 use App\Model\Entity\UserEntity;
 use Contributte\Datagrid\Datagrid;
+use Doctrine\ORM\QueryBuilder;
 use Nette\Localization\Translator;
 
 /**
@@ -35,9 +36,23 @@ class RankDataGrid
         $grid->setDefaultSort(['minPosts' => 'ASC']);
 
         $grid->addColumnText('name', 'admin-rank-list.name')
-            ->setSortable();
+            ->setSortable()
+            ->setSortableCallback(
+                static function (QueryBuilder $queryBuilder, array $sort) : void {
+                    // the id decides between rows with the same value, otherwise the pages of the grid are not stable
+                    $queryBuilder->orderBy('_r.name', $sort['name'] === 'DESC' ? 'DESC' : 'ASC')
+                        ->addOrderBy('_r.id', 'ASC');
+                }
+            );
         $grid->addColumnText('minPosts', 'admin-rank-list.minPosts')
             ->setSortable()
+            ->setSortableCallback(
+                static function (QueryBuilder $queryBuilder, array $sort) : void {
+                    // the id decides between rows with the same value, otherwise the pages of the grid are not stable
+                    $queryBuilder->orderBy('_r.minPosts', $sort['minPosts'] === 'DESC' ? 'DESC' : 'ASC')
+                        ->addOrderBy('_r.id', 'ASC');
+                }
+            )
             ->setRenderer(
                 fn (RankEntity $rank) : string => $rank->minPosts !== null ? (string) $rank->minPosts : $this->translator->translate('admin-rank-list.special')
             );

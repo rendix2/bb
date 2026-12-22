@@ -35,6 +35,13 @@ class CategoryDataGrid
 
         $grid->addColumnText('name', 'admin-category-list.name')
             ->setSortable()
+            ->setSortableCallback(
+                static function (QueryBuilder $queryBuilder, array $sort) : void {
+                    // the id decides between rows with the same value, otherwise the pages of the grid are not stable
+                    $queryBuilder->orderBy('_c.name', $sort['name'] === 'DESC' ? 'DESC' : 'ASC')
+                        ->addOrderBy('_c.id', 'ASC');
+                }
+            )
             ->setFilterText()
             ->setCondition(
                 function (QueryBuilder $queryBuilder, string $value) : void {
@@ -43,7 +50,14 @@ class CategoryDataGrid
                 },
             );
         $grid->addColumnNumber('sortOrder', 'admin-category-list.sortOrder')
-            ->setSortable();
+            ->setSortable()
+            ->setSortableCallback(
+                static function (QueryBuilder $queryBuilder, array $sort) : void {
+                    // the id decides between rows with the same value, otherwise the pages of the grid are not stable
+                    $queryBuilder->orderBy('_c.sortOrder', $sort['sortOrder'] === 'DESC' ? 'DESC' : 'ASC')
+                        ->addOrderBy('_c.id', 'ASC');
+                }
+            );
         $grid->addColumnText('active', 'admin-category-list.active')
             ->setRenderer(
                 fn (CategoryEntity $category) : string => $this->translator->translate($category->active ? 'admin-category-list.yes' : 'admin-category-list.no')

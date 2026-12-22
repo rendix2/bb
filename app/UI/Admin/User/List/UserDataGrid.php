@@ -60,6 +60,8 @@ class UserDataGrid
         $this->grid->setTranslator($this->translator);
         $this->grid->setColumnsHideable();
         $this->grid->setDataSource($this->createDataSource());
+        // as web-project: without it the rows go by the primary key of the grid, a random uuid
+        $this->grid->setDefaultSort(['id' => 'ASC']);
 
         $this->grid
             ->addColumnNumber('id', 'admin-user-list.id.name')
@@ -79,7 +81,8 @@ class UserDataGrid
             ->setSortableCallback(
                 function (QueryBuilder $queryBuilder, array $sort) : void {
                     $queryBuilder->orderBy('_user.surname', $sort['fullName'])
-                        ->addOrderBy('_user.name', $sort['fullName']);
+                        ->addOrderBy('_user.name', $sort['fullName'])
+                        ->addOrderBy('_user.id', 'ASC');
                 }
             )
             ->setFilterText()
@@ -114,6 +117,13 @@ class UserDataGrid
         $this->grid
             ->addColumnText('isActive', 'admin-user-list.isActive.name')
             ->setSortable()
+            ->setSortableCallback(
+                static function (QueryBuilder $queryBuilder, array $sort) : void {
+                    // the id decides between rows with the same value, otherwise the pages of the grid are not stable
+                    $queryBuilder->orderBy('_user.isActive', $sort['isActive'] === 'DESC' ? 'DESC' : 'ASC')
+                        ->addOrderBy('_user.id', 'ASC');
+                }
+            )
             ->setReplacement(
                 [
                     0 => $this->translator->translate('messages.no'),

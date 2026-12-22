@@ -6,6 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\BanEntity;
 use Contributte\Datagrid\Datagrid;
 use DateTimeImmutable;
+use Doctrine\ORM\QueryBuilder;
 use Nette\Localization\Translator;
 
 /**
@@ -69,7 +70,14 @@ class BanDataGrid
             );
         $grid->addColumnDateTime('createdAt', 'admin-ban-list.createdAt')
             ->setFormat('j. n. Y H:i')
-            ->setSortable();
+            ->setSortable()
+            ->setSortableCallback(
+                static function (QueryBuilder $queryBuilder, array $sort) : void {
+                    // the id decides between rows with the same value, otherwise the pages of the grid are not stable
+                    $queryBuilder->orderBy('_b.createdAt', $sort['createdAt'] === 'DESC' ? 'DESC' : 'ASC')
+                        ->addOrderBy('_b.id', 'ASC');
+                }
+            );
 
         $grid->addAction('edit', 'admin-ban-list.edit', ':Admin:Ban:Edit:default')
             ->setIcon('edit')

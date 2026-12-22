@@ -40,6 +40,13 @@ class ForumDataGrid
 
         $grid->addColumnText('name', 'admin-forum-list.name')
             ->setSortable()
+            ->setSortableCallback(
+                static function (QueryBuilder $queryBuilder, array $sort) : void {
+                    // the id decides between rows with the same value, otherwise the pages of the grid are not stable
+                    $queryBuilder->orderBy('_f.name', $sort['name'] === 'DESC' ? 'DESC' : 'ASC')
+                        ->addOrderBy('_f.id', 'ASC');
+                }
+            )
             ->setFilterText()
             ->setCondition(
                 function (QueryBuilder $queryBuilder, string $value) : void {
@@ -56,7 +63,14 @@ class ForumDataGrid
                 },
             );
         $grid->addColumnNumber('sortOrder', 'admin-forum-list.sortOrder')
-            ->setSortable();
+            ->setSortable()
+            ->setSortableCallback(
+                static function (QueryBuilder $queryBuilder, array $sort) : void {
+                    // the id decides between rows with the same value, otherwise the pages of the grid are not stable
+                    $queryBuilder->orderBy('_f.sortOrder', $sort['sortOrder'] === 'DESC' ? 'DESC' : 'ASC')
+                        ->addOrderBy('_f.id', 'ASC');
+                }
+            );
         $grid->addColumnText('active', 'admin-forum-list.active')
             ->setRenderer(
                 function (ForumEntity $forum) : string {

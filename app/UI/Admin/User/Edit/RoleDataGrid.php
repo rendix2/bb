@@ -76,7 +76,8 @@ class RoleDataGrid
             ->setSortable(true)
             ->setSortableCallback(
                 function (QueryBuilder $queryBuilder, array $sort) : void {
-                    $queryBuilder->orderBy('_role.name', $sort['name']);
+                    $queryBuilder->orderBy('_role.name', $sort['name'])
+                        ->addOrderBy('_role.id', 'ASC');
                 }
             )
             ->setFilterText()
