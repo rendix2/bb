@@ -5,5 +5,6 @@
   "form.submit.success": "Uživatel %username% byl vytvořen",
   "form.banned": "Registrace z této adresy nebo s tímto e-mailem je zablokovaná (ban).",
 
-  "mail.subject": "Registrace"
+  "mail.subject": "Registrace",
+  "form.homepage.label": "Nevyplňujte"
 }

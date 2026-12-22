@@ -76,6 +76,13 @@ class RegistrationPresenter extends Presenter
             ->addRule(Form::Equal, 'admin-user-edit.form.password2.ruleEqual', $passwordControl)
             ->endCondition();
 
+        // honeypot: hidden from a person (d-none), a robot that fills every field gives itself away
+        $form->addText('homepage', 'web-user-registration.form.homepage.label')
+            ->setMaxLength(512)
+            ->setOption(IconBootstrapRenderer::HONEYPOT, true)
+            ->setHtmlAttribute('tabindex', '-1')
+            ->setHtmlAttribute('autocomplete', 'off');
+
         $form->addSubmit('send', 'web-user-registration.form.submit.label')
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-user-plus');
 
@@ -95,7 +102,10 @@ class RegistrationPresenter extends Presenter
         }
 
         try {
-            $this->userFacade->register($values);
+            // a filled honeypot: nothing is created, the robot is told the same as a person
+            if ($values->homepage === '') {
+                $this->userFacade->register($values);
+            }
 
             $flash = new stdClass();
             $flash->place = 'general';
