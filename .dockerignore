@@ -12,6 +12,5 @@ backup
 tests
 www/assets
 www/dist
-# differs from web-project: uploaded files (attachments, images) and the old SQL scripts never go into the image
+# differs from web-project: uploaded files (attachments, images) never go into the image
 data
-dev
