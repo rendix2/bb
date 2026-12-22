@@ -42,7 +42,7 @@ hlášení, ranky, avatary, moderace, admin). Historie od 2018 (dibi + MySQL), o
   `app/Model/Entity` (Doctrine atributy, `id` BIGINT + `uuid` Ramsey), `app/Model/Repository`, `app/Model/Facade`,
   `app/Database/{Migrations,Fixtures,Types}`, `app/Core` (authenticatory, router).
 - **Starý kód smazán** (řez 8a, 2026-11-25): dibi, `app/models`, `app/*Module`, `app/presenters`, `app/controls`, `app/authorization`, staré neony.
-  Z `app/forms` zůstávají jen kopie z web-project (`App\Forms`: `*FormControl*`, `IconBootstrapForm`, `Renderer`, `Mapper`).
+  Z `app/Forms` zůstávají jen kopie z web-project (`App\Forms`: `*FormControl*`, `IconBootstrapForm`, `Renderer`, `Mapper`).
 - Repozitáře se registrují v `config/services.neon` přes `entityManagerDecorator::getRepository(...)`.
 
 ## Přepis (rozhodnutí 2026-11-19)
