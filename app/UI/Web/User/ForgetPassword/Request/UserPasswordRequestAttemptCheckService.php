@@ -6,6 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserPasswordRequestAttemptEntity;
 use DateTimeImmutable;
 use InvalidArgumentException;
+use Nette\Http\IPAddress;
 use Nette\Utils\Strings;
 
 /**
@@ -34,7 +35,7 @@ class UserPasswordRequestAttemptCheckService
 
     public function logAttempt(string $email, string $ipAddress) : void
     {
-        if (filter_var($ipAddress, FILTER_VALIDATE_IP) === false) {
+        if (!IPAddress::isValid($ipAddress)) {
             throw new InvalidArgumentException("Neplatná IP adresa: $ipAddress");
         }
 
@@ -48,7 +49,7 @@ class UserPasswordRequestAttemptCheckService
 
     public function isIpBlocked(string $ipAddress) : bool
     {
-        if (filter_var($ipAddress, FILTER_VALIDATE_IP) === false) {
+        if (!IPAddress::isValid($ipAddress)) {
             throw new InvalidArgumentException("Neplatná IP adresa: $ipAddress");
         }
 

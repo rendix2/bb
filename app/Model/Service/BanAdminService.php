@@ -10,6 +10,7 @@ use App\Model\Enum\BanScope;
 use App\Model\Repository\UserRepository;
 use App\Model\Security\ForumPrivilege;
 use DateTimeImmutable;
+use Nette\Http\IPAddress;
 use Nette\Utils\Strings;
 use Nette\Utils\Validators;
 
@@ -71,7 +72,7 @@ class BanAdminService
             throw new AdminException(self::ERROR_EMAIL);
         }
 
-        if ($ipAddress !== null && filter_var($ipAddress, FILTER_VALIDATE_IP) === false) {
+        if ($ipAddress !== null && !IPAddress::isValid($ipAddress)) {
             throw new AdminException(self::ERROR_IP);
         }
 

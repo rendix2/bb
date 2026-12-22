@@ -123,6 +123,6 @@ class LanguageAdminService
      */
     public function nameOf(string $locale) : string
     {
-        return mb_convert_case(Locale::getDisplayLanguage($locale, $locale), MB_CASE_TITLE);
+        return Strings::capitalize(Locale::getDisplayLanguage($locale, $locale));
     }
 }

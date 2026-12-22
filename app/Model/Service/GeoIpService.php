@@ -7,6 +7,7 @@ use App\Model\Entity\GeoIpCacheEntity;
 use Contributte\Guzzlette\ClientFactory;
 use DateTimeImmutable;
 use GuzzleHttp\Client;
+use Nette\Http\IPAddress;
 use Nette\Utils\Json;
 use Throwable;
 use Tracy\Debugger;
@@ -123,10 +124,6 @@ class GeoIpService
      */
     private function isLocalIp(string $ip) : bool
     {
-        if (filter_var($ip, FILTER_VALIDATE_IP) === false) {
-            return true;
-        }
-
-        return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false;
+        return IPAddress::tryFrom($ip)?->isPublic() !== true;
     }
 }

@@ -8,6 +8,7 @@ use App\Model\Service\BrowserNameService;
 use App\Model\Service\GeoIpService;
 use DateTimeImmutable;
 use InvalidArgumentException;
+use Nette\Http\IPAddress;
 use Nette\Utils\Strings;
 
 class UserLoginAttemptCheckService
@@ -28,7 +29,7 @@ class UserLoginAttemptCheckService
 
     public function logAttempt(string $username, string $ipAddress) : void
     {
-        if (filter_var($ipAddress, FILTER_VALIDATE_IP) === false) {
+        if (!IPAddress::isValid($ipAddress)) {
             throw new InvalidArgumentException("Neplatná IP adresa: $ipAddress");
         }
 
@@ -48,7 +49,7 @@ class UserLoginAttemptCheckService
     {
         $since = new DateTimeImmutable("-{$this->lockTimeSeconds} seconds");
 
-        if (filter_var($ipAddress, FILTER_VALIDATE_IP) === false) {
+        if (!IPAddress::isValid($ipAddress)) {
             throw new InvalidArgumentException("Neplatná IP adresa: $ipAddress");
         }
 

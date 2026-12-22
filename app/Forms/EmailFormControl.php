@@ -12,6 +12,7 @@ use Nette\Application\UI\Form;
 use Nette\Forms\Control;
 use Nette\Localization\Translator;
 use Nette\Utils\Strings;
+use Nette\Utils\Validators;
 
 /**
  * class EmailFormControl
@@ -45,7 +46,7 @@ class EmailFormControl extends TextInput
                     $value = $control->getValue();
                     $email = is_string($value) ? $value : '';
 
-                    if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+                    if ($email === '' || !Validators::isEmail($email)) {
                         return true;
                     }
 

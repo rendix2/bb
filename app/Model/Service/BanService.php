@@ -8,6 +8,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Enum\BanScope;
 use App\Model\Security\ForumPrivilege;
 use DateTimeImmutable;
+use Nette\Http\IPAddress;
 use Nette\Utils\Strings;
 
 /**
@@ -34,7 +35,7 @@ class BanService
 
         $email ??= $user?->email;
         $email = $email !== null && Strings::trim($email) !== '' ? Strings::lower(Strings::trim($email)) : null;
-        $ipAddress = $ipAddress !== null && filter_var($ipAddress, FILTER_VALIDATE_IP) !== false ? $ipAddress : null;
+        $ipAddress = $ipAddress !== null && IPAddress::isValid($ipAddress) ? $ipAddress : null;
         $key = implode('|', [$user?->id, $email, $ipAddress, $scope->value]);
 
         if (array_key_exists($key, $this->found)) {
