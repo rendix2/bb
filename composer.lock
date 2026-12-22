@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "5ae3013fa280e6d0cd744351682c5676",
+    "content-hash": "4eb44a210ec395bc9679247b2db6e232",
     "packages": [
         {
             "name": "beberlei/doctrineextensions",
@@ -3270,29 +3270,29 @@
         },
         {
             "name": "nette/caching",
-            "version": "v3.4.2",
+            "version": "v4.0.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/nette/caching.git",
-                "reference": "31f4bc6b366e6896998bd4538b26fa88a627bf2b"
+                "reference": "60df393b7f3523f71a0e98b82258abf1e3a626ab"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/nette/caching/zipball/31f4bc6b366e6896998bd4538b26fa88a627bf2b",
-                "reference": "31f4bc6b366e6896998bd4538b26fa88a627bf2b",
+                "url": "https://api.github.com/repos/nette/caching/zipball/60df393b7f3523f71a0e98b82258abf1e3a626ab",
+                "reference": "60df393b7f3523f71a0e98b82258abf1e3a626ab",
                 "shasum": ""
             },
             "require": {
-                "nette/utils": "^4.0",
-                "php": "8.1 - 8.5"
+                "nette/utils": "^4.1",
+                "php": "8.4 - 8.6"
             },
             "conflict": {
-                "latte/latte": "<3.0.12"
+                "latte/latte": "<3.1.4"
             },
             "require-dev": {
-                "latte/latte": "^3.0.12",
+                "latte/latte": "^3.1.4",
                 "nette/di": "^3.1 || ^4.0",
-                "nette/phpstan-rules": "^1.0",
+                "nette/phpstan-rules": "^1.0.7",
                 "nette/tester": "^2.6",
                 "phpstan/extension-installer": "^1.4@stable",
                 "phpstan/phpstan": "^2.1.40@stable",
@@ -3300,12 +3300,15 @@
                 "tracy/tracy": "^2.9"
             },
             "suggest": {
-                "ext-pdo_sqlite": "to use SQLiteStorage or SQLiteJournal"
+                "ext-memcached": "to use MemcachedStorage",
+                "ext-pdo_sqlite": "to use SQLiteStorage or SQLiteJournal",
+                "ext-redis": "to use RedisStorage",
+                "psr/simple-cache": "to use PsrCacheAdapter or Psr16Storage"
             },
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-master": "3.4-dev"
+                    "dev-master": "4.0-dev"
                 }
             },
             "autoload": {
@@ -3326,26 +3329,26 @@
                 {
                     "name": "David Grudl",
                     "homepage": "https://davidgrudl.com"
-                },
-                {
-                    "name": "Nette Community",
-                    "homepage": "https://nette.org/contributors"
                 }
             ],
-            "description": "⏱ Nette Caching: library with easy-to-use API and many cache backends.",
-            "homepage": "https://nette.org",
+            "description": "⚡ Nette Caching: a cache with an easy API and smart invalidation by expiration, tags, priorities or file changes. Storages for files, SQLite, Memcached, Redis and memory.",
+            "homepage": "https://doc.nette.org/caching",
             "keywords": [
                 "cache",
-                "journal",
+                "cache invalidation",
+                "caching",
                 "memcached",
                 "nette",
+                "psr-16",
+                "redis",
                 "sqlite"
             ],
             "support": {
                 "issues": "https://github.com/nette/caching/issues",
-                "source": "https://github.com/nette/caching/tree/v3.4.2"
+                "source": "https://github.com/nette/caching/tree/v4.0.0"
             },
-            "time": "2026-05-12T01:08:42+00:00"
+            "time": "2026-11-06T16:35:12+00:00",
+            "published-time": "2026-11-06T17:00:17+00:00"
         },
         {
             "name": "nette/component-model",
@@ -3490,60 +3493,6 @@
             },
             "time": "2026-10-26T00:44:01+00:00",
             "published-time": "2026-10-26T15:49:50+00:00"
-        },
-        {
-            "name": "nette/finder",
-            "version": "v3.0.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/nette/finder.git",
-                "reference": "027395c638637de95c8e9fad49a7c51249404ed2"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/nette/finder/zipball/027395c638637de95c8e9fad49a7c51249404ed2",
-                "reference": "027395c638637de95c8e9fad49a7c51249404ed2",
-                "shasum": ""
-            },
-            "require": {
-                "nette/utils": "^4.0"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-master": "3.0-dev"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "BSD-3-Clause",
-                "GPL-2.0-only",
-                "GPL-3.0-only"
-            ],
-            "authors": [
-                {
-                    "name": "David Grudl",
-                    "homepage": "https://davidgrudl.com"
-                },
-                {
-                    "name": "Nette Community",
-                    "homepage": "https://nette.org/contributors"
-                }
-            ],
-            "description": "🔍 Nette Finder: find files and directories with an intuitive API.",
-            "homepage": "https://nette.org",
-            "keywords": [
-                "filesystem",
-                "glob",
-                "iterator",
-                "nette"
-            ],
-            "support": {
-                "issues": "https://github.com/nette/finder/issues",
-                "source": "https://github.com/nette/finder/tree/v3.0.0"
-            },
-            "abandoned": true,
-            "time": "2022-12-14T17:05:54+00:00"
         },
         {
             "name": "nette/forms",
@@ -14822,6 +14771,10 @@
     "prefer-lowest": false,
     "platform": {
         "php": ">= 8.5",
+        "ext-ctype": "*",
+        "ext-fileinfo": "*",
+        "ext-json": "*",
+        "ext-session": "*",
         "ext-pdo": "*",
         "ext-intl": "*",
         "ext-mbstring": "*"

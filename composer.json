@@ -20,14 +20,17 @@
     ],
     "require": {
         "php": ">= 8.5",
+        "ext-ctype": "*",
+        "ext-fileinfo": "*",
+        "ext-json": "*",
+        "ext-session": "*",
         "ext-pdo": "*",
         "ext-intl": "*",
         "nette/application": "^3.3",
         "nette/assets": "^1.0",
         "nette/bootstrap": "^3.3",
-        "nette/caching": "^3.4",
+        "nette/caching": "^4.0",
         "nette/di": "^3.2",
-        "nette/finder": "^3.0",
         "nette/forms": "^3.3",
         "nette/http": "^3.4",
         "nette/mail": "^4.1",
@@ -61,7 +64,9 @@
         "league/commonmark": "^2.11.1",
         "contributte/scheduler": "^0.9.0",
         "jgxvx/cilician": "^6.1",
-        "contributte/imagist": "^2.1"
+        "contributte/imagist": "^2.1",
+        "league/flysystem": "^3.23",
+        "league/flysystem-local": "^3.23"
     },
     "require-dev": {
         "nette/tester": "^v2.3.5",
