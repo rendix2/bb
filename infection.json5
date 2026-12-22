@@ -13,6 +13,9 @@
     "timeout": 120,
     "timeoutsAsEscaped": true,
     "testFramework": "codeception",
+    // a mutant the tests miss is also tried against PHPStan and counts as killed when it fails there (as web-project)
+    "staticAnalysisTool": "phpstan",
+    "staticAnalysisToolOptions": "--memory-limit=1G",
     // the tests of the known bugs fail until the bug is fixed (make test skips them too)
     "testFrameworkOptions": "Unit,Integration,Regression --skip-group known-bug",
     "tmpDir": "temp/infection",
