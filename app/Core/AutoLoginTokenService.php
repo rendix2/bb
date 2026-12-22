@@ -7,6 +7,7 @@ use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
 use DateTimeImmutable;
 use Nette\Utils\Random;
+use SensitiveParameter;
 
 /**
  * The "stay logged in" tokens. The cookie holds a random token, the database only its SHA-256 hash (UNIQUE): somebody who reads the
@@ -44,7 +45,7 @@ class AutoLoginTokenService
     /**
      * The valid (not expired) record of the token of the cookie; an expired one is deleted.
      */
-    public function find(string $token) : ?UserAutoLoginEntity
+    public function find(#[SensitiveParameter] string $token) : ?UserAutoLoginEntity
     {
         $entity = $this->em->getRepository(UserAutoLoginEntity::class)->findOneBy(['tokenHash' => $this->hash($token)]);
 
@@ -78,7 +79,7 @@ class AutoLoginTokenService
         return $token;
     }
 
-    public function revoke(string $token) : void
+    public function revoke(#[SensitiveParameter] string $token) : void
     {
         $this->em
             ->createQueryBuilder()
@@ -102,7 +103,7 @@ class AutoLoginTokenService
         $user->autoLogins->clear();
     }
 
-    public function hash(string $token) : string
+    public function hash(#[SensitiveParameter] string $token) : string
     {
         return hash('sha256', $token);
     }

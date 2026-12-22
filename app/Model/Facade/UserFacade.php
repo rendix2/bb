@@ -20,6 +20,7 @@ use Exception;
 use Nette\Localization\Translator;
 use Nette\Security\Passwords;
 use Nette\Utils\Random;
+use SensitiveParameter;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 
 /**
@@ -126,7 +127,7 @@ class UserFacade
         $this->userAvatarService->removeFiles($avatar);
     }
 
-    public function activate(string $userId, string $key) : void
+    public function activate(string $userId, #[SensitiveParameter] string $key) : void
     {
         // an id that is not a number is no link of ours (the database would refuse the bigint with a 500)
         if (!ctype_digit($userId)) {

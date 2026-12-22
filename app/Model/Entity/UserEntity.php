@@ -20,6 +20,7 @@ use Doctrine\ORM\Mapping\Table;
 use Ramsey\Uuid\Doctrine\UuidType;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
+use SensitiveParameter;
 
 /**
  * class UserEntity
@@ -216,7 +217,7 @@ class UserEntity
         $this->emails->add($userEmailEntity);
     }
 
-    public function changePassword(string $password) : void
+    public function changePassword(#[SensitiveParameter] string $password) : void
     {
         $this->password = $password;
 

@@ -12,6 +12,7 @@ use Nette\Security\Authenticator;
 use Nette\Security\IIdentity;
 use Nette\Security\Passwords;
 use Nette\Security\SimpleIdentity;
+use SensitiveParameter;
 
 /**
  * The login by username and password. It does not reveal which accounts exist (account enumeration): an unknown username and
@@ -33,7 +34,7 @@ class UsernameAndPasswordAuthenticator implements Authenticator
     {
     }
 
-    public function authenticate(string $username, string $password) : IIdentity
+    public function authenticate(string $username, #[SensitiveParameter] string $password) : IIdentity
     {
         $ip = $this->request->getRemoteAddress() ?? '0.0.0.0';
 

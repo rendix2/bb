@@ -7,6 +7,7 @@ use Nette\Security\AuthenticationException;
 use Nette\Security\Authenticator;
 use Nette\Security\IIdentity;
 use Nette\Security\SimpleIdentity;
+use SensitiveParameter;
 
 /**
  * Logs in by the token of the "stay logged in" cookie (the "username" argument is the token, there is no password).
@@ -22,7 +23,7 @@ class AutoLoginAuthenticator implements Authenticator
     {
     }
 
-    public function authenticate(string $username, string $password) : IIdentity
+    public function authenticate(string $username, #[SensitiveParameter] string $password) : IIdentity
     {
         $entity = $this->tokens->find($username);
 

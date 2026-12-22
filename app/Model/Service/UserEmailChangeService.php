@@ -13,6 +13,7 @@ use Exception;
 use Nette\Localization\Translator;
 use Nette\Utils\Random;
 use Nette\Utils\Strings;
+use SensitiveParameter;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Throwable;
 use Tracy\Debugger;
@@ -90,7 +91,7 @@ class UserEmailChangeService
     /**
      * @throws EmailChangeException
      */
-    public function confirm(string $userId, string $token) : UserEntity
+    public function confirm(string $userId, #[SensitiveParameter] string $token) : UserEntity
     {
         $request = ctype_digit($userId) && Strings::match($token, '~^[0-9a-f]{64}$~') !== null
             ? $this->em

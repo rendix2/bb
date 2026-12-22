@@ -8,6 +8,7 @@ use App\Model\Service\EmailChangeException;
 use App\Model\Service\UserEmailChangeService;
 use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
+use SensitiveParameter;
 use stdClass;
 
 /**
@@ -24,7 +25,7 @@ class ConfirmEmailPresenter extends Presenter
         parent::__construct();
     }
 
-    public function actionDefault(string $userId, string $key) : void
+    public function actionDefault(string $userId, #[SensitiveParameter] string $key) : void
     {
         // the parameters are required, the form reads them
     }
