@@ -15,6 +15,24 @@ services:
       - bb-redis
     tty: true
 
+  # the web server of the Functional and Acceptance tests: the same application over the database bb_test (BB_TEST_DB), reachable
+  # only inside the docker network (no port is published)
+  bb-web-test:
+    build:
+      context: ./
+      dockerfile: ./.docker/web/Dockerfile
+    volumes:
+      - ./:/var/www/html/
+    environment:
+      BB_DEBUG: "1"
+      BB_TEST_DB: "1"
+    # what the web server writes (temp/web-test) is removed and read by `make test-database` and the tests of the developer
+    command: ["sh", "-c", "umask 000 && exec docker-php-entrypoint apache2-foreground"]
+    depends_on:
+      - bb-postgres
+      - bb-redis
+    tty: true
+
   selenium-chrome:
     image: selenium/standalone-chrome:latest
     volumes:
@@ -25,7 +43,7 @@ services:
       - "7903:7900"
     depends_on:
       - bb-postgres
-      - bb-web
+      - bb-web-test
 
   bb-postgres:
     image: postgres:17

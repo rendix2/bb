@@ -21,8 +21,8 @@ class SessionLifetimeCest
         $id = $I->grabCookie($I->grabService(Session::class)->getName());
         $I->assertIsString($id);
 
-        // the connection `session` of config/ext/redis.neon: database 1
-        $client = new Client('tcp://bb-redis', ['parameters' => ['database' => 1]]);
+        // the connection `session` of the test web server (config/env/testDatabase.neon): database 3
+        $client = new Client('tcp://bb-redis', ['parameters' => ['database' => 3]]);
 
         $ttl = $client->ttl($id);
         $I->assertGreaterThan(self::EXPIRATION - 60, $ttl);

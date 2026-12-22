@@ -6,7 +6,7 @@ modules:
     enabled:
         - Asserts
         - PhpBrowser:
-              url: http://bb-web
+              url: http://bb-web-test
         - Contributte\Codeception\Module\NetteDIModule:
               tempDir: ../../temp/codeception/functional
               logDir: ../../log/codeception
@@ -15,6 +15,7 @@ modules:
               configFiles:
                   - ../../config/codeception/common.neon
                   - ../../config/codeception/local.neon
+                  - ../../config/env/testDatabase.neon
               newContainerForEachTest: true
               removeDefaultExtensions: false
               debugMode: true

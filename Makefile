@@ -107,6 +107,12 @@ rector:
 	vendor/bin/rector
 
 # --- tests (Codeception, same setup as web-project; Functional/Acceptance need the running web container, Acceptance also selenium-chrome) ---
+# the database of the tests (config/env/testDatabase.neon, its name ends with _test): dropped, created, migrated and filled with
+# the fixtures. The tests never touch the dev database.
+test-database: guard-not-production
+	rm -rf temp/console-test/cache temp/web-test/cache
+	umask 000 && BB_TEST_DB=1 php bin/create-test-database.php
+
 test-build:
 	umask 000 && mkdir -p tests/_output/$(RUN) && ln -sfn $(RUN) tests/_output/latest
 	php vendor/bin/codecept build
@@ -116,21 +122,21 @@ test-build:
 unit: test-build
 	php vendor/bin/codecept run --steps -v --skip-group known-bug Unit $(call suite-output,Unit)
 
-integration: test-build
+integration: test-build test-database
 	php vendor/bin/codecept run --steps -v --skip-group known-bug Integration $(call suite-output,Integration)
 
 # Regression = one file per bug that happened (tests/Regression.suite.yml)
-regression: test-build
+regression: test-build test-database
 	php vendor/bin/codecept run --steps -v --skip-group known-bug Regression $(call suite-output,Regression)
 
-functional: test-build
+functional: test-build test-database
 	php vendor/bin/codecept run --steps -v --skip-group known-bug Functional $(call suite-output,Functional)
 
-acceptance: test-build
+acceptance: test-build test-database
 	php vendor/bin/codecept run --steps -v --skip-group known-bug Acceptance $(call suite-output,Acceptance)
 
 # the suites cheapest first; stops at the first failing one
-test: test-build
+test: test-build test-database
 	php vendor/bin/codecept run --steps -v --skip-group known-bug Unit $(call suite-output,Unit)
 	php vendor/bin/codecept run --steps -v --skip-group known-bug Integration $(call suite-output,Integration)
 	php vendor/bin/codecept run --steps -v --skip-group known-bug Regression $(call suite-output,Regression)
@@ -138,7 +144,7 @@ test: test-build
 	php vendor/bin/codecept run --steps -v --skip-group known-bug Acceptance $(call suite-output,Acceptance)
 
 # line coverage of app/ (codeception.yml `coverage:`): pcov is in the dev image only and off by default
-coverage: test-build
+coverage: test-build test-database
 	php -d pcov.enabled=1 vendor/bin/codecept run --coverage --coverage-html --coverage-text $(call suite-output,Coverage)
 
 # deletes the old runs but the newest KEEP (default 10); the only target that deletes anything of tests/_output
@@ -167,7 +173,7 @@ scheduler-loop:
 INFECTION_COVERAGE := temp/infection/coverage
 INFECTION_PHP := PHP_INI_SCAN_DIR=/usr/local/etc/php/conf.d:$(CURDIR)/tests/infection-ini php
 INFECTION_COVERAGE_RUN = umask 000 && $(INFECTION_PHP) -d pcov.enabled=1 vendor/bin/codecept run Unit,Integration,Regression --skip-group=known-bug --skip-group=jit-settings --no-colors --coverage-phpunit coverage-xml --xml junit.xml -o "paths: output: $(CURDIR)/$(INFECTION_COVERAGE)" -o "coverage: enabled: true" -o "coverage: include: [app/*]" --disable-coverage-php > /dev/null
-infection: test-build
+infection: test-build test-database
 	$(RM) -r $(INFECTION_COVERAGE)
 	$(INFECTION_COVERAGE_RUN)
 	php bin/infection-junit.php $(INFECTION_COVERAGE)/junit.xml
@@ -176,7 +182,7 @@ infection: test-build
 
 # Only the lines changed since BASE (a commit / branch, default origin/master); fails when a mutant of a changed line escapes (--min-msi=100)
 BASE ?= origin/master
-infection-diff: test-build
+infection-diff: test-build test-database
 	$(RM) -r $(INFECTION_COVERAGE)
 	$(INFECTION_COVERAGE_RUN)
 	php bin/infection-junit.php $(INFECTION_COVERAGE)/junit.xml

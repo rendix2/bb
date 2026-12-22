@@ -5,11 +5,31 @@ namespace App;
 use Contributte\Console\Application as ConsoleApplication;
 use Nette\Application\Application as WebApplication;
 use Nette\Bootstrap\Configurator;
+use Nette\Utils\FileSystem;
 
 final class Bootstrap
 {
     /** `1` turns the debug mode on. Only the development container sets it (docker-compose.yml). */
     public const string DEBUG_VARIABLE = 'BB_DEBUG';
+
+    /** `1` switches to the database of the tests. Only the service bb-web-test and `make test-database` set it. */
+    public const string TEST_DATABASE_VARIABLE = 'BB_TEST_DB';
+
+    /** Written at build time by .docker/web/prod.Dockerfile, exists only inside the production image. */
+    public const string PRODUCTION_MARKER = '/.docker-production-build';
+
+    public function __construct(private readonly string $productionMarker = self::PRODUCTION_MARKER)
+    {
+    }
+
+    /**
+     * The test database (config/env/testDatabase.neon) instead of the dev one, never in the production image. By a variable of the
+     * environment only, never by anything a visitor sends (web-project also asks the Host header).
+     */
+    public function isTestDatabase() : bool
+    {
+        return !file_exists($this->productionMarker) && getenv(self::TEST_DATABASE_VARIABLE) === '1';
+    }
 
     /**
      * Debug mode (Tracy with the source code) only where the environment asks for it: everywhere else it is off, whoever the visitor
@@ -45,7 +65,10 @@ final class Bootstrap
         $modelDir = $appDir . $sep . 'Model';
         $entityDir = $modelDir . $sep . 'Entity';
 
-        $tempContextDir = $tempDir . $sep . $context;
+        // its own temp (container, Doctrine metadata, mails): nothing read from one database is served for the other one
+        $testDatabase = $this->isTestDatabase();
+        $tempContextDir = $tempDir . $sep . $context . ($testDatabase ? '-test' : '');
+        FileSystem::createDir($tempContextDir);
         $cacheDir = $tempContextDir . $sep . 'cache';
         $nettrineCacheDir = $cacheDir . $sep . 'nettrine';
         $mailDir = $tempContextDir . $sep . 'mails';
@@ -86,6 +109,10 @@ final class Bootstrap
             $configurator->addConfig($configDir . $sep . 'env' . $sep . 'test.neon');
         } else {
             $configurator->addConfig($configDir . $sep . 'env' . $sep . 'prod.neon');
+        }
+
+        if ($testDatabase) {
+            $configurator->addConfig($configDir . $sep . 'env' . $sep . 'testDatabase.neon');
         }
 
         return $configurator;

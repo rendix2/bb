@@ -6,7 +6,7 @@ modules:
     enabled:
         - Asserts
         - WebDriver:
-              url: http://bb-web
+              url: http://bb-web-test
               host: selenium-chrome
               browser: chrome
         - Contributte\Codeception\Module\NetteDIModule:
@@ -17,6 +17,7 @@ modules:
               configFiles:
                   - ../../config/codeception/common.neon
                   - ../../config/codeception/local.neon
+                  - ../../config/env/testDatabase.neon
               newContainerForEachTest: true
               removeDefaultExtensions: false
               debugMode: true

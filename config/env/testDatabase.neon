@@ -1,0 +1,25 @@
+# The database of the tests: nothing but the migrations and the fixtures (bin/create-test-database.php, `make test-database`).
+# Loaded on top of env/dev.neon by the Codeception suites (tests/*.suite.yml), by the web server of the service bb-web-test and by
+# the console with BB_TEST_DB=1. Never in production. The name of the database must end with "_test".
+# The ids of the test database start from 1 again: what is stored by an id (Redis, uploaded files) is separated too.
+parameters:
+    database:
+        default:
+            database: "bb_test"
+            dsn: "pgsql:host=bb-postgres;dbname=bb_test"
+    imagesDir: %tempDir%/images
+    posts:
+        attachments:
+            dir: %tempDir%/attachments
+
+redis:
+    connection:
+        default:
+            options: ['parameters': ['database': 2]]
+        session:
+            options: ['parameters': ['database': 3]]
+
+# the Tracy panel of the translations reads the database while the container is being made, and bin/create-test-database.php
+# makes the container before the database exists
+translation:
+    debugger: false

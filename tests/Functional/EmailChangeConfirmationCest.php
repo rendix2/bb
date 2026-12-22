@@ -273,7 +273,7 @@ class EmailChangeConfirmationCest
      */
     private function sentMail(string $email) : string
     {
-        $files = glob(dirname(__DIR__, 2) . '/temp/web/mails/*');
+        $files = glob(dirname(__DIR__, 2) . '/temp/web-test/mails/*');
         $files = $files === false ? [] : $files;
         usort(
             $files,

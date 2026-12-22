@@ -10,8 +10,8 @@ use Tests\Support\FunctionalTester;
 
 /**
  * The avatar over HTTP (slice 4e): uploaded on Web:User:Edit (POST of this site, multipart), shown on the profile,
- * served by Web:Image as a WebP never sniffed, removed again with its files. The web server writes to data/images of the
- * application: the files of the test are deleted after it.
+ * served by Web:Image as a WebP never sniffed, removed again with its files. The test web server writes to temp/web-test/images
+ * (config/env/testDatabase.neon): the files of the test are deleted after it.
  */
 class UserAvatarCest
 {
@@ -25,7 +25,7 @@ class UserAvatarCest
 
     public function _after(FunctionalTester $I) : void
     {
-        $dir = codecept_root_dir('data/images');
+        $dir = codecept_root_dir('temp/web-test/images');
 
         foreach ($this->names as $name) {
             if (!is_dir($dir)) {
@@ -56,7 +56,7 @@ class UserAvatarCest
         $I->assertNotNull($avatar);
         $name = basename($avatar);
         $this->names[] = $name;
-        $I->assertFileExists(codecept_root_dir('data/images/cache/avatars/_avatar48/' . $name));
+        $I->assertFileExists(codecept_root_dir('temp/web-test/images/cache/avatars/_avatar48/' . $name));
 
         $I->amOnPage('/web.user.view/');
         $I->seePageIsOk('profile');
@@ -73,8 +73,8 @@ class UserAvatarCest
         $I->click('#frm-avatarDeleteForm [name=delete]');
         $I->seePageIsOk('delete');
         $I->assertNull($this->avatarOf($I, $user->id));
-        $I->assertFileDoesNotExist(codecept_root_dir('data/images/cache/avatars/_avatar128/' . $name));
-        $I->assertFileDoesNotExist(codecept_root_dir('data/images/media/avatars/' . $name));
+        $I->assertFileDoesNotExist(codecept_root_dir('temp/web-test/images/cache/avatars/_avatar128/' . $name));
+        $I->assertFileDoesNotExist(codecept_root_dir('temp/web-test/images/media/avatars/' . $name));
 
         $I->amOnPage('/cache/avatars/_avatar128/' . $name);
         $I->seeRefused(404, 'the removed avatar');

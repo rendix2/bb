@@ -18,10 +18,16 @@ hlášení, ranky, avatary, moderace, admin). Historie od 2018 (dibi + MySQL), o
 - `make db` = drop celé DB + migrace + fixtures (destruktivní).
 - `make phpstan` (level 2 + strict rules + doctrine, **0 nálezů od 8d** 2026-11-25; vlastní DBAL typ `ip_address` má deskriptor `app/PHPStan/IpAddressTypeDescriptor`), `make rector`.
 - **Testy: Codeception jako web-project** (od 2026-11-19): `make unit|integration|functional|acceptance|test|coverage` (nic nemaže).
-  Sady Unit (bez DB), Integration (DI kontejner + dev DB), Functional (PhpBrowser na `bb-web`), Acceptance (`selenium-chrome`, porty 4744/5903/7903).
+  Sady Unit (bez DB), Integration (DI kontejner + testovací DB), Functional (PhpBrowser na `bb-web-test`), Acceptance (`selenium-chrome`, porty 4744/5903/7903).
   Převzaté konvenční testy: `tests/Unit/MigrationConventionsCest`, `tests/Integration/Schema/*`, `MigrationsDownUpCest`, `BigIntIdentifiersCest`,
   `ForeignKeyOnDeleteCest` (= cíl kroku 0: srovnat entity a migrace). Skupina `known-bug` (Make ji přeskakuje) = záměrně padající do opravy:
   zatím prázdná; `FlashMessageIsAnObjectCest` hlídá naostro od 8c, `NoStaticMethodsOrTraitsCest` od 8b (2026-11-25). `QueriesUseTheQueryBuilderCest` hlídá naostro od 7f (2026-11-24).
+- **Testy nikdy nepracují nad dev databází** (2026-12-22, ze šablony): `make test-database` (závislost všech testových cílů) zahodí,
+  vytvoří a naplní `bb_test` (`config/env/testDatabase.neon`, `bin/create-test-database.php` odmítne jméno bez `_test`). Testovací DB
+  volí jen proměnná `BB_TEST_DB=1` (šablona se ptá i na hlavičku `Host`; tady záměrně ne): má ji služba **`bb-web-test`** (bez
+  zveřejněného portu, na ni míří Functional a Acceptance) a konzole skriptu. K tomu vlastní `temp/<ctx>-test`, Redis 2 a 3, obrázky a
+  přílohy v temp. Po změně schématu stačí pustit testy; před přímým `codecept run` pustit `make test-database`. Po `git pull` poprvé
+  `docker compose up -d`. Hlídá `Unit/TestsUseTheirOwnDatabaseCest`.
 - **Regresní sada `tests/Regression` (jako web-project, `make regression`):** jeden soubor na chybu, která se STALA (`tests/Regression/<Oblast>/<Příznak>Cest.php`), docblock
   `Symptom` / `Cause` / `Fix` / `Found` (datum) / `Fails without the fix` (hlídá `Unit/RegressionTestsAreDocumentedCest`); test musí bez opravy padat. Kontejner a DB jako
   Integration (`tests/Regression.suite.yml`, actor `RegressionTester`); sdílené kroky (`createUser`, `login`, `em`, `seePageIsRefused`) jsou v modulu `Helper\AppSteps`.
