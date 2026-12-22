@@ -81,7 +81,7 @@ migration:
 	php bin/console migrations:generate
 	chmod 777 /var/www/html/app/Database/Migrations -R
 
-migrate:
+migrate: guard-not-production
 	php bin/console migrations:migrate --no-interaction
 
 update:
