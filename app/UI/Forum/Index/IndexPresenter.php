@@ -2,10 +2,14 @@
 
 namespace App\UI\Forum\Index;
 
+use App\Model\Entity\PostEntity;
+use App\Model\Entity\TopicEntity;
 use App\Model\Repository\CategoryRepository;
+use App\Model\Repository\ForumRepository;
 use App\Model\Repository\PostRepository;
 use App\Model\Repository\TopicRepository;
 use App\Model\Repository\UserRepository;
+use App\Model\Security\ForumVisibilityService;
 use Nette\Application\UI\Presenter;
 
 /**
@@ -20,6 +24,8 @@ class IndexPresenter extends Presenter
         private readonly TopicRepository    $topicRepository,
         private readonly PostRepository     $postRepository,
         private readonly UserRepository $userRepository,
+        private readonly ForumRepository $forumRepository,
+        private readonly ForumVisibilityService $visibility,
     )
     {
         parent::__construct();
@@ -30,17 +36,6 @@ class IndexPresenter extends Presenter
      */
     public function renderDefault() : void
     {
-        $categories = $this->categoryRepository
-            ->findBy(
-                [
-                    'active' => true,
-                ],
-                [
-                    'sortOrder' => 'ASC',
-                    'id' => 'ASC',
-                ]
-            );
-
         $rootCategories = $this->categoryRepository
             ->findBy(
                 [
@@ -58,23 +53,39 @@ class IndexPresenter extends Presenter
             ? $this->getUser()->getIdentity()->getData()['user_last_login_time']
             : new \DateTimeImmutable();
 
-        foreach ($categories as $category) {
-            foreach ($category->forums as $forum) {
-                $forum->hasNewPosts  = count(
-                    $this->postRepository->findNewerPosts($forum->id, $last_login_time)
-                );
+        // only the forums the viewer may read (active, of an active category), as the search and the profiles take them
+        $viewer = $this->getUser()->isLoggedIn() ? $this->userRepository->find($this->getUser()->getId()) : null;
+        $forumIds = $this->visibility->visibleForumIds($viewer);
+        $forums = $this->forumRepository
+            ->findBy(
+                [
+                    'id' => $forumIds,
+                ],
+                [
+                    'sortOrder' => 'ASC',
+                    'id' => 'ASC',
+                ]
+            );
+        $forumsByCategory = [];
 
-                $forum->hasNewTopics = count(
-                    $this->topicRepository->findNewerTopics($forum->id, $last_login_time)
-                );
+        foreach ($forums as $forum) {
+            if ($forum->category === null) {
+                continue;
             }
+
+            $forum->hasNewPosts  = count(
+                $this->postRepository->findNewerPosts($forum->id, $last_login_time)
+            );
+
+            $forum->hasNewTopics = count(
+                $this->topicRepository->findNewerTopics($forum->id, $last_login_time)
+            );
+
+            $forumsByCategory[$forum->category->id][] = $forum;
         }
 
-        $lastTopic = $this->topicRepository
-            ->findOneBy([], ['id' => 'DESC']);
-
-        $lastPost = $this->postRepository
-            ->findOneBy([], ['id' => 'DESC']);
+        $lastTopic = $this->lastTopic($forumIds);
+        $lastPost = $this->lastPost($forumIds);
 
         $lastUser = $this->userRepository
             ->findOneBy([], ['id' => 'DESC']);
@@ -136,5 +147,63 @@ class IndexPresenter extends Presenter
         $this->template->totalTopics    = $totalTopicCount;
 
         $this->template->categories = $rootCategories;
+        $this->template->forumsByCategory = $forumsByCategory;
+    }
+
+    /**
+     * @param list<int> $forumIds
+     */
+    private function lastTopic(array $forumIds) : ?TopicEntity
+    {
+        if ($forumIds === []) {
+            return null;
+        }
+
+        return $this->topicRepository
+            ->createQueryBuilder('_t')
+
+            ->addSelect('_c')
+            ->innerJoin('_t.category', '_c')
+
+            ->where('_t.forum IN (:forums)')
+            ->setParameter('forums', $forumIds)
+
+            ->andWhere('_c.active = true')
+
+            ->orderBy('_t.id', 'DESC')
+            ->setMaxResults(1)
+
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
+    /**
+     * @param list<int> $forumIds
+     */
+    private function lastPost(array $forumIds) : ?PostEntity
+    {
+        if ($forumIds === []) {
+            return null;
+        }
+
+        return $this->postRepository
+            ->createQueryBuilder('_p')
+
+            ->addSelect('_t')
+            ->innerJoin('_p.topic', '_t')
+
+            ->addSelect('_c')
+            ->innerJoin('_t.category', '_c')
+
+            ->where('_t.forum IN (:forums)')
+            ->setParameter('forums', $forumIds)
+
+            ->andWhere('_c.active = true')
+
+            ->orderBy('_p.id', 'DESC')
+            ->setMaxResults(1)
+
+            ->getQuery()
+            ->getOneOrNullResult();
     }
 }

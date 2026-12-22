@@ -10,11 +10,12 @@
                         <a href="{link :Forum:Category:View:default, $category->uuid->toString()}">{$category->name}</a>
                     </td>
                 </tr>
-                {if count($category->forums)}
+                {var $forums = $forumsByCategory[$category->id] ?? []}
+                {if $forums}
                     <tr>
                         <td>
                             <table class="table table-striped table-bordered list-table table-hover table-fixed-header table-last-center">
-                                    {foreach $category->forums as $forum}
+                                    {foreach $forums as $forum}
                                 <tr>
                                     <td>
                                         {if $forum->hasNewTopics || $forum->hasNewPosts}NEW POSTS{/if}
