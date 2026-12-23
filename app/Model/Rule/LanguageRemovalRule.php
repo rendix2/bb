@@ -5,7 +5,7 @@ namespace App\Model\Rule;
 use App\Model\Enum\LanguageRemovalProblem;
 
 /**
- * A language can be deleted unless it is the default one or somebody uses it. No collaborators, the facts come in.
+ * A language can be deleted unless it is the default one or somebody uses it. No collaborators, the facts come in (from bb).
  */
 class LanguageRemovalRule
 {
