@@ -112,7 +112,6 @@ class PasswordResetFacade
 
         // one request for a user (unique in the database)
         $this->em->remove($request);
-        $this->em->persist($user);
         $this->em->flush();
     }
 }

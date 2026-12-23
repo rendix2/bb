@@ -17,12 +17,12 @@ class ForumTreeRule
         $node = $candidate;
         $seen = [];
 
-        while ($node !== null && !isset($seen[$node->id])) {
+        while ($node !== null && !in_array($node->id, $seen, true)) {
             if ($node->id === $forum->id) {
                 return true;
             }
 
-            $seen[$node->id] = true;
+            $seen[] = $node->id;
             $node = $node->parent;
         }
 

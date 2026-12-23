@@ -84,11 +84,7 @@ class AutoLoginService
             return;
         }
 
-        if ($presenter instanceof HandlesItsOwnLogin) {
-            return;
-        }
-
-        $this->login($presenter);
+        $this->loginUnlessHandledByPresenter($presenter);
     }
 
     /**
@@ -120,6 +116,15 @@ class AutoLoginService
         }
 
         return true;
+    }
+
+    private function loginUnlessHandledByPresenter(Presenter $presenter) : void
+    {
+        if ($presenter instanceof HandlesItsOwnLogin) {
+            return;
+        }
+
+        $this->login($presenter);
     }
 
     private function logoutInactiveUser(Presenter $presenter) : void

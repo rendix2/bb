@@ -73,7 +73,7 @@ class AutoLoginTokenService
         $token = $this->generate();
 
         $entity->tokenHash = $this->hash($token);
-        $entity->validUntil = new DateTimeImmutable('+' . UserAutoLoginEntity::LIFETIME_DAYS . ' days');
+        $entity->validUntil = $this->expiry();
         $entity->updatedAt = new DateTimeImmutable();
 
         $this->em->flush();
@@ -103,6 +103,11 @@ class AutoLoginTokenService
             ->execute();
         // the identity map still holds the removed rows
         $user->autoLogins->clear();
+    }
+
+    private function expiry() : DateTimeImmutable
+    {
+        return new DateTimeImmutable(UserAutoLoginEntity::LIFETIME_DAYS . ' days');
     }
 
     private function hash(#[SensitiveParameter] string $token) : string
