@@ -5,24 +5,24 @@ namespace App\UI\Admin\User\List;
 use App\Database\EntityManagerDecorator;
 use App\Forms\EmailFormControl;
 use App\Forms\EmailFormControlFactory;
+use App\Forms\Mapper\UserInlineFormMapper;
 use App\Forms\UsernameFormControl;
 use App\Forms\UsernameFormControlFactory;
-use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\AccountDeletionResult;
+use App\Model\Enum\AdminUserUpdateResult;
 use App\Model\Facade\AccountDeletionFacade;
 use App\Model\Facade\UserFacade;
-use App\Model\Rule\FullNameRule;
 use App\Model\Service\UserAvatarService;
 use Contributte\Datagrid\Column\Action\Confirmation\CallbackConfirmation;
 use Contributte\Datagrid\Datagrid;
-use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Forms\Container;
 use Nette\Forms\Form;
 use Nette\Localization\Translator;
 use stdClass;
+use Throwable;
 use Tracy\Debugger;
 use Tracy\ILogger;
 
@@ -38,7 +38,7 @@ class UserDataGrid
         private readonly UserFacade                 $userFacade,
         private readonly AccountDeletionFacade      $accountDeletion,
         private readonly UserAvatarService          $userAvatarService,
-        private readonly FullNameRule $fullNameRule,
+        private readonly UserInlineFormMapper $mapper,
     )
     {
     }
@@ -256,20 +256,13 @@ class UserDataGrid
             assert($email instanceof EmailFormControl);
             $email->setExcludeUserId($userEntity->id);
 
-            $container->setDefaults(
-                [
-                    'fullName' => $userEntity->name . ' ' . $userEntity->surname,
-                    'username' => $userEntity->username,
-                    'email' => $userEntity->email,
-                    'isActive' => (int) $userEntity->isActive,
-                ]
-            );
+            $this->mapper->fill($container, $userEntity);
         };
 
         $onSubmitEdit = function (string $uuid, UserInlineEditValues $values) : void {
-            $fullName = $this->fullNameRule->split($values->fullName);
+            $edit = $this->mapper->edit($values);
 
-            if ($fullName === null) {
+            if ($edit === null) {
                 $flash = new stdClass();
                 $flash->place = 'general';
                 $flash->type = 'danger';
@@ -281,49 +274,9 @@ class UserDataGrid
                 return;
             }
 
-            /**
-             * @var ?UserEntity $userEntity
-             */
-            $userEntity = $this->em
-                ->getRepository(UserEntity::class)
-                ->findOneBy(
-                    [
-                        'uuid' => $uuid,
-                    ]
-                );
-
-            if ($userEntity === null) {
-                $this->grid->getPresenter()->error('user not found');
-            }
-
-            if ($userEntity->email !== $values->email) {
-                $userEmailEntity = new UserEmailEntity();
-                $userEmailEntity->email = $values->email;
-                $userEmailEntity->user = $userEntity;
-
-                $userEntity->addUserEmailEntity($userEmailEntity);
-            }
-
-            $userEntity->name = $fullName['name'];
-            $userEntity->surname = $fullName['surname'];
-            $userEntity->username = $values->username;
-            $userEntity->email = $values->email;
-            $userEntity->isActive = $values->isActive;
-            $userEntity->updatedAt = new DateTimeImmutable();
-
             try {
-                $this->em->persist($userEntity);
-                $this->em->flush();
-
-                $flash = new stdClass();
-                $flash->place = 'general';
-                $flash->type = 'success';
-                $flash->message = $this->translator->translate('admin-user-list.edit.success', ['username' => $userEntity->username]);
-
-                $this->grid->getPresenter()->flashMessage($flash);
-                $this->grid->getPresenter()->redrawControl('flashes');
-                $this->grid->reload();
-            } catch (DbalException $exception) {
+                $result = $this->userFacade->update($uuid, $edit);
+            } catch (Throwable $exception) {
                 // the text of the exception goes to the log, the user gets a translated message
                 Debugger::log($exception, ILogger::EXCEPTION);
                 $flash = new stdClass();
@@ -333,7 +286,30 @@ class UserDataGrid
 
                 $this->grid->getPresenter()->flashMessage($flash);
                 $this->grid->getPresenter()->redrawControl('flashes');
+
+                return;
             }
+
+            if ($result === AdminUserUpdateResult::LastAdministrator) {
+                $flash = new stdClass();
+                $flash->place = 'general';
+                $flash->type = 'danger';
+                $flash->message = $this->translator->translate('admin-user-edit.lastAdministrator');
+
+                $this->grid->getPresenter()->flashMessage($flash);
+                $this->grid->getPresenter()->redrawControl('flashes');
+
+                return;
+            }
+
+            $flash = new stdClass();
+            $flash->place = 'general';
+            $flash->type = 'success';
+            $flash->message = $this->translator->translate('admin-user-list.edit.success', ['username' => $edit->username]);
+
+            $this->grid->getPresenter()->flashMessage($flash);
+            $this->grid->getPresenter()->redrawControl('flashes');
+            $this->grid->reload();
         };
 
         $inlineEdit->onControlAdd[] = function (Container $container) : void {
@@ -364,6 +340,8 @@ class UserDataGrid
             if ($userId !== null) {
                 $email->setExcludeUserId($userId);
             }
+
+            $container->setMappedType(UserInlineEditValues::class);
 
             $container->addText('fullName')
                 ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)

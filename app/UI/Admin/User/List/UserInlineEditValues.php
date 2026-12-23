@@ -7,6 +7,7 @@ namespace App\UI\Admin\User\List;
  *
  * @package App\UI\Admin\User\List
  */
+#[\AllowDynamicProperties]
 final class UserInlineEditValues
 {
     public string $fullName;
@@ -15,5 +16,5 @@ final class UserInlineEditValues
 
     public string $email;
 
-    public bool $isActive;
+    public int $isActive;
 }
