@@ -120,6 +120,41 @@ class UserInterfaceLanguageCest
         $I->see('Přihlásit');
     }
 
+    /**
+     * The order: the address, then the settings of the user, then the default.
+     */
+    public function theLanguageOfTheAddressWinsOverTheSettings(IntegrationTester $I) : void
+    {
+        $user = $this->createUserWithLanguage($I, 'Address', 'english');
+        $I->amOnPage('/web.user.login/');
+        $I->submitForm(
+            Locator::find('form', ['id' => 'frm-loginForm']),
+            [
+                'username' => $user->username,
+                'password' => IntegrationTester::PASSWORD,
+            ],
+        );
+
+        $I->amOnPage('/forum.index/?locale=cs');
+        $I->see('Odhlásit');
+        $I->dontSee('Log out');
+
+        // without the parameter the settings apply again
+        $I->amOnPage('/forum.index/');
+        $I->see('Log out');
+
+        // a language that is not allowed is as if the address had none
+        $I->amOnPage('/forum.index/?locale=de');
+        $I->see('Log out');
+    }
+
+    public function aGuestGetsTheLanguageOfTheAddress(IntegrationTester $I) : void
+    {
+        $I->amOnPage('/forum.index/?locale=en');
+        $I->see('Log in');
+        $I->dontSee('Přihlásit');
+    }
+
     public function theResolverMapsTheLanguagesOfTheFixtures(IntegrationTester $I) : void
     {
         foreach ($I->em()->getRepository(LanguageEntity::class)->findAll() as $language) {
