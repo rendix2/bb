@@ -123,8 +123,8 @@ class RoleDataGrid
                 $flash->type = 'success';
                 $flash->message = $this->translator->translate('admin-user-edit.roleGrid.role.added');
 
-                $this->grid->presenter->flashMessage($flash);
-                $this->grid->presenter->redrawControl('flashes');
+                $this->grid->getPresenter()->flashMessage($flash);
+                $this->grid->getPresenter()->redrawControl('flashes');
                 $this->grid->reload();
             } catch (DbalException $exception) {
                 // the text of the exception goes to the log, the user gets a translated message
@@ -134,8 +134,8 @@ class RoleDataGrid
                 $flash->type = 'danger';
                 $flash->message = $this->translator->translate('messages.operationFailed');
 
-                $this->grid->presenter->flashMessage($flash);
-                $this->grid->presenter->redrawControl('flashes');
+                $this->grid->getPresenter()->flashMessage($flash);
+                $this->grid->getPresenter()->redrawControl('flashes');
             }
         };
 
@@ -177,8 +177,8 @@ class RoleDataGrid
                     $flash->type = 'danger';
                     $flash->message = $this->translator->translate('admin-user-edit.lastAdministrator');
 
-                    $this->grid->presenter->flashMessage($flash);
-                    $this->grid->presenter->redrawControl('flashes');
+                    $this->grid->getPresenter()->flashMessage($flash);
+                    $this->grid->getPresenter()->redrawControl('flashes');
 
                     return;
                 }
@@ -188,8 +188,8 @@ class RoleDataGrid
                 $flash->type = 'success';
                 $flash->message = $this->translator->translate('admin-user-edit.roleGrid.role.removed');
 
-                $this->grid->presenter->flashMessage($flash);
-                $this->grid->presenter->redrawControl('flashes');
+                $this->grid->getPresenter()->flashMessage($flash);
+                $this->grid->getPresenter()->redrawControl('flashes');
                 $this->grid->reload();
             } catch (DbalException $exception) {
                 // the text of the exception goes to the log, the user gets a translated message
@@ -199,8 +199,8 @@ class RoleDataGrid
                 $flash->type = 'danger';
                 $flash->message = $this->translator->translate('messages.operationFailed');
 
-                $this->grid->presenter->flashMessage($flash);
-                $this->grid->presenter->redrawControl('flashes');
+                $this->grid->getPresenter()->flashMessage($flash);
+                $this->grid->getPresenter()->redrawControl('flashes');
             }
         };
         $removeRole = $closure;

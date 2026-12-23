@@ -13,8 +13,8 @@ use Tests\Support\RegressionTester;
  *
  * Symptom: the rows that name the account by its e-mail or user name (the log of the sent mails, the attempts of the public forms, of the
  * password requests and of the sign in) stayed in the database after the delete in the grid.
- * Cause: the delete action of the grid called `remove()` on the entity; only `AccountDeletionFacade` (the own account) removes the rows that
- * have no foreign key to the account.
+ * Cause: the delete action of the grid only removed the entity (in bb `UserFacade::delete()`); the rows that have no foreign key to the
+ * account stayed (only `AccountDeletionFacade` removes them).
  * Fix: the grid asks the one facade that deletes an account.
  * Found: 2026-12-18 reading the grids for domain logic of their own (web-project; ported to bb, which has no log of the attempts of the forms).
  * Fails without the fix: every count below is 1 instead of 0 (and the rows of another address stay in both cases).

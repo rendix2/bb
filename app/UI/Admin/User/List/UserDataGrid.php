@@ -171,7 +171,7 @@ class UserDataGrid
                 );
 
             if ($userEntity === null) {
-                $this->grid->presenter->error('user not found');
+                $this->grid->getPresenter()->error('user not found');
             }
 
             try {
@@ -186,8 +186,8 @@ class UserDataGrid
                     $flash->type = 'danger';
                     $flash->message = $this->translator->translate('admin-user-edit.lastAdministrator');
 
-                    $this->grid->presenter->flashMessage($flash);
-                    $this->grid->presenter->redrawControl('flashes');
+                    $this->grid->getPresenter()->flashMessage($flash);
+                    $this->grid->getPresenter()->redrawControl('flashes');
 
                     return;
                 }
@@ -199,8 +199,8 @@ class UserDataGrid
                 $flash->type = 'success';
                 $flash->message = $this->translator->translate('admin-user-list.delete.success', ['username' => $userEntity->username]);
 
-                $this->grid->presenter->flashMessage($flash);
-                $this->grid->presenter->redrawControl('flashes');
+                $this->grid->getPresenter()->flashMessage($flash);
+                $this->grid->getPresenter()->redrawControl('flashes');
 
                 $this->grid->reload();
             } catch (DbalException $exception) {
@@ -211,8 +211,8 @@ class UserDataGrid
                 $flash->type = 'danger';
                 $flash->message = $this->translator->translate('messages.operationFailed');
 
-                $this->grid->presenter->flashMessage($flash);
-                $this->grid->presenter->redrawControl('flashes');
+                $this->grid->getPresenter()->flashMessage($flash);
+                $this->grid->getPresenter()->redrawControl('flashes');
             }
         };
 
@@ -275,8 +275,8 @@ class UserDataGrid
                 $flash->type = 'danger';
                 $flash->message = $this->translator->translate('admin-user-list.form.fullName.noSpace');
 
-                $this->grid->presenter->flashMessage($flash);
-                $this->grid->presenter->redrawControl('flashes');
+                $this->grid->getPresenter()->flashMessage($flash);
+                $this->grid->getPresenter()->redrawControl('flashes');
 
                 return;
             }
@@ -293,7 +293,7 @@ class UserDataGrid
                 );
 
             if ($userEntity === null) {
-                $this->grid->presenter->error('user not found');
+                $this->grid->getPresenter()->error('user not found');
             }
 
             if ($userEntity->email !== $values->email) {
@@ -320,8 +320,8 @@ class UserDataGrid
                 $flash->type = 'success';
                 $flash->message = $this->translator->translate('admin-user-list.edit.success', ['username' => $userEntity->username]);
 
-                $this->grid->presenter->flashMessage($flash);
-                $this->grid->presenter->redrawControl('flashes');
+                $this->grid->getPresenter()->flashMessage($flash);
+                $this->grid->getPresenter()->redrawControl('flashes');
                 $this->grid->reload();
             } catch (DbalException $exception) {
                 // the text of the exception goes to the log, the user gets a translated message
@@ -331,8 +331,8 @@ class UserDataGrid
                 $flash->type = 'danger';
                 $flash->message = $this->translator->translate('messages.operationFailed');
 
-                $this->grid->presenter->flashMessage($flash);
-                $this->grid->presenter->redrawControl('flashes');
+                $this->grid->getPresenter()->flashMessage($flash);
+                $this->grid->getPresenter()->redrawControl('flashes');
             }
         };
 
