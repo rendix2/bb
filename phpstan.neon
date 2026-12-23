@@ -47,6 +47,13 @@ parameters:
             - tests/Unit/PHPStan/data
         analyseAndScan:
             - tests/_output (?)
+    ignoreErrors:
+        # DBAL 4.5 deprecates the mutable Schema API (createTable, addColumn, setComment, ...), but
+        # AbstractMigration::up(Schema $schema) still needs $schema changed in place and the project writes
+        # migrations with the Schema API on purpose (AGENTS.md) - no non-deprecated way exists yet (same as web-project)
+        -
+            identifier: method.deprecated
+            path: app/Database/Migrations/*
 
 services:
     # no static call of our own code (AGENTS.md "No static calls, never")
