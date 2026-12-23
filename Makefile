@@ -111,8 +111,12 @@ qa:
 cs-fix:
 	composer cs-fix
 
+# refactoring (rector.php: the PHP version of composer.json, dead code, type declarations): dry run / change
 rector:
-	vendor/bin/rector
+	$(PHP) vendor/bin/rector process --dry-run
+
+rector-fix:
+	$(PHP) vendor/bin/rector process
 
 # --- tests (Codeception, same setup as web-project; Functional/Acceptance need the running web container, Acceptance also selenium-chrome) ---
 # the database of the tests (config/env/testDatabase.neon, its name ends with _test): dropped, created, migrated and filled with
