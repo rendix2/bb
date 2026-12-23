@@ -12,6 +12,7 @@ www/avatars/*
 www/ranks/*
 www/postFiles/*
 .idea
+.docker/mysql/data
 .docker/postgres/data
 .docker/redis/data
 
