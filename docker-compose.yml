@@ -9,13 +9,13 @@ services:
       - ./:/var/www/html/
     environment:
       # development only: Tracy with the source code (app/Bootstrap.php), without it the debug mode is off
-      BB_DEBUG: "1"
+      NETTE_DEBUG: "1"
     depends_on:
       - bb-postgres
       - bb-redis
     tty: true
 
-  # the web server of the Functional and Acceptance tests: the same application over the database bb_test (BB_TEST_DB), reachable
+  # the web server of the Functional and Acceptance tests: the same application over the database bb_test (APP_TEST_DB), reachable
   # only inside the docker network (no port is published)
   bb-web-test:
     build:
@@ -24,8 +24,8 @@ services:
     volumes:
       - ./:/var/www/html/
     environment:
-      BB_DEBUG: "1"
-      BB_TEST_DB: "1"
+      NETTE_DEBUG: "1"
+      APP_TEST_DB: "1"
     # what the web server writes (temp/web-test) is removed and read by `make test-database` and the tests of the developer
     command: ["sh", "-c", "umask 000 && exec docker-php-entrypoint apache2-foreground"]
     depends_on:

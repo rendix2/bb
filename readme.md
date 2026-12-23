@@ -61,4 +61,4 @@ Production configuration
 ------------------------
 
 `config/env/prod.neon` is not in git. Copy `config/env/prod.neon.dist` to it and fill in the real values
-(`env.url`, database, mail). It is loaded when the debug mode is off (without `BB_DEBUG=1`).
+(`env.url`, database, mail). It is loaded when the debug mode is off (without `NETTE_DEBUG=1`).

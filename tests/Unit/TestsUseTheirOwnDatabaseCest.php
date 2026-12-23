@@ -8,7 +8,7 @@ use Nette\Utils\Finder;
 use Tests\Support\UnitTester;
 
 /**
- * No test works over the development database: the test database is chosen by BB_TEST_DB=1 (never in the production image),
+ * No test works over the development database: the test database is chosen by APP_TEST_DB=1 (never in the production image),
  * every suite with a container loads config/env/testDatabase.neon last and no suite asks the web server of the development.
  */
 class TestsUseTheirOwnDatabaseCest

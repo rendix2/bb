@@ -24,7 +24,7 @@ hlášení, ranky, avatary, moderace, admin). Historie od 2018 (dibi + MySQL), o
   zatím prázdná; `FlashMessageIsAnObjectCest` hlídá naostro od 8c, `NoStaticMethodsOrTraitsCest` od 8b (2026-11-25). `QueriesUseTheQueryBuilderCest` hlídá naostro od 7f (2026-11-24).
 - **Testy nikdy nepracují nad dev databází** (2026-12-22, ze šablony): `make test-database` (závislost všech testových cílů) zahodí,
   vytvoří a naplní `bb_test` (`config/env/testDatabase.neon`, `bin/create-test-database.php` odmítne jméno bez `_test`). Testovací DB
-  volí jen proměnná `BB_TEST_DB=1` (šablona se ptá i na hlavičku `Host`; tady záměrně ne): má ji služba **`bb-web-test`** (bez
+  volí jen proměnná `APP_TEST_DB=1` (šablona se ptá i na hlavičku `Host`; tady záměrně ne): má ji služba **`bb-web-test`** (bez
   zveřejněného portu, na ni míří Functional a Acceptance) a konzole skriptu. K tomu vlastní `temp/<ctx>-test`, Redis 2 a 3, obrázky a
   přílohy v temp. Po změně schématu stačí pustit testy; před přímým `codecept run` pustit `make test-database`. Po `git pull` poprvé
   `docker compose up -d`. Hlídá `Unit/TestsUseTheirOwnDatabaseCest`.
@@ -41,7 +41,7 @@ hlášení, ranky, avatary, moderace, admin). Historie od 2018 (dibi + MySQL), o
 ## Architektura
 - `app/Bootstrap.php` – kontext `web`/`console` (oddělené `temp/<ctx>`, `log/<ctx>`); načítá
   `config/common.neon`, `config/services.neon`, `config/env/{dev,test,prod}.neon`.
-  Debug režim (Tracy) zapíná jen proměnná `BB_DEBUG=1` (nastavuje ji `docker-compose.yml`); bez ní je vypnutý (`Regression/Security/DebugModeIsOffWithoutTheVariableCest`).
+  Debug režim (Tracy) zapíná jen proměnná `NETTE_DEBUG=1` (nastavuje ji `docker-compose.yml`); bez ní je vypnutý (`Regression/Security/DebugModeIsOffWithoutTheVariableCest`).
 - Mapování presenterů: `App\UI\*\**Presenter` → **jen `app/UI/` je živé**. Router: `App\Core\RouterFactory`
   (`<presenter>/<action>/<uuid|id>`, výchozí `Web:Home`).
 - **Nový kód**: `app/UI/<Modul>/<Entita>/<Akce>/` (presenter + `*Values` + DataGrid + `default.latte` + `Translations/*.cs|en.json`),
@@ -75,7 +75,7 @@ hlášení, ranky, avatary, moderace, admin). Historie od 2018 (dibi + MySQL), o
 - **Migrace: 1 tabulka = 1 migrace** (Schema API, `public.` prefix, komentáře sloupců, indexy `K__Tabulka__sloupec`, FK `FK__Tabulka__sloupec`). Migrace se smí **upravovat zpětně** (nic neběží v produkci) – změnu tabulky dej do její zakládací migrace, ne do nové ALTER migrace; DB pak znovu `make db`.
 - Nový kód jen do nové struktury (`app/UI`, `app/Model`), DB přes Doctrine/QueryBuilder, ne dibi.
 - Tajemství: `config/env/*.neon` obsahují přístupy – nevypisovat.
-- **Produkční konfigurace** (jako web-project): v gitu je jen `config/env/prod.neon.dist` (tvar bez skutečných hodnot); skutečný `config/env/prod.neon` je v `.gitignore`, vytvoří se zkopírováním `.dist` a doplněním hodnot. Načítá se, když není zapnutý debug (`BB_DEBUG`).
+- **Produkční konfigurace** (jako web-project): v gitu je jen `config/env/prod.neon.dist` (tvar bez skutečných hodnot); skutečný `config/env/prod.neon` je v `.gitignore`, vytvoří se zkopírováním `.dist` a doplněním hodnot. Načítá se, když není zapnutý debug (`NETTE_DEBUG`).
 
 ## Output of the test runs (decided by the user 2026-12-22, from web-project)
 

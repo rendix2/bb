@@ -1,6 +1,6 @@
 # The database of the tests: nothing but the migrations and the fixtures (bin/create-test-database.php, `make test-database`).
 # Loaded on top of env/dev.neon by the Codeception suites (tests/*.suite.yml), by the web server of the service bb-web-test and by
-# the console with BB_TEST_DB=1. Never in production. The name of the database must end with "_test".
+# the console with APP_TEST_DB=1. Never in production. The name of the database must end with "_test".
 # The ids of the test database start from 1 again: what is stored by an id (Redis, uploaded files) is separated too.
 parameters:
     database:

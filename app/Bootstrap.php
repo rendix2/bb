@@ -10,10 +10,10 @@ use Nette\Utils\FileSystem;
 final class Bootstrap
 {
     /** `1` turns the debug mode on. Only the development container sets it (docker-compose.yml). */
-    public const string DEBUG_VARIABLE = 'BB_DEBUG';
+    public const string DEBUG_VARIABLE = 'NETTE_DEBUG';
 
     /** `1` switches to the database of the tests. Only the service bb-web-test and `make test-database` set it. */
-    public const string TEST_DATABASE_VARIABLE = 'BB_TEST_DB';
+    public const string TEST_DATABASE_VARIABLE = 'APP_TEST_DB';
 
     /** Written at build time by .docker/web/prod.Dockerfile, exists only inside the production image. */
     public const string PRODUCTION_MARKER = '/.docker-production-build';
