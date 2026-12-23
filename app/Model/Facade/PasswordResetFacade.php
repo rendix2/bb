@@ -11,6 +11,7 @@ use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\LinkStateRule;
 use App\Model\Rule\PasswordHashRule;
 use App\Model\Service\PasswordResetException;
+use App\Model\Service\RecordIdService;
 use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Security\Passwords;
@@ -28,6 +29,7 @@ class PasswordResetFacade
         private readonly ExpiryRule             $expiryRule,
         private readonly LinkStateRule          $linkStateRule,
         private readonly PasswordHashRule $passwordHashRule,
+        private readonly RecordIdService $recordIds,
     )
     {
     }
@@ -40,14 +42,16 @@ class PasswordResetFacade
      */
     public function requestOfLink(string $userId, #[SensitiveParameter] string $forgetKey) : UserPasswordRequestEntity
     {
-        // an id that is not a number is no link of ours (the database would refuse the bigint with a 500)
+        // an id that no record can have is no link of ours (RecordIdService)
+        $id = $this->recordIds->parse($userId);
+
         /** @var ?UserPasswordRequestEntity $request */
-        $request = ctype_digit($userId) && $forgetKey !== ''
+        $request = $id !== null && $forgetKey !== ''
             ? $this->em
             ->getRepository(UserPasswordRequestEntity::class)
             ->createQueryBuilder('_userPasswordRequest')
             ->where('_userPasswordRequest.user = :user')
-            ->setParameter('user', $userId)
+            ->setParameter('user', $id)
             ->andWhere('_userPasswordRequest.forgetKey = :forgetKey')
             ->setParameter('forgetKey', $forgetKey)
             ->getQuery()

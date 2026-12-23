@@ -12,6 +12,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Service\ActivationException;
+use App\Model\Service\RecordIdService;
 use App\Model\Service\UserAvatarService;
 use App\UI\Admin\User\Edit\EditUserValues;
 use App\UI\Web\User\Registration\RegistrationValues;
@@ -40,6 +41,7 @@ class UserFacade
         private readonly DefaultLanguageService $defaultLanguageService,
         private readonly UserAvatarService      $userAvatarService,
         private readonly ExpiryRule             $expiryRule,
+        private readonly RecordIdService $recordIds,
     )
     {
     }
@@ -131,8 +133,10 @@ class UserFacade
 
     public function activate(string $userId, #[SensitiveParameter] string $key) : void
     {
-        // an id that is not a number is no link of ours (the database would refuse the bigint with a 500)
-        if (!ctype_digit($userId)) {
+        // an id that no record can have is no link of ours (RecordIdService)
+        $id = $this->recordIds->parse($userId);
+
+        if ($id === null) {
             throw new ActivationException('Invalid or expired activation key');
         }
 
@@ -143,7 +147,7 @@ class UserFacade
             ->where('_userActivation.activationKey = :activationKey')
             ->setParameter('activationKey', $key)
             ->andWhere('_userActivation.user = :user')
-            ->setParameter('user', $userId)
+            ->setParameter('user', $id)
             ->getQuery()
             ->getOneOrNullResult();
 

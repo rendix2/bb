@@ -33,6 +33,7 @@ class UserEmailChangeService
         private readonly IMailBuilderFactory    $mailBuilderFactory,
         private readonly Translator             $translator,
         private readonly ExpiryRule             $expiryRule,
+        private readonly RecordIdService $recordIds,
     )
     {
     }
@@ -95,13 +96,15 @@ class UserEmailChangeService
      */
     public function confirm(string $userId, #[SensitiveParameter] string $token) : UserEntity
     {
+        $id = $this->recordIds->parse($userId);
+
         /** @var ?UserEmailChangeRequestEntity $request */
-        $request = ctype_digit($userId) && Strings::match($token, '~^[0-9a-f]{64}$~') !== null
+        $request = $id !== null && Strings::match($token, '~^[0-9a-f]{64}$~') !== null
             ? $this->em
             ->getRepository(UserEmailChangeRequestEntity::class)
             ->createQueryBuilder('_userEmailChangeRequest')
             ->where('_userEmailChangeRequest.user = :user')
-            ->setParameter('user', $userId)
+            ->setParameter('user', $id)
             ->andWhere('_userEmailChangeRequest.tokenHash = :tokenHash')
             ->setParameter('tokenHash', hash('sha256', $token))
             ->getQuery()
