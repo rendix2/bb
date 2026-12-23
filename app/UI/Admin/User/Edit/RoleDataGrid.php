@@ -5,6 +5,8 @@ namespace App\UI\Admin\User\Edit;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\AdminUserRoleResult;
+use App\Model\Facade\AdminUserRoleRemoveFacade;
 use Contributte\Datagrid\Datagrid;
 use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
@@ -23,6 +25,7 @@ class RoleDataGrid
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly Translator             $translator,
+        private readonly AdminUserRoleRemoveFacade $roleRemove,
     )
     {
     }
@@ -165,12 +168,20 @@ class RoleDataGrid
                 $this->grid->error('role not found');
             }
 
-            $this->userEntity->removeRoleEntity($roleEntity);
-            $this->userEntity->updatedAt = new DateTimeImmutable();
-
             try {
-                $this->em->persist($this->userEntity);
-                $this->em->flush();
+                $result = $this->roleRemove->remove($this->userEntity, $roleEntity);
+
+                if ($result === AdminUserRoleResult::LastAdministrator) {
+                    $flash = new stdClass();
+                    $flash->place = 'general';
+                    $flash->type = 'danger';
+                    $flash->message = $this->translator->translate('admin-user-edit.lastAdministrator');
+
+                    $this->grid->presenter->flashMessage($flash);
+                    $this->grid->presenter->redrawControl('flashes');
+
+                    return;
+                }
 
                 $flash = new stdClass();
                 $flash->place = 'general';

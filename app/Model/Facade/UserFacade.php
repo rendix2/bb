@@ -10,8 +10,11 @@ use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
+use App\Model\Enum\AdminUserDeleteResult;
+use App\Model\Enum\AdminUserUpdateResult;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Service\ActivationException;
+use App\Model\Service\LastAdministratorService;
 use App\Model\Service\RecordIdService;
 use App\Model\Service\UserAvatarService;
 use App\UI\Admin\User\Edit\EditUserValues;
@@ -40,6 +43,7 @@ class UserFacade
         private readonly Translator             $translator,
         private readonly DefaultLanguageService $defaultLanguageService,
         private readonly UserAvatarService      $userAvatarService,
+        private readonly LastAdministratorService $administrators,
         private readonly ExpiryRule             $expiryRule,
         private readonly RecordIdService $recordIds,
     )
@@ -57,11 +61,15 @@ class UserFacade
         $this->em->wrapInTransaction($registerFunction);
     }
 
-    public function update(string $uuid, EditUserValues $values) : UserEntity
+    /**
+     * Nothing is changed when the account is the last active administrator and is to be deactivated: asked BEFORE the entity is touched,
+     * here and not in each caller. (template: AdminUserUpdateFacade; to be split when `app/` converges)
+     */
+    public function update(string $uuid, EditUserValues $values) : AdminUserUpdateResult
     {
         return $this->em
             ->wrapInTransaction(
-                function () use ($uuid, $values) : UserEntity {
+                function () use ($uuid, $values) : AdminUserUpdateResult {
                     $userRepository = $this->em->getRepository(UserEntity::class);
 
                 /**
@@ -75,6 +83,10 @@ class UserFacade
                     }
 
                 // known BEFORE the mapper overwrites the e-mail: a changed e-mail is remembered in the e-mail history
+                    if (!$values->isActive && $this->administrators->isLast($userEntity)) {
+                        return AdminUserUpdateResult::LastAdministrator;
+                    }
+
                     $emailChanged = $userEntity->email !== $values->email;
 
                     $this->userFormMapper->apply($values, $userEntity);
@@ -113,7 +125,7 @@ class UserFacade
                     $this->em->persist($userEntity);
                     $this->em->flush();
 
-                    return $userEntity;
+                    return AdminUserUpdateResult::Saved;
                 }
             );
     }
@@ -121,14 +133,29 @@ class UserFacade
     /**
      * bb: deletes the user (its rows by the foreign keys ON DELETE CASCADE) and then the files of its avatar from the disk.
      */
-    public function delete(UserEntity $userEntity) : void
+    public function delete(UserEntity $userEntity) : AdminUserDeleteResult
     {
         $avatar = $userEntity->avatar;
 
-        $this->em->remove($userEntity);
-        $this->em->flush();
+        $result = $this->em
+            ->wrapInTransaction(
+                function () use ($userEntity) : AdminUserDeleteResult {
+                    if ($this->administrators->isLast($userEntity)) {
+                        return AdminUserDeleteResult::LastAdministrator;
+                    }
 
-        $this->userAvatarService->removeFiles($avatar);
+                    $this->em->remove($userEntity);
+                    $this->em->flush();
+
+                    return AdminUserDeleteResult::Deleted;
+                }
+            );
+
+        if ($result === AdminUserDeleteResult::Deleted) {
+            $this->userAvatarService->removeFiles($avatar);
+        }
+
+        return $result;
     }
 
     public function activate(string $userId, #[SensitiveParameter] string $key) : void

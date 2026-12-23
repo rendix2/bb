@@ -57,5 +57,6 @@
   "roleGrid.role.name": "Role",
   "roleGrid.role.search": "Hledat podle jména role",
 
-  "form.password.pwnedError": "Toto heslo se objevilo v úniku dat, zvolte jiné."
+  "form.password.pwnedError": "Toto heslo se objevilo v úniku dat, zvolte jiné.",
+  "lastAdministrator": "Poslední aktivní správce musí zůstat aktivní a mít roli Admin."
 }

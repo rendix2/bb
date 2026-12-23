@@ -56,5 +56,6 @@
   "roleGrid.role.search": "Search by Role name",
 
   "form.password.pwnedError": "This password appeared in a data breach, choose another one.",
-  "form.isActive.label": "Active"
+  "form.isActive.label": "Active",
+  "lastAdministrator": "The last active administrator must stay active and keep the role Admin."
 }

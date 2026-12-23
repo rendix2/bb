@@ -9,6 +9,7 @@ use App\Forms\UsernameFormControl;
 use App\Forms\UsernameFormControlFactory;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\AdminUserDeleteResult;
 use App\Model\Facade\UserFacade;
 use App\Model\Rule\FullNameRule;
 use Contributte\Datagrid\Column\Action\Confirmation\CallbackConfirmation;
@@ -171,7 +172,19 @@ class UserDataGrid
 
             try {
                 // bb: also deletes the files of the avatar
-                $this->userFacade->delete($userEntity);
+                $result = $this->userFacade->delete($userEntity);
+
+                if ($result === AdminUserDeleteResult::LastAdministrator) {
+                    $flash = new stdClass();
+                    $flash->place = 'general';
+                    $flash->type = 'danger';
+                    $flash->message = $this->translator->translate('admin-user-edit.lastAdministrator');
+
+                    $this->grid->presenter->flashMessage($flash);
+                    $this->grid->presenter->redrawControl('flashes');
+
+                    return;
+                }
 
                 $flash = new stdClass();
                 $flash->place = 'general';

@@ -10,6 +10,7 @@ use App\Forms\PasswordFormControlFactory;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Forms\UsernameFormControlFactory;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\AdminUserUpdateResult;
 use App\Model\Facade\UserFacade;
 use App\UI\Admin\AdminBasePresenter;
 use Contributte\Datagrid\Datagrid;
@@ -137,7 +138,19 @@ class EditPresenter extends AdminBasePresenter
         }
 
         try {
-            $this->userFacade->update($uuid, $values);
+            $result = $this->userFacade->update($uuid, $values);
+
+            if ($result === AdminUserUpdateResult::LastAdministrator) {
+                $flash = new stdClass();
+                $flash->place = 'general';
+                $flash->type = 'danger';
+                $flash->message = $this->translator->translate('admin-user-edit.lastAdministrator');
+
+                $this->flashMessage($flash);
+                $this->redrawControl('flashes');
+
+                return;
+            }
 
             $flash = new stdClass();
             $flash->place = 'general';
