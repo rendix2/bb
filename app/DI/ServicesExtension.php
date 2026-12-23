@@ -8,6 +8,7 @@ use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\IpAddressRule;
 use App\Model\Rule\LinkStateRule;
 use App\Model\Rule\LoginAttemptRule;
+use App\Model\Rule\LoginRule;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\DI\CompilerExtension;
@@ -38,6 +39,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('LinkStateRule'), (new ServiceDefinition())->setType(LinkStateRule::class));
         $builder->addDefinition($this->prefix('LoginAttemptRule'), (new ServiceDefinition())->setType(LoginAttemptRule::class));
         $builder->addDefinition($this->prefix('IpAddressRule'), (new ServiceDefinition())->setType(IpAddressRule::class));
+        $builder->addDefinition($this->prefix('LoginRule'), (new ServiceDefinition())->setType(LoginRule::class));
     }
 
     private function registerCommands() : void

@@ -4,6 +4,8 @@ namespace App\Core;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\LoginVerdict;
+use App\Model\Rule\LoginRule;
 use App\Model\Service\UserLoginAttemptCheckService;
 use DateTimeImmutable;
 use Nette\Http\IRequest;
@@ -30,6 +32,7 @@ class UsernameAndPasswordAuthenticator implements Authenticator
         private readonly Passwords                    $passwords,
         private readonly UserLoginAttemptCheckService $userLoginAttemptCheckService,
         private readonly IRequest                     $request,
+        private readonly LoginRule $loginRule,
     )
     {
     }
@@ -38,17 +41,27 @@ class UsernameAndPasswordAuthenticator implements Authenticator
     {
         $ip = $this->request->getRemoteAddress() ?? '0.0.0.0';
 
-        if ($this->userLoginAttemptCheckService->isIpBlocked($ip)) {
-            throw new AuthenticationException('web-user-login.error.ipBlocked');
-        }
+        $blocked = $this->loginRule
+            ->blockedBy(
+                $this->userLoginAttemptCheckService->isIpBlocked($ip),
+                fn () : bool => $this->userLoginAttemptCheckService->isUserNameBlocked($username),
+            );
 
-        if ($this->userLoginAttemptCheckService->isUserNameBlocked($username)) {
-            throw new AuthenticationException('web-user-login.error.userBlocked');
+        if ($blocked !== null) {
+            throw new AuthenticationException(
+                $blocked === LoginVerdict::IpBlocked ? 'web-user-login.error.ipBlocked' : 'web-user-login.error.userBlocked'
+            );
         }
 
         $userEntity = $this->em->getRepository(UserEntity::class)->findOneByUsername($username);
+        $verdict = $this->loginRule
+            ->verdict(
+                $userEntity?->password,
+                $userEntity?->isActive ?? false,
+                fn (string $hash) : bool => $this->passwords->verify($password, $hash),
+            );
 
-        if ($userEntity === null) {
+        if ($userEntity === null || $verdict === LoginVerdict::UnknownUser) {
             // the same work as the check of a real password: an unknown username must not answer faster
             $this->passwords->hash($password);
             $this->userLoginAttemptCheckService->logAttempt($username, $ip);
@@ -56,13 +69,13 @@ class UsernameAndPasswordAuthenticator implements Authenticator
             throw new AuthenticationException(self::INVALID_CREDENTIALS);
         }
 
-        if (!$this->passwords->verify($password, $userEntity->password)) {
+        if ($verdict === LoginVerdict::WrongPassword) {
             $this->userLoginAttemptCheckService->logAttempt($username, $ip);
 
             throw new AuthenticationException(self::INVALID_CREDENTIALS);
         }
 
-        if (!$userEntity->isActive) {
+        if ($verdict === LoginVerdict::NotActive) {
             // the visitor knows the password: telling him why he cannot log in reveals nothing
             throw new AuthenticationException(self::NOT_ACTIVE);
         }
