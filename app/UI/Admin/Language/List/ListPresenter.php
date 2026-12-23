@@ -35,13 +35,11 @@ class ListPresenter extends AdminBasePresenter
     {
         $languages = $this->em
             ->getRepository(LanguageEntity::class)
-            ->findBy(
-                [],
-                [
-                    'name' => 'ASC',
-                    'id' => 'ASC',
-                ],
-            );
+            ->createQueryBuilder('_language')
+            ->orderBy('_language.name', 'ASC')
+            ->addOrderBy('_language.id', 'ASC')
+            ->getQuery()
+            ->getResult();
         $users = [];
 
         foreach ($languages as $language) {

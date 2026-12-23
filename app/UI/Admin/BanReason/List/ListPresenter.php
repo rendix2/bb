@@ -30,13 +30,11 @@ class ListPresenter extends AdminBasePresenter
     {
         $this->template->reasons = $this->em
             ->getRepository(BanReasonEntity::class)
-            ->findBy(
-                [],
-                [
-                    'sortOrder' => 'ASC',
-                    'id' => 'ASC',
-                ],
-            );
+            ->createQueryBuilder('_banReason')
+            ->orderBy('_banReason.sortOrder', 'ASC')
+            ->addOrderBy('_banReason.id', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 
     protected function createComponentMenu() : MenuComponent

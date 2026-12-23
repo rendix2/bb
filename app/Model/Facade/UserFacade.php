@@ -136,14 +136,16 @@ class UserFacade
             throw new ActivationException('Invalid or expired activation key');
         }
 
+        /** @var ?UserActivationEntity $activation */
         $activation = $this->em
             ->getRepository(UserActivationEntity::class)
-            ->findOneBy(
-                [
-                    'activationKey' => $key,
-                    'user' => $userId,
-                ]
-            );
+            ->createQueryBuilder('_userActivation')
+            ->where('_userActivation.activationKey = :activationKey')
+            ->setParameter('activationKey', $key)
+            ->andWhere('_userActivation.user = :user')
+            ->setParameter('user', $userId)
+            ->getQuery()
+            ->getOneOrNullResult();
 
         if ($activation === null || $this->expiryRule->isExpired($activation->validUntil, new DateTimeImmutable())) {
             throw new ActivationException('Invalid or expired activation key');

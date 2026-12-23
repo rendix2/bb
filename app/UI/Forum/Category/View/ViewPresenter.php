@@ -30,28 +30,26 @@ class ViewPresenter extends Presenter
         $this->template->category = $category;
         $this->template->subcategories = $this->em
             ->getRepository(CategoryEntity::class)
-            ->findBy(
-                [
-                    'parent' => $category,
-                    'active' => true,
-                ],
-                [
-                    'sortOrder' => 'ASC',
-                    'id' => 'ASC',
-                ],
-            );
+            ->createQueryBuilder('_category')
+            ->where('_category.parent = :parent')
+            ->setParameter('parent', $category)
+            ->andWhere('_category.active = :active')
+            ->setParameter('active', true)
+            ->orderBy('_category.sortOrder', 'ASC')
+            ->addOrderBy('_category.id', 'ASC')
+            ->getQuery()
+            ->getResult();
         $this->template->forums = $this->em
             ->getRepository(ForumEntity::class)
-            ->findBy(
-                [
-                    'category' => $category,
-                    'parent' => null,
-                    'active' => true,
-                ],
-                [
-                    'sortOrder' => 'ASC',
-                    'id' => 'ASC',
-                ],
-            );
+            ->createQueryBuilder('_forum')
+            ->where('_forum.category = :category')
+            ->setParameter('category', $category)
+            ->andWhere('_forum.parent IS NULL')
+            ->andWhere('_forum.active = :active')
+            ->setParameter('active', true)
+            ->orderBy('_forum.sortOrder', 'ASC')
+            ->addOrderBy('_forum.id', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 }

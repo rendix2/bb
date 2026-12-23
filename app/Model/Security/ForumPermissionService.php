@@ -216,24 +216,26 @@ class ForumPermissionService
 
         foreach ($this->em
             ->getRepository(UserForumPermissionEntity::class)
-            ->findBy(
-                [
-                    'user' => $user,
-                    'forum' => $forum,
-                ],
-            ) as $grant) {
+            ->createQueryBuilder('_userForumPermission')
+            ->where('_userForumPermission.user = :user')
+            ->setParameter('user', $user)
+            ->andWhere('_userForumPermission.forum = :forum')
+            ->setParameter('forum', $forum)
+            ->getQuery()
+            ->getResult() as $grant) {
             $flags = $flags->union($grant->permissions);
         }
 
         if ($groupIds !== []) {
             foreach ($this->em
                 ->getRepository(GroupForumPermissionEntity::class)
-                ->findBy(
-                    [
-                        'forum' => $forum,
-                        'group' => $groupIds,
-                    ],
-                ) as $grant) {
+                ->createQueryBuilder('_groupForumPermission')
+                ->where('_groupForumPermission.forum = :forum')
+                ->setParameter('forum', $forum)
+                ->andWhere('_groupForumPermission.group IN (:group)')
+                ->setParameter('group', $groupIds)
+                ->getQuery()
+                ->getResult() as $grant) {
                 $flags = $flags->union($grant->permissions);
             }
         }

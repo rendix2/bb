@@ -20,6 +20,7 @@ use Nette\Forms\Controls\SubmitButton;
 use Nette\Http\FileUpload;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
+use Ramsey\Uuid\Doctrine\UuidType;
 
 /**
  * A reply to a topic with an optional title (the fast reply without a title is on the topic page).
@@ -65,14 +66,16 @@ class ReplyPresenter extends ForumBasePresenter
 
         if ($quote !== null && !$this['replyForm']->isSubmitted()) {
             // a post of THIS topic only; the quote is Markdown the user may still change
+            /** @var ?PostEntity $quoted */
             $quoted = $this->em
                 ->getRepository(PostEntity::class)
-                ->findOneBy(
-                    [
-                        'uuid' => $quote,
-                        'topic' => $topic,
-                    ],
-                );
+                ->createQueryBuilder('_post')
+                ->where('_post.uuid = :uuid')
+                ->setParameter('uuid', $quote, UuidType::NAME)
+                ->andWhere('_post.topic = :topic')
+                ->setParameter('topic', $topic)
+                ->getQuery()
+                ->getOneOrNullResult();
 
             if ($quoted !== null) {
                 $lines = array_map(static fn (string $line) : string => '> ' . $line, explode("\n", $quoted->text));

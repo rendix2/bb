@@ -150,13 +150,11 @@ class BanAdminService
 
         foreach ($this->em
             ->getRepository(BanReasonEntity::class)
-            ->findBy(
-                [],
-                [
-                    'sortOrder' => 'ASC',
-                    'id' => 'ASC',
-                ],
-            ) as $reason) {
+            ->createQueryBuilder('_banReason')
+            ->orderBy('_banReason.sortOrder', 'ASC')
+            ->addOrderBy('_banReason.id', 'ASC')
+            ->getQuery()
+            ->getResult() as $reason) {
             $choices[$reason->text] = $reason->text;
         }
 

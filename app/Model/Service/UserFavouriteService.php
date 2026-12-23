@@ -67,11 +67,12 @@ class UserFavouriteService
     {
         return $this->em
             ->getRepository(UserFavouriteUserEntity::class)
-            ->findOneBy(
-                [
-                    'user' => $user,
-                    'favouriteUser' => $favourite,
-                ],
-            );
+            ->createQueryBuilder('_userFavouriteUser')
+            ->where('_userFavouriteUser.user = :user')
+            ->setParameter('user', $user)
+            ->andWhere('_userFavouriteUser.favouriteUser = :favouriteUser')
+            ->setParameter('favouriteUser', $favourite)
+            ->getQuery()
+            ->getOneOrNullResult();
     }
 }

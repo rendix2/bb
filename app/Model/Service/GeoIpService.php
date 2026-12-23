@@ -3,6 +3,7 @@
 namespace App\Model\Service;
 
 use App\Database\EntityManagerDecorator;
+use App\Database\Types\IpAddressType;
 use App\Model\Entity\GeoIpCacheEntity;
 use Contributte\Guzzlette\ClientFactory;
 use DateTimeImmutable;
@@ -53,17 +54,17 @@ class GeoIpService
             ];
         }
 
+        /** @var ?GeoIpCacheEntity $cache */
         $cache = $this->em
             ->getRepository(GeoIpCacheEntity::class)
-            ->findOneBy(
-                [
-                    'ipAddress' => $ip,
-                ],
-                [
-                    'updatedAt' => 'DESC',
-                    'id' => 'DESC',
-                ],
-            );
+            ->createQueryBuilder('_geoIpCache')
+            ->where('_geoIpCache.ipAddress = :ipAddress')
+            ->setParameter('ipAddress', $ip, IpAddressType::NAME)
+            ->orderBy('_geoIpCache.updatedAt', 'DESC')
+            ->addOrderBy('_geoIpCache.id', 'DESC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
 
         if ($cache !== null && $cache->updatedAt !== null && $cache->updatedAt > new DateTimeImmutable('-7 days')) {
             return [

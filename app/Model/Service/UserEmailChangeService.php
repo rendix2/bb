@@ -95,15 +95,17 @@ class UserEmailChangeService
      */
     public function confirm(string $userId, #[SensitiveParameter] string $token) : UserEntity
     {
+        /** @var ?UserEmailChangeRequestEntity $request */
         $request = ctype_digit($userId) && Strings::match($token, '~^[0-9a-f]{64}$~') !== null
             ? $this->em
             ->getRepository(UserEmailChangeRequestEntity::class)
-            ->findOneBy(
-                [
-                    'user' => $userId,
-                    'tokenHash' => hash('sha256', $token),
-                ],
-            )
+            ->createQueryBuilder('_userEmailChangeRequest')
+            ->where('_userEmailChangeRequest.user = :user')
+            ->setParameter('user', $userId)
+            ->andWhere('_userEmailChangeRequest.tokenHash = :tokenHash')
+            ->setParameter('tokenHash', hash('sha256', $token))
+            ->getQuery()
+            ->getOneOrNullResult()
             : null;
 
         if ($request === null) {

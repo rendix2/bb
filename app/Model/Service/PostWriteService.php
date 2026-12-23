@@ -184,7 +184,15 @@ class PostWriteService
 
     public function firstPostOf(TopicEntity $topic) : PostEntity
     {
-        return $this->em->getRepository(PostEntity::class)->findOneBy(['topic' => $topic], ['id' => 'ASC'])
+        return $this->em
+            ->getRepository(PostEntity::class)
+            ->createQueryBuilder('_post')
+            ->where('_post.topic = :topic')
+            ->setParameter('topic', $topic)
+            ->orderBy('_post.id', 'ASC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult()
             ?? throw new \LogicException('A topic without posts.');
     }
 

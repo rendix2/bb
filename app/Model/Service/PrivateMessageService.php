@@ -418,12 +418,13 @@ class PrivateMessageService
     {
         return $this->em
             ->getRepository(PrivateMessageParticipantEntity::class)
-            ->findOneBy(
-                [
-                    'user' => $user,
-                    'thread' => $thread,
-                ],
-            );
+            ->createQueryBuilder('_privateMessageParticipant')
+            ->where('_privateMessageParticipant.user = :user')
+            ->setParameter('user', $user)
+            ->andWhere('_privateMessageParticipant.thread = :thread')
+            ->setParameter('thread', $thread)
+            ->getQuery()
+            ->getOneOrNullResult();
     }
 
     private function newParticipant(PrivateMessageThreadEntity $thread, UserEntity $user) : PrivateMessageParticipantEntity

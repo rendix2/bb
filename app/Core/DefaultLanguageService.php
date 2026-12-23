@@ -23,14 +23,16 @@ class DefaultLanguageService
     {
         $fileName = (string) $this->defaultLanguage->get();
 
+        /** @var ?LanguageEntity $language */
         $language = $this->em
             ->getRepository(LanguageEntity::class)
-            ->findOneBy(
-                [
-                    'fileName' => $fileName,
-                ],
-                ['id' => 'ASC'],
-            );
+            ->createQueryBuilder('_language')
+            ->where('_language.fileName = :fileName')
+            ->setParameter('fileName', $fileName)
+            ->orderBy('_language.id', 'ASC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
 
         if ($language === null) {
             throw new LogicException('The default language "' . $fileName . '" is not in the database.');

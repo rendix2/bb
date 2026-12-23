@@ -38,16 +38,14 @@ class IndexPresenter extends Presenter
     public function renderDefault() : void
     {
         $rootCategories = $this->categoryRepository
-            ->findBy(
-                [
-                    'active' => true,
-                    'parent' => null,
-                ],
-                [
-                    'sortOrder' => 'ASC',
-                    'id' => 'ASC',
-                ]
-            );
+            ->createQueryBuilder('_category')
+            ->where('_category.active = :active')
+            ->setParameter('active', true)
+            ->andWhere('_category.parent IS NULL')
+            ->orderBy('_category.sortOrder', 'ASC')
+            ->addOrderBy('_category.id', 'ASC')
+            ->getQuery()
+            ->getResult();
 
         // a guest: we do not show any new posts
         $last_login_time = $this->getUser()->getIdentity() !== null
@@ -58,15 +56,13 @@ class IndexPresenter extends Presenter
         $viewer = $this->getUser()->isLoggedIn() ? $this->userRepository->find($this->getUser()->getId()) : null;
         $forumIds = $this->visibility->visibleForumIds($viewer);
         $forums = $this->forumRepository
-            ->findBy(
-                [
-                    'id' => $forumIds,
-                ],
-                [
-                    'sortOrder' => 'ASC',
-                    'id' => 'ASC',
-                ]
-            );
+            ->createQueryBuilder('_forum')
+            ->where('_forum.id IN (:id)')
+            ->setParameter('id', $forumIds)
+            ->orderBy('_forum.sortOrder', 'ASC')
+            ->addOrderBy('_forum.id', 'ASC')
+            ->getQuery()
+            ->getResult();
         $forumsByCategory = [];
 
         foreach ($forums as $forum) {
@@ -89,7 +85,11 @@ class IndexPresenter extends Presenter
         $lastPost = $this->lastPost($forumIds);
 
         $lastUser = $this->userRepository
-            ->findOneBy([], ['id' => 'DESC']);
+            ->createQueryBuilder('_user')
+            ->orderBy('_user.id', 'DESC')
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
 
         $totalUserCount = $this->userRepository
             ->count();

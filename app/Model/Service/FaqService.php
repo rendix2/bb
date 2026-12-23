@@ -33,13 +33,11 @@ class FaqService
         $default = $this->defaultLanguage->get();
         $languages = $this->em
             ->getRepository(LanguageEntity::class)
-            ->findBy(
-                [],
-                [
-                    'name' => 'ASC',
-                    'id' => 'ASC',
-                ],
-            );
+            ->createQueryBuilder('_language')
+            ->orderBy('_language.name', 'ASC')
+            ->addOrderBy('_language.id', 'ASC')
+            ->getQuery()
+            ->getResult();
         usort($languages, fn (LanguageEntity $a, LanguageEntity $b) : int => (int) ($b->id === $default->id) <=> (int) ($a->id === $default->id));
 
         return $languages;
@@ -52,7 +50,14 @@ class FaqService
     {
         $texts = [];
 
-        foreach ($this->em->getRepository(FaqTranslationEntity::class)->findBy(['faq' => $faq], ['id' => 'ASC']) as $text) {
+        foreach ($this->em
+            ->getRepository(FaqTranslationEntity::class)
+            ->createQueryBuilder('_faqTranslation')
+            ->where('_faqTranslation.faq = :faq')
+            ->setParameter('faq', $faq)
+            ->orderBy('_faqTranslation.id', 'ASC')
+            ->getQuery()
+            ->getResult() as $text) {
             $texts[$text->language->id] = $text;
         }
 

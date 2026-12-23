@@ -46,13 +46,13 @@ class ForumTreeService
         /** @var list<ForumEntity> $children */
         $children = $this->em
             ->getRepository(ForumEntity::class)
-            ->findBy(
-                ['parent' => $forum],
-                [
-                    'sortOrder' => 'ASC',
-                    'id' => 'ASC',
-                ],
-            );
+            ->createQueryBuilder('_forum')
+            ->where('_forum.parent = :parent')
+            ->setParameter('parent', $forum)
+            ->orderBy('_forum.sortOrder', 'ASC')
+            ->addOrderBy('_forum.id', 'ASC')
+            ->getQuery()
+            ->getResult();
 
         foreach ($children as $child) {
             if ($child->id !== $forum->id) {

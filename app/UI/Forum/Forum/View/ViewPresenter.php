@@ -49,16 +49,15 @@ class ViewPresenter extends Presenter
         $this->template->forum = $forum;
         $this->template->subforums = $this->em
             ->getRepository(ForumEntity::class)
-            ->findBy(
-                [
-                    'parent' => $forum,
-                    'active' => true,
-                ],
-                [
-                    'sortOrder' => 'ASC',
-                    'id' => 'ASC',
-                ],
-            );
+            ->createQueryBuilder('_forum')
+            ->where('_forum.parent = :parent')
+            ->setParameter('parent', $forum)
+            ->andWhere('_forum.active = :active')
+            ->setParameter('active', true)
+            ->orderBy('_forum.sortOrder', 'ASC')
+            ->addOrderBy('_forum.id', 'ASC')
+            ->getQuery()
+            ->getResult();
         $this->template->topics = $this->topicRepository->findPageOfForum($forum, $paginator->getOffset(), $paginator->getLength());
         $this->template->paginator = $paginator;
         // "moved to ..." above the topics of the first page

@@ -41,15 +41,17 @@ class PasswordResetFacade
     public function requestOfLink(string $userId, #[SensitiveParameter] string $forgetKey) : UserPasswordRequestEntity
     {
         // an id that is not a number is no link of ours (the database would refuse the bigint with a 500)
+        /** @var ?UserPasswordRequestEntity $request */
         $request = ctype_digit($userId) && $forgetKey !== ''
             ? $this->em
             ->getRepository(UserPasswordRequestEntity::class)
-            ->findOneBy(
-                [
-                    'user' => $userId,
-                    'forgetKey' => $forgetKey,
-                ],
-            )
+            ->createQueryBuilder('_userPasswordRequest')
+            ->where('_userPasswordRequest.user = :user')
+            ->setParameter('user', $userId)
+            ->andWhere('_userPasswordRequest.forgetKey = :forgetKey')
+            ->setParameter('forgetKey', $forgetKey)
+            ->getQuery()
+            ->getOneOrNullResult()
             : null;
 
         $expired = $request !== null && $this->expiryRule->isExpired($request->validUntil, new DateTimeImmutable());

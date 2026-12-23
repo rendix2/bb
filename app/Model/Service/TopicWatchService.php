@@ -138,11 +138,12 @@ class TopicWatchService
     {
         return $this->em
             ->getRepository(TopicWatchEntity::class)
-            ->findOneBy(
-                [
-                    'user' => $user,
-                    'topic' => $topic,
-                ],
-            );
+            ->createQueryBuilder('_topicWatch')
+            ->where('_topicWatch.user = :user')
+            ->setParameter('user', $user)
+            ->andWhere('_topicWatch.topic = :topic')
+            ->setParameter('topic', $topic)
+            ->getQuery()
+            ->getOneOrNullResult();
     }
 }

@@ -77,6 +77,8 @@ hlášení, ranky, avatary, moderace, admin). Historie od 2018 (dibi + MySQL), o
 - Tajemství: `config/env/*.neon` obsahují přístupy – nevypisovat.
 - **Produkční konfigurace** (jako web-project): v gitu je jen `config/env/prod.neon.dist` (tvar bez skutečných hodnot); skutečný `config/env/prod.neon` je v `.gitignore`, vytvoří se zkopírováním `.dist` a doplněním hodnot. Načítá se, když není zapnutý debug (`NETTE_DEBUG`).
 
+- **`findOneBy()` / `findBy()` only by ONE column** (decided by the user 2026-12-23, every project): several columns, an order or a limit go through the QueryBuilder (`setMaxResults(1)` and an order where one row is taken from several). Guarded by `Unit/FindByOneColumnCest`. `count([...])` is not decided yet.
+
 ## Output of the test runs (decided by the user 2026-12-22, from web-project)
 
 Every `make` run writes to `tests/_output/<date>-<n of the run that day>/<Suite>` (`RUN` of the Makefile, computed once per `make`, so `make test` is ONE run; the coverage is `Coverage`); `tests/_output/latest` is a link to the newest run (`codecept run -g failed -o "paths: output: tests/_output/latest/<Suite>"`). No target runs `codecept clean` (`Unit/SuitesKeepTheirOwnOutputCest`). Old runs go only by `make clean-output KEEP=10` (by hand). The reports of Infection are in `temp/infection/`, those of the parts of `make infection PART=` in `temp/infection/parts/`. A direct `codecept run` without `-o` still writes to the root of `tests/_output`.

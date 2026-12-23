@@ -203,14 +203,16 @@ class ViewPresenter extends ForumBasePresenter
     {
         return new Multiplier(
             function (string $postId) : BootstrapForm {
+                /** @var ?PostEntity $post */
                 $post = $this->em
                     ->getRepository(PostEntity::class)
-                    ->findOneBy(
-                        [
-                            'id' => (int) $postId,
-                            'topic' => $this->topic,
-                        ],
-                    );
+                    ->createQueryBuilder('_post')
+                    ->where('_post.id = :id')
+                    ->setParameter('id', (int) $postId)
+                    ->andWhere('_post.topic = :topic')
+                    ->setParameter('topic', $this->topic)
+                    ->getQuery()
+                    ->getOneOrNullResult();
 
                 if ($post === null) {
                     $this->error('Post was not found.');
@@ -252,14 +254,16 @@ class ViewPresenter extends ForumBasePresenter
     {
         return new Multiplier(
             function (string $postId) : BootstrapForm {
+                /** @var ?PostEntity $post */
                 $post = $this->em
                     ->getRepository(PostEntity::class)
-                    ->findOneBy(
-                        [
-                            'id' => (int) $postId,
-                            'topic' => $this->topic,
-                        ],
-                    );
+                    ->createQueryBuilder('_post')
+                    ->where('_post.id = :id')
+                    ->setParameter('id', (int) $postId)
+                    ->andWhere('_post.topic = :topic')
+                    ->setParameter('topic', $this->topic)
+                    ->getQuery()
+                    ->getOneOrNullResult();
 
                 if ($post === null) {
                     $this->error('Post was not found.');

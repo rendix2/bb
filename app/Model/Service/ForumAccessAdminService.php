@@ -174,14 +174,16 @@ class ForumAccessAdminService
         $this->em
             ->wrapInTransaction(
                 function () use ($group, $forum, $permissions, $moderator) : void {
+                    /** @var ?GroupForumPermissionEntity $grant */
                     $grant = $this->em
                         ->getRepository(GroupForumPermissionEntity::class)
-                        ->findOneBy(
-                            [
-                                'group' => $group,
-                                'forum' => $forum,
-                            ],
-                        );
+                        ->createQueryBuilder('_groupForumPermission')
+                        ->where('_groupForumPermission.group = :group')
+                        ->setParameter('group', $group)
+                        ->andWhere('_groupForumPermission.forum = :forum')
+                        ->setParameter('forum', $forum)
+                        ->getQuery()
+                        ->getOneOrNullResult();
 
                     if ($permissions->isEmpty()) {
                         if ($grant !== null) {
@@ -198,14 +200,16 @@ class ForumAccessAdminService
                         $grant->updatedAt = new DateTimeImmutable();
                     }
 
+                    /** @var ?GroupModeratorEntity $moderation */
                     $moderation = $this->em
                         ->getRepository(GroupModeratorEntity::class)
-                        ->findOneBy(
-                            [
-                                'group' => $group,
-                                'forum' => $forum,
-                            ],
-                        );
+                        ->createQueryBuilder('_groupModerator')
+                        ->where('_groupModerator.group = :group')
+                        ->setParameter('group', $group)
+                        ->andWhere('_groupModerator.forum = :forum')
+                        ->setParameter('forum', $forum)
+                        ->getQuery()
+                        ->getOneOrNullResult();
 
                     if ($moderator && $moderation === null) {
                         $moderation = new GroupModeratorEntity();
@@ -301,14 +305,16 @@ class ForumAccessAdminService
     public function setUserGrant(ForumEntity $forum, string $username, ForumPermissions $permissions) : UserEntity
     {
         $user = $this->user($username);
+        /** @var ?UserForumPermissionEntity $grant */
         $grant = $this->em
             ->getRepository(UserForumPermissionEntity::class)
-            ->findOneBy(
-                [
-                    'forum' => $forum,
-                    'user' => $user,
-                ],
-            );
+            ->createQueryBuilder('_userForumPermission')
+            ->where('_userForumPermission.forum = :forum')
+            ->setParameter('forum', $forum)
+            ->andWhere('_userForumPermission.user = :user')
+            ->setParameter('user', $user)
+            ->getQuery()
+            ->getOneOrNullResult();
 
         if ($permissions->isEmpty()) {
             if ($grant !== null) {

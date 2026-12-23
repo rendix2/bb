@@ -98,12 +98,12 @@ class UserForumAdminService
     {
         return $this->em
             ->getRepository(BanEntity::class)
-            ->findBy(
-                ['user' => $user],
-                [
-                    'createdAt' => 'DESC',
-                    'id' => 'DESC',
-                ],
-            );
+            ->createQueryBuilder('_ban')
+            ->where('_ban.user = :user')
+            ->setParameter('user', $user)
+            ->orderBy('_ban.createdAt', 'DESC')
+            ->addOrderBy('_ban.id', 'DESC')
+            ->getQuery()
+            ->getResult();
     }
 }

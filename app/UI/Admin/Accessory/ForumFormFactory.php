@@ -134,13 +134,11 @@ class ForumFormFactory
 
         foreach ($this->em
             ->getRepository(CategoryEntity::class)
-            ->findBy(
-                [],
-                [
-                    'sortOrder' => 'ASC',
-                    'id' => 'ASC',
-                ],
-            ) as $category) {
+            ->createQueryBuilder('_category')
+            ->orderBy('_category.sortOrder', 'ASC')
+            ->addOrderBy('_category.id', 'ASC')
+            ->getQuery()
+            ->getResult() as $category) {
             $categories['c' . $category->id] = $category->name;
         }
 
@@ -148,13 +146,11 @@ class ForumFormFactory
 
         foreach ($this->em
             ->getRepository(ForumEntity::class)
-            ->findBy(
-                [],
-                [
-                    'sortOrder' => 'ASC',
-                    'id' => 'ASC',
-                ],
-            ) as $candidate) {
+            ->createQueryBuilder('_forum')
+            ->orderBy('_forum.sortOrder', 'ASC')
+            ->addOrderBy('_forum.id', 'ASC')
+            ->getQuery()
+            ->getResult() as $candidate) {
             if ($forum === null || !$this->forumTree->isInSubtree($forum, $candidate)) {
                 $forums['f' . $candidate->id] = $candidate->name;
             }

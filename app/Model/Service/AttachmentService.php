@@ -191,7 +191,14 @@ class AttachmentService
             return $byPost;
         }
 
-        foreach ($this->em->getRepository(FileEntity::class)->findBy(['post' => $posts], ['id' => 'ASC']) as $file) {
+        foreach ($this->em
+            ->getRepository(FileEntity::class)
+            ->createQueryBuilder('_file')
+            ->where('_file.post IN (:post)')
+            ->setParameter('post', $posts)
+            ->orderBy('_file.id', 'ASC')
+            ->getQuery()
+            ->getResult() as $file) {
             $byPost[$file->post->id][] = $file;
         }
 

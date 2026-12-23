@@ -151,14 +151,16 @@ class PollService
             throw new PostWriteException(self::ERROR_VOTED);
         }
 
+        /** @var ?PollAnswerEntity $answer */
         $answer = $this->em
             ->getRepository(PollAnswerEntity::class)
-            ->findOneBy(
-                [
-                    'id' => $answerId,
-                    'poll' => $poll,
-                ],
-            );
+            ->createQueryBuilder('_pollAnswer')
+            ->where('_pollAnswer.id = :id')
+            ->setParameter('id', $answerId)
+            ->andWhere('_pollAnswer.poll = :poll')
+            ->setParameter('poll', $poll)
+            ->getQuery()
+            ->getOneOrNullResult();
 
         if ($answer === null) {
             throw new PostWriteException(self::ERROR_ANSWER);
@@ -197,7 +199,14 @@ class PollService
             $votes[(int) $row['answerId']] = (int) $row['votes'];
         }
 
-        $answers = $this->em->getRepository(PollAnswerEntity::class)->findBy(['poll' => $poll], ['id' => 'ASC']);
+        $answers = $this->em
+            ->getRepository(PollAnswerEntity::class)
+            ->createQueryBuilder('_pollAnswer')
+            ->where('_pollAnswer.poll = :poll')
+            ->setParameter('poll', $poll)
+            ->orderBy('_pollAnswer.id', 'ASC')
+            ->getQuery()
+            ->getResult();
 
         return array_map(
             static function (PollAnswerEntity $answer) use ($votes) : array {

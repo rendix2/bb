@@ -46,13 +46,11 @@ class EditPresenter extends AdminBasePresenter
         $this->group = $this->em->find(GroupEntity::class, $id) ?? $this->error('Group was not found.');
         $this->forums = $this->em
             ->getRepository(ForumEntity::class)
-            ->findBy(
-                [],
-                [
-                    'sortOrder' => 'ASC',
-                    'id' => 'ASC',
-                ],
-            );
+            ->createQueryBuilder('_forum')
+            ->orderBy('_forum.sortOrder', 'ASC')
+            ->addOrderBy('_forum.id', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 
     public function renderDefault() : void

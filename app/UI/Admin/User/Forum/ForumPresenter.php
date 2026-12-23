@@ -68,13 +68,11 @@ class ForumPresenter extends AdminBasePresenter
 
         foreach ($this->em
             ->getRepository(LanguageEntity::class)
-            ->findBy(
-                [],
-                [
-                    'name' => 'ASC',
-                    'id' => 'ASC',
-                ],
-            ) as $language) {
+            ->createQueryBuilder('_language')
+            ->orderBy('_language.name', 'ASC')
+            ->addOrderBy('_language.id', 'ASC')
+            ->getQuery()
+            ->getResult() as $language) {
             $languages[$language->id] = $language->name;
         }
 

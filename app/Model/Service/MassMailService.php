@@ -86,7 +86,13 @@ class MassMailService
      */
     public function history(int $limit) : array
     {
-        return $this->em->getRepository(MassMailEntity::class)->findBy([], ['id' => 'DESC'], $limit);
+        return $this->em
+            ->getRepository(MassMailEntity::class)
+            ->createQueryBuilder('_massMail')
+            ->orderBy('_massMail.id', 'DESC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
     }
 
     /**
@@ -94,7 +100,14 @@ class MassMailService
      */
     public function queue(int $limit) : array
     {
-        return $this->em->getRepository(MailEntity::class)->findBy(['sentAt' => null], ['id' => 'ASC'], $limit);
+        return $this->em
+            ->getRepository(MailEntity::class)
+            ->createQueryBuilder('_mail')
+            ->where('_mail.sentAt IS NULL')
+            ->orderBy('_mail.id', 'ASC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
     }
 
     public function queueCount() : int
