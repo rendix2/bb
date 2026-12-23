@@ -7,7 +7,6 @@ use App\Model\Entity\ForumEntity;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
-use App\Model\Facade\UserFacade;
 use App\Model\Service\AvatarException;
 use App\Model\Service\UserAvatarService;
 use App\Settings\Avatars;
@@ -159,20 +158,6 @@ class UserAvatarCest
         $I->assertNull($I->reload(UserEntity::class, $user->id)?->avatar);
 
         foreach ($this->paths($I, $second) as $path) {
-            $I->assertFileDoesNotExist($path);
-        }
-    }
-
-    public function deletingTheUserDeletesTheFiles(IntegrationTester $I) : void
-    {
-        $user = $I->createUser('Deleted', role: 'Normal');
-        $this->service($I)->change($user, $this->upload($this->png(50, 50)));
-        $avatar = (string) $user->avatar;
-        $I->assertFileExists($this->paths($I, $avatar)[48]);
-
-        $I->grabService(UserFacade::class)->delete($user);
-
-        foreach ($this->paths($I, $avatar) as $path) {
             $I->assertFileDoesNotExist($path);
         }
     }

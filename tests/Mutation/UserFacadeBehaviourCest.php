@@ -4,6 +4,7 @@ namespace Tests\Mutation;
 
 use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Facade\AccountDeletionFacade;
 use App\Model\Facade\UserFacade;
 use App\Model\Service\ActivationException;
 use App\UI\Web\User\Registration\RegistrationValues;
@@ -56,7 +57,7 @@ class UserFacadeBehaviourCest
         $user = $I->createUser('mutdelete');
         $id = $user->id;
 
-        $I->grabService(UserFacade::class)->delete($user);
+        $I->grabService(AccountDeletionFacade::class)->delete($user);
 
         $I->assertNull($I->reload(UserEntity::class, $id));
     }

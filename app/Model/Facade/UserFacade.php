@@ -10,13 +10,11 @@ use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
-use App\Model\Enum\AdminUserDeleteResult;
 use App\Model\Enum\AdminUserUpdateResult;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Service\ActivationException;
 use App\Model\Service\LastAdministratorService;
 use App\Model\Service\RecordIdService;
-use App\Model\Service\UserAvatarService;
 use App\UI\Admin\User\Edit\EditUserValues;
 use App\UI\Web\User\Registration\RegistrationValues;
 use Contributte\Mailing\IMailBuilderFactory;
@@ -42,7 +40,6 @@ class UserFacade
         private readonly IMailBuilderFactory    $mailBuilderFactory,
         private readonly Translator             $translator,
         private readonly DefaultLanguageService $defaultLanguageService,
-        private readonly UserAvatarService      $userAvatarService,
         private readonly LastAdministratorService $administrators,
         private readonly ExpiryRule             $expiryRule,
         private readonly RecordIdService $recordIds,
@@ -128,34 +125,6 @@ class UserFacade
                     return AdminUserUpdateResult::Saved;
                 }
             );
-    }
-
-    /**
-     * bb: deletes the user (its rows by the foreign keys ON DELETE CASCADE) and then the files of its avatar from the disk.
-     */
-    public function delete(UserEntity $userEntity) : AdminUserDeleteResult
-    {
-        $avatar = $userEntity->avatar;
-
-        $result = $this->em
-            ->wrapInTransaction(
-                function () use ($userEntity) : AdminUserDeleteResult {
-                    if ($this->administrators->isLast($userEntity)) {
-                        return AdminUserDeleteResult::LastAdministrator;
-                    }
-
-                    $this->em->remove($userEntity);
-                    $this->em->flush();
-
-                    return AdminUserDeleteResult::Deleted;
-                }
-            );
-
-        if ($result === AdminUserDeleteResult::Deleted) {
-            $this->userAvatarService->removeFiles($avatar);
-        }
-
-        return $result;
     }
 
     public function activate(string $userId, #[SensitiveParameter] string $key) : void

@@ -3,9 +3,9 @@
 namespace App\Model\Enum;
 
 /**
- * How `UserFacade::delete()` (an administrator deletes an account) ended. Nothing was deleted unless it is `Deleted`.
+ * How deleting an account ended. Nothing was deleted unless it is `Deleted`.
  */
-enum AdminUserDeleteResult
+enum AccountDeletionResult
 {
     case Deleted;
 

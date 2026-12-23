@@ -4,7 +4,6 @@ namespace Tests\Integration;
 
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
-use App\Model\Enum\AdminUserDeleteResult;
 use App\Model\Enum\AdminUserRoleResult;
 use App\Model\Enum\AdminUserUpdateResult;
 use App\Model\Enum\BuiltInRole;
@@ -14,8 +13,8 @@ use App\UI\Admin\User\Edit\EditUserValues;
 use Tests\Support\IntegrationTester;
 
 /**
- * The last active administrator stays one: he is not deactivated, not deleted and the role Admin is not taken from him; another active
- * administrator makes all of it possible, an inactive one does not count.
+ * The last active administrator stays one: he is not deactivated and the role Admin is not taken from him; another active
+ * administrator makes all of it possible (deleting is `AccountDeletionFacadeCest`), an inactive one does not count.
  *
  * The fixture account `TestUsername` is the only administrator of the test database, so every case that touches it runs inside a transaction
  * that is ROLLED BACK. The race of two administrators who take each other away at the same moment is watched by `Concurrency/LastAdministratorCest`
@@ -98,44 +97,6 @@ class AdminLastAdministratorCest
 
         $I->assertSame(AdminUserUpdateResult::Saved, $result);
         $I->assertFalse($I->reload(UserEntity::class, $id)?->isActive);
-    }
-
-    public function theLastAdministratorIsNotDeleted(IntegrationTester $I) : void
-    {
-        $admin = $this->fixtureAdministrator($I);
-        $id = $admin->id;
-
-        $this->rolledBack(
-            $I,
-            function () use ($I, $id, $admin) : void {
-                $result = $I->grabService(UserFacade::class)->delete($admin);
-
-                $I->assertSame(AdminUserDeleteResult::LastAdministrator, $result);
-                $I->assertNotNull($I->reload(UserEntity::class, $id), 'The last administrator was deleted.');
-            },
-        );
-    }
-
-    public function anAdministratorIsDeletedWhenAnotherActiveOneRemains(IntegrationTester $I) : void
-    {
-        $other = $I->createUser('lastadmdel', true, BuiltInRole::Admin->value);
-        $id = $other->id;
-
-        $result = $I->grabService(UserFacade::class)->delete($other);
-
-        $I->assertSame(AdminUserDeleteResult::Deleted, $result);
-        $I->assertNull($I->reload(UserEntity::class, $id));
-    }
-
-    public function aUserThatIsNotAnAdministratorIsAlwaysDeleted(IntegrationTester $I) : void
-    {
-        $user = $I->createUser('lastadmdelnormal', true, BuiltInRole::Normal->value);
-        $id = $user->id;
-
-        $result = $I->grabService(UserFacade::class)->delete($user);
-
-        $I->assertSame(AdminUserDeleteResult::Deleted, $result);
-        $I->assertNull($I->reload(UserEntity::class, $id));
     }
 
     public function theAdminRoleIsNotTakenFromTheLastActiveAdministrator(IntegrationTester $I) : void

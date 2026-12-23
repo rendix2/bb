@@ -9,9 +9,11 @@ use App\Forms\UsernameFormControl;
 use App\Forms\UsernameFormControlFactory;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
-use App\Model\Enum\AdminUserDeleteResult;
+use App\Model\Enum\AccountDeletionResult;
+use App\Model\Facade\AccountDeletionFacade;
 use App\Model\Facade\UserFacade;
 use App\Model\Rule\FullNameRule;
+use App\Model\Service\UserAvatarService;
 use Contributte\Datagrid\Column\Action\Confirmation\CallbackConfirmation;
 use Contributte\Datagrid\Datagrid;
 use DateTimeImmutable;
@@ -34,6 +36,8 @@ class UserDataGrid
         private readonly UsernameFormControlFactory $usernameFormControlFactory,
         private readonly EmailFormControlFactory    $emailFormControlFactory,
         private readonly UserFacade                 $userFacade,
+        private readonly AccountDeletionFacade      $accountDeletion,
+        private readonly UserAvatarService          $userAvatarService,
         private readonly FullNameRule $fullNameRule,
     )
     {
@@ -171,10 +175,12 @@ class UserDataGrid
             }
 
             try {
-                // bb: also deletes the files of the avatar
-                $result = $this->userFacade->delete($userEntity);
+                // the same facade as the deleting of the own account in the template: it also removes what only names the account by e-mail or user name
+                // bb: the avatar is read BEFORE the account is gone, its files go from the disk only when it was deleted
+                $avatar = $userEntity->avatar;
+                $result = $this->accountDeletion->delete($userEntity);
 
-                if ($result === AdminUserDeleteResult::LastAdministrator) {
+                if ($result === AccountDeletionResult::LastAdministrator) {
                     $flash = new stdClass();
                     $flash->place = 'general';
                     $flash->type = 'danger';
@@ -185,6 +191,8 @@ class UserDataGrid
 
                     return;
                 }
+
+                $this->userAvatarService->removeFiles($avatar);
 
                 $flash = new stdClass();
                 $flash->place = 'general';

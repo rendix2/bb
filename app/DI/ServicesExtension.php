@@ -4,6 +4,7 @@ namespace App\DI;
 
 use App\ConsoleModule\Commands\CreateDatabaseCommand;
 use App\ConsoleModule\Commands\InfoCommand;
+use App\Model\Rule\AccountDeletionRule;
 use App\Model\Rule\AttachmentRule;
 use App\Model\Rule\BanInputRule;
 use App\Model\Rule\ExpiryRule;
@@ -59,6 +60,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('UserRankRule'), (new ServiceDefinition())->setType(UserRankRule::class));
         $builder->addDefinition($this->prefix('PollRule'), (new ServiceDefinition())->setType(PollRule::class));
         $builder->addDefinition($this->prefix('ForumTreeRule'), (new ServiceDefinition())->setType(ForumTreeRule::class));
+        $builder->addDefinition($this->prefix('AccountDeletionRule'), (new ServiceDefinition())->setType(AccountDeletionRule::class));
         $builder->addDefinition($this->prefix('AttachmentRule'), (new ServiceDefinition())->setType(AttachmentRule::class));
         $builder->addDefinition($this->prefix('BanInputRule'), (new ServiceDefinition())->setType(BanInputRule::class));
         $builder->addDefinition($this->prefix('ReportHandlingRule'), (new ServiceDefinition())->setType(ReportHandlingRule::class));
