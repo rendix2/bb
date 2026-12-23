@@ -10,6 +10,7 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Localization\Translator;
+use Nette\Utils\Strings;
 use stdClass;
 use Tracy\Debugger;
 use Tracy\ILogger;
@@ -83,8 +84,8 @@ class RoleDataGrid
             ->setFilterText()
             ->setCondition(
                 function (QueryBuilder $queryBuilder, string $role) : void {
-                    $queryBuilder->andWhere('_role.name')
-                        ->setParameter('role', $role);
+                    $queryBuilder->andWhere('LOWER(_role.name) LIKE :roleName')
+                        ->setParameter('roleName', '%' . addcslashes(Strings::lower($role), '%_\\') . '%');
                 }
             )
             ->setPlaceholder('admin-user-edit.roleGrid.role.search');
