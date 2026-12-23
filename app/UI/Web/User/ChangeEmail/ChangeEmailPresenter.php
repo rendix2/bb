@@ -139,7 +139,6 @@ class ChangeEmailPresenter extends Presenter
             throw $exception;
         } catch (Throwable $exception) {
             Debugger::log($exception, ILogger::EXCEPTION);
-            Debugger::log($exception, ILogger::EXCEPTION);
 
             $flash = new stdClass();
             $flash->place = 'general';

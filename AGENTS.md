@@ -40,7 +40,7 @@ hlášení, ranky, avatary, moderace, admin). Historie od 2018 (dibi + MySQL), o
 
 ## Architektura
 - `app/Bootstrap.php` – kontext `web`/`console` (oddělené `temp/<ctx>`, `log/<ctx>`); načítá
-  `config/common.neon`, `config/services.neon`, `config/env/{dev,test,prod}.neon`.
+  `config/common.neon`, `config/services.neon`, `config/env/{dev,prod}.neon`.
   Debug režim (Tracy) zapíná jen proměnná `NETTE_DEBUG=1` (nastavuje ji `docker-compose.yml`); bez ní je vypnutý (`Regression/Security/DebugModeIsOffWithoutTheVariableCest`).
 - Mapování presenterů: `App\UI\*\**Presenter` → **jen `app/UI/` je živé**. Router: `App\Core\RouterFactory`
   (`<presenter>/<action>/<uuid|id>`, výchozí `Web:Home`).

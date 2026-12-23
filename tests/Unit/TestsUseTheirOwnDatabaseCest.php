@@ -54,6 +54,14 @@ class TestsUseTheirOwnDatabaseCest
         $I->assertGreaterThan(0, $checked);
     }
 
+    public function theVisitorChoosesNothing(UnitTester $I) : void
+    {
+        $source = FileSystem::read(dirname(__DIR__, 2) . '/app/Bootstrap.php');
+
+        $I->assertStringNotContainsString('HTTP_HOST', $source, 'A visitor sends the Host header: it must not choose the database.');
+        $I->assertStringNotContainsString('REQUEST_URI', $source, 'A visitor sends the request URI: it must not choose the configuration.');
+    }
+
     public function theNameOfTheTestDatabaseEndsWithTest(UnitTester $I) : void
     {
         $neon = FileSystem::read(dirname(__DIR__, 2) . '/config/env/testDatabase.neon');

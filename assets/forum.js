@@ -3,6 +3,7 @@
 // The import of Bootstrap also starts its data-api (data-bs-*).
 import 'bootstrap';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import '@fortawesome/fontawesome-free/css/all.css';
 import './jquery-global.js';
 import naja from 'naja';
 import netteForms from 'nette-forms';

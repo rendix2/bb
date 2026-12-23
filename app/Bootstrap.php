@@ -103,10 +103,9 @@ final readonly class Bootstrap
         $configurator->addConfig($configDir . $sep . 'common.neon');
         $configurator->addConfig($configDir . $sep . 'services.neon');
 
+        // the environment is chosen by the debug mode only, never by what the client sends (the request URI chose env/test.neon until 2026-12-23)
         if ($configurator->isDebugMode()) {
             $configurator->addConfig($configDir . $sep . 'env' . $sep . 'dev.neon');
-        } elseif (str_starts_with((string) filter_input(INPUT_SERVER, 'REQUEST_URI'), 'https://test.')) {
-            $configurator->addConfig($configDir . $sep . 'env' . $sep . 'test.neon');
         } else {
             $configurator->addConfig($configDir . $sep . 'env' . $sep . 'prod.neon');
         }
