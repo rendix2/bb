@@ -10,7 +10,7 @@ use Tests\Support\RegressionTester;
  *
  * Symptom: writing anything into the filter of the column "role" failed with a DQL error.
  * Cause: the condition of the filter was `andWhere('_role.name')`, no comparison and no parameter in it.
- * Fix: `LOWER(_role.name) LIKE :roleName` as the other grids of bb.
+ * Fix: `CONTAINS_TEXT(_role.name, :roleName) = true` as the other grids.
  * Found: 2026-12-23, by the review of the adviser.
  * Fails without the fix: the request of the filtered grid ends with a QueryException.
  */

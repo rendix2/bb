@@ -58,6 +58,8 @@ nettrine.orm:
             customStringFunctions:
                 TS_MATCH: App\Database\Query\TsMatchFunction
                 TS_RANK: App\Database\Query\TsRankFunction
+                # the text filters of the grids, ignoring case and accents (as web-project)
+                contains_text: App\Database\Functions\ContainsText
 
 nettrine.extensions.beberlei:
     connections:

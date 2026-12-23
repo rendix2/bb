@@ -93,10 +93,10 @@ class UserDataGrid
                     $queryBuilder->andWhere(
                         $queryBuilder->expr()
                             ->orX(
-                                $queryBuilder->expr()->eq('REGEXP(_user.name, :fullName)', true),
-                                $queryBuilder->expr()->eq('REGEXP(_user.surname, :fullName)', true),
-                                $queryBuilder->expr()->eq('REGEXP(CONCAT(_user.name, \' \', _user.surname), :fullName)', true),
-                                $queryBuilder->expr()->eq('REGEXP(CONCAT(_user.surname, \' \', _user.name), :fullName)', true),
+                                $queryBuilder->expr()->eq('CONTAINS_TEXT(_user.name, :fullName)', 'true'),
+                                $queryBuilder->expr()->eq('CONTAINS_TEXT(_user.surname, :fullName)', 'true'),
+                                $queryBuilder->expr()->eq('CONTAINS_TEXT(CONCAT(_user.name, \' \', _user.surname), :fullName)', 'true'),
+                                $queryBuilder->expr()->eq('CONTAINS_TEXT(CONCAT(_user.surname, \' \', _user.name), :fullName)', 'true'),
                             )
                     )
                         ->setParameter('fullName', $fullName);
