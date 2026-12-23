@@ -10,11 +10,10 @@ namespace App\Settings;
  */
 abstract class Setting
 {
-    private string|array $setting;
-
-    public function __construct(string|array $setting)
+    public function __construct(
+        private readonly string|array $setting,
+    )
     {
-        $this->setting = $setting;
     }
 
     public function get() : string|array

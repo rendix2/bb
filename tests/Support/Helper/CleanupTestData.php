@@ -53,8 +53,8 @@ class CleanupTestData extends Module
             ->getEventManager()
             ->addEventListener(
                 [Events::postPersist],
-                new class($this) {
-                    public function __construct(private readonly CleanupTestData $module)
+                new readonly class($this) {
+                    public function __construct(private CleanupTestData $module)
                     {
                     }
 

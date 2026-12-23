@@ -52,7 +52,7 @@ use ReflectionProperty;
  *
  * @implements Rule<InClassNode>
  */
-final class EntityMappingRule implements Rule
+final readonly class EntityMappingRule implements Rule
 {
     // the names of the DBAL types (the constants Types::DATETIME_* are deprecated in DBAL 4)
     private const array DateTimeWithoutZone = ['datetime', 'datetime_immutable', 'datetimetz'];
@@ -61,7 +61,7 @@ final class EntityMappingRule implements Rule
      * @param list<string> $checks the identifiers (above) that are switched on
      */
     public function __construct(
-        private readonly array $checks,
+        private array $checks,
     )
     {
     }

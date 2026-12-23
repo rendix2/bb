@@ -27,7 +27,7 @@ use Nette\Security\Permission;
  */
 class ForumPermissionService
 {
-    private Permission $acl;
+    private readonly Permission $acl;
 
     /** @var array<string, array{flags: ForumPermissions, moderator: bool}> per request: "userId:forumId" */
     private array $forumRoles;

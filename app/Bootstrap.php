@@ -7,7 +7,7 @@ use Nette\Application\Application as WebApplication;
 use Nette\Bootstrap\Configurator;
 use Nette\Utils\FileSystem;
 
-final class Bootstrap
+final readonly class Bootstrap
 {
     /** `1` turns the debug mode on. Only the development container sets it (docker-compose.yml). */
     public const string DEBUG_VARIABLE = 'NETTE_DEBUG';
@@ -18,7 +18,7 @@ final class Bootstrap
     /** Written at build time by .docker/web/prod.Dockerfile, exists only inside the production image. */
     public const string PRODUCTION_MARKER = '/.docker-production-build';
 
-    public function __construct(private readonly string $productionMarker = self::PRODUCTION_MARKER)
+    public function __construct(private string $productionMarker = self::PRODUCTION_MARKER)
     {
     }
 

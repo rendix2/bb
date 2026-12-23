@@ -13,7 +13,7 @@ use League\CommonMark\MarkdownConverter;
  */
 class MarkdownRenderer
 {
-    private MarkdownConverter $converter;
+    private readonly MarkdownConverter $converter;
 
     public function __construct()
     {

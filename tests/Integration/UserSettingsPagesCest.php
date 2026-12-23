@@ -4,10 +4,8 @@ namespace Tests\Integration;
 
 use App\Model\Entity\LanguageEntity;
 use App\Model\Entity\UserEntity;
-use App\Settings\Setting;
 use App\Settings\Users;
 use Codeception\Util\Locator;
-use ReflectionProperty;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -150,7 +148,12 @@ class UserSettingsPagesCest
      */
     private function setUsers(IntegrationTester $I, array $users) : void
     {
-        (new ReflectionProperty(Setting::class, 'setting'))->setValue($I->grabService(Users::class), $users);
+        $container = $I->getContainer();
+
+        foreach ($container->findByType(Users::class) as $name) {
+            $container->removeService($name);
+            $container->addService($name, new Users($users));
+        }
     }
 
     private function otherLanguage(IntegrationTester $I, LanguageEntity $current) : LanguageEntity
