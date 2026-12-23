@@ -13,6 +13,7 @@ use App\Model\Rule\ForumTreeRule;
 use App\Model\Rule\FullNameRule;
 use App\Model\Rule\IpAddressRule;
 use App\Model\Rule\LanguageRemovalRule;
+use App\Model\Rule\LastAdministratorRule;
 use App\Model\Rule\LinkStateRule;
 use App\Model\Rule\LoginAttemptRule;
 use App\Model\Rule\LoginRule;
@@ -64,6 +65,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('ForumRoleRule'), (new ServiceDefinition())->setType(ForumRoleRule::class));
         $builder->addDefinition($this->prefix('LanguageRemovalRule'), (new ServiceDefinition())->setType(LanguageRemovalRule::class));
         $builder->addDefinition($this->prefix('ForumStructureRule'), (new ServiceDefinition())->setType(ForumStructureRule::class));
+        $builder->addDefinition($this->prefix('LastAdministratorRule'), (new ServiceDefinition())->setType(LastAdministratorRule::class));
     }
 
     private function registerCommands() : void
