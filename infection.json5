@@ -23,17 +23,17 @@
         "ConcatOperandRemoval": { "ignore": ["App\\Core\\AutoLoginTokenService::rotate::76"] },
         // the parameter of the default language is a string already
         // the translator returns a string already; an array key is the same from 5 and from "5"
-        "CastString": { "ignore": ["App\\Core\\DefaultLanguageService::get", "App\\Model\\Facade\\UserFacade::sendRegistrationMail::202", "App\\Model\\Security\\ForumVisibilityService::visibleForumIds::33"] },
+        "CastString": { "ignore": ["App\\Core\\DefaultLanguageService::get", "App\\Model\\Facade\\UserFacade::sendRegistrationMail::202", "App\\Model\\Security\\ForumVisibilityService::visibleForumIds::34"] },
         // bigint columns come from the database as int already, the cast is for PHPStan
-        "CastInt": { "ignore": ["App\\Model\\Security\\ForumPermissionService::moderatedForumIds::84", "App\\Model\\Security\\ForumPermissionService::moderatedForumIds::109", "App\\Model\\Security\\ForumPermissionService::forumRoles::209"] },
+        "CastInt": { "ignore": ["App\\Model\\Security\\ForumPermissionService::moderatedForumIds::85", "App\\Model\\Security\\ForumPermissionService::moderatedForumIds::110", "App\\Model\\Security\\ForumPermissionService::forumRoles::210"] },
         // Doctrine flattens the rows [["groupId" => 1]] given as the values of IN ()
-        "UnwrapArrayMap": { "ignore": ["App\\Model\\Security\\ForumPermissionService::forumRoles::208"] },
+        "UnwrapArrayMap": { "ignore": ["App\\Model\\Security\\ForumPermissionService::forumRoles::209"] },
         // a guest has one role only
-        "ArrayOneItem": { "ignore": ["App\\Model\\Security\\ForumPermissionService::rolesInForum::122", "App\\Model\\Security\\ForumPermissionService::rolesInTopic::141", "App\\Model\\Security\\ForumPermissionService::rolesAtPost::162"] },
+        "ArrayOneItem": { "ignore": ["App\\Model\\Security\\ForumPermissionService::rolesInForum::123", "App\\Model\\Security\\ForumPermissionService::rolesInTopic::142", "App\\Model\\Security\\ForumPermissionService::rolesAtPost::163"] },
         // a guest has no id, the query finds nothing and the result is null too;
         // forumRoles and visibleForumIds: a cache, without it the same is read again;
         // line 89: the administration logs in by the cookie a moment later anyway (AdminBasePresenter::startup)
-        "ReturnRemoval": { "ignore": ["App\\Core\\Translation\\UserLocaleResolver::resolve::28", "App\\Core\\AutoLoginService::tryLogin::88", "App\\Model\\Security\\ForumPermissionService::forumRoles::205", "App\\Model\\Security\\ForumVisibilityService::visibleForumIds::36"] },
+        "ReturnRemoval": { "ignore": ["App\\Core\\Translation\\UserLocaleResolver::resolve::28", "App\\Core\\AutoLoginService::tryLogin::88", "App\\Model\\Security\\ForumPermissionService::forumRoles::206", "App\\Model\\Security\\ForumVisibilityService::visibleForumIds::37"] },
         // users.language.locale is NOT NULL: the result is either no row or a row with a string
         "LogicalOr": { "ignore": ["App\\Core\\Translation\\UserLocaleResolver::resolve::45"] }
     },
