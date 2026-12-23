@@ -14,6 +14,7 @@ use App\Model\Entity\UserForumPermissionEntity;
 use App\Model\Entity\UserGroupMemberEntity;
 use App\Model\Entity\UserModeratorEntity;
 use App\Model\Enum\BanScope;
+use App\Model\Enum\ForumPrivilege;
 use App\Model\Service\BanService;
 use Nette\Http\IRequest;
 use Nette\Security\Permission;

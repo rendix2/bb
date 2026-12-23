@@ -2,6 +2,7 @@
 
 namespace App\Model\Security;
 
+use App\Model\Enum\ForumPrivilege;
 use Nette\Security\Permission;
 
 /**

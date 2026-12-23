@@ -7,8 +7,8 @@ use App\Model\Entity\PostEntity;
 use App\Model\Entity\ThankEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\ForumPrivilege;
 use App\Model\Security\ForumPermissionService;
-use App\Model\Security\ForumPrivilege;
 
 /**
  * Thanks for a topic (post = null) or for one post: THANK permission, never for one's own topic / post, once per user

@@ -6,7 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\BanEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\BanScope;
-use App\Model\Security\ForumPrivilege;
+use App\Model\Enum\ForumPrivilege;
 use DateTimeImmutable;
 use Nette\Http\IPAddress;
 use Nette\Utils\Strings;

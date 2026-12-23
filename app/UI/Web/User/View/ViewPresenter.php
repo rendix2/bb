@@ -4,8 +4,8 @@ namespace App\UI\Web\User\View;
 
 use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
+use App\Model\Enum\ForumPrivilege;
 use App\Model\Repository\PostRepository;
-use App\Model\Security\ForumPrivilege;
 use App\Model\Service\UserFavouriteException;
 use App\Model\Service\UserFavouriteService;
 use App\Model\Service\UserProfileService;

@@ -8,9 +8,9 @@ use App\Model\Entity\PollEntity;
 use App\Model\Entity\PollVoteEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\ForumPrivilege;
 use App\Model\Rule\PollRule;
 use App\Model\Security\ForumPermissionService;
-use App\Model\Security\ForumPrivilege;
 use DateTimeImmutable;
 use Nette\Utils\Strings;
 

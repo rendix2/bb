@@ -13,8 +13,8 @@ use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserForumPermissionEntity;
 use App\Model\Entity\UserGroupMemberEntity;
 use App\Model\Entity\UserModeratorEntity;
+use App\Model\Enum\ForumPrivilege as P;
 use App\Model\Security\ForumPermissionService;
-use App\Model\Security\ForumPrivilege as P;
 use Tests\Support\IntegrationTester;
 
 /**

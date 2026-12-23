@@ -6,6 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\ForumEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\ForumPrivilege;
 
 /**
  * The forums whose content the viewer (null = guest) may read: active forums of an active category (or without one) where

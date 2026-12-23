@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace App\Model\Security;
+namespace App\Model\Enum;
 
 /**
  * Resources and privileges of the forum ACL (ForumAclFactory) asked through ForumPermissionService.

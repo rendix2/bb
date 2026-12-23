@@ -7,8 +7,8 @@ use App\Model\Entity\ForumEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\TopicMoveEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\ForumPrivilege;
 use App\Model\Security\ForumPermissionService;
-use App\Model\Security\ForumPrivilege;
 use App\Settings\TopicsSetting;
 use DateTimeImmutable;
 

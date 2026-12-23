@@ -8,8 +8,8 @@ use App\Model\Entity\BanReasonEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\BanProblem;
 use App\Model\Enum\BanScope;
+use App\Model\Enum\ForumPrivilege;
 use App\Model\Rule\BanInputRule;
-use App\Model\Security\ForumPrivilege;
 use DateTimeImmutable;
 use Nette\Utils\Strings;
 

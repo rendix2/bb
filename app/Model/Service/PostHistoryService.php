@@ -6,8 +6,8 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\PostHistoryEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\ForumPrivilege;
 use App\Model\Security\ForumPermissionService;
-use App\Model\Security\ForumPrivilege;
 
 /**
  * The edit history of a post (slice 6c): every edit keeps the previous version in post_history (PostWriteService::edit()).

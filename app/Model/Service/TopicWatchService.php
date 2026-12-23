@@ -6,8 +6,8 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\TopicWatchEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\ForumPrivilege;
 use App\Model\Security\ForumPermissionService;
-use App\Model\Security\ForumPrivilege;
 use App\Model\Security\ForumVisibilityService;
 
 /**
