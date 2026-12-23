@@ -89,7 +89,7 @@ class AdminBanPagesCest
         $I->amOnPage('/forum.index/');
 
         $I->seeInCurrentUrl('/web.banned/' . $ban->uuid->toString());
-        $I->see('Go away', Locator::contains('.ban-reason', ''));
+        $I->see('Go away', Locator::find('*', ['class' => 'ban-reason']));
         $I->assertFalse($I->grabService(User::class)->isLoggedIn());
         $I->assertNull($I->grabService(User::class)->getIdentity(), 'The identity of the banned user stayed.');
     }
@@ -189,7 +189,7 @@ class AdminBanPagesCest
         );
         $reason = $I->em()->getRepository(BanReasonEntity::class)->findOneBy(['text' => 'Offensive posts']);
         $I->assertNotNull($reason);
-        $I->see('Offensive posts', Locator::contains('.ban-reason', ''));
+        $I->see('Offensive posts', Locator::find('*', ['class' => 'ban-reason']));
 
         $reasonId = $reason->id;
         $I->amOnPage('/admin.ban-reason.delete/default/' . $reasonId);

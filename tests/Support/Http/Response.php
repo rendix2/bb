@@ -8,7 +8,7 @@ namespace Tests\Support\Http;
  */
 class Response extends \Contributte\Codeception\Http\Response
 {
-    /** @var array<string, array{value: string, time: mixed}> */
+    /** @var array<string, array{value: string, time: mixed, path: ?string, domain: ?string, secure: ?bool, httpOnly: ?bool, sameSite: ?string}> */
     private array $cookies;
 
     /** @var list<string> */
@@ -42,6 +42,11 @@ class Response extends \Contributte\Codeception\Http\Response
         $this->cookies[$name] = [
             'value' => $value,
             'time' => $time,
+            'path' => $path,
+            'domain' => $domain,
+            'secure' => $secure,
+            'httpOnly' => $httpOnly,
+            'sameSite' => $sameSite,
         ];
 
         return $this;
@@ -53,7 +58,7 @@ class Response extends \Contributte\Codeception\Http\Response
     }
 
     /**
-     * @return array{value: string, time: mixed}|null
+     * @return array{value: string, time: mixed, path: ?string, domain: ?string, secure: ?bool, httpOnly: ?bool, sameSite: ?string}|null
      */
     public function sentCookie(string $name) : ?array
     {

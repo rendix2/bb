@@ -94,21 +94,33 @@ class MigrationConventionsCest
 
     public function theTableOfCommentStatementIsItsName(UnitTester $I) : void
     {
-        $twoTables = $this->checkSource('$this->addSql("COMMENT ON TABLE chat IS \'a\'"); $this->addSql("COMMENT ON TABLE member IS \'b\'");');
-        $I->assertNotSame([], $twoTables[self::RULE_ONE_TABLE], 'Comments of two tables in one migration.');
+        $chat = '$this->addSql("COMMENT ON TABLE chat IS \'a\'");';
 
-        $oneTable = $this->checkSource('$this->addSql("COMMENT ON TABLE chat IS \'a\'"); $schema->getTable(\'chat\')->addColumn(\'x\', \'text\');');
+        $twoTables = $this->checkSource($chat, '$this->addSql("COMMENT ON TABLE member IS \'b\'");');
+        $I->assertNotSame([], $twoTables[self::RULE_ONE_TABLE], 'Comments of two tables in one migration.');
+        $I->assertSame([], $twoTables[self::RULE_SCHEMA_API], 'A comment of a table is allowed as SQL.');
+
+        $words = $this->checkSource('$this->addSql("COMMENT ON TABLE chat IS \'Messages on hold, table two\'");');
+        $I->assertSame([], $words[self::RULE_ONE_TABLE], 'The text of a comment is not read as tables.');
+
+        $oneTable = $this->checkSource($chat, '$schema->getTable(\'chat\')->addColumn(\'x\', \'text\');');
         $I->assertSame([], $oneTable[self::RULE_ONE_TABLE], 'A comment and a change of the same table.');
+
+        $withSchema = $this->checkSource(
+            '$this->addSql("COMMENT ON TABLE public.chat IS \'a\'");',
+            '$schema->getTable(\'public.chat\')->addColumn(\'x\', \'text\');',
+        );
+        $I->assertSame([], $withSchema[self::RULE_ONE_TABLE], 'The same table with its schema.');
     }
 
     /**
      * @return array<string, list<string>> rule => violations of a migration with this body of up() and of down()
      */
-    private function checkSource(string $body) : array
+    private function checkSource(string ...$statements) : array
     {
-        $source = '<?php class Version { public function up($schema) { // why
-            ' . $body . ' } public function down($schema) { // why
-            ' . $body . ' } }';
+        // every statement with the comment the rule asks for
+        $body = "\n// why\n" . implode("\n// why\n", $statements) . "\n";
+        $source = '<?php class Version { public function up($schema) {' . $body . '} public function down($schema) {' . $body . '} }';
 
         return $this->checkMigration(new ParserFactory()->createForHostVersion()->parse($source) ?? []);
     }
@@ -231,7 +243,7 @@ class MigrationConventionsCest
                 if ($name === 'getTables') {
                     $tables[] = '?';
                 } elseif (in_array($name, self::SCHEMA_TABLE_METHODS, true)) {
-                    $tables[] = $this->stringValue($this->argument($call, 0, 'name')) ?? '?';
+                    $tables[] = $this->withoutPublic($this->stringValue($this->argument($call, 0, 'name')) ?? '?');
 
                     if ($name === 'renameTable') {
                         $tables[] = $this->stringValue($this->argument($call, 1, 'newName')) ?? '?';
@@ -313,8 +325,13 @@ class MigrationConventionsCest
         $tables = [];
 
         // the name with its schema as the Schema API writes it ("public.post"), not only "public"
-        if (preg_match_all('~\b(?:ON\s+TABLE|TABLE|ON)\s+(?:ONLY\s+|IF\s+(?:NOT\s+)?EXISTS\s+)*"?((?:\w+\.)?\w+)~', $statement, $matches) > 0) {
-            $tables = array_map(strtolower(...), $matches[1]);
+        // without the string literals: the text of a comment names no table
+        $code = (string) preg_replace("~'(?:[^']|'')*'~", "''", $statement);
+        $pattern = '~\b(?:ON\s+TABLE|TABLE|ON)\s+(?:ONLY\s+|IF\s+(?:NOT\s+)?EXISTS\s+)*"?((?:\w+\.)?\w+)~';
+
+        if (preg_match_all($pattern, $code, $matches) > 0) {
+            // "public.chat" of the SQL and getTable('chat') of the Schema API are one table
+            $tables = array_map(fn (string $table) : string => $this->withoutPublic(strtolower($table)), $matches[1]);
         }
 
         if (!$this->isSpecialSql($statement)) {
@@ -550,5 +567,10 @@ class MigrationConventionsCest
         }
 
         return null;
+    }
+
+    private function withoutPublic(string $table) : string
+    {
+        return (string) preg_replace('~^public\.~', '', $table);
     }
 }
