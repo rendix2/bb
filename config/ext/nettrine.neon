@@ -49,6 +49,9 @@ nettrine.orm:
             # an entity that is not loaded yet is a lazy object of PHP itself: no proxy classes, no LazyGhost of var-exporter (as web-project)
             lazyNativeObjects: true
             defaultCache: Symfony\Component\Cache\Adapter\FilesystemAdapter('default', 3600, %nettrineCacheDir%)
+            # no cached RESULTS (decided by the user 2026-12-18): a stale result would decide about limits, roles and sessions;
+            # without this line defaultCache fills the result cache too (as web-project)
+            resultCache: Symfony\Component\Cache\Adapter\NullAdapter()
             mapping:
                 App:
                     type: attributes
