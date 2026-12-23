@@ -19,6 +19,7 @@ use App\Model\Rule\LastAdministratorRule;
 use App\Model\Rule\LinkStateRule;
 use App\Model\Rule\LoginAttemptRule;
 use App\Model\Rule\LoginRule;
+use App\Model\Rule\OwnAccountRule;
 use App\Model\Rule\PasswordHashRule;
 use App\Model\Rule\PasswordRequestAttemptRule;
 use App\Model\Rule\PollRule;
@@ -67,6 +68,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('AttachmentRule'), (new ServiceDefinition())->setType(AttachmentRule::class));
         $builder->addDefinition($this->prefix('BanInputRule'), (new ServiceDefinition())->setType(BanInputRule::class));
         $builder->addDefinition($this->prefix('ProtectedRoleRule'), (new ServiceDefinition())->setType(ProtectedRoleRule::class));
+        $builder->addDefinition($this->prefix('OwnAccountRule'), (new ServiceDefinition())->setType(OwnAccountRule::class));
         $builder->addDefinition($this->prefix('RowIdRule'), (new ServiceDefinition())->setType(RowIdRule::class));
         $builder->addDefinition($this->prefix('GridRowAccessRule'), (new ServiceDefinition())->setType(GridRowAccessRule::class));
         $builder->addDefinition($this->prefix('ReportHandlingRule'), (new ServiceDefinition())->setType(ReportHandlingRule::class));

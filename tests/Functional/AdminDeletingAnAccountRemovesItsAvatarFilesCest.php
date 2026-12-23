@@ -13,8 +13,8 @@ use Tests\Support\FunctionalTester;
  * An administrator who deletes an account in the list of the users deletes the files of its avatar too, and only then.
  *
  * `AccountDeletionFacade` (from web-project, which keeps no avatar files) knows nothing about files: `UserDataGrid` reads the avatar before the
- * delete and calls `UserAvatarService::removeFiles()` only after `AccountDeletionResult::Deleted`, so the last active administrator, who is
- * kept, keeps the files. The test web server writes to temp/web-test/images (config/env/testDatabase.neon).
+ * delete and calls `UserAvatarService::removeFiles()` only after `AccountDeletionResult::Deleted`. The last active administrator can only
+ * be asked to be deleted by himself: the grid refuses that (`OwnAccountRule`), and he keeps the files. The test web server writes to temp/web-test/images (config/env/testDatabase.neon).
  */
 class AdminDeletingAnAccountRemovesItsAvatarFilesCest
 {
@@ -51,6 +51,7 @@ class AdminDeletingAnAccountRemovesItsAvatarFilesCest
 
         $I->loginAs(FunctionalTester::ROLE_ADMIN);
         $this->deleteInTheList($I, $user->uuid->toString());
+        $I->seePageIsOk('delete');
 
         $I->assertNull($this->userOf($I, $user->id), 'The account was not deleted.');
         $I->assertFileDoesNotExist($this->thumbnail($name));
@@ -69,6 +70,7 @@ class AdminDeletingAnAccountRemovesItsAvatarFilesCest
 
         try {
             $this->deleteInTheList($I, $uuid);
+            $I->seeRefused(403, 'delete own account');
 
             $I->assertNotNull($this->userOf($I, $id), 'The last administrator was deleted.');
             $I->assertFileExists($this->thumbnail($name));
@@ -107,7 +109,6 @@ class AdminDeletingAnAccountRemovesItsAvatarFilesCest
                 ],
             ),
         );
-        $I->seePageIsOk('delete');
     }
 
     private function userOf(FunctionalTester $I, int $id) : ?UserEntity

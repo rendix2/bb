@@ -13,6 +13,7 @@ use App\Model\Enum\AccountDeletionResult;
 use App\Model\Enum\AdminUserUpdateResult;
 use App\Model\Facade\AccountDeletionFacade;
 use App\Model\Facade\UserFacade;
+use App\Model\Rule\OwnAccountRule;
 use App\Model\Service\UserAvatarService;
 use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Column\Action\Confirmation\CallbackConfirmation;
@@ -40,6 +41,7 @@ class UserDataGrid
         private readonly AccountDeletionFacade      $accountDeletion,
         private readonly UserAvatarService          $userAvatarService,
         private readonly UserInlineFormMapper $mapper,
+        private readonly OwnAccountRule             $ownAccountRule,
     )
     {
     }
@@ -224,7 +226,10 @@ class UserDataGrid
             ->onClick[] = $onClick;
 
         $allowDelete = function (UserEntity $userEntity) : bool {
-            return $userEntity->id !== (string) $this->grid->getPresenter()->getUser()->id;
+            // bb: the id of the identity, there is no SignedInUser service
+            $signedInUserId = $this->grid->getPresenter()->getUser()->getId();
+
+            return !$this->ownAccountRule->isOwnAccount($userEntity->id, $signedInUserId === null ? null : (int) $signedInUserId);
         };
 
         $this->grid->allowRowsAction('delete', $allowDelete);
