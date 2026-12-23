@@ -7,6 +7,7 @@ use App\ConsoleModule\Commands\InfoCommand;
 use App\Model\Rule\AccountDeletionRule;
 use App\Model\Rule\AttachmentRule;
 use App\Model\Rule\BanInputRule;
+use App\Model\Rule\EmailChangeRule;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\ForumRoleRule;
 use App\Model\Rule\ForumStructureRule;
@@ -50,6 +51,7 @@ class ServicesExtension extends CompilerExtension
     {
         $builder = $this->getContainerBuilder();
 
+        $builder->addDefinition($this->prefix('EmailChangeRule'), (new ServiceDefinition())->setType(EmailChangeRule::class));
         $builder->addDefinition($this->prefix('ExpiryRule'), (new ServiceDefinition())->setType(ExpiryRule::class));
         $builder->addDefinition($this->prefix('LinkStateRule'), (new ServiceDefinition())->setType(LinkStateRule::class));
         $builder->addDefinition($this->prefix('LoginAttemptRule'), (new ServiceDefinition())->setType(LoginAttemptRule::class));

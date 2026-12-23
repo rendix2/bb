@@ -8,6 +8,7 @@ use App\Forms\IconBootstrapForm;
 use App\Forms\PasswordFormControlFactory;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserEntity;
+use App\Model\Rule\EmailChangeRule;
 use App\Model\Service\UserEmailChangeService;
 use Nette\Application\AbortException;
 use Nette\Application\UI\Form;
@@ -15,7 +16,6 @@ use Nette\Application\UI\Presenter;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
 use Nette\Security\Passwords;
-use Nette\Utils\Strings;
 use stdClass;
 use Throwable;
 use Tracy\Debugger;
@@ -35,6 +35,7 @@ class ChangeEmailPresenter extends Presenter
         private readonly UserEmailChangeService     $emailChangeService,
         private readonly PasswordFormControlFactory $passwordFormControlFactory,
         private readonly EmailFormControlFactory    $emailFormControlFactory,
+        private readonly EmailChangeRule            $emailRule,
     )
     {
         parent::__construct();
@@ -111,7 +112,7 @@ class ChangeEmailPresenter extends Presenter
             $this->error('user not found');
         }
 
-        if (Strings::lower($values->email) === Strings::lower($userEntity->email)) {
+        if ($this->emailRule->isSameAddress($values->email, $userEntity->email)) {
             $flash = new stdClass();
             $flash->place = 'general';
             $flash->type = 'info';

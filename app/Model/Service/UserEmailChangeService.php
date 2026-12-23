@@ -7,13 +7,14 @@ use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEmailChangeRequestEntity;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\EmailChangeVerdict;
+use App\Model\Rule\EmailChangeRule;
 use App\Model\Rule\ExpiryRule;
 use Contributte\Mailing\IMailBuilderFactory;
 use DateTimeImmutable;
 use Exception;
 use Nette\Localization\Translator;
 use Nette\Utils\Random;
-use Nette\Utils\Strings;
 use SensitiveParameter;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Throwable;
@@ -34,6 +35,7 @@ class UserEmailChangeService
         private readonly Translator             $translator,
         private readonly ExpiryRule             $expiryRule,
         private readonly RecordIdService $recordIds,
+        private readonly EmailChangeRule $emailRule,
     )
     {
     }
@@ -43,7 +45,7 @@ class UserEmailChangeService
      */
     public function request(UserEntity $user, string $newEmail) : void
     {
-        $newEmail = $this->normalize($newEmail);
+        $newEmail = $this->emailRule->normalize($newEmail);
 
         $this->em
             ->createQueryBuilder()
@@ -99,7 +101,7 @@ class UserEmailChangeService
         $id = $this->recordIds->parse($userId);
 
         /** @var ?UserEmailChangeRequestEntity $request */
-        $request = $id !== null && Strings::match($token, '~^[0-9a-f]{64}$~') !== null
+        $request = $id !== null && $this->emailRule->tokenHasTheRightShape($token)
             ? $this->em
             ->getRepository(UserEmailChangeRequestEntity::class)
             ->createQueryBuilder('_userEmailChangeRequest')
@@ -111,15 +113,24 @@ class UserEmailChangeService
             ->getOneOrNullResult()
             : null;
 
-        if ($request === null) {
-            throw new EmailChangeException('invalid');
-        }
+        $expired = $request !== null && $this->expiryRule->isExpired($request->validUntil, new DateTimeImmutable());
+        $verdict = $this->emailRule
+            ->verdict(
+                $request !== null,
+                $expired,
+                function () use ($request) : bool {
+                    return $request !== null && $this->isTakenByAnother($request->user, $request->newEmail);
+                },
+            );
 
-        if ($this->expiryRule->isExpired($request->validUntil, new DateTimeImmutable())) {
-            $this->em->remove($request);
-            $this->em->flush();
+        if ($request === null || $verdict !== EmailChangeVerdict::Confirmed) {
+            if ($request !== null) {
+                // an expired link and one for an address that is taken now are used up
+                $this->em->remove($request);
+                $this->em->flush();
+            }
 
-            throw new EmailChangeException('invalid');
+            throw new EmailChangeException((string) $verdict->reason());
         }
 
         $user = $request->user;
@@ -216,10 +227,5 @@ class UserEmailChangeService
 
         $this->em->persist($mailEntity);
         $this->em->flush();
-    }
-
-    private function normalize(string $email) : string
-    {
-        return Strings::lower(trim($email));
     }
 }
