@@ -95,6 +95,10 @@ phpstan:
 	php vendor/bin/codecept build
 	php vendor/bin/phpstan analyse -vvv --memory-limit 2048M
 
+# dependencies: used but not in composer.json, dev packages used by production code, packages nobody uses (composer-dependency-analyser.php)
+deps:
+	php vendor/bin/composer-dependency-analyser
+
 # the layers of app/ (deptrac.yaml): the model (Entity, Facade, Service...) never depends on the UI
 deptrac:
 	php vendor/bin/deptrac analyse --no-progress
