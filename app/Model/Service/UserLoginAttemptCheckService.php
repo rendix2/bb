@@ -4,25 +4,20 @@ namespace App\Model\Service;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserLoginAttemptEntity;
+use App\Model\Rule\LoginAttemptRule;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use Nette\Http\IPAddress;
-use Nette\Utils\Strings;
 
 class UserLoginAttemptCheckService
 {
-    private int $maxAttempts;
-
-    private int $lockTimeSeconds;
-
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly GeoIpService           $geoIpService,
         private readonly BrowserNameService     $browserName,
+        private readonly LoginAttemptRule $loginAttemptRule,
     )
     {
-        $this->maxAttempts = 5;
-        $this->lockTimeSeconds = 900;
     }
 
     public function logAttempt(string $username, string $ipAddress) : void
@@ -34,7 +29,7 @@ class UserLoginAttemptCheckService
         $geoIpArray = $this->geoIpService->getInfo($ipAddress);
 
         $userLoginAttemptEntity = new UserLoginAttemptEntity();
-        $userLoginAttemptEntity->username = $this->normalize($username);
+        $userLoginAttemptEntity->username = $this->loginAttemptRule->usernameKey($username);
         $userLoginAttemptEntity->ipAddress = $ipAddress;
         $userLoginAttemptEntity->userAgent = $this->browserName->current();
         $userLoginAttemptEntity->countryCode = $geoIpArray['country'];
@@ -45,7 +40,7 @@ class UserLoginAttemptCheckService
 
     public function isIpBlocked(string $ipAddress) : bool
     {
-        $since = new DateTimeImmutable("-{$this->lockTimeSeconds} seconds");
+        $since = $this->loginAttemptRule->windowStart(new DateTimeImmutable());
 
         if (!IPAddress::isValid($ipAddress)) {
             throw new InvalidArgumentException("Neplatná IP adresa: $ipAddress");
@@ -66,12 +61,12 @@ class UserLoginAttemptCheckService
             ->getQuery()
             ->getSingleScalarResult();
 
-        return (int) $count >= $this->maxAttempts;
+        return $this->loginAttemptRule->isBlocked((int) $count);
     }
 
     public function isUserNameBlocked(string $username) : bool
     {
-        $since = new DateTimeImmutable("-{$this->lockTimeSeconds} seconds");
+        $since = $this->loginAttemptRule->windowStart(new DateTimeImmutable());
 
         $count = $this->em
             ->getRepository(UserLoginAttemptEntity::class)
@@ -80,7 +75,11 @@ class UserLoginAttemptCheckService
             ->select('count(_attempt.id)')
 
             ->where('LOWER(_attempt.username) = :username')
-            ->setParameter('username', $this->normalize($username))
+            ->setParameter(
+                'username',
+                $this->loginAttemptRule
+                    ->usernameKey($username),
+            )
 
             ->andWhere('_attempt.createdAt >= :since')
             ->setParameter('since', $since)
@@ -88,7 +87,7 @@ class UserLoginAttemptCheckService
             ->getQuery()
             ->getSingleScalarResult();
 
-        return (int) $count >= $this->maxAttempts;
+        return $this->loginAttemptRule->isBlocked((int) $count);
     }
 
     /**
@@ -102,17 +101,13 @@ class UserLoginAttemptCheckService
             ->delete(UserLoginAttemptEntity::class, 'a')
 
             ->where('LOWER(a.username) = :username')
-            ->setParameter('username', $this->normalize($username))
+            ->setParameter(
+                'username',
+                $this->loginAttemptRule
+                    ->usernameKey($username),
+            )
 
             ->getQuery()
             ->execute();
-    }
-
-    /**
-     * `Admin` and `admin` are one account, so one counter (a different case must not avoid the limit).
-     */
-    private function normalize(string $username) : string
-    {
-        return Strings::lower($username);
     }
 }
