@@ -2,18 +2,16 @@
 
 namespace Tests\Unit;
 
+use Nette\Utils\Strings;
 use Tests\Support\UnitTester;
 
 /**
  * No hand written CSS selector either (`'#frm-loginForm'`, `'.card'`, `'table tr[data-id]'`): `Locator::find()`,
- * `Locator::firstElement()` ... build it (hand written CSS is not allowed inside them either, decided by the user 2026-12-23; the guard
- * does not read inside them yet, the places find() cannot express are still being converted; JavaScript in executeJS() is not a path).
- *
- * Where every match of a CSS selector is meant (see(), dontSee(), seeNumberOfElements()), it is `Locator::contains($css, '')`: the
- * empty text is in every element, firstElement() would look at the first one only.
+ * `Locator::firstElement()` ... build it. A CSS selector written by hand is one inside them too (decided by the user 2026-12-23): only a
+ * bare element name is fine there (`Locator::firstElement('nav')`). JavaScript in executeJS() is not a path.
  *
  * A path in an Acceptance test (and in the suites Smoke, Negative, Security, Performance, written after it: the older Integration / Regression / Mutation tests are converted when they are touched) is written with `Codeception\Util\Locator` (`Locator::find('button', ['name' => 'login'])`,
- * `Locator::firstElement('table > tbody > tr')`, `Locator::combine(...)`), not as a raw XPath string (`'//button[@name="login"]'`):
+ * `Locator::firstElement('nav')`, `Locator::combine(...)`), not as a raw XPath string (`'//button[@name="login"]'`):
  * the Locator is readable, escapes the values and is one way to write a path everywhere. (The DomCrawler adapters of the Functional
  * tests, `tests/Support/Grid`, parse HTML and are not an Acceptance path.)
  */
@@ -28,6 +26,51 @@ class AcceptancePathsUseLocatorCest
      */
     private const array PROCESS_DIRECTORIES = ['Functional', 'Integration', 'Regression', 'Mutation', 'Mail', 'Concurrency'];
 
+    /**
+     * What `Locator::find()` cannot express yet (a descendant, a part of an attribute, one of several classes), file => how many places.
+     * A list that only shrinks: a new place fails, a converted one fails until the number is lowered.
+     */
+    private const array NOT_YET = [
+        'Functional/FormIconsCest.php' => 2,
+        'Functional/PrivateMessageCest.php' => 3,
+        'Functional/UserAvatarCest.php' => 4,
+        'Functional/UserProfileCest.php' => 2,
+        'Integration/AdminBanPagesCest.php' => 1,
+        'Integration/AdminFaqPagesCest.php' => 4,
+        'Integration/AdminFilePagesCest.php' => 1,
+        'Integration/AdminForumPagesCest.php' => 4,
+        'Integration/AdminGroupPagesCest.php' => 1,
+        'Integration/AdminLanguagePagesCest.php' => 2,
+        'Integration/AdminMailPagesCest.php' => 2,
+        'Integration/AdminRankPagesCest.php' => 3,
+        'Integration/AdminReportPagesCest.php' => 3,
+        'Integration/AdminUserForumPagesCest.php' => 4,
+        'Integration/DeletePagesCest.php' => 4,
+        'Integration/ForumJumpCest.php' => 4,
+        'Integration/ForumReadingPagesCest.php' => 5,
+        'Integration/LockPagesCest.php' => 3,
+        'Integration/ModerationReportsPagesCest.php' => 6,
+        'Integration/PollPagesCest.php' => 2,
+        'Integration/PostEditPagesCest.php' => 3,
+        'Integration/PostHistoryPagesCest.php' => 15,
+        'Integration/PrivateMessagePagesCest.php' => 14,
+        'Integration/RegistrationSpamCest.php' => 1,
+        'Integration/ReportPagesCest.php' => 4,
+        'Integration/SearchPagesCest.php' => 13,
+        'Integration/ThankWatchPagesCest.php' => 1,
+        'Integration/TopicCreatePagesCest.php' => 3,
+        'Integration/TopicListsPagesCest.php' => 4,
+        'Integration/TopicMovePagesCest.php' => 4,
+        'Integration/TopicReplyPagesCest.php' => 3,
+        'Integration/UserFavouritePagesCest.php' => 6,
+        'Integration/UserListPagesCest.php' => 12,
+        'Integration/UserProfilePagesCest.php' => 12,
+        'Integration/UserSettingsPagesCest.php' => 1,
+        'Integration/UserWatchesAndThanksPagesCest.php' => 11,
+        'Regression/Grid/FilterTextIsNotARegularExpressionCest.php' => 2,
+        'Regression/Grid/GridTextsAreTranslatedCest.php' => 1,
+    ];
+
     /** the selector argument of the page methods written as a string: `see($text, 'table')`, `seeElement('[data-x]')` */
     private const string CALL_PATTERN = '~\$I->(?:see|dontSee)\((?:[^;\n]*?), [\'"][^\'"\n]+[\'"]\)'
         . '|\$I->(?:seeElement|dontSeeElement|seeCheckboxIsChecked|dontSeeCheckboxIsChecked|checkOption|grabValueFrom|grabAttributeFrom|grabTextFrom)'
@@ -39,22 +82,36 @@ class AcceptancePathsUseLocatorCest
         . '|->(?:click|doubleClick|see|dontSee|seeElement|dontSeeElement|waitForElement\w*|grab\w+From|grabMultiple|moveMouseOver|scrollTo)'
         . '\(\s*(?:\'[^\'\n]*(?:\[| > |#)[^\'\n]*\'|"[^"\n]*(?:\[| > |#)[^"\n]*")~';
 
-    public function noAcceptanceTestWritesRawCss(UnitTester $I) : void
+    /** more than an element name handed to a Locator method: `firstElement('table > tbody > tr')` is a hand written CSS selector too */
+    private const string WRAPPED_PATTERN = '~Locator::(?:find|firstElement|lastElement|contains|elementAt|combine)\(\s*'
+        . '(?:\'[^\'\n]*[ >\[#.:][^\'\n]*\'|"[^"\n]*[ >\[#.:][^"\n]*")~';
+
+    public function noNewHandWrittenSelector(UnitTester $I) : void
     {
-        $violations = array_merge(
-            $this->violations($I, self::CSS_PATTERN, self::BROWSER_DIRECTORIES),
-            $this->violations($I, self::CALL_PATTERN, self::PROCESS_DIRECTORIES),
+        // one place once, whichever patterns find it
+        $places = array_unique(
+            array_merge(
+                $this->violations($I, self::CSS_PATTERN, self::BROWSER_DIRECTORIES),
+                $this->violations($I, self::CALL_PATTERN, self::PROCESS_DIRECTORIES),
+                $this->violations($I, self::WRAPPED_PATTERN, array_merge(self::BROWSER_DIRECTORIES, self::PROCESS_DIRECTORIES)),
+                // a string literal that starts with `//`, `(//`, `./` or `.//` is an XPath
+                $this->violations($I, '~[\'"]\(?\.?//~', array_merge(self::BROWSER_DIRECTORIES, self::PROCESS_DIRECTORIES)),
+            ),
         );
+        $found = [];
 
-        $I->assertSame([], $violations, "Write the selector with Codeception\\Util\\Locator, not as a CSS string:\n" . implode("\n", $violations));
-    }
+        foreach ($places as $place) {
+            $file = Strings::before($place, ':') ?? $place;
+            $found[$file] = ($found[$file] ?? 0) + 1;
+        }
 
-    public function noAcceptanceTestWritesRawXpath(UnitTester $I) : void
-    {
-        // a string literal that starts with `//`, `(//`, `./` or `.//` is an XPath
-        $violations = $this->violations($I, '~[\'"]\(?\.?//~', array_merge(self::BROWSER_DIRECTORIES, self::PROCESS_DIRECTORIES));
+        ksort($found);
 
-        $I->assertSame([], $violations, "Write the path with Codeception\\Util\\Locator, not as an XPath string:\n" . implode("\n", $violations));
+        $I->assertSame(
+            self::NOT_YET,
+            $found,
+            "Write the selector with Codeception\\Util\\Locator, not as a CSS / XPath string (NOT_YET only shrinks):\n" . implode("\n", $places),
+        );
     }
 
     /**
