@@ -18,8 +18,6 @@
         // the parameter of the default language is a string already, the translator returns a string already,
         // an array key is the same from 5 and from "5"
         "CastString": { "ignore": ["App\\Core\\DefaultLanguageService::get", "App\\Model\\Facade\\UserFacade::sendRegistrationMail", "App\\Model\\Security\\ForumVisibilityService::visibleForumIds"] },
-        // the mail takes the same subject from the <title> of its template
-        "MethodCallRemoval": { "ignore": ["App\\Model\\Facade\\UserFacade::setSubject"] },
         // bigint columns come from the database as int already, the cast is for PHPStan
         "CastInt": { "ignore": ["App\\Model\\Security\\ForumPermissionService::moderatedForumIds", "App\\Model\\Security\\ForumPermissionService::forumRoles"] },
         // Doctrine flattens the rows [["groupId" => 1]] given as the values of IN ()

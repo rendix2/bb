@@ -16,7 +16,6 @@ use App\Model\Service\UserAvatarService;
 use App\UI\Admin\User\Edit\EditUserValues;
 use App\UI\Web\User\Registration\RegistrationValues;
 use Contributte\Mailing\IMailBuilderFactory;
-use Contributte\Mailing\MailBuilder;
 use DateTimeImmutable;
 use Exception;
 use Nette\Localization\Translator;
@@ -200,10 +199,7 @@ class UserFacade
     {
         $mail = $this->mailBuilderFactory->create();
 
-        $subject = (string) $this->translator->translate('web-user-registration.mail.subject');
-
         $mail->addTo($userEntity->email, $userEntity->name . ' ' . $userEntity->surname);
-        $this->setSubject($mail, $subject);
 
         if ($this->translator instanceof LocaleAwareInterface) {
             $mail->setTemplateFile(__DIR__ . '/../../UI/Web/User/Registration/Mailing/registration.' . $this->translator->getLocale() . '.latte');
@@ -221,16 +217,12 @@ class UserFacade
 
         $mailEntity = new MailEntity();
         $mailEntity->emailTo = $userEntity->email;
-        $mailEntity->subject = $subject;
+        // the subject is the <title> of the template
+        $mailEntity->subject = (string) $mail->getMessage()->getSubject();
         $mailEntity->body = $mail->getMessage()->getHtmlBody();
         // sent above: without the time the queue would send it again
         $mailEntity->sentAt = new DateTimeImmutable();
 
         $this->em->persist($mailEntity);
-    }
-
-    private function setSubject(MailBuilder $mail, string $subject) : void
-    {
-        $mail->setSubject($subject);
     }
 }
