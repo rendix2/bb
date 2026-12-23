@@ -7,6 +7,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserLoginAttemptEntity;
 use Codeception\Util\Locator;
+use DateTimeImmutable;
 use Nette\Security\AuthenticationException;
 use Nette\Security\Passwords;
 use Nette\Utils\Strings;
@@ -83,6 +84,13 @@ class LoginDoesNotRevealAccountsCest
 
         $I->login($user->username, IntegrationTester::PASSWORD);
         $I->assertSame([], $this->attemptAddresses($I, $user->username), 'The attempts survived the right password.');
+
+        // what the layout and the forum index read from the identity
+        $data = $I->grabService(UsernameAndPasswordAuthenticator::class)
+            ->authenticate($user->username, IntegrationTester::PASSWORD)
+            ->getData();
+        $I->assertSame($user->username, $data['username']);
+        $I->assertInstanceOf(DateTimeImmutable::class, $data['user_last_login_time']);
     }
 
     private function submitLogin(IntegrationTester $I, string $username, string $password) : void

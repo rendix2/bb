@@ -91,6 +91,7 @@ class AdminBanPagesCest
         $I->seeInCurrentUrl('/web.banned/' . $ban->uuid->toString());
         $I->see('Go away', Locator::contains('.ban-reason', ''));
         $I->assertFalse($I->grabService(User::class)->isLoggedIn());
+        $I->assertNull($I->grabService(User::class)->getIdentity(), 'The identity of the banned user stayed.');
     }
 
     /**
@@ -108,7 +109,7 @@ class AdminBanPagesCest
         $I->amOnPage('/web.banned/' . $ban->uuid->toString());
 
         $I->seeResponseCodeIs(403);
-        $I->see('Not from here', Locator::contains('.ban-reason', ''));
+        $I->see('Not from here', Locator::find('*', ['class' => 'ban-reason']));
     }
 
     public function theScopesBlockOnlyWhatTheySay(IntegrationTester $I) : void

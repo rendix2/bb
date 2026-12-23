@@ -103,7 +103,7 @@ class AutoLoginTokenService
         $user->autoLogins->clear();
     }
 
-    public function hash(#[SensitiveParameter] string $token) : string
+    private function hash(#[SensitiveParameter] string $token) : string
     {
         return hash('sha256', $token);
     }

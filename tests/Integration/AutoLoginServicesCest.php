@@ -6,9 +6,14 @@ use App\Core\AutoLoginAuthenticator;
 use App\Core\AutoLoginService;
 use App\Core\AutoLoginTokenService;
 use App\Model\Entity\UserAutoLoginEntity;
+use App\Model\Entity\UserEntity;
+use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Nette\Application\Application;
+use Nette\Http\IResponse;
 use Nette\Security\AuthenticationException;
+use Nette\Security\User;
+use Tests\Support\Http\Response;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -29,7 +34,10 @@ class AutoLoginServicesCest
         $I->assertSame(hash('sha256', $token), $entity->tokenHash);
         $I->assertNotSame($token, $entity->tokenHash);
 
+        $I->assertSame(64, strlen($token));
+
         $rotated = $tokens->rotate($entity);
+        $I->assertSame(64, strlen($rotated));
         $I->assertNotSame($token, $rotated);
         $I->assertNull($tokens->find($token), 'The old token still works.');
         $I->assertNotNull($tokens->find($rotated));
@@ -62,6 +70,8 @@ class AutoLoginServicesCest
         $identity = $authenticator->authenticate($tokens->issue($user, '127.0.0.1', null, null), '');
         $I->assertSame($user->id, $identity->getId());
         $I->assertSame(['Normal'], $identity->getRoles());
+        $I->assertSame($user->username, $identity->getData()['username']);
+        $I->assertInstanceOf(DateTimeImmutable::class, $identity->getData()['user_last_login_time']);
 
         $I->expectThrowable(AuthenticationException::class, static fn () => $authenticator->authenticate('no-such-token', ''));
 
@@ -69,7 +79,12 @@ class AutoLoginServicesCest
         $user->isActive = false;
         $I->em()->flush();
 
+        // the collection is loaded: deleting the rows alone would leave the deleted tokens in it
+        $user = $I->reload(UserEntity::class, $user->id);
+        $I->assertCount(2, $user->autoLogins);
+
         $I->expectThrowable(AuthenticationException::class, static fn () => $authenticator->authenticate($token, ''));
+        $I->assertCount(0, $user->autoLogins);
         $I->assertSame(0, $I->em()->getRepository(UserAutoLoginEntity::class)->count(['user' => $user->id]), 'An inactive user kept his tokens.');
     }
 
@@ -82,19 +97,72 @@ class AutoLoginServicesCest
         $hooks = $I->grabService(Application::class)->onPresenter;
         $I->assertContains([$I->grabService(AutoLoginService::class), 'tryLogin'], $hooks);
 
+        $response = $this->response($I);
+
         $I->setCookie(AutoLoginAuthenticator::COOKIE_NAME, 'not-a-token');
         $I->amOnPage('/web.user.login/');
         $I->dontSee('Již jste přihlášeni.');
+        $I->assertTrue($response->isCookieDeleted(AutoLoginAuthenticator::COOKIE_NAME), 'A cookie that does not work stayed.');
 
         $I->setCookie(AutoLoginAuthenticator::COOKIE_NAME, $token);
         $I->amOnPage('/web.user.login/');
         $I->see('Již jste přihlášeni.');
 
+        // the used token is replaced: a new cookie for the whole lifetime, the old token is gone
+        $cookie = $response->sentCookie(AutoLoginAuthenticator::COOKIE_NAME);
+        $I->assertNotNull($cookie, 'The used token was not replaced.');
+        $I->assertSame(UserAutoLoginEntity::LIFETIME_DAYS . ' days', $cookie['time']);
+        $tokens = $I->grabService(AutoLoginTokenService::class);
+        $I->assertNull($tokens->find($token));
+        $I->assertNotNull($tokens->find($cookie['value']));
+        $I->setCookie(AutoLoginAuthenticator::COOKIE_NAME, $cookie['value']);
+
+        $user = $I->reload(UserEntity::class, $user->id);
         $user->isActive = false;
         $I->em()->flush();
 
         $I->amOnPage('/web.user.login/');
         $I->dontSee('Již jste přihlášeni.');
+        $I->assertNull($I->grabService(User::class)->getIdentity(), 'The identity of a deactivated user stayed.');
+        $I->assertTrue($response->isCookieDeleted(AutoLoginAuthenticator::COOKIE_NAME));
         $I->assertSame(0, $I->em()->getRepository(UserAutoLoginEntity::class)->count(['user' => $user->id]));
+    }
+
+    public function theLoginFormSetsTheCookieAndTheLogoutDeletesIt(IntegrationTester $I) : void
+    {
+        $user = $I->createUser('inremember');
+        $response = $this->response($I);
+
+        // redirects are not followed: the next request would forget the cookies of this one
+        $I->stopFollowingRedirects();
+        $I->amOnPage('/web.user.login/');
+        $I->submitForm(
+            Locator::find('form', ['id' => 'frm-loginForm']),
+            [
+                'username' => $user->username,
+                'password' => IntegrationTester::PASSWORD,
+                'stayLoggedIn' => true,
+            ],
+        );
+
+        $cookie = $response->sentCookie(AutoLoginAuthenticator::COOKIE_NAME);
+        $I->assertNotNull($cookie, 'The login set no cookie.');
+        $I->assertSame(UserAutoLoginEntity::LIFETIME_DAYS . ' days', $cookie['time']);
+        $I->assertNotNull($I->grabService(AutoLoginTokenService::class)->find($cookie['value']));
+
+        $I->setCookie(AutoLoginAuthenticator::COOKIE_NAME, $cookie['value']);
+        $I->amOnPage('/web.user.logout/');
+        $I->submitForm(Locator::find('form', ['id' => 'frm-logoutForm']), [], 'logout');
+
+        $I->assertTrue($response->isCookieDeleted(AutoLoginAuthenticator::COOKIE_NAME), 'The logout left the cookie.');
+        $I->assertNull($I->grabService(AutoLoginTokenService::class)->find($cookie['value']));
+    }
+
+    private function response(IntegrationTester $I) : Response
+    {
+        $response = $I->grabService(IResponse::class);
+        $I->assertInstanceOf(Response::class, $response);
+
+        return $response;
     }
 }

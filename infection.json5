@@ -12,6 +12,20 @@
     },
     "timeout": 120,
     "timeoutsAsEscaped": true,
+    // equivalent mutants: the code behaves the same
+    "mutators": {
+        "@default": true,
+        // a token is not found expired in the very microsecond of its validity
+        "LessThan": { "ignore": ["App\\Core\\AutoLoginTokenService::find"] },
+        // "+30 days" and "30 days" are the same time
+        "ConcatOperandRemoval": { "ignore": ["App\\Core\\AutoLoginTokenService::rotate"] },
+        // the parameter of the default language is a string already
+        "CastString": { "ignore": ["App\\Core\\DefaultLanguageService::get"] },
+        // a guest has no id, the query finds nothing and the result is null too
+        "ReturnRemoval": { "ignore": ["App\\Core\\Translation\\UserLocaleResolver::resolve::28"] },
+        // users.language.locale is NOT NULL: the result is either no row or a row with a string
+        "LogicalOr": { "ignore": ["App\\Core\\Translation\\UserLocaleResolver::resolve"] }
+    },
     "testFramework": "codeception",
     // a mutant the tests miss is also tried against PHPStan and counts as killed when it fails there (as web-project)
     "staticAnalysisTool": "phpstan",
