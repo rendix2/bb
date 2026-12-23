@@ -15,24 +15,20 @@ use Tests\Support\UnitTester;
  *
  * Every string of a migration that is DDL is reported: CREATE / DROP TABLE, ALTER TABLE ... ADD / DROP / RENAME, CREATE INDEX on
  * plain columns. Allowed: `ALTER TABLE ... ALTER COLUMN ... TYPE ... USING`, `CREATE INDEX` on an expression, `DROP INDEX`, `CREATE
- * EXTENSION`, `DO $$ ... $$`, and all DML.
+ * EXTENSION`, `ADD CONSTRAINT ... CHECK` (DBAL has no CHECK), `DO $$ ... $$`, and all DML. Every migration is checked: in bb a founding
+ * migration is edited when its table changes (AGENTS.md), so there is no history to leave out.
  *
  * @package Tests\Unit
  */
 class MigrationsUseTheSchemaApiCest
 {
-    /**
-     * The migrations up to this version are history written before the guard (they use hand-written DDL; a migration is never
-     * rewritten): only a newer one is checked. A new migration therefore always uses the Schema API.
-     */
-    private const string CheckedAfterVersion = '20261119121200';
-
     private const array Forbidden = [
         '~\bCREATE\s+(?:TEMPORARY\s+)?TABLE\b~i' => 'CREATE TABLE ($schema->createTable())',
         '~\bDROP\s+TABLE\b~i' => 'DROP TABLE ($schema->dropTable())',
-        '~\bALTER\s+TABLE\b[^;]*?\b(?:ADD|DROP|RENAME)\b~is' =>
+        '~\bALTER\s+TABLE\b[^;]*?\b(?:ADD(?!\s+CONSTRAINT\s+\w+\s+CHECK\b)|DROP|RENAME)\b~is' =>
             'ALTER TABLE ... ADD / DROP / RENAME (the Table API: addColumn(), dropColumn(), renameColumn(), addForeignKeyConstraint(), ...)',
-        '~\bCREATE\s+(?:UNIQUE\s+)?INDEX\b(?![^;]*\bON\s+\S+\s*\(\s*\w+\s*\()~is' => 'CREATE INDEX on plain columns (addIndex() / addUniqueIndex())',
+        '~\bCREATE\s+(?:UNIQUE\s+)?INDEX\b(?![^;]*\bON\s+\S+(?:\s+USING\s+\w+)?\s*\(\s*\w+\s*\()~is' =>
+            'CREATE INDEX on plain columns (addIndex() / addUniqueIndex())',
     ];
 
     public function theDetectorFindsHandWrittenDdl(UnitTester $I) : void
@@ -51,6 +47,10 @@ class MigrationsUseTheSchemaApiCest
         $I->assertSame([], $this->violations("<?php \$this->addSql('CREATE UNIQUE INDEX UK__user__username ON \"user\" (lower(username))');"));
         $I->assertSame([], $this->violations("<?php \$this->addSql('ALTER TABLE person ALTER COLUMN born TYPE timestamptz USING born::timestamptz');"));
         $I->assertSame([], $this->violations("<?php \$this->addSql('DROP INDEX IF EXISTS UK__user__username');"));
+        $I->assertSame([], $this->violations("<?php \$this->addSql('ALTER TABLE person ADD CONSTRAINT CH__Person__Age CHECK (age > 0)');"));
+        $I->assertSame([], $this->violations("<?php \$this->addSql(\"CREATE INDEX K__Person__Search ON person USING GIN (to_tsvector('simple', name))\");"));
+        $I->assertCount(1, $this->violations("<?php \$this->addSql('ALTER TABLE person ADD CONSTRAINT UK__Person__Name UNIQUE (name)');"));
+        $I->assertCount(1, $this->violations("<?php \$this->addSql('CREATE INDEX k ON person USING BTREE (name)');"));
         $I->assertSame(
             [],
             $this->violations("<?php \$this->addSql(<<<'SQL'\n    DO \$\$ BEGIN EXECUTE format('ALTER SEQUENCE %I AS BIGINT', 'x'); END \$\$\n    SQL);")
@@ -67,10 +67,6 @@ class MigrationsUseTheSchemaApiCest
 
         foreach (Finder::findFiles('*.php')->in($directory) as $file) {
             $scanned++;
-
-            if (substr($file->getBasename('.php'), 7) <= self::CheckedAfterVersion) {
-                continue;
-            }
 
             foreach ($this->violations(FileSystem::read($file->getPathname())) as [$line, $what]) {
                 $found[] = $file->getFilename() . ':' . $line . ' ' . $what;

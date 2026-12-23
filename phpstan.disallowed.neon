@@ -70,13 +70,13 @@ parameters:
                 - 'bdump()'
                 - 'var_dump()'
                 - 'print_r()'
-            message: 'log through the injected Tracy\ILogger, never dump (NoDumpCallsCest)'
+            message: 'log through the injected Tracy\ILogger, never dump'
     disallowedStaticCalls:
         -
             method:
                 - 'Tracy\Debugger::dump()'
                 - 'Tracy\Debugger::barDump()'
-            message: 'log through the injected Tracy\ILogger, never dump (NoDumpCallsCest)'
+            message: 'log through the injected Tracy\ILogger, never dump'
     disallowedMethodCalls:
         # hand-written DQL / SQL: a query is built by the QueryBuilder (QueriesUseTheQueryBuilderCest); a migration is exempt
         -
@@ -100,7 +100,7 @@ parameters:
             message: 'hand-written DQL: use a QueryBuilder (QueriesUseTheQueryBuilderCest)'
             allowIn:
                 - tests/*
-        # the result cache is off on purpose: a stale result decides about limits, roles and sessions (NoResultCacheCest)
+        # the result cache is off on purpose: a stale result decides about limits, roles and sessions
         -
             method:
                 - 'Doctrine\ORM\AbstractQuery::enableResultCache()'
@@ -110,16 +110,13 @@ parameters:
                 - 'Doctrine\ORM\AbstractQuery::setCacheable()'
                 - 'Doctrine\ORM\QueryBuilder::enableResultCache()'
                 - 'Doctrine\ORM\QueryBuilder::setCacheable()'
-            message: 'the result cache is off, a stale result decides about limits and sessions (NoResultCacheCest)'
-            allowIn:
-                # the test that proves the cache is off asks for it on purpose
-                - tests/Integration/DoctrineResultCacheIsOffCest.php
-        # no class asks the container for a service, it gets it in the constructor (NoContainerIsPassedAroundCest)
+            message: 'the result cache is off, a stale result decides about limits and sessions'
+        # no class asks the container for a service, it gets it in the constructor
         -
             method:
                 - 'Nette\DI\Container::getByType()'
                 - 'Nette\DI\Container::getService()'
-            message: 'ask for the service in the constructor, never the container (NoContainerIsPassedAroundCest)'
+            message: 'ask for the service in the constructor, never the container'
             allowIn:
                 - app/Bootstrap.php
                 - app/PHPStan/*
