@@ -27,10 +27,11 @@ $configuration = (new Configuration())
         'nettrine/extensions-beberlei',
         'nettrine/migrations',
         'nettrine/orm',
-        // bb: config/ext/redis.neon, the Doctrine caches of config/ext/nettrine.neon
+        // bb: config/ext/redis.neon
         'contributte/redis',
-        'symfony/cache',
     ], [ErrorType::UNUSED_DEPENDENCY])
+    // the Doctrine caches are `Symfony\Component\Cache\Adapter\*` of config/ext/nettrine.neon: no PHP code of app/ names them, only a test
+    ->ignoreErrorsOnPackages(['symfony/cache'], [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])
     // bb: nothing uses these two (the layout of the forum loads the script of reCAPTCHA itself); whether they are removed is
     // the decision of the user, until then they stay in composer.json
     ->ignoreErrorsOnPackages(['nextras/secured-links', 'uestla/recaptcha-control'], [ErrorType::UNUSED_DEPENDENCY])
