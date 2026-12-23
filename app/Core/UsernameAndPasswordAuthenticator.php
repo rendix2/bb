@@ -18,15 +18,11 @@ use SensitiveParameter;
 
 /**
  * The login by username and password. It does not reveal which accounts exist (account enumeration): an unknown username and
- * a wrong password get the same message (INVALID_CREDENTIALS), and an unknown username costs a password hash too, so it does
+ * a wrong password get the same message (LoginVerdict::errorKey()), and an unknown username costs a password hash too, so it does
  * not answer faster. "The account is not active" is said only after the right password of that account.
  */
 class UsernameAndPasswordAuthenticator implements Authenticator
 {
-    public const string INVALID_CREDENTIALS = 'web-user-login.error.invalidCredentials';
-
-    public const string NOT_ACTIVE = 'web-user-login.error.userNotActive';
-
     public function __construct(
         private readonly EntityManagerDecorator       $em,
         private readonly Passwords                    $passwords,
@@ -48,36 +44,35 @@ class UsernameAndPasswordAuthenticator implements Authenticator
             );
 
         if ($blocked !== null) {
-            throw new AuthenticationException(
-                $blocked === LoginVerdict::IpBlocked ? 'web-user-login.error.ipBlocked' : 'web-user-login.error.userBlocked'
-            );
+            throw new AuthenticationException((string) $blocked->errorKey());
         }
 
         $userEntity = $this->em->getRepository(UserEntity::class)->findOneByUsername($username);
+        $isActive = false;
+        $storedHash = null;
+
+        if ($userEntity !== null) {
+            $isActive = $userEntity->isActive;
+            $storedHash = $userEntity->password;
+        } else {
+            // the same work as the check of a real password: an unknown username must not answer faster
+            $this->passwords->hash($password);
+        }
+
         $verdict = $this->loginRule
             ->verdict(
-                $userEntity?->password,
-                $userEntity?->isActive ?? false,
+                $storedHash,
+                $isActive,
                 fn (string $hash) : bool => $this->passwords->verify($password, $hash),
             );
 
-        if ($userEntity === null || $verdict === LoginVerdict::UnknownUser) {
-            // the same work as the check of a real password: an unknown username must not answer faster
-            $this->passwords->hash($password);
+        if ($verdict->isFailedAttempt()) {
             $this->userLoginAttemptCheckService->logAttempt($username, $ip);
-
-            throw new AuthenticationException(self::INVALID_CREDENTIALS);
         }
 
-        if ($verdict === LoginVerdict::WrongPassword) {
-            $this->userLoginAttemptCheckService->logAttempt($username, $ip);
-
-            throw new AuthenticationException(self::INVALID_CREDENTIALS);
-        }
-
-        if ($verdict === LoginVerdict::NotActive) {
-            // the visitor knows the password: telling him why he cannot log in reveals nothing
-            throw new AuthenticationException(self::NOT_ACTIVE);
+        if ($verdict !== LoginVerdict::Allowed || $userEntity === null) {
+            // the visitor knows the password of an inactive account: telling him why he cannot log in reveals nothing
+            throw new AuthenticationException((string) $verdict->errorKey());
         }
 
         $roles = [];
