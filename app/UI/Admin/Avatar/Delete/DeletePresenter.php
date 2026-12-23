@@ -10,7 +10,6 @@ use App\UI\Admin\AdminBasePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\MenuControl\UI\MenuComponent;
 use Contributte\MenuControl\UI\MenuComponentFactory;
-use Nette\Application\UI\Form;
 use Nette\Localization\Translator;
 
 /**
@@ -58,7 +57,7 @@ class DeletePresenter extends AdminBasePresenter
         $form->addSubmit('delete', 'admin-avatar-delete.confirm')
             ->setHtmlAttribute('class', 'btn btn-danger');
 
-        $form->onSuccess[] = function (Form $form) : void {
+        $form->onSuccess[] = function () : void {
             $this->avatarService->delete($this->avatarUser);
             $this->adminFlash($this->translator->translate('admin-avatar-delete.success', ['name' => $this->avatarUser->username]));
             $this->redirect(':Admin:Avatar:List:default');

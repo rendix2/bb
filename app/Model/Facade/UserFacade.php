@@ -57,7 +57,7 @@ class UserFacade
     {
         return $this->em
             ->wrapInTransaction(
-                function () use ($uuid, $values) {
+                function () use ($uuid, $values) : UserEntity {
                     $userRepository = $this->em->getRepository(UserEntity::class);
 
                 /**

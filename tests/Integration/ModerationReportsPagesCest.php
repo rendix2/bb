@@ -174,8 +174,8 @@ class ModerationReportsPagesCest
         $this->expectError(
             $I,
             ReportService::ERROR_STATUS,
-            function () use ($service, $I, $moderator, $report) {
-                return $service->handle(
+            function () use ($service, $I, $moderator, $report) : void {
+                $service->handle(
                     $this->user($I, $I->em()->getRepository(UserEntity::class)->findOneBy(['username' => 'TestUsername']) ?? $moderator),
                     $report,
                     ReportStatus::Open,

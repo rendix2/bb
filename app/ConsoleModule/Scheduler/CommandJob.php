@@ -66,7 +66,7 @@ final class CommandJob extends ExpressionJob
             return 0;
         }
 
-        return crc32($dateTime->format('Y-m-d') . '|' . $this->command->getName()) % ($this->spreadMinutes + 1);
+        return crc32($dateTime->format('Y-m-d') . '|' . ($this->command->getName() ?? '')) % ($this->spreadMinutes + 1);
     }
 
     public function run() : void

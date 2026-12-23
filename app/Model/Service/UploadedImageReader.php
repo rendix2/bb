@@ -43,7 +43,7 @@ class UploadedImageReader
             throw new UploadedImageException(self::ERROR_TYPE);
         }
 
-        if ($width > $maxWidth || $height > $maxHeight) {
+        if ((int) $width > $maxWidth || (int) $height > $maxHeight) {
             throw new UploadedImageException(self::ERROR_DIMENSIONS);
         }
 
@@ -55,8 +55,8 @@ class UploadedImageReader
 
         try {
             return Image::fromString($content);
-        } catch (ImageException) {
-            throw new UploadedImageException(self::ERROR_TYPE);
+        } catch (ImageException $exception) {
+            throw new UploadedImageException(self::ERROR_TYPE, previous: $exception);
         }
     }
 

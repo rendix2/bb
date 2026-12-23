@@ -65,7 +65,7 @@ class GeoIpService
                 ],
             );
 
-        if ($cache !== null && $cache->updatedAt > new DateTimeImmutable('-7 days')) {
+        if ($cache !== null && $cache->updatedAt !== null && $cache->updatedAt > new DateTimeImmutable('-7 days')) {
             return [
                 'country' => $cache->countryCode,
                 'city' => $cache->city,

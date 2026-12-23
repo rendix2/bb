@@ -255,7 +255,7 @@ class EveryMailCest
     {
         $mail = $I->em()->getRepository(MailEntity::class)->findOneBy(['emailTo' => $to], ['id' => 'DESC']);
         $I->assertNotNull($mail, 'No mail to ' . $to);
-        $subject = (string) $I->grabService(Translator::class)->translate($subjectKey, $parameters, null, $locale);
+        $subject = $I->grabService(Translator::class)->translate($subjectKey, $parameters, null, $locale);
 
         $I->assertNotSame($subjectKey, $subject, 'The subject has no translation.');
         $I->assertSame($subject, $mail->subject);

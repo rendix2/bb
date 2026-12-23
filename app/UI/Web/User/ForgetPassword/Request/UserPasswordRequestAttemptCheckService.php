@@ -70,7 +70,7 @@ class UserPasswordRequestAttemptCheckService
             ->getQuery()
             ->getSingleScalarResult();
 
-        return $count >= $this->maxAttempts;
+        return (int) $count >= $this->maxAttempts;
     }
 
     public function isEmailBlocked(string $email) : bool
@@ -92,6 +92,6 @@ class UserPasswordRequestAttemptCheckService
             ->getQuery()
             ->getSingleScalarResult();
 
-        return $count >= $this->maxAttempts;
+        return (int) $count >= $this->maxAttempts;
     }
 }

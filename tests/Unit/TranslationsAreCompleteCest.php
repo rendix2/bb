@@ -181,7 +181,7 @@ class TranslationsAreCompleteCest
     {
         $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__DIR__, 2) . '/app', RecursiveDirectoryIterator::SKIP_DOTS));
 
-        return array_values(iterator_to_array($files));
+        return array_values(iterator_to_array($files, false));
     }
 
     /**

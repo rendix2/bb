@@ -65,7 +65,9 @@ class UserAvatarCest
         $I->assertStringEndsWith('/cache/avatars/_avatar128/' . $name, $src);
 
         // public: fetched without the session of the user (the avatars are shown with the posts of a public topic)
-        $headers = array_change_key_case((array) get_headers($src, true));
+        $response = get_headers($src, true);
+        $I->assertIsArray($response);
+        $headers = array_change_key_case($response);
         $I->assertStringContainsString(' 200 ', (string) ($headers[0] ?? ''));
         $I->assertSame('image/webp', $headers['content-type'] ?? null);
         $I->assertSame('nosniff', $headers['x-content-type-options'] ?? null);

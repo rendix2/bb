@@ -62,11 +62,13 @@ class UserListService
 
         $direction = $descending ? 'DESC' : 'ASC';
 
-        match ($sort) {
-            self::SortRegistered => $qb->orderBy('_u.createdAt', $direction),
-            self::SortPosts => $qb->orderBy('postCount', $direction),
-            default => $qb->addSelect('LOWER(_u.username) AS HIDDEN sortName')->orderBy('sortName', $direction),
-        };
+        if ($sort === self::SortRegistered) {
+            $qb->orderBy('_u.createdAt', $direction);
+        } elseif ($sort === self::SortPosts) {
+            $qb->orderBy('postCount', $direction);
+        } else {
+            $qb->addSelect('LOWER(_u.username) AS HIDDEN sortName')->orderBy('sortName', $direction);
+        }
 
         /** @var list<array{0: UserEntity, postCount: int|string}> $rows */
         $rows = $qb->addOrderBy('_u.id', $direction)

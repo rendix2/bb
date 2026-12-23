@@ -92,7 +92,7 @@ class SchemaConstraintsCest
         $this->expectViolation(
             $I,
             DriverException::class,
-            function () use ($connection) {
+            function () use ($connection) : int|string {
                 return $connection->createQueryBuilder()
                     ->update('topic')
                     ->set('view_count', '-1')
@@ -102,7 +102,7 @@ class SchemaConstraintsCest
         $this->expectViolation(
             $I,
             DriverException::class,
-            function () use ($connection) {
+            function () use ($connection) : int|string {
                 return $connection->createQueryBuilder()
                     ->update('rank')
                     ->set('min_posts', '-1')

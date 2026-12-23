@@ -10,7 +10,6 @@ use App\UI\Admin\AdminBasePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\MenuControl\UI\MenuComponent;
 use Contributte\MenuControl\UI\MenuComponentFactory;
-use Nette\Application\UI\Form;
 use Nette\Localization\Translator;
 
 /**
@@ -52,7 +51,7 @@ class DeletePresenter extends AdminBasePresenter
         $form->addSubmit('delete', 'admin-faq-delete.confirm')
             ->setHtmlAttribute('class', 'btn btn-danger');
 
-        $form->onSuccess[] = function (Form $form) : void {
+        $form->onSuccess[] = function () : void {
             $this->faqService->delete($this->faq);
             $this->adminFlash($this->translator->translate('admin-faq-delete.success'));
             $this->redirect(':Admin:Faq:List:default');

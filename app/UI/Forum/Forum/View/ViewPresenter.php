@@ -13,6 +13,7 @@ use App\Settings\ForumSettings;
 use App\UI\Forum\Accessory\ForumJumpFormFactory;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Nette\Application\UI\Presenter;
+use Nette\Forms\Controls\BaseControl;
 use Nette\Utils\Paginator;
 
 /**
@@ -65,7 +66,9 @@ class ViewPresenter extends Presenter
 
         $currentUser = $this->getUser()->isLoggedIn() ? $this->em->find(UserEntity::class, $this->getUser()->getId()) : null;
         $this->template->canAddTopic = $this->permissions->isAllowed($currentUser, $forum, ForumPrivilege::TOPIC_ADD);
-        $this['forumJumpForm-forum']->setDefaultValue($forum->uuid->toString());
+        $jump = $this['forumJumpForm-forum'];
+        assert($jump instanceof BaseControl);
+        $jump->setDefaultValue($forum->uuid->toString());
     }
 
     /**

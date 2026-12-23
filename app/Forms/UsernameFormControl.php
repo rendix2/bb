@@ -6,7 +6,6 @@ use App\Database\EntityManagerDecorator;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserEntity;
 use Contributte\FormsBootstrap\Inputs\TextInput;
-use Nette\Forms\Control;
 use Nette\Forms\Form;
 use Nette\Localization\Translator;
 use Nette\Utils\Strings;
@@ -31,8 +30,8 @@ class UsernameFormControl extends TextInput
             ->setRequired('admin-user-edit.form.username.required')
             ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
             ->addRule(
-                function (Control $control) : bool {
-                    $value = $control->getValue();
+                function () : bool {
+                    $value = $this->getValue();
                     $username = is_string($value) ? $value : '';
 
                     if ($username === '') {

@@ -7,7 +7,6 @@ use Contributte\FormsBootstrap\Inputs\TextInput;
 use Jgxvx\Cilician\Service\Cilician;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
-use Nette\Forms\Control;
 use Nette\Localization\Translator;
 use Nette\Security\Passwords;
 use Nette\Utils\Html;
@@ -48,8 +47,8 @@ class PasswordFormControl extends TextInput
                 self::MIN_LENGTH
             )
             ->addRule(
-                function (Control $control) : bool {
-                    $password = $control->getValue();
+                function () : bool {
+                    $password = $this->getValue();
 
                     if (!is_string($password) || $password === '') {
                         return true;
@@ -66,8 +65,8 @@ class PasswordFormControl extends TextInput
                 'admin-user-edit.form.password.pwnedError'
             )
             ->addRule(
-                function (Control $control) : bool {
-                    $password = $control->getValue();
+                function () : bool {
+                    $password = $this->getValue();
 
                     if ($this->historyUser === null || !is_string($password) || $password === '') {
                         return true;

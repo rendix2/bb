@@ -9,7 +9,6 @@ use App\Model\Entity\UserEntity;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\FormsBootstrap\Inputs\TextInput;
 use Nette\Application\UI\Form;
-use Nette\Forms\Control;
 use Nette\Localization\Translator;
 use Nette\Utils\Strings;
 use Nette\Utils\Validators;
@@ -42,8 +41,8 @@ class EmailFormControl extends TextInput
             ->addFilter(static fn (mixed $value) : mixed => is_string($value) ? Strings::lower(trim($value)) : $value)
 
             ->addRule(
-                function (Control $control) : bool {
-                    $value = $control->getValue();
+                function () : bool {
+                    $value = $this->getValue();
                     $email = is_string($value) ? $value : '';
 
                     if ($email === '' || !Validators::isEmail($email)) {

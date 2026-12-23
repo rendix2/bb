@@ -68,7 +68,7 @@ class TopicWatchRepository extends EntityRepository
     }
 
     /**
-     * @return TopicWatchEntity[]
+     * @return list<TopicWatchEntity>
      */
     public function findMissingWatchesByTopics(TopicEntity $topicFrom, TopicEntity $topicTarget) : array
     {

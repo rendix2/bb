@@ -77,7 +77,9 @@ class AdminFilePagesCest
         $user = $I->createUser('Avatared', role: 'Normal');
         $avatars = $I->grabService(UserAvatarService::class);
         $avatars->change($user, $this->upload(Image::fromBlank(50, 50, ImageColor::rgb(200, 20, 20))->toString(ImageType::PNG), 'avatar.png'));
-        $original = (string) $I->grabService(ImagesDir::class)->get() . '/media/' . $user->avatar;
+        $imagesDir = $I->grabService(ImagesDir::class)->get();
+        $I->assertIsString($imagesDir);
+        $original = $imagesDir . '/media/' . ($user->avatar ?? '');
         $I->assertFileExists($original);
 
         $I->loginAsAdmin();

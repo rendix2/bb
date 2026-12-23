@@ -285,7 +285,7 @@ class EmailChangeConfirmationCest
         usort(
             $files,
             static function (string $a, string $b) : int {
-                $byTime = filemtime($b) <=> filemtime($a);
+                $byTime = (int) filemtime($b) <=> (int) filemtime($a);
 
                 return $byTime !== 0 ? $byTime : strcmp($b, $a);
             },

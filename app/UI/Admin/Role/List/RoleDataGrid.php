@@ -82,7 +82,7 @@ class RoleDataGrid
             )
             ->setFilterText()
             ->setCondition(
-                function (QueryBuilder $queryBuilder, $name) : void {
+                function (QueryBuilder $queryBuilder, string $name) : void {
                     $queryBuilder->andWhere('REGEXP(_role.name, :roleName) = true')
                         ->setParameter('roleName', $name);
                 }

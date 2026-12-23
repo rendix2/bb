@@ -3,7 +3,9 @@
 namespace App\UI\Admin\User\List;
 
 use App\Database\EntityManagerDecorator;
+use App\Forms\EmailFormControl;
 use App\Forms\EmailFormControlFactory;
+use App\Forms\UsernameFormControl;
 use App\Forms\UsernameFormControlFactory;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
@@ -87,7 +89,7 @@ class UserDataGrid
             )
             ->setFilterText()
             ->setCondition(
-                function (QueryBuilder $queryBuilder, $fullName) : void {
+                function (QueryBuilder $queryBuilder, string $fullName) : void {
                     $queryBuilder->andWhere(
                         $queryBuilder->expr()
                             ->orX(
@@ -223,8 +225,13 @@ class UserDataGrid
             ->setTitle('admin-user-list.edit.inline.title');
 
         $setDefaultsCallback = function (Container $container, UserEntity $userEntity) : void {
-            $container->getComponent('username')->setExcludeUserId($userEntity->id);
-            $container->getComponent('email')->setExcludeUserId($userEntity->id);
+            $username = $container->getComponent('username');
+            assert($username instanceof UsernameFormControl);
+            $username->setExcludeUserId($userEntity->id);
+
+            $email = $container->getComponent('email');
+            assert($email instanceof EmailFormControl);
+            $email->setExcludeUserId($userEntity->id);
 
             $container->setDefaults(
                 [

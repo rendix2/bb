@@ -2,7 +2,6 @@
 
 namespace App\UI\Admin\Faq\Create;
 
-use App\Model\Entity\FaqEntity;
 use App\UI\Admin\Accessory\FaqFormFactory;
 use App\UI\Admin\AdminBasePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
@@ -34,7 +33,7 @@ class CreatePresenter extends AdminBasePresenter
         return $this->faqFormFactory
             ->create(
                 null,
-                function (FaqEntity $faq) : void {
+                function () : void {
                     $this->adminFlash($this->translator->translate('admin-faq-create.success'));
                     $this->redirect(':Admin:Faq:List:default');
                 },

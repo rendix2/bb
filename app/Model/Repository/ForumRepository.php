@@ -14,7 +14,7 @@ use Doctrine\ORM\EntityRepository;
 class ForumRepository extends EntityRepository
 {
     /**
-     * @return ForumEntity[]
+     * @return list<ForumEntity>
      */
     public function findByCategoryId(int $id) : array
     {
@@ -26,7 +26,7 @@ class ForumRepository extends EntityRepository
     }
 
     /**
-     * @return ForumEntity[]
+     * @return list<ForumEntity>
      */
     public function findByParentId(int $id) : array
     {

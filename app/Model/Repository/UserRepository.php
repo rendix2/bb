@@ -71,7 +71,7 @@ class UserRepository extends EntityRepository
 
     /**
      * @param string[] $emails
-     * @return UserEntity[]
+     * @return list<UserEntity>
      */
     public function findByEmails(array $emails) : array
     {
@@ -79,7 +79,7 @@ class UserRepository extends EntityRepository
     }
 
     /**
-     * @return UserEntity[]
+     * @return list<UserEntity>
      */
     public function findWithAvatar() : array
     {
@@ -96,7 +96,7 @@ class UserRepository extends EntityRepository
     }
 
     /**
-     * @return UserEntity[]
+     * @return list<UserEntity>
      */
     public function findLikeByUserName(string $userName) : array
     {

@@ -40,7 +40,7 @@ class FaqService
                     'id' => 'ASC',
                 ],
             );
-        usort($languages, fn (LanguageEntity $a, LanguageEntity $b) : int => ($b->id === $default->id) <=> ($a->id === $default->id));
+        usort($languages, fn (LanguageEntity $a, LanguageEntity $b) : int => (int) ($b->id === $default->id) <=> (int) ($a->id === $default->id));
 
         return $languages;
     }

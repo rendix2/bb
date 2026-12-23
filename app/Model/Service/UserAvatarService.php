@@ -156,6 +156,7 @@ class UserAvatarService
                     UploadedImageReader::ERROR_ANIMATED => self::ERROR_ANIMATED,
                     default => self::ERROR_UPLOAD,
                 },
+                previous: $exception,
             );
         }
 

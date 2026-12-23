@@ -48,8 +48,8 @@ class ThankWatchPagesCest
         $this->expectError(
             $I,
             ThankService::ERROR_ALREADY,
-            function () use ($service, $I, $reader, $post) {
-                return $service->thankPost(
+            function () use ($service, $I, $reader, $post) : void {
+                $service->thankPost(
                     $I->em()->find(UserEntity::class, $reader->id) ?? $reader,
                     $I->em()->find(PostEntity::class, $post->id) ?? $post,
                     '127.0.0.1'
@@ -59,8 +59,8 @@ class ThankWatchPagesCest
         $this->expectError(
             $I,
             ThankService::ERROR_OWN,
-            function () use ($service, $I, $author, $post) {
-                return $service->thankPost(
+            function () use ($service, $I, $author, $post) : void {
+                $service->thankPost(
                     $I->em()->find(UserEntity::class, $author->id) ?? $author,
                     $I->em()->find(PostEntity::class, $post->id) ?? $post,
                     '127.0.0.1'

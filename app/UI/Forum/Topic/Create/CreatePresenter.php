@@ -105,7 +105,7 @@ class CreatePresenter extends ForumBasePresenter
         try {
             /** @var list<FileUpload> $uploads */
             $uploads = array_values(
-                array_filter((array) $form->getValues('array')['attachments'], static fn (FileUpload $upload) : bool => $upload->hasFile())
+                array_filter($form->getValues('array')['attachments'] ?? [], static fn (FileUpload $upload) : bool => $upload->hasFile())
             );
             // a wrong attachment stops the whole post
             $this->attachmentService->validate($uploads);

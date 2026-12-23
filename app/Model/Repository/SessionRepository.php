@@ -15,7 +15,7 @@ use Nette\Http\Session;
 class SessionRepository extends EntityRepository
 {
     /**
-     * @return SessionEntity[]
+     * @return list<SessionEntity>
      */
     public function findLoggedInUsers() : array
     {

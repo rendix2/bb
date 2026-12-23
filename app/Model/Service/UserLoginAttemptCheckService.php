@@ -66,7 +66,7 @@ class UserLoginAttemptCheckService
             ->getQuery()
             ->getSingleScalarResult();
 
-        return $count >= $this->maxAttempts;
+        return (int) $count >= $this->maxAttempts;
     }
 
     public function isUserNameBlocked(string $username) : bool
@@ -88,7 +88,7 @@ class UserLoginAttemptCheckService
             ->getQuery()
             ->getSingleScalarResult();
 
-        return $count >= $this->maxAttempts;
+        return (int) $count >= $this->maxAttempts;
     }
 
     /**

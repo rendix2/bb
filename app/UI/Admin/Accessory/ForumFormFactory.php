@@ -82,7 +82,7 @@ class ForumFormFactory
                 [
                     'name' => $forum->name,
                     'description' => $forum->description,
-                    'place' => $forum->parent !== null ? 'f' . $forum->parent->id : 'c' . $forum->category?->id,
+                    'place' => $forum->parent !== null ? 'f' . $forum->parent->id : 'c' . ($forum->category->id ?? ''),
                     'sortOrder' => $forum->sortOrder,
                     'active' => $forum->active,
                     'rules' => $forum->rules,
@@ -161,8 +161,8 @@ class ForumFormFactory
         }
 
         return [
-            $this->translator->translate('admin-forum.forum.placeCategories') => $categories,
-            $this->translator->translate('admin-forum.forum.placeForums') => $forums,
+            (string) $this->translator->translate('admin-forum.forum.placeCategories') => $categories,
+            (string) $this->translator->translate('admin-forum.forum.placeForums') => $forums,
         ];
     }
 

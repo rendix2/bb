@@ -56,7 +56,7 @@ class RankImageService
                 )
                 ->toString(ImageType::WEBP, self::QUALITY);
         } catch (UploadedImageException $exception) {
-            throw new AdminException(self::ERROR_UPLOAD . '.' . $exception->getMessage());
+            throw new AdminException(self::ERROR_UPLOAD . '.' . $exception->getMessage(), previous: $exception);
         }
 
         $image = $this->imageStorage

@@ -132,8 +132,10 @@ class UserAvatarCest
 
         $this->expectError($I, UserAvatarService::ERROR_DIMENSIONS, $user, $this->png($avatars->getMaxWidth() + 1, 1));
 
-        $this->avatarsBefore = (new ReflectionProperty(ImageDir::class, 'dir'))->getValue($avatars);
-        (new ReflectionProperty(ImageDir::class, 'dir'))->setValue($avatars, ['maxFileSize' => 10] + $this->avatarsBefore);
+        $before = (new ReflectionProperty(ImageDir::class, 'dir'))->getValue($avatars);
+        $I->assertIsArray($before);
+        $this->avatarsBefore = $before;
+        (new ReflectionProperty(ImageDir::class, 'dir'))->setValue($avatars, ['maxFileSize' => 10] + $before);
         $this->expectError($I, UserAvatarService::ERROR_SIZE, $user, $this->png(10, 10));
     }
 
