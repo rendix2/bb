@@ -10,6 +10,7 @@ use App\Model\Rule\PasswordHashRule;
 use App\Model\Service\UserLoginAttemptCheckService;
 use Nette\Http\IRequest;
 use Nette\Security\AuthenticationException;
+use Nette\Security\IIdentity;
 use Nette\Security\Passwords;
 use Tests\Support\MutationTester;
 
@@ -66,7 +67,7 @@ class UnknownUsernameCostsHashCest
 
         $I->expectThrowable(
             AuthenticationException::class,
-            static fn () => $authenticator->authenticate(self::USERNAME, 'whatever'),
+            static fn () : IIdentity => $authenticator->authenticate(self::USERNAME, 'whatever'),
         );
         $I->assertSame(1, $passwords->hashed);
     }

@@ -170,9 +170,9 @@ class AdminBanPagesCest
         $this->ban($I, null, $admin->email, '10.0.0.9', BanScope::Web, 'Lock out');
         $I->assertNull($bans->find($admin, null, '10.0.0.9', BanScope::Web));
 
-        $this->expectError($I, BanAdminService::ERROR_TARGET, fn () => $this->ban($I, null, null, null, BanScope::Web, 'Nobody'));
-        $this->expectError($I, BanAdminService::ERROR_IP, fn () => $this->ban($I, null, null, '999.1.1.1', BanScope::Web, 'Bad'));
-        $this->expectError($I, BanAdminService::ERROR_REASON, fn () => $this->ban($I, null, null, '10.0.0.1', BanScope::Web, '  '));
+        $this->expectError($I, BanAdminService::ERROR_TARGET, fn () : BanEntity => $this->ban($I, null, null, null, BanScope::Web, 'Nobody'));
+        $this->expectError($I, BanAdminService::ERROR_IP, fn () : BanEntity => $this->ban($I, null, null, '999.1.1.1', BanScope::Web, 'Bad'));
+        $this->expectError($I, BanAdminService::ERROR_REASON, fn () : BanEntity => $this->ban($I, null, null, '10.0.0.1', BanScope::Web, '  '));
     }
 
     public function thePredefinedReasonsAreManaged(IntegrationTester $I) : void

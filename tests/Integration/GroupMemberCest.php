@@ -57,7 +57,7 @@ class GroupMemberCest
 
             $I->expectThrowable(
                 UniqueConstraintViolationException::class,
-                fn () => $duplicate->executeStatement(),
+                fn () : int|string => $duplicate->executeStatement(),
             );
         } finally {
             // nothing of the test stays in the database

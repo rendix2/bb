@@ -89,7 +89,7 @@ class CreatePresenter extends AdminBasePresenter
         $form->addSubmit('send', 'admin-user-create.form.submit.label')
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-plus');
 
-        $form->onSuccess[] = [$this, 'createFormSuccess'];
+        $form->onSuccess[] = $this->createFormSuccess(...);
 
         return $form;
     }

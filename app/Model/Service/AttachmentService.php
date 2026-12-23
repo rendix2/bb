@@ -112,7 +112,7 @@ class AttachmentService
 
         $files = $this->em->getRepository(FileEntity::class)->findBy(['post' => $posts]);
 
-        return array_map(fn (FileEntity $file) : string => $this->path($file), $files);
+        return array_map($this->path(...), $files);
     }
 
     /**

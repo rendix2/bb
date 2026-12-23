@@ -60,13 +60,45 @@ class PrivateMessageServiceCest
         $this->expectError(
             $I,
             S::ERROR_UNKNOWN_RECIPIENT,
-            fn () => $this->service($I)->createThread($author, 'S', ['nobody-' . random_int(1, 999999)], 'Hello there')
+            function () use ($I, $author) : PrivateMessageThreadEntity {
+                return $this->service($I)->createThread($author, 'S', ['nobody-' . random_int(1, 999999)], 'Hello there');
+            }
         );
-        $this->expectError($I, S::ERROR_UNKNOWN_RECIPIENT, fn () => $this->service($I)->createThread($author, 'S', [$inactive->username], 'Hello there'));
-        $this->expectError($I, S::ERROR_SELF, fn () => $this->service($I)->createThread($author, 'S', [mb_strtolower($author->username)], 'Hello there'));
-        $this->expectError($I, S::ERROR_NO_RECIPIENT, fn () => $this->service($I)->createThread($author, 'S', [], 'Hello there'));
-        $this->expectError($I, S::ERROR_SUBJECT, fn () => $this->service($I)->createThread($author, '   ', [$anna->username], 'Hello there'));
-        $this->expectError($I, S::ERROR_SUBJECT, fn () => $this->service($I)->createThread($author, str_repeat('č', 1025), [$anna->username], 'Hello there'));
+        $this->expectError(
+            $I,
+            S::ERROR_UNKNOWN_RECIPIENT,
+            function () use ($I, $author, $inactive) : PrivateMessageThreadEntity {
+                return $this->service($I)->createThread($author, 'S', [$inactive->username], 'Hello there');
+            },
+        );
+        $this->expectError(
+            $I,
+            S::ERROR_SELF,
+            function () use ($I, $author) : PrivateMessageThreadEntity {
+                return $this->service($I)->createThread($author, 'S', [mb_strtolower($author->username)], 'Hello there');
+            },
+        );
+        $this->expectError(
+            $I,
+            S::ERROR_NO_RECIPIENT,
+            function () use ($I, $author) : PrivateMessageThreadEntity {
+                return $this->service($I)->createThread($author, 'S', [], 'Hello there');
+            },
+        );
+        $this->expectError(
+            $I,
+            S::ERROR_SUBJECT,
+            function () use ($I, $author, $anna) : PrivateMessageThreadEntity {
+                return $this->service($I)->createThread($author, '   ', [$anna->username], 'Hello there');
+            },
+        );
+        $this->expectError(
+            $I,
+            S::ERROR_SUBJECT,
+            function () use ($I, $author, $anna) : PrivateMessageThreadEntity {
+                return $this->service($I)->createThread($author, str_repeat('č', 1025), [$anna->username], 'Hello there');
+            },
+        );
         $I->assertSame(0, $this->service($I)->countThreadsOf($anna));
 
         $usernames = [];
@@ -75,7 +107,13 @@ class PrivateMessageServiceCest
             $usernames[] = $I->createUser('Many')->username;
         }
 
-        $this->expectError($I, S::ERROR_TOO_MANY, fn () => $this->service($I)->createThread($author, 'S', $usernames, 'Hello there'));
+        $this->expectError(
+            $I,
+            S::ERROR_TOO_MANY,
+            function () use ($I, $author, $usernames) : PrivateMessageThreadEntity {
+                return $this->service($I)->createThread($author, 'S', $usernames, 'Hello there');
+            },
+        );
         array_pop($usernames);
         $this->service($I)->createThread($author, 'S', $usernames, 'Hello there');
     }
@@ -85,12 +123,36 @@ class PrivateMessageServiceCest
         $author = $I->createUser('Author');
         $anna = $I->createUser('Anna');
 
-        $this->expectError($I, S::ERROR_TOO_SHORT, fn () => $this->service($I)->createThread($author, 'S', [$anna->username], ' ab '));
-        $this->expectError($I, S::ERROR_TOO_LONG, fn () => $this->service($I)->createThread($author, 'S', [$anna->username], str_repeat('x', 100001)));
+        $this->expectError(
+            $I,
+            S::ERROR_TOO_SHORT,
+            function () use ($I, $author, $anna) : PrivateMessageThreadEntity {
+                return $this->service($I)->createThread($author, 'S', [$anna->username], ' ab ');
+            },
+        );
+        $this->expectError(
+            $I,
+            S::ERROR_TOO_LONG,
+            function () use ($I, $author, $anna) : PrivateMessageThreadEntity {
+                return $this->service($I)->createThread($author, 'S', [$anna->username], str_repeat('x', 100001));
+            },
+        );
 
         $thread = $this->service($I)->createThread($author, 'S', [$anna->username], 'Hello there');
-        $this->expectError($I, S::ERROR_FLOOD, fn () => $this->service($I)->reply($author, $thread, 'Again so soon'));
-        $this->expectError($I, S::ERROR_FLOOD, fn () => $this->service($I)->createThread($author, 'Other', [$anna->username], 'Another thread'));
+        $this->expectError(
+            $I,
+            S::ERROR_FLOOD,
+            function () use ($I, $author, $thread) : PrivateMessageEntity {
+                return $this->service($I)->reply($author, $thread, 'Again so soon');
+            },
+        );
+        $this->expectError(
+            $I,
+            S::ERROR_FLOOD,
+            function () use ($I, $author, $anna) : PrivateMessageThreadEntity {
+                return $this->service($I)->createThread($author, 'Other', [$anna->username], 'Another thread');
+            },
+        );
 
         $this->ageMessages($I, $thread);
         $this->service($I)->reply($author, $thread, 'Later is fine');
@@ -149,7 +211,13 @@ class PrivateMessageServiceCest
 
         $I->assertNull($this->service($I)->participantOf($outsider, $thread));
         $I->assertNull($this->service($I)->participantOf(null, $thread));
-        $this->expectError($I, S::ERROR_NOT_PARTICIPANT, fn () => $this->service($I)->reply($outsider, $thread, 'Let me in'));
+        $this->expectError(
+            $I,
+            S::ERROR_NOT_PARTICIPANT,
+            function () use ($I, $outsider, $thread) : PrivateMessageEntity {
+                return $this->service($I)->reply($outsider, $thread, 'Let me in');
+            },
+        );
         $this->expectError($I, S::ERROR_NOT_PARTICIPANT, fn () => $this->service($I)->setStarred($outsider, $thread, true));
         $this->expectError($I, S::ERROR_NOT_PARTICIPANT, fn () => $this->service($I)->leave($outsider, $thread));
         $this->expectError($I, S::ERROR_NOT_FOUNDER, fn () => $this->service($I)->addParticipants($anna, $thread, [$bob->username]));
@@ -163,7 +231,13 @@ class PrivateMessageServiceCest
         $this->service($I)->leave($anna, $thread);
         $I->assertNull($this->service($I)->participantOf($anna, $thread));
         $I->assertSame(0, $this->service($I)->countThreadsOf($anna));
-        $this->expectError($I, S::ERROR_NOT_PARTICIPANT, fn () => $this->service($I)->reply($anna, $thread, 'Still here?'));
+        $this->expectError(
+            $I,
+            S::ERROR_NOT_PARTICIPANT,
+            function () use ($I, $anna, $thread) : PrivateMessageEntity {
+                return $this->service($I)->reply($anna, $thread, 'Still here?');
+            },
+        );
         $this->service($I)->reply($bob, $thread, 'Anna left');
         $I->assertSame(0, $this->service($I)->unreadCount($anna), 'A new message does not bring the thread back.');
         $I->assertCount(2, $this->service($I)->activeParticipants($thread));

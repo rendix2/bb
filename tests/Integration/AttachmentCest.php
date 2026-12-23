@@ -82,7 +82,7 @@ class AttachmentCest
     {
         $service = $I->grabService(AttachmentService::class);
         // posts.attachments.maxFiles = 5
-        $uploads = array_map(fn (int $i) => $this->upload('pixel.png', "p$i.png"), range(1, 6));
+        $uploads = array_map(fn (int $i) : FileUpload => $this->upload('pixel.png', "p$i.png"), range(1, 6));
 
         $this->expectError($I, AttachmentService::ERROR_COUNT, fn () => $service->validate($uploads));
     }

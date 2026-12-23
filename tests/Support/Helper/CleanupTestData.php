@@ -126,7 +126,7 @@ class CleanupTestData extends Module
 
             $em->getConnection()
                 ->executeStatement(
-                    'DELETE FROM user_role WHERE user_id IN (' . implode(',', array_map('intval', $userIds)) . ')'
+                    'DELETE FROM user_role WHERE user_id IN (' . implode(',', array_map(intval(...), $userIds)) . ')'
                 );
 
             $items = [

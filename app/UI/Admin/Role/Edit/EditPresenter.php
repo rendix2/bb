@@ -78,7 +78,7 @@ class EditPresenter extends AdminBasePresenter
         $form->addSubmit('send', 'admin-role-edit.form.submit.label')
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-save');
 
-        $form->onSuccess[] = [$this, 'editFormSuccess'];
+        $form->onSuccess[] = $this->editFormSuccess(...);
 
         return $form;
     }

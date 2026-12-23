@@ -257,7 +257,7 @@ class EditPresenter extends Presenter
         $form->addSubmit('send', 'web-user-edit.form.submit.label')
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-save');
 
-        $form->onSuccess[] = [$this, 'editFormSuccess'];
+        $form->onSuccess[] = $this->editFormSuccess(...);
 
         return $form;
     }
@@ -294,7 +294,7 @@ class EditPresenter extends Presenter
         $form->addSubmit('send', 'web-user-edit.avatar.submit')
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-upload');
 
-        $form->onSuccess[] = [$this, 'avatarFormSuccess'];
+        $form->onSuccess[] = $this->avatarFormSuccess(...);
 
         return $form;
     }
@@ -308,7 +308,7 @@ class EditPresenter extends Presenter
             ->setHtmlAttribute('class', 'btn btn-outline-danger btn-sm')
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-trash');
 
-        $form->onSuccess[] = [$this, 'avatarDeleteFormSuccess'];
+        $form->onSuccess[] = $this->avatarDeleteFormSuccess(...);
 
         return $form;
     }

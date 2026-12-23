@@ -70,16 +70,26 @@ class PostWriteServiceCest
         $topic->forum->permissions->topicAdd = false;
         $I->em()->flush();
 
-        $this->expectError($I, PostWriteService::ERROR_NOT_ALLOWED, fn () => $this->service->reply($user, $topic, 'A reply text', null, '127.0.0.1'));
         $this->expectError(
             $I,
             PostWriteService::ERROR_NOT_ALLOWED,
-            fn () => $this->service->reply($user, $topic, 'A reply text', null, '127.0.0.1', fastReply: true)
+            function () use ($user, $topic) : PostEntity {
+                return $this->service->reply($user, $topic, 'A reply text', null, '127.0.0.1');
+            },
         );
         $this->expectError(
             $I,
             PostWriteService::ERROR_NOT_ALLOWED,
-            fn () => $this->service->createTopic($user, $topic->forum, 'Name', 'A topic text', '127.0.0.1')
+            function () use ($user, $topic) : PostEntity {
+                return $this->service->reply($user, $topic, 'A reply text', null, '127.0.0.1', fastReply: true);
+            }
+        );
+        $this->expectError(
+            $I,
+            PostWriteService::ERROR_NOT_ALLOWED,
+            function () use ($user, $topic) : TopicEntity {
+                return $this->service->createTopic($user, $topic->forum, 'Name', 'A topic text', '127.0.0.1');
+            }
         );
     }
 
@@ -92,12 +102,26 @@ class PostWriteServiceCest
         $topic = $this->createTopicOf($I, $I->createUser('Author', role: 'Normal'));
 
         // posts.minLength = 5, maxLength = 100000 (config/common.neon)
-        $this->expectError($I, PostWriteService::ERROR_TOO_SHORT, fn () => $this->service->reply($user, $topic, '   abc   ', null, '127.0.0.1'));
-        $this->expectError($I, PostWriteService::ERROR_TOO_LONG, fn () => $this->service->reply($user, $topic, str_repeat('x', 100001), null, '127.0.0.1'));
+        $this->expectError(
+            $I,
+            PostWriteService::ERROR_TOO_SHORT,
+            function () use ($user, $topic) : PostEntity {
+                return $this->service->reply($user, $topic, '   abc   ', null, '127.0.0.1');
+            },
+        );
+        $this->expectError(
+            $I,
+            PostWriteService::ERROR_TOO_LONG,
+            function () use ($user, $topic) : PostEntity {
+                return $this->service->reply($user, $topic, str_repeat('x', 100001), null, '127.0.0.1');
+            },
+        );
         $this->expectError(
             $I,
             PostWriteService::ERROR_TOPIC_NAME,
-            fn () => $this->service->createTopic($user, $topic->forum, '   ', 'A topic text', '127.0.0.1')
+            function () use ($user, $topic) : TopicEntity {
+                return $this->service->createTopic($user, $topic->forum, '   ', 'A topic text', '127.0.0.1');
+            }
         );
     }
 
@@ -109,12 +133,24 @@ class PostWriteServiceCest
         $first = $this->service->reply($user, $topic, 'The same text', null, '127.0.0.1');
 
         // posts.minUserTimeInterval = 20 s
-        $this->expectError($I, PostWriteService::ERROR_FLOOD, fn () => $this->service->reply($user, $topic, 'Another text', null, '127.0.0.1'));
+        $this->expectError(
+            $I,
+            PostWriteService::ERROR_FLOOD,
+            function () use ($user, $topic) : PostEntity {
+                return $this->service->reply($user, $topic, 'Another text', null, '127.0.0.1');
+            },
+        );
 
         // after the flood interval, but within posts.minDoublePostTimeInterval = 300 s
         $first->createdAt = new DateTimeImmutable('-60 seconds');
         $I->em()->flush();
-        $this->expectError($I, PostWriteService::ERROR_DOUBLE_POST, fn () => $this->service->reply($user, $topic, 'The same text', null, '127.0.0.1'));
+        $this->expectError(
+            $I,
+            PostWriteService::ERROR_DOUBLE_POST,
+            function () use ($user, $topic) : PostEntity {
+                return $this->service->reply($user, $topic, 'The same text', null, '127.0.0.1');
+            },
+        );
 
         // a different text is fine
         $I->assertInstanceOf(PostEntity::class, $this->service->reply($user, $topic, 'Another text', null, '127.0.0.1'));
