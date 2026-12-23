@@ -47,7 +47,7 @@ class TestsUseTheirOwnDatabaseCest
             $databases = preg_match_all('~codeception/local\.neon\n\s+- \.\./\.\./config/env/testDatabase\.neon\n~', $suite);
 
             $I->assertSame($containers, $databases, $file->getBasename());
-            $I->assertStringNotContainsString('url: http://bb-web\n', $suite, $file->getBasename());
+            $I->assertStringNotContainsString("url: http://bb-web\n", $suite, $file->getBasename());
             $checked += $containers;
         }
 
