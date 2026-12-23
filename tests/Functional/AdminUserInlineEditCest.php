@@ -61,7 +61,8 @@ class AdminUserInlineEditCest
             $I,
             $user->uuid->toString(),
             [
-                'fullName' => 'Every Field',
+                'name' => 'Every',
+                'surname' => 'Field',
                 'username' => $username,
                 'email' => $email,
                 'isActive' => '1',
@@ -86,7 +87,8 @@ class AdminUserInlineEditCest
             $admin->uuid->toString(),
             [
                 'isActive' => '0',
-                'fullName' => 'Changed Person',
+                'name' => 'Changed',
+                'surname' => 'Person',
             ],
         );
 

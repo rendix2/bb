@@ -18,14 +18,22 @@ use Tests\Support\RegressionTester;
  */
 class TheQuickEditOfTheUsersFailsCest
 {
-    public function theChangedFullNameIsSaved(RegressionTester $I) : void
+    public function theChangedNameIsSaved(RegressionTester $I) : void
     {
         $user = $I->createUser('quickedit');
         $id = $user->id;
 
         $I->loginAsAdmin();
         $I->amOnPage('/admin.user.list/?grid-id=' . $user->uuid->toString() . '&do=grid-inlineEdit');
-        $I->submitForm(Locator::find('form', ['id' => 'frm-grid-filter']), ['inline_edit' => ['fullName' => 'Changed Person']], 'inline_edit[submit]');
+        $I->submitForm(
+            Locator::find('form', ['id' => 'frm-grid-filter']),
+            [
+                'inline_edit' => [
+                    'name' => 'Changed',
+                    'surname' => 'Person',
+                ]],
+            'inline_edit[submit]'
+        );
 
         $I->em()->clear();
         $saved = $I->em()->find(UserEntity::class, $id);

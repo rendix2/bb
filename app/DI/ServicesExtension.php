@@ -12,7 +12,6 @@ use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\ForumRoleRule;
 use App\Model\Rule\ForumStructureRule;
 use App\Model\Rule\ForumTreeRule;
-use App\Model\Rule\FullNameRule;
 use App\Model\Rule\IpAddressRule;
 use App\Model\Rule\LanguageRemovalRule;
 use App\Model\Rule\LastAdministratorRule;
@@ -59,7 +58,6 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('LoginRule'), (new ServiceDefinition())->setType(LoginRule::class));
         $builder->addDefinition($this->prefix('PasswordRequestAttemptRule'), (new ServiceDefinition())->setType(PasswordRequestAttemptRule::class));
         $builder->addDefinition($this->prefix('PasswordHashRule'), (new ServiceDefinition())->setType(PasswordHashRule::class));
-        $builder->addDefinition($this->prefix('FullNameRule'), (new ServiceDefinition())->setType(FullNameRule::class));
         $builder->addDefinition($this->prefix('UserRankRule'), (new ServiceDefinition())->setType(UserRankRule::class));
         $builder->addDefinition($this->prefix('PollRule'), (new ServiceDefinition())->setType(PollRule::class));
         $builder->addDefinition($this->prefix('ForumTreeRule'), (new ServiceDefinition())->setType(ForumTreeRule::class));

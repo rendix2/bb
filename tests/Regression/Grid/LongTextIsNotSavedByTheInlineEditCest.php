@@ -34,14 +34,14 @@ class LongTextIsNotSavedByTheInlineEditCest
         $I->assertSame('Normal', $role->name);
     }
 
-    public function fullNameOfUserIsNotSaved(RegressionTester $I) : void
+    public function nameOfUserIsNotSaved(RegressionTester $I) : void
     {
         $user = $I->createUser('inlinelong');
         $name = $user->name;
 
         $I->loginAsAdmin();
         $page = '/admin.user.list/?grid-id=' . $user->uuid->toString() . '&do=grid-inlineEdit';
-        $this->submit($I, $page, ['fullName' => str_repeat('A', 513) . ' B']);
+        $this->submit($I, $page, ['name' => str_repeat('A', 513)]);
 
         $I->assertTrue($I->em()->isOpen(), 'The database refused the text: the grid did not.');
         $I->seeResponseCodeIs(200);
@@ -50,6 +50,24 @@ class LongTextIsNotSavedByTheInlineEditCest
         $I->assertNotNull($saved);
         $I->em()->refresh($saved);
         $I->assertSame($name, $saved->name);
+    }
+
+    public function surnameOfUserIsNotSaved(RegressionTester $I) : void
+    {
+        $user = $I->createUser('inlinelongsurname');
+        $surname = $user->surname;
+
+        $I->loginAsAdmin();
+        $page = '/admin.user.list/?grid-id=' . $user->uuid->toString() . '&do=grid-inlineEdit';
+        $this->submit($I, $page, ['surname' => str_repeat('A', 513)]);
+
+        $I->assertTrue($I->em()->isOpen(), 'The database refused the text: the grid did not.');
+        $I->seeResponseCodeIs(200);
+
+        $saved = $I->em()->getRepository(UserEntity::class)->find($user->id);
+        $I->assertNotNull($saved);
+        $I->em()->refresh($saved);
+        $I->assertSame($surname, $saved->surname);
     }
 
     /**

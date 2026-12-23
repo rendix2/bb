@@ -80,36 +80,44 @@ class UserDataGrid
             ->setPlaceholder('admin-user-list.id.search');
 
         $this->grid
-            ->addColumnText('fullName', 'admin-user-list.fullName.name')
-            ->setRenderer(
-                function (UserEntity $userEntity) : string {
-                    return $userEntity->name . ' ' . $userEntity->surname;
-                }
-            )
+            ->addColumnText('name', 'admin-user-list.name.name')
             ->setSortable(true)
+            // bb: the id decides between rows with the same value, otherwise the pages of the grid are not stable
             ->setSortableCallback(
-                function (QueryBuilder $queryBuilder, array $sort) : void {
-                    $queryBuilder->orderBy('_user.surname', $sort['fullName'])
-                        ->addOrderBy('_user.name', $sort['fullName'])
+                static function (QueryBuilder $queryBuilder, array $sort) : void {
+                    $queryBuilder->orderBy('_user.name', $sort['name'] === 'DESC' ? 'DESC' : 'ASC')
+                        ->addOrderBy('_user.surname', $sort['name'] === 'DESC' ? 'DESC' : 'ASC')
                         ->addOrderBy('_user.id', 'ASC');
                 }
             )
             ->setFilterText()
             ->setCondition(
-                function (QueryBuilder $queryBuilder, string $fullName) : void {
-                    $queryBuilder->andWhere(
-                        $queryBuilder->expr()
-                            ->orX(
-                                $queryBuilder->expr()->eq('CONTAINS_TEXT(_user.name, :fullName)', 'true'),
-                                $queryBuilder->expr()->eq('CONTAINS_TEXT(_user.surname, :fullName)', 'true'),
-                                $queryBuilder->expr()->eq('CONTAINS_TEXT(CONCAT(_user.name, \' \', _user.surname), :fullName)', 'true'),
-                                $queryBuilder->expr()->eq('CONTAINS_TEXT(CONCAT(_user.surname, \' \', _user.name), :fullName)', 'true'),
-                            )
-                    )
-                        ->setParameter('fullName', $fullName);
+                function (QueryBuilder $queryBuilder, mixed $name) : void {
+                    $queryBuilder->andWhere('CONTAINS_TEXT(_user.name, :name) = true')
+                        ->setParameter('name', $name);
                 }
             )
-            ->setPlaceholder('admin-user-list.fullName.search');
+            ->setPlaceholder('admin-user-list.name.search');
+
+        $this->grid
+            ->addColumnText('surname', 'admin-user-list.surname.name')
+            ->setSortable(true)
+            // bb: the id decides between rows with the same value, otherwise the pages of the grid are not stable
+            ->setSortableCallback(
+                static function (QueryBuilder $queryBuilder, array $sort) : void {
+                    $queryBuilder->orderBy('_user.surname', $sort['surname'] === 'DESC' ? 'DESC' : 'ASC')
+                        ->addOrderBy('_user.name', $sort['surname'] === 'DESC' ? 'DESC' : 'ASC')
+                        ->addOrderBy('_user.id', 'ASC');
+                }
+            )
+            ->setFilterText()
+            ->setCondition(
+                function (QueryBuilder $queryBuilder, mixed $surname) : void {
+                    $queryBuilder->andWhere('CONTAINS_TEXT(_user.surname, :surname) = true')
+                        ->setParameter('surname', $surname);
+                }
+            )
+            ->setPlaceholder('admin-user-list.surname.search');
 
         $this->grid
             ->addColumnText('username', 'admin-user-list.userName.name')
@@ -260,39 +268,7 @@ class UserDataGrid
         };
 
         $onSubmitEdit = function (string $uuid, UserInlineEditValues $values) : void {
-            $stored = $this->em
-                ->getRepository(UserEntity::class)
-                ->findOneBy(
-                    [
-                        'uuid' => $uuid,
-                    ]
-                );
-
-            if ($stored === null) {
-                $flash = new stdClass();
-                $flash->place = 'general';
-                $flash->type = 'danger';
-                $flash->message = $this->translator->translate('messages.operationFailed');
-
-                $this->grid->getPresenter()->flashMessage($flash);
-                $this->grid->getPresenter()->redrawControl('flashes');
-
-                return;
-            }
-
-            $edit = $this->mapper->edit($values, $stored);
-
-            if ($edit === null) {
-                $flash = new stdClass();
-                $flash->place = 'general';
-                $flash->type = 'danger';
-                $flash->message = $this->translator->translate('admin-user-list.form.fullName.noSpace');
-
-                $this->grid->getPresenter()->flashMessage($flash);
-                $this->grid->getPresenter()->redrawControl('flashes');
-
-                return;
-            }
+            $edit = $this->mapper->edit($values);
 
             try {
                 $result = $this->userFacade->update($uuid, $edit);
@@ -363,7 +339,11 @@ class UserDataGrid
 
             $container->setMappedType(UserInlineEditValues::class);
 
-            $container->addText('fullName')
+            $container->addText('name')
+                ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
+                ->setRequired();
+
+            $container->addText('surname')
                 ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
                 ->setRequired();
 
