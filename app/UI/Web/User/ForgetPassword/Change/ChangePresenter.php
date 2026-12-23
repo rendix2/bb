@@ -88,6 +88,14 @@ class ChangePresenter extends Presenter
                 );
         } catch (PasswordResetException $exception) {
             $this->refuse($exception);
+        } catch (DbalException $exception) {
+            Debugger::log($exception, ILogger::EXCEPTION);
+            $form->addError('web-user-forgetPassword-set.form.submit.error');
+            $this->redrawControl('editFormWrapper');
+            $this->redrawControl('editForm');
+            $this->redrawControl('flashes');
+
+            return;
         }
 
         if ($used) {

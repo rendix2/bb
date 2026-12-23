@@ -38,7 +38,11 @@ class DebugModeIsOffWithoutTheVariableCest
         $process = Process::runExecutable(
             PHP_BINARY,
             ['-r', $code],
-            env: [Bootstrap::DEBUG_VARIABLE => $variable] + getenv(),
+            // never over the development database (TestsUseTheirOwnDatabaseCest)
+            env: [
+                Bootstrap::DEBUG_VARIABLE => $variable,
+                'APP_TEST_DB' => '1',
+            ] + getenv(),
             directory: dirname(__DIR__, 3),
         );
 

@@ -94,23 +94,50 @@ class MigrationConventionsCest
 
     public function theTableOfCommentStatementIsItsName(UnitTester $I) : void
     {
-        $chat = '$this->addSql("COMMENT ON TABLE chat IS \'a\'");';
-
-        $twoTables = $this->checkSource($chat, '$this->addSql("COMMENT ON TABLE member IS \'b\'");');
+        $twoTables = $this->checkSource('$this->addSql("COMMENT ON TABLE chat IS \'a\'"); $this->addSql("COMMENT ON TABLE member IS \'b\'");');
         $I->assertNotSame([], $twoTables[self::RULE_ONE_TABLE], 'Comments of two tables in one migration.');
-        $I->assertSame([], $twoTables[self::RULE_SCHEMA_API], 'A comment of a table is allowed as SQL.');
 
-        $words = $this->checkSource('$this->addSql("COMMENT ON TABLE chat IS \'Messages on hold, table two\'");');
-        $I->assertSame([], $words[self::RULE_ONE_TABLE], 'The text of a comment is not read as tables.');
-
-        $oneTable = $this->checkSource($chat, '$schema->getTable(\'chat\')->addColumn(\'x\', \'text\');');
+        $oneTable = $this->checkSource('$this->addSql("COMMENT ON TABLE chat IS \'a\'"); $schema->getTable(\'chat\')->addColumn(\'x\', \'text\');');
         $I->assertSame([], $oneTable[self::RULE_ONE_TABLE], 'A comment and a change of the same table.');
+        $I->assertSame([], $oneTable[self::RULE_SCHEMA_API], 'COMMENT ON TABLE is what the Schema API cannot do (it ignores a changed comment).');
+    }
 
-        $withSchema = $this->checkSource(
-            '$this->addSql("COMMENT ON TABLE public.chat IS \'a\'");',
-            '$schema->getTable(\'public.chat\')->addColumn(\'x\', \'text\');',
+    public function theTextOfCommentIsNoTable(UnitTester $I) : void
+    {
+        $text = $this->checkSource(
+            '$this->addSql("COMMENT ON TABLE chat IS \'Messages on hold and table of nothing\'"); $schema->getTable(\'chat\')->addColumn(\'x\', \'text\');'
         );
-        $I->assertSame([], $withSchema[self::RULE_ONE_TABLE], 'The same table with its schema.');
+        $I->assertSame([], $text[self::RULE_ONE_TABLE], 'The words of the comment are not tables.');
+    }
+
+    public function schemaPrefixAndColumnCommentAreNotTables(UnitTester $I) : void
+    {
+        $prefixed = $this->checkSource('$this->addSql("COMMENT ON TABLE public.chat IS \'a\'"); $schema->getTable(\'chat\')->addColumn(\'x\', \'text\');');
+        $I->assertSame([], $prefixed[self::RULE_ONE_TABLE], 'public.chat is the table chat.');
+
+        $schemaApi = $this->checkSource('$this->addSql("COMMENT ON TABLE chat IS \'a\'"); $schema->getTable(\'public.chat\')->addColumn(\'x\', \'text\');');
+        $I->assertSame([], $schemaApi[self::RULE_ONE_TABLE], 'getTable(\'public.chat\') is the table chat.');
+
+        // each quoted statement and the same table through the Schema API: ONE table (a name that was not read would be no table at all)
+        $statements = [
+            'COMMENT ON TABLE \\"public\\".\\"chat\\" IS \'a\'',
+            'COMMENT ON COLUMN chat.\\"order\\" IS \'b\'',
+            'COMMENT ON COLUMN \\"public\\".\\"chat\\".\\"name\\" IS \'c\'',
+        ];
+
+        foreach ($statements as $statement) {
+            $same = $this->checkSource('$this->addSql("' . $statement . '"); $schema->getTable(\'chat\')->addColumn(\'x\', \'text\');');
+            $I->assertSame([], $same[self::RULE_ONE_TABLE], $statement . ' is the table chat.');
+
+            $another = $this->checkSource('$this->addSql("' . $statement . '"); $schema->getTable(\'member\')->addColumn(\'x\', \'text\');');
+            $I->assertNotSame([], $another[self::RULE_ONE_TABLE], $statement . ' names the table chat, not member.');
+        }
+
+        $other = $this->checkSource('$this->addSql("COMMENT ON TABLE audit.chat IS \'a\'"); $schema->getTable(\'chat\')->addColumn(\'x\', \'text\');');
+        $I->assertNotSame([], $other[self::RULE_ONE_TABLE], 'audit.chat is not the table chat.');
+
+        $column = $this->checkSource('$this->addSql("COMMENT ON TABLE chat IS \'a\'"); $this->addSql("COMMENT ON COLUMN chat.name IS \'b\'");');
+        $I->assertSame([], $column[self::RULE_ONE_TABLE], 'A comment of a column is the table of the column.');
     }
 
     /**
@@ -324,14 +351,25 @@ class MigrationConventionsCest
 
         $tables = [];
 
-        // the name with its schema as the Schema API writes it ("public.post"), not only "public"
-        // without the string literals: the text of a comment names no table
-        $code = preg_replace("~'(?:[^']|'')*'~", "''", $statement);
-        $pattern = '~\b(?:ON\s+TABLE|TABLE|ON)\s+(?:ONLY\s+|IF\s+(?:NOT\s+)?EXISTS\s+)*"?((?:\w+\.)?\w+)~';
+        // the text of a string literal ('Messages on hold') is no table: only the code of the statement is read
+        // and without the quotes of the identifiers ("public"."chat", chat."order"): a name is read the same quoted or not
+        $code = str_replace('"', '', preg_replace("~'(?:[^']|'')*'~", "''", $statement));
+        // the name with its schema as the Schema API writes it ("public.post"): `public.chat` and getTable('chat') are one table, another
+        // schema is another table
+        $pattern = '~\b(?:ON\s+TABLE|TABLE|ON(?!\s+COLUMN\b))\s+(?:ONLY\s+|IF\s+(?:NOT\s+)?EXISTS\s+)*((?:\w+\.)?\w+)~';
 
         if (preg_match_all($pattern, $code, $matches) > 0) {
-            // "public.chat" of the SQL and getTable('chat') of the Schema API are one table
             $tables = array_map(fn (string $table) : string => $this->withoutPublic(strtolower($table)), $matches[1]);
+        }
+
+        // COMMENT ON COLUMN <table>.<column>
+        if (preg_match_all('~\bON\s+COLUMN\s+((?:\w+\.)?\w+)\.\w+~', $code, $columns) > 0) {
+            $tables = [...$tables, ...array_map(fn (string $table) : string => $this->withoutPublic(strtolower($table)), $columns[1])];
+        }
+
+        // DROP INDEX names no table, the name of the convention does (UK__<Table>__<Columns>)
+        if (preg_match('~^DROP\s+INDEX\s+(?:CONCURRENTLY\s+)?(?:IF\s+EXISTS\s+)?"?(?:U?K)__([A-Z0-9]+(?:_[A-Z0-9]+)*?)__~', $statement, $match) === 1) {
+            $tables[] = strtolower($match[1]);
         }
 
         if (!$this->isSpecialSql($statement)) {

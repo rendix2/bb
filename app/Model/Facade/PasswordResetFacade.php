@@ -8,6 +8,7 @@ use App\Model\Entity\UserPasswordEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
 use App\Model\Service\PasswordResetException;
 use DateTimeImmutable;
+use Doctrine\DBAL\Exception as DbalException;
 use Nette\Security\Passwords;
 use SensitiveParameter;
 
@@ -28,6 +29,7 @@ class PasswordResetFacade
      * The waiting request of the link. An expired one is removed.
      *
      * @throws PasswordResetException
+     * @throws DbalException the request of an expired link is deleted
      */
     public function requestOfLink(string $userId, #[SensitiveParameter] string $forgetKey) : UserPasswordRequestEntity
     {
@@ -59,6 +61,7 @@ class PasswordResetFacade
 
     /**
      * @throws PasswordResetException
+     * @throws DbalException the request of an expired link is deleted
      */
     public function wasUsedBefore(
         string $userId,
@@ -79,6 +82,7 @@ class PasswordResetFacade
      * Sets the password, uses up the link and forgets the "remember me" logins.
      *
      * @throws PasswordResetException
+     * @throws DbalException the request of an expired link is deleted
      */
     public function reset(
         string $userId,
