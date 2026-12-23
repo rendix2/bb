@@ -93,6 +93,24 @@ class AdminBanPagesCest
         $I->assertFalse($I->grabService(User::class)->isLoggedIn());
     }
 
+    /**
+     * A guest banned by the address: the page of the ban is the one page he gets, it must not redirect to itself again.
+     */
+    public function aBannedAddressSeesTheBanWithoutLoop(IntegrationTester $I) : void
+    {
+        $ban = $this->ban($I, null, null, '127.0.0.1', BanScope::Web, 'Not from here');
+
+        // not followed: a loop would never end, the test has to fail on the second redirect instead
+        $I->stopFollowingRedirects();
+        $I->amOnPage('/forum.index/');
+        $I->seeResponseCodeIsRedirection();
+
+        $I->amOnPage('/web.banned/' . $ban->uuid->toString());
+
+        $I->seeResponseCodeIs(403);
+        $I->see('Not from here', Locator::contains('.ban-reason', ''));
+    }
+
     public function theScopesBlockOnlyWhatTheySay(IntegrationTester $I) : void
     {
         $writer = $I->createUser('Writer', role: 'Normal');

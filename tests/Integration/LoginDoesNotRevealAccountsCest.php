@@ -6,8 +6,10 @@ use App\Core\UsernameAndPasswordAuthenticator;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserLoginAttemptEntity;
+use Codeception\Util\Locator;
 use Nette\Security\AuthenticationException;
 use Nette\Security\Passwords;
+use Nette\Utils\Strings;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -64,6 +66,47 @@ class LoginDoesNotRevealAccountsCest
     public function anInactiveAccountIsNamedOnlyWithTheRightPassword(IntegrationTester $I) : void
     {
         $I->assertSame('web-user-login.error.userNotActive', $this->failure($I, self::INACTIVE, self::PASSWORD));
+    }
+
+    /**
+     * The limit of the failed logins counts only what the login records: the attempt with the address of the visitor, of an unknown
+     * username and of a wrong password alike. The right password clears the attempts of the username.
+     */
+    public function aFailedLoginIsRecordedWithItsAddressAndTheRightPasswordClearsIt(IntegrationTester $I) : void
+    {
+        $this->submitLogin($I, 'enum-nobody', self::PASSWORD);
+        $I->assertSame(['127.0.0.1'], $this->attemptAddresses($I, 'enum-nobody'), 'An unknown username was not recorded.');
+
+        $user = $I->createUser('inthrottle');
+        $this->submitLogin($I, $user->username, 'definitely-wrong');
+        $I->assertSame(['127.0.0.1'], $this->attemptAddresses($I, $user->username), 'A wrong password was not recorded.');
+
+        $I->login($user->username, IntegrationTester::PASSWORD);
+        $I->assertSame([], $this->attemptAddresses($I, $user->username), 'The attempts survived the right password.');
+    }
+
+    private function submitLogin(IntegrationTester $I, string $username, string $password) : void
+    {
+        $I->amOnPage('/web.user.login/');
+        $I->submitForm(
+            Locator::find('form', ['id' => 'frm-loginForm']),
+            [
+                'username' => $username,
+                'password' => $password,
+            ],
+        );
+    }
+
+    /**
+     * @return list<string> the addresses of the recorded failed logins of the username
+     */
+    private function attemptAddresses(IntegrationTester $I, string $username) : array
+    {
+        $attempts = $this->em($I)
+            ->getRepository(UserLoginAttemptEntity::class)
+            ->findBy(['username' => Strings::lower($username)]);
+
+        return array_values(array_map(static fn (UserLoginAttemptEntity $attempt) : string => $attempt->ipAddress, $attempts));
     }
 
     private function failure(IntegrationTester $I, string $username, string $password) : string
