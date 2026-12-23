@@ -10,7 +10,6 @@ use Jgxvx\Cilician\Service\Cilician;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
-use Nette\Security\Passwords;
 use Nette\Utils\Html;
 
 /**
@@ -30,7 +29,6 @@ class PasswordFormControl extends TextInput
         string                      $label,
         private readonly Translator $translator,
         private readonly Cilician   $cilician,
-        private readonly Passwords  $passwords,
         private readonly PasswordHashRule $passwordHashRule,
     )
     {

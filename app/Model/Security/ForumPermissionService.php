@@ -61,7 +61,7 @@ class ForumPermissionService
             [$resource, $roles] = [ForumPrivilege::RESOURCE_POST, $this->rolesAtPost($user, $subject)];
         }
 
-        return array_any($roles, fn (string $role) => $this->acl->isAllowed($role, $resource, $privilege));
+        return array_any($roles, fn (string $role) : bool => $this->acl->isAllowed($role, $resource, $privilege));
     }
 
     /**

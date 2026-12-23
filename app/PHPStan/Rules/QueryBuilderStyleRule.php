@@ -254,7 +254,7 @@ final class QueryBuilderStyleRule implements Rule
     private function hasVariable(Expr $expression) : bool
     {
         if ($expression instanceof InterpolatedString) {
-            return array_any($expression->parts, fn (Expr|InterpolatedStringPart $part) => !$part instanceof Node\InterpolatedStringPart);
+            return array_any($expression->parts, fn (Expr|InterpolatedStringPart $part) : bool => !$part instanceof Node\InterpolatedStringPart);
         }
 
         return $expression instanceof Concat && ($this->isVariablePart($expression->left) || $this->isVariablePart($expression->right));
