@@ -21,6 +21,7 @@ use App\Model\Rule\LoginRule;
 use App\Model\Rule\PasswordHashRule;
 use App\Model\Rule\PasswordRequestAttemptRule;
 use App\Model\Rule\PollRule;
+use App\Model\Rule\ProtectedRoleRule;
 use App\Model\Rule\ReportHandlingRule;
 use App\Model\Rule\UserRankRule;
 use Contributte\FormsBootstrap\BootstrapForm;
@@ -63,6 +64,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('AccountDeletionRule'), (new ServiceDefinition())->setType(AccountDeletionRule::class));
         $builder->addDefinition($this->prefix('AttachmentRule'), (new ServiceDefinition())->setType(AttachmentRule::class));
         $builder->addDefinition($this->prefix('BanInputRule'), (new ServiceDefinition())->setType(BanInputRule::class));
+        $builder->addDefinition($this->prefix('ProtectedRoleRule'), (new ServiceDefinition())->setType(ProtectedRoleRule::class));
         $builder->addDefinition($this->prefix('ReportHandlingRule'), (new ServiceDefinition())->setType(ReportHandlingRule::class));
         $builder->addDefinition($this->prefix('ForumRoleRule'), (new ServiceDefinition())->setType(ForumRoleRule::class));
         $builder->addDefinition($this->prefix('LanguageRemovalRule'), (new ServiceDefinition())->setType(LanguageRemovalRule::class));

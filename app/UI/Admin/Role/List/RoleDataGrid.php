@@ -3,7 +3,12 @@
 namespace App\UI\Admin\Role\List;
 
 use App\Database\EntityManagerDecorator;
+use App\Forms\Mapper\RoleFormMapper;
 use App\Model\Entity\RoleEntity;
+use App\Model\Enum\AdminRoleResult;
+use App\Model\Facade\AdminRoleDeleteFacade;
+use App\Model\Facade\AdminRoleRenameFacade;
+use App\Model\Rule\ProtectedRoleRule;
 use Contributte\Datagrid\Column\Action\Confirmation\CallbackConfirmation;
 use Contributte\Datagrid\Datagrid;
 use Doctrine\DBAL\Exception as DbalException;
@@ -11,7 +16,6 @@ use Doctrine\ORM\QueryBuilder;
 use Nette\Forms\Container;
 use Nette\Forms\Form;
 use Nette\Localization\Translator;
-use Nette\Utils\ArrayHash;
 use stdClass;
 use Tracy\Debugger;
 use Tracy\ILogger;
@@ -28,6 +32,10 @@ class RoleDataGrid
     public function __construct(
         private readonly EntityManagerDecorator     $em,
         private readonly Translator                 $translator,
+        private readonly AdminRoleDeleteFacade      $deleteFacade,
+        private readonly AdminRoleRenameFacade      $renameFacade,
+        private readonly ProtectedRoleRule          $protectedRoles,
+        private readonly RoleFormMapper             $mapper,
     )
     {
     }
@@ -114,8 +122,19 @@ class RoleDataGrid
             }
 
             try {
-                $this->em->remove($roleEntity);
-                $this->em->flush();
+                $result = $this->deleteFacade->delete($roleEntity);
+
+                if ($result === AdminRoleResult::Protected) {
+                    $flash = new stdClass();
+                    $flash->place = 'general';
+                    $flash->type = 'danger';
+                    $flash->message = $this->translator->translate('messages.operationFailed');
+
+                    $this->grid->getPresenter()->flashMessage($flash);
+                    $this->grid->getPresenter()->redrawControl('flashes');
+
+                    return;
+                }
 
                 $flash = new stdClass();
                 $flash->place = 'general';
@@ -153,13 +172,8 @@ class RoleDataGrid
             ->setIcon('trash')
             ->onClick[] = $onClick;
 
-        /*
-        $allowDelete = function(RoleEntity $roleEntity) : bool {
-            return $roleEntity->id !== (string)$this->grid->getPresenter()->getUser()->id;
-        };
-
-        $this->grid->allowRowsAction('delete', $allowDelete);
-        */
+        // without the role Admin nobody is an administrator: it stays, under its name
+        $this->grid->allowRowsAction('delete', fn (RoleEntity $roleEntity) : bool => !$this->protectedRoles->isProtected($roleEntity->name));
     }
 
     private function createInlineEdit() : void
@@ -173,14 +187,10 @@ class RoleDataGrid
             ->setTitle('admin-role-list.edit.inline.title');
 
         $setDefaultsCallback = function (Container $container, RoleEntity $roleEntity) : void {
-            $container->setDefaults(
-                [
-                    'name' => $roleEntity->name,
-                ]
-            );
+            $this->mapper->fill($container, $roleEntity);
         };
 
-        $onSubmitEdit = function (string $id, ArrayHash $values) : void {
+        $onSubmitEdit = function (string $id, RoleInlineEditValues $values) : void {
             /**
              * @var ?RoleEntity $roleEntity
              */
@@ -196,11 +206,20 @@ class RoleDataGrid
                 $this->grid->getPresenter()->error('Role not found');
             }
 
-            $roleEntity->name = $values->name;
-
             try {
-                $this->em->persist($roleEntity);
-                $this->em->flush();
+                $result = $this->renameFacade->rename($roleEntity, $this->mapper->edit($values));
+
+                if ($result === AdminRoleResult::Protected) {
+                    $flash = new stdClass();
+                    $flash->place = 'general';
+                    $flash->type = 'danger';
+                    $flash->message = $this->translator->translate('admin-role-edit.adminRole');
+
+                    $this->grid->getPresenter()->flashMessage($flash);
+                    $this->grid->getPresenter()->redrawControl('flashes');
+
+                    return;
+                }
 
                 $flash = new stdClass();
                 $flash->place = 'general';
@@ -225,10 +244,14 @@ class RoleDataGrid
         };
 
         $inlineEdit->onControlAdd[] = function (Container $container) : void {
+            $container->setMappedType(RoleInlineEditValues::class);
+
             $container->addText('name')
                 ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
                 ->setRequired();
         };
+
+        $this->grid->allowRowsInlineEdit(fn (RoleEntity $roleEntity) : bool => !$this->protectedRoles->isProtected($roleEntity->name));
 
         $inlineEdit->onSetDefaults[] = $setDefaultsCallback;
         $inlineEdit->onSubmit[] = $onSubmitEdit;

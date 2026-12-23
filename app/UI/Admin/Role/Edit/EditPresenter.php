@@ -6,6 +6,8 @@ use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\RoleEntity;
+use App\Model\Enum\AdminRoleResult;
+use App\Model\Facade\AdminRoleRenameFacade;
 use App\UI\Admin\AdminBasePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\MenuControl\UI\MenuComponent;
@@ -31,6 +33,7 @@ class EditPresenter extends AdminBasePresenter
         private readonly Translator                 $translator,
         private readonly EntityManagerDecorator     $em,
         private readonly MenuComponentFactory       $menuFactory,
+        private readonly AdminRoleRenameFacade      $renameFacade,
     )
     {
         parent::__construct();
@@ -99,11 +102,17 @@ class EditPresenter extends AdminBasePresenter
             $this->error('Role not found');
         }
 
-        $roleEntity->name = $values->name;
-
         try {
-            $this->em->persist($roleEntity);
-            $this->em->flush();
+            $result = $this->renameFacade->rename($roleEntity, $values);
+
+            // without the role Admin nobody is an administrator: it keeps its name
+            if ($result === AdminRoleResult::Protected) {
+                $form->addError('admin-role-edit.adminRole');
+                $this->redrawControl('editFormWrapper');
+                $this->redrawControl('editForm');
+
+                return;
+            }
 
             $flash = new stdClass();
             $flash->place = 'general';

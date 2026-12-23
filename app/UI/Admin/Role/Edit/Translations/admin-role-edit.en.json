@@ -6,5 +6,6 @@
   "form.name.exists": "Role already exists",
 
   "form.submit.label": "Save the role",
-  "form.submit.success": "The role %name% was saved"
+  "form.submit.success": "The role %name% was saved",
+  "adminRole": "The role Admin cannot be renamed."
 }

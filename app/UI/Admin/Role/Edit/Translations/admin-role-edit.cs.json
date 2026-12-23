@@ -6,5 +6,6 @@
   "form.name.exists": "Role už existuje",
 
   "form.submit.label": "Uložit roli",
-  "form.submit.success": "Role %name% byla uložena"
+  "form.submit.success": "Role %name% byla uložena",
+  "adminRole": "Roli Admin nelze přejmenovat."
 }
