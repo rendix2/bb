@@ -50,6 +50,7 @@ class AdminCookieLoginCest
 
         $response = $I->grabService(IResponse::class);
         $I->assertInstanceOf(Response::class, $response);
+        assert($response instanceof Response);
         $I->assertNull($response->sentCookie(AutoLoginAuthenticator::COOKIE_NAME), 'The token was replaced although nobody logged in.');
     }
 }

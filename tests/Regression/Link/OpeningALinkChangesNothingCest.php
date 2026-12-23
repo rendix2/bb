@@ -30,10 +30,16 @@ class OpeningALinkChangesNothingCest
         $I->em()->flush();
 
         $I->amOnPage('/web.user.activation/?userId=' . $user->id . '&key=' . $activation->activationKey);
-        $I->assertFalse((bool) $I->reload(UserEntity::class, $user->id)?->isActive, 'Opening the link activated the account.');
+        $opened = $I->reload(UserEntity::class, $user->id);
+        $I->assertNotNull($opened);
+        assert($opened instanceof UserEntity);
+        $I->assertFalse($opened->isActive, 'Opening the link activated the account.');
 
         $I->submitForm(Locator::find('form', ['id' => 'frm-activateForm']), [], 'activate');
-        $I->assertTrue((bool) $I->reload(UserEntity::class, $user->id)?->isActive);
+        $activated = $I->reload(UserEntity::class, $user->id);
+        $I->assertNotNull($activated);
+        assert($activated instanceof UserEntity);
+        $I->assertTrue($activated->isActive);
     }
 
     public function theAddressOfTheSignOutSignsNobodyOut(RegressionTester $I) : void

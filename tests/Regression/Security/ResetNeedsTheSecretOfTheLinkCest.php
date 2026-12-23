@@ -69,6 +69,7 @@ class ResetNeedsTheSecretOfTheLinkCest
 
         $after = $I->reload(UserEntity::class, $user->id);
         $I->assertNotNull($after);
+        assert($after instanceof UserEntity);
         $I->assertSame($changes, $after->password !== $hashBefore);
     }
 }

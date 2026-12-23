@@ -49,7 +49,10 @@ class UserFacadeBehaviourCest
         $I->expectThrowable(ActivationException::class, static fn () => $facade->activate((string) $other->id, $key));
 
         $facade->activate((string) $user->id, $key);
-        $I->assertTrue($I->reload(UserEntity::class, $user->id)?->isActive);
+        $saved = $I->reload(UserEntity::class, $user->id);
+        $I->assertNotNull($saved);
+        assert($saved instanceof UserEntity);
+        $I->assertTrue($saved->isActive);
     }
 
     public function aDeletedUserIsGone(MutationTester $I) : void
