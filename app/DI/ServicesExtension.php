@@ -5,6 +5,7 @@ namespace App\DI;
 use App\ConsoleModule\Commands\CreateDatabaseCommand;
 use App\ConsoleModule\Commands\InfoCommand;
 use App\Model\Rule\ExpiryRule;
+use App\Model\Rule\FullNameRule;
 use App\Model\Rule\IpAddressRule;
 use App\Model\Rule\LinkStateRule;
 use App\Model\Rule\LoginAttemptRule;
@@ -44,6 +45,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('LoginRule'), (new ServiceDefinition())->setType(LoginRule::class));
         $builder->addDefinition($this->prefix('PasswordRequestAttemptRule'), (new ServiceDefinition())->setType(PasswordRequestAttemptRule::class));
         $builder->addDefinition($this->prefix('PasswordHashRule'), (new ServiceDefinition())->setType(PasswordHashRule::class));
+        $builder->addDefinition($this->prefix('FullNameRule'), (new ServiceDefinition())->setType(FullNameRule::class));
     }
 
     private function registerCommands() : void

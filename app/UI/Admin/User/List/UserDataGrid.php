@@ -10,6 +10,7 @@ use App\Forms\UsernameFormControlFactory;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Facade\UserFacade;
+use App\Model\Rule\FullNameRule;
 use Contributte\Datagrid\Column\Action\Confirmation\CallbackConfirmation;
 use Contributte\Datagrid\Datagrid;
 use DateTimeImmutable;
@@ -32,6 +33,7 @@ class UserDataGrid
         private readonly UsernameFormControlFactory $usernameFormControlFactory,
         private readonly EmailFormControlFactory    $emailFormControlFactory,
         private readonly UserFacade                 $userFacade,
+        private readonly FullNameRule $fullNameRule,
     )
     {
     }
@@ -244,7 +246,9 @@ class UserDataGrid
         };
 
         $onSubmitEdit = function (string $uuid, UserInlineEditValues $values) : void {
-            if (substr_count($values->fullName, ' ') === 0) {
+            $fullName = $this->fullNameRule->split($values->fullName);
+
+            if ($fullName === null) {
                 $flash = new stdClass();
                 $flash->place = 'general';
                 $flash->type = 'danger';
@@ -279,10 +283,8 @@ class UserDataGrid
                 $userEntity->addUserEmailEntity($userEmailEntity);
             }
 
-            [$name, $surname] = explode(' ', $values->fullName, 2);
-
-            $userEntity->name = $name;
-            $userEntity->surname = $surname;
+            $userEntity->name = $fullName['name'];
+            $userEntity->surname = $fullName['surname'];
             $userEntity->username = $values->username;
             $userEntity->email = $values->email;
             $userEntity->isActive = $values->isActive;
