@@ -18,6 +18,7 @@ rules:
     - App\PHPStan\Rules\NoMatchTrueRule
     - App\PHPStan\Rules\NoSwitchRule
     - App\PHPStan\Rules\NoPropertyDefaultRule
+    - App\PHPStan\Rules\FlashMessageStdClassRule
 
 services:
     -
