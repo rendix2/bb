@@ -6,6 +6,7 @@ use App\Core\UsernameAndPasswordAuthenticator;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserLoginAttemptEntity;
 use App\Model\Rule\LoginRule;
+use App\Model\Rule\PasswordHashRule;
 use App\Model\Service\UserLoginAttemptCheckService;
 use Nette\Http\IRequest;
 use Nette\Security\AuthenticationException;
@@ -60,6 +61,7 @@ class UnknownUsernameCostsHashCest
             $I->grabService(UserLoginAttemptCheckService::class),
             $I->grabService(IRequest::class),
             $I->grabService(LoginRule::class),
+            $I->grabService(PasswordHashRule::class),
         );
 
         $I->expectThrowable(

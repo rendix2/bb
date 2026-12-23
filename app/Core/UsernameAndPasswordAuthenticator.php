@@ -6,6 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\LoginVerdict;
 use App\Model\Rule\LoginRule;
+use App\Model\Rule\PasswordHashRule;
 use App\Model\Service\UserLoginAttemptCheckService;
 use DateTimeImmutable;
 use Nette\Http\IRequest;
@@ -29,6 +30,7 @@ class UsernameAndPasswordAuthenticator implements Authenticator
         private readonly UserLoginAttemptCheckService $userLoginAttemptCheckService,
         private readonly IRequest                     $request,
         private readonly LoginRule $loginRule,
+        private readonly PasswordHashRule $passwordHashRule,
     )
     {
     }
@@ -82,6 +84,14 @@ class UsernameAndPasswordAuthenticator implements Authenticator
         }
 
         $this->userLoginAttemptCheckService->clearAttempts($username);
+
+        // a hash made with weaker settings than today's is made again; not a change of the password, so no history and no time of change
+        $rehashed = $this->passwordHashRule->rehashed($password, $userEntity->password);
+
+        if ($rehashed !== null) {
+            $userEntity->password = $rehashed;
+            $this->em->flush();
+        }
 
         return new SimpleIdentity(
             $userEntity->id,
