@@ -5,9 +5,9 @@ namespace App\UI\Web\User\ForgetPassword\Request;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserPasswordRequestAttemptEntity;
 use App\Model\Rule\IpAddressRule;
+use App\Model\Rule\PasswordRequestAttemptRule;
 use DateTimeImmutable;
 use InvalidArgumentException;
-use Nette\Utils\Strings;
 
 /**
  * class UserPasswordRequestAttemptCheckService
@@ -21,17 +21,12 @@ use Nette\Utils\Strings;
  */
 class UserPasswordRequestAttemptCheckService
 {
-    private int $maxAttempts;
-
-    private int $lockTimeSeconds;
-
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly IpAddressRule $ipAddressRule,
+        private readonly PasswordRequestAttemptRule $passwordRequestAttemptRule,
     )
     {
-        $this->maxAttempts = 5;
-        $this->lockTimeSeconds = 900;
     }
 
     public function logAttempt(string $email, string $ipAddress) : void
@@ -41,7 +36,7 @@ class UserPasswordRequestAttemptCheckService
         }
 
         $userPasswordRequestAttemptEntity = new UserPasswordRequestAttemptEntity();
-        $userPasswordRequestAttemptEntity->email = Strings::lower($email);
+        $userPasswordRequestAttemptEntity->email = $this->passwordRequestAttemptRule->emailKey($email);
         $userPasswordRequestAttemptEntity->ipAddress = $ipAddress;
 
         $this->em->persist($userPasswordRequestAttemptEntity);
@@ -54,7 +49,7 @@ class UserPasswordRequestAttemptCheckService
             throw new InvalidArgumentException("Neplatná IP adresa: $ipAddress");
         }
 
-        $since = new DateTimeImmutable("-{$this->lockTimeSeconds} seconds");
+        $since = $this->passwordRequestAttemptRule->windowStart(new DateTimeImmutable());
 
         $count = $this->em
             ->getRepository(UserPasswordRequestAttemptEntity::class)
@@ -71,12 +66,12 @@ class UserPasswordRequestAttemptCheckService
             ->getQuery()
             ->getSingleScalarResult();
 
-        return (int) $count >= $this->maxAttempts;
+        return $this->passwordRequestAttemptRule->isBlocked((int) $count);
     }
 
     public function isEmailBlocked(string $email) : bool
     {
-        $since = new DateTimeImmutable("-{$this->lockTimeSeconds} seconds");
+        $since = $this->passwordRequestAttemptRule->windowStart(new DateTimeImmutable());
 
         $count = $this->em
             ->getRepository(UserPasswordRequestAttemptEntity::class)
@@ -85,7 +80,11 @@ class UserPasswordRequestAttemptCheckService
             ->select('count(_attempt.id)')
 
             ->where('LOWER(_attempt.email) = :email')
-            ->setParameter('email', Strings::lower($email))
+            ->setParameter(
+                'email',
+                $this->passwordRequestAttemptRule
+                    ->emailKey($email),
+            )
 
             ->andWhere('_attempt.createdAt >= :since')
             ->setParameter('since', $since)
@@ -93,6 +92,6 @@ class UserPasswordRequestAttemptCheckService
             ->getQuery()
             ->getSingleScalarResult();
 
-        return (int) $count >= $this->maxAttempts;
+        return $this->passwordRequestAttemptRule->isBlocked((int) $count);
     }
 }
