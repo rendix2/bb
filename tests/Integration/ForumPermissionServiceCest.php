@@ -79,6 +79,91 @@ class ForumPermissionServiceCest
         $I->assertFalse($this->service->isAllowed($author, $topic, P::DELETE));
     }
 
+    public function theAuthorEditsAndDeletesHisTopicOnlyWhenTheForumLetsHim(IntegrationTester $I) : void
+    {
+        $author = $I->createUser('Author', role: 'Normal');
+        $other = $I->createUser('Other', role: 'Normal');
+        [$forum, $topic] = $this->createForum($I, $author);
+        $forum->permissions->topicUpdate = true;
+        $forum->permissions->topicDelete = true;
+        $I->em()->flush();
+
+        foreach ([P::EDIT, P::DELETE] as $privilege) {
+            $I->assertTrue($this->service->isAllowed($author, $topic, $privilege));
+            $I->assertFalse($this->service->isAllowed($other, $topic, $privilege));
+        }
+
+        $topic->isLocked = true;
+        $I->em()->flush();
+
+        foreach ([P::EDIT, P::DELETE] as $privilege) {
+            $I->assertFalse($this->service->isAllowed($author, $topic, $privilege));
+            $I->assertFalse($this->service->isAllowed($other, $topic, $privilege));
+        }
+    }
+
+    public function aUserWithoutRoleMayDoWhatGuestMay(IntegrationTester $I) : void
+    {
+        $user = $I->createUser('Norole');
+        [$forum] = $this->createForum($I, $user);
+
+        $I->assertTrue($this->service->isAllowed($user, $forum, P::VIEW));
+    }
+
+    /**
+     * The rights are remembered for a pair of a user and a forum: the pairs (7000001, 1) and (700000, 11) are two pairs.
+     * The ids are made up, the entities are not saved.
+     */
+    public function theRememberedRightsAreOfOneUserInOneForum(IntegrationTester $I) : void
+    {
+        $user = $I->createUser('Normal', role: 'Normal');
+        [$forum] = $this->createForum($I, $user);
+
+        $first = clone $user;
+        $first->id = 7000001;
+        $open = clone $forum;
+        $open->id = 1;
+
+        $second = clone $user;
+        $second->id = 700000;
+        $closed = clone $forum;
+        $closed->id = 11;
+        $closed->permissions = clone $forum->permissions;
+        $closed->permissions->topicAdd = false;
+
+        $I->assertTrue($this->service->isAllowed($first, $open, P::TOPIC_ADD));
+        $I->assertFalse($this->service->isAllowed($second, $closed, P::TOPIC_ADD));
+    }
+
+    public function theModeratedForumsAreListedOnceAsNumbers(IntegrationTester $I) : void
+    {
+        $moderator = $I->createUser('Moderator', role: 'Normal');
+        $admin = $I->createUser('Admin', role: 'Admin');
+        [$forum] = $this->createForum($I, $moderator);
+        [$other] = $this->createForum($I, $moderator);
+        $this->makeUserModerator($I, $moderator, $forum);
+        $group = $this->createGroup($I, [$moderator]);
+
+        foreach ([$forum, $other] as $moderated) {
+            $groupModerator = new GroupModeratorEntity();
+            $groupModerator->group = $group;
+            $groupModerator->forum = $moderated;
+            $I->em()->persist($groupModerator);
+            $I->em()->flush();
+        }
+
+        $ids = $this->service->moderatedForumIds($moderator);
+
+        $I->assertSame([0, 1], array_keys($ids), 'A list without a hole.');
+        $I->assertEqualsCanonicalizing([$forum->id, $other->id], $ids);
+        $adminIds = $this->service->moderatedForumIds($admin);
+        $I->assertContains($forum->id, $adminIds);
+
+        foreach ([...$ids, ...$adminIds] as $id) {
+            $I->assertIsInt($id);
+        }
+    }
+
     public function aLockedTopicTakesTheRightsOfTheAuthorButNotOfTheModerator(IntegrationTester $I) : void
     {
         $author = $I->createUser('Author', role: 'Normal');
@@ -114,6 +199,12 @@ class ForumPermissionServiceCest
 
         $I->assertTrue($this->service->isAllowed($member, $forum, P::TOPIC_ADD));
         $I->assertFalse($this->service->isAllowed($outsider, $forum, P::TOPIC_ADD));
+        // the grant is of one forum only
+        [$without] = $this->createForum($I, $member);
+        $without->permissions->topicAdd = false;
+        $I->em()->flush();
+
+        $I->assertFalse($this->service->isAllowed($member, $without, P::TOPIC_ADD));
     }
 
     public function aUserGrantAddsToTheDefaultsOnlyForHim(IntegrationTester $I) : void
@@ -132,6 +223,13 @@ class ForumPermissionServiceCest
 
         $I->assertTrue($this->service->isAllowed($granted, $forum, P::TOPIC_ADD));
         $I->assertFalse($this->service->isAllowed($other, $forum, P::TOPIC_ADD));
+
+        // the grant is of one forum only
+        [$without] = $this->createForum($I, $granted);
+        $without->permissions->topicAdd = false;
+        $I->em()->flush();
+
+        $I->assertFalse($this->service->isAllowed($granted, $without, P::TOPIC_ADD));
     }
 
     public function moderatorsModerateOnlyTheirForum(IntegrationTester $I) : void

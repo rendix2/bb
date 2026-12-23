@@ -1,0 +1,116 @@
+<?php declare(strict_types=1);
+
+namespace Tests\Mutation;
+
+use App\Model\Entity\UserActivationEntity;
+use App\Model\Entity\UserEntity;
+use App\Model\Facade\UserFacade;
+use App\Model\Service\ActivationException;
+use App\UI\Web\User\Registration\RegistrationValues;
+use Contributte\Mail\Mailer\FileMailer;
+use Contributte\Translation\Translator;
+use Nette\Mail\Mailer;
+use Nette\Mail\Message;
+use Tests\Support\MutationTester;
+
+/**
+ * The registration (its mail and its activation key), the activation and the deletion of a user.
+ *
+ * Target: app/Model/Facade/UserFacade.php
+ * Missed because: the mail was read from the log, which has no name of the recipient; the deletion was not asserted at all
+ * Found: 2026-12-23 by `make infection`
+ */
+class UserFacadeBehaviourCest
+{
+    public function theRegistrationMailIsAddressedToTheUserByName(MutationTester $I) : void
+    {
+        $mailer = $this->recordMails($I);
+        $user = $this->register($I);
+
+        $I->assertCount(1, $mailer->sent);
+        $I->assertSame([$user->email => 'Jana Mutation'], $mailer->sent[0]->getHeader('To'));
+        // without setSubject() Nette takes the <title> of the template
+        $subject = $I->grabService(Translator::class)->translate('web-user-registration.mail.subject');
+        $I->assertSame($subject, $mailer->sent[0]->getSubject());
+    }
+
+    public function onlyTheKeyOfTheUserActivatesTheAccount(MutationTester $I) : void
+    {
+        $this->recordMails($I);
+        $user = $this->register($I);
+        $other = $this->register($I);
+        $key = $I->em()->getRepository(UserActivationEntity::class)->findOneBy(['user' => $user->id])?->activationKey;
+        $I->assertNotNull($key);
+        $I->assertSame(256, strlen($key));
+        $facade = $I->grabService(UserFacade::class);
+
+        $I->expectThrowable(ActivationException::class, static fn () => $facade->activate((string) $user->id, 'wrong'));
+        $I->expectThrowable(ActivationException::class, static fn () => $facade->activate((string) $other->id, $key));
+
+        $facade->activate((string) $user->id, $key);
+        $I->assertTrue($I->reload(UserEntity::class, $user->id)?->isActive);
+    }
+
+    public function aDeletedUserIsGone(MutationTester $I) : void
+    {
+        $user = $I->createUser('mutdelete');
+        $id = $user->id;
+
+        $I->grabService(UserFacade::class)->delete($user);
+
+        $I->assertNull($I->reload(UserEntity::class, $id));
+    }
+
+    private function register(MutationTester $I) : UserEntity
+    {
+        $tag = 'mutregister' . random_int(100000, 999999);
+
+        $values = new RegistrationValues();
+        $values->name = 'Jana';
+        $values->surname = 'Mutation';
+        $values->username = $tag;
+        $values->email = $tag . '@example.com';
+        $values->password = MutationTester::PASSWORD;
+        $I->grabService(UserFacade::class)->register($values);
+
+        $user = $I->em()->getRepository(UserEntity::class)->findOneBy(['username' => $tag]);
+        $I->assertNotNull($user);
+
+        return $user;
+    }
+
+    /**
+     * The mailer of the container of the test is replaced by one that keeps the messages (before the facade is made).
+     *
+     * @return FileMailer&object{sent: list<Message>}
+     */
+    private function recordMails(MutationTester $I) : FileMailer
+    {
+        // the service of the tests is declared as a FileMailer
+        $mailer = new class (codecept_output_dir() . 'mails') extends FileMailer {
+            /** @var list<Message> */
+            public array $sent;
+
+            public function __construct(string $path)
+            {
+                parent::__construct($path);
+
+                $this->sent = [];
+            }
+
+            public function send(Message $mail) : void
+            {
+                $this->sent[] = $mail;
+            }
+        };
+
+        $container = $I->getContainer();
+
+        foreach ($container->findByType(Mailer::class) as $name) {
+            $container->removeService($name);
+            $container->addService($name, $mailer);
+        }
+
+        return $mailer;
+    }
+}

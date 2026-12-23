@@ -222,13 +222,9 @@ class ForumPermissionService
      */
     private function globalRoles(?UserEntity $user) : array
     {
-        if ($user === null) {
-            return [ForumPrivilege::ROLE_GUEST];
-        }
-
         $roles = [ForumPrivilege::ROLE_GUEST];
 
-        foreach ($user->roles as $role) {
+        foreach ($user?->roles ?? [] as $role) {
             if ($this->acl->hasRole($role->name)) {
                 $roles[] = $role->name;
             }

@@ -18,14 +18,25 @@
         // <presenter> stands before a required parameter, so its default changes no address
         "ArrayItemRemoval": { "ignore": ["App\\Core\\RouterFactory::create::30", "App\\Core\\RouterFactory::create::41"] },
         // a token is not found expired in the very microsecond of its validity
-        "LessThan": { "ignore": ["App\\Core\\AutoLoginTokenService::find::56"] },
+        "LessThan": { "ignore": ["App\\Core\\AutoLoginTokenService::find::56", "App\\Model\\Facade\\PasswordResetFacade::requestOfLink::50"] },
+        "GreaterThan": { "ignore": ["App\\Model\\Facade\\UserFacade::activate::146"] },
+        // the user of a reset request is managed already, flush() saves it without persist()
+        "MethodCallRemoval": { "ignore": ["App\\Model\\Facade\\PasswordResetFacade::reset::107"] },
         // "+30 days" and "30 days" are the same time
         "ConcatOperandRemoval": { "ignore": ["App\\Core\\AutoLoginTokenService::rotate::74"] },
         // the parameter of the default language is a string already
-        "CastString": { "ignore": ["App\\Core\\DefaultLanguageService::get"] },
+        // the translator returns a string already; an array key is the same from 5 and from "5"
+        "CastString": { "ignore": ["App\\Core\\DefaultLanguageService::get", "App\\Model\\Facade\\UserFacade::sendRegistrationMail::200", "App\\Model\\Security\\ForumVisibilityService::visibleForumIds::33"] },
+        // bigint columns come from the database as int already, the cast is for PHPStan
+        "CastInt": { "ignore": ["App\\Model\\Security\\ForumPermissionService::moderatedForumIds::82", "App\\Model\\Security\\ForumPermissionService::moderatedForumIds::107", "App\\Model\\Security\\ForumPermissionService::forumRoles::251"] },
+        // Doctrine flattens the rows [["groupId" => 1]] given as the values of IN ()
+        "UnwrapArrayMap": { "ignore": ["App\\Model\\Security\\ForumPermissionService::forumRoles::250"] },
+        // a guest has one role only
+        "ArrayOneItem": { "ignore": ["App\\Model\\Security\\ForumPermissionService::rolesInForum::120", "App\\Model\\Security\\ForumPermissionService::rolesInTopic::147", "App\\Model\\Security\\ForumPermissionService::rolesAtPost::192"] },
         // a guest has no id, the query finds nothing and the result is null too;
+        // forumRoles and visibleForumIds: a cache, without it the same is read again;
         // line 89: the administration logs in by the cookie a moment later anyway (AdminBasePresenter::startup)
-        "ReturnRemoval": { "ignore": ["App\\Core\\Translation\\UserLocaleResolver::resolve::28", "App\\Core\\AutoLoginService::tryLogin::89"] },
+        "ReturnRemoval": { "ignore": ["App\\Core\\Translation\\UserLocaleResolver::resolve::28", "App\\Core\\AutoLoginService::tryLogin::89", "App\\Model\\Security\\ForumPermissionService::forumRoles::247", "App\\Model\\Security\\ForumVisibilityService::visibleForumIds::36"] },
         // users.language.locale is NOT NULL: the result is either no row or a row with a string
         "LogicalOr": { "ignore": ["App\\Core\\Translation\\UserLocaleResolver::resolve::45"] }
     },

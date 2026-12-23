@@ -210,9 +210,6 @@ class UserFacade
 
         $mail->setParameters(
             [
-                'name' => $userEntity->name,
-                'surname' => $userEntity->surname,
-                'username' => $userEntity->username,
                 'userEntity' => $userEntity,
             ]
         );
