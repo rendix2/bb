@@ -5,6 +5,7 @@ namespace App\DI;
 use App\ConsoleModule\Commands\CreateDatabaseCommand;
 use App\ConsoleModule\Commands\InfoCommand;
 use App\Model\Rule\ExpiryRule;
+use App\Model\Rule\IpAddressRule;
 use App\Model\Rule\LinkStateRule;
 use App\Model\Rule\LoginAttemptRule;
 use Contributte\FormsBootstrap\BootstrapForm;
@@ -36,6 +37,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('ExpiryRule'), (new ServiceDefinition())->setType(ExpiryRule::class));
         $builder->addDefinition($this->prefix('LinkStateRule'), (new ServiceDefinition())->setType(LinkStateRule::class));
         $builder->addDefinition($this->prefix('LoginAttemptRule'), (new ServiceDefinition())->setType(LoginAttemptRule::class));
+        $builder->addDefinition($this->prefix('IpAddressRule'), (new ServiceDefinition())->setType(IpAddressRule::class));
     }
 
     private function registerCommands() : void

@@ -4,9 +4,9 @@ namespace App\UI\Web\User\ForgetPassword\Request;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserPasswordRequestAttemptEntity;
+use App\Model\Rule\IpAddressRule;
 use DateTimeImmutable;
 use InvalidArgumentException;
-use Nette\Http\IPAddress;
 use Nette\Utils\Strings;
 
 /**
@@ -27,6 +27,7 @@ class UserPasswordRequestAttemptCheckService
 
     public function __construct(
         private readonly EntityManagerDecorator $em,
+        private readonly IpAddressRule $ipAddressRule,
     )
     {
         $this->maxAttempts = 5;
@@ -35,7 +36,7 @@ class UserPasswordRequestAttemptCheckService
 
     public function logAttempt(string $email, string $ipAddress) : void
     {
-        if (!IPAddress::isValid($ipAddress)) {
+        if (!$this->ipAddressRule->isValid($ipAddress)) {
             throw new InvalidArgumentException("Neplatná IP adresa: $ipAddress");
         }
 
@@ -49,7 +50,7 @@ class UserPasswordRequestAttemptCheckService
 
     public function isIpBlocked(string $ipAddress) : bool
     {
-        if (!IPAddress::isValid($ipAddress)) {
+        if (!$this->ipAddressRule->isValid($ipAddress)) {
             throw new InvalidArgumentException("Neplatná IP adresa: $ipAddress");
         }
 

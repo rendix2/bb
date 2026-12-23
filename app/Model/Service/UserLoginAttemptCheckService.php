@@ -4,10 +4,10 @@ namespace App\Model\Service;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserLoginAttemptEntity;
+use App\Model\Rule\IpAddressRule;
 use App\Model\Rule\LoginAttemptRule;
 use DateTimeImmutable;
 use InvalidArgumentException;
-use Nette\Http\IPAddress;
 
 class UserLoginAttemptCheckService
 {
@@ -16,13 +16,14 @@ class UserLoginAttemptCheckService
         private readonly GeoIpService           $geoIpService,
         private readonly BrowserNameService     $browserName,
         private readonly LoginAttemptRule $loginAttemptRule,
+        private readonly IpAddressRule $ipAddressRule,
     )
     {
     }
 
     public function logAttempt(string $username, string $ipAddress) : void
     {
-        if (!IPAddress::isValid($ipAddress)) {
+        if (!$this->ipAddressRule->isValid($ipAddress)) {
             throw new InvalidArgumentException("Neplatná IP adresa: $ipAddress");
         }
 
@@ -42,7 +43,7 @@ class UserLoginAttemptCheckService
     {
         $since = $this->loginAttemptRule->windowStart(new DateTimeImmutable());
 
-        if (!IPAddress::isValid($ipAddress)) {
+        if (!$this->ipAddressRule->isValid($ipAddress)) {
             throw new InvalidArgumentException("Neplatná IP adresa: $ipAddress");
         }
 
