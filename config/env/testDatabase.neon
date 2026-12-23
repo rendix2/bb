@@ -23,3 +23,11 @@ redis:
 # makes the container before the database exists
 translation:
     debugger: false
+
+# The tests keep no metadata and no DQL between processes: config/ext/nettrine.neon keeps both in files for an hour, which only `make`
+# deletes, so the web server of bb-web-test served the mapping of the entities from before a change to a direct `codecept run Functional`
+# (web-project 4a23621; bb: files, not Redis). In memory: read again by every process. Integration/DoctrineCachesOfTheTestsCest.
+nettrine.orm:
+    managers:
+        default:
+            defaultCache: Symfony\Component\Cache\Adapter\ArrayAdapter()
