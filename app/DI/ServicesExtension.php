@@ -5,6 +5,7 @@ namespace App\DI;
 use App\ConsoleModule\Commands\CreateDatabaseCommand;
 use App\ConsoleModule\Commands\InfoCommand;
 use App\Model\Rule\ExpiryRule;
+use App\Model\Rule\LinkStateRule;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\DI\CompilerExtension;
@@ -32,6 +33,7 @@ class ServicesExtension extends CompilerExtension
         $builder = $this->getContainerBuilder();
 
         $builder->addDefinition($this->prefix('ExpiryRule'), (new ServiceDefinition())->setType(ExpiryRule::class));
+        $builder->addDefinition($this->prefix('LinkStateRule'), (new ServiceDefinition())->setType(LinkStateRule::class));
     }
 
     private function registerCommands() : void

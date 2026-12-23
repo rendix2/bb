@@ -6,7 +6,9 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserPasswordEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
+use App\Model\Enum\LinkState;
 use App\Model\Rule\ExpiryRule;
+use App\Model\Rule\LinkStateRule;
 use App\Model\Service\PasswordResetException;
 use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
@@ -23,6 +25,7 @@ class PasswordResetFacade
         private readonly EntityManagerDecorator $em,
         private readonly Passwords $passwords,
         private readonly ExpiryRule             $expiryRule,
+        private readonly LinkStateRule          $linkStateRule,
     )
     {
     }
@@ -47,15 +50,16 @@ class PasswordResetFacade
             )
             : null;
 
-        if ($request === null) {
-            throw new PasswordResetException(PasswordResetException::Unknown);
-        }
+        $expired = $request !== null && $this->expiryRule->isExpired($request->validUntil, new DateTimeImmutable());
+        $state = $this->linkStateRule->stateOf($request !== null, $expired);
 
-        if ($this->expiryRule->isExpired($request->validUntil, new DateTimeImmutable())) {
+        if ($request !== null && $state === LinkState::Expired) {
             $this->em->remove($request);
             $this->em->flush();
+        }
 
-            throw new PasswordResetException(PasswordResetException::Expired);
+        if ($request === null || $state !== LinkState::Valid) {
+            throw new PasswordResetException($state === LinkState::Expired ? PasswordResetException::Expired : PasswordResetException::Unknown);
         }
 
         return $request;
