@@ -29,7 +29,7 @@ class UserFacadeBehaviourCest
 
         $I->assertCount(1, $mailer->sent);
         $I->assertSame([$user->email => 'Jana Mutation'], $mailer->sent[0]->getHeader('To'));
-        // the subject is the <title> of the template
+        // the <title> of the template is the fallback of the same text
         $subject = $I->grabService(Translator::class)->translate('web-user-registration.mail.subject');
         $I->assertSame($subject, $mailer->sent[0]->getSubject());
     }

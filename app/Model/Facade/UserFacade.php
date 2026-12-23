@@ -199,7 +199,10 @@ class UserFacade
     {
         $mail = $this->mailBuilderFactory->create();
 
+        $subject = (string) $this->translator->translate('web-user-registration.mail.subject');
+
         $mail->addTo($userEntity->email, $userEntity->name . ' ' . $userEntity->surname);
+        $mail->setSubject($subject);
 
         if ($this->translator instanceof LocaleAwareInterface) {
             $mail->setTemplateFile(__DIR__ . '/../../UI/Web/User/Registration/Mailing/registration.' . $this->translator->getLocale() . '.latte');
@@ -217,8 +220,7 @@ class UserFacade
 
         $mailEntity = new MailEntity();
         $mailEntity->emailTo = $userEntity->email;
-        // the subject is the <title> of the template
-        $mailEntity->subject = (string) $mail->getMessage()->getSubject();
+        $mailEntity->subject = $subject;
         $mailEntity->body = $mail->getMessage()->getHtmlBody();
         // sent above: without the time the queue would send it again
         $mailEntity->sentAt = new DateTimeImmutable();
