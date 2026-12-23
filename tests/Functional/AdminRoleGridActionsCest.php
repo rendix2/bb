@@ -75,6 +75,8 @@ class AdminRoleGridActionsCest
                 ],
             ),
         );
+        // SecuredDatagrid; the debug mode of the web server of the tests shows the 403 as a Tracy page
+        $I->seeInTitle('Forbidden #403');
 
         $I->assertSame(BuiltInRole::Admin->value, $this->roleName($I, $this->adminRoleId));
     }
@@ -97,7 +99,8 @@ class AdminRoleGridActionsCest
         );
 
         $I->assertSame(BuiltInRole::Admin->value, $this->roleName($I, $this->adminRoleId));
-        $I->seeInSource('Roli Admin nelze přejmenovat.');
+        // SecuredDatagrid; the debug mode of the web server of the tests shows the 403 as a Tracy page
+        $I->seeInTitle('Forbidden #403');
     }
 
     public function theRoleAdminIsNotRenamedByItsForm(FunctionalTester $I) : void
@@ -108,6 +111,7 @@ class AdminRoleGridActionsCest
         $I->submitForm(Locator::find('form', ['id' => 'frm-editForm']), ['name' => 'Boss'], 'send');
 
         $I->assertSame(BuiltInRole::Admin->value, $this->roleName($I, $this->adminRoleId));
+        $I->seePageIsOk('the form of the role Admin');
         $I->seeInSource('Roli Admin nelze přejmenovat.');
     }
 

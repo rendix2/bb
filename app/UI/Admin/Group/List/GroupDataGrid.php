@@ -5,6 +5,7 @@ namespace App\UI\Admin\Group\List;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\GroupEntity;
 use App\Model\Entity\UserGroupMemberEntity;
+use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Datagrid;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Localization\Translator;
@@ -23,7 +24,7 @@ class GroupDataGrid
 
     public function create() : Datagrid
     {
-        $grid = new Datagrid();
+        $grid = new SecuredDatagrid();
         $grid->setPrimaryKey('id');
         $grid->setDefaultPerPage(20);
         $grid->setTranslator($this->translator);

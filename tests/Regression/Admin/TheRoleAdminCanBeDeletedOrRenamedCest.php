@@ -5,6 +5,7 @@ namespace Tests\Regression\Admin;
 use App\Model\Entity\RoleEntity;
 use App\Model\Enum\BuiltInRole;
 use Codeception\Util\Locator;
+use Nette\Application\BadRequestException;
 use Tests\Support\RegressionTester;
 
 /**
@@ -86,7 +87,13 @@ class TheRoleAdminCanBeDeletedOrRenamedCest
         $I->em()->getConnection()->beginTransaction();
 
         try {
-            $request($role);
+            try {
+                $request($role);
+            } catch (BadRequestException $exception) {
+                // the grid refuses the forged request itself (SecuredDatagrid)
+                $I->assertSame(403, $exception->getHttpCode());
+            }
+
             $I->em()->clear();
 
             $I->assertSame(BuiltInRole::Admin->value, $I->em()->find(RoleEntity::class, $id)?->name);

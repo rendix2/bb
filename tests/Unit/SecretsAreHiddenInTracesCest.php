@@ -32,6 +32,7 @@ class SecretsAreHiddenInTracesCest
     /** the plain `$key` of these methods is NOT a secret (method => what it is) */
     private const array KEY_IS_NOT_A_SECRET = [
         'forumFlash' => 'the translation key of a flash message',
+        'assertRowAllowed' => 'the name of a column of a grid',
     ];
 
     /** a property or parameter named like a secret that holds none (path => why) */

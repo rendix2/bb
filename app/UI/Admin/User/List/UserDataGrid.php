@@ -14,6 +14,7 @@ use App\Model\Enum\AdminUserUpdateResult;
 use App\Model\Facade\AccountDeletionFacade;
 use App\Model\Facade\UserFacade;
 use App\Model\Service\UserAvatarService;
+use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Column\Action\Confirmation\CallbackConfirmation;
 use Contributte\Datagrid\Datagrid;
 use Doctrine\DBAL\Exception as DbalException;
@@ -46,7 +47,7 @@ class UserDataGrid
     public function create() : Datagrid
     {
         // a new grid for every call: this class is a service, a second render must not add the columns again
-        $this->grid = new Datagrid();
+        $this->grid = new SecuredDatagrid();
 
         $this->createColumns();
         $this->createActions();
@@ -82,14 +83,6 @@ class UserDataGrid
         $this->grid
             ->addColumnText('name', 'admin-user-list.name.name')
             ->setSortable(true)
-            // bb: the id decides between rows with the same value, otherwise the pages of the grid are not stable
-            ->setSortableCallback(
-                static function (QueryBuilder $queryBuilder, array $sort) : void {
-                    $queryBuilder->orderBy('_user.name', $sort['name'] === 'DESC' ? 'DESC' : 'ASC')
-                        ->addOrderBy('_user.surname', $sort['name'] === 'DESC' ? 'DESC' : 'ASC')
-                        ->addOrderBy('_user.id', 'ASC');
-                }
-            )
             ->setFilterText()
             ->setCondition(
                 function (QueryBuilder $queryBuilder, mixed $name) : void {
@@ -102,14 +95,6 @@ class UserDataGrid
         $this->grid
             ->addColumnText('surname', 'admin-user-list.surname.name')
             ->setSortable(true)
-            // bb: the id decides between rows with the same value, otherwise the pages of the grid are not stable
-            ->setSortableCallback(
-                static function (QueryBuilder $queryBuilder, array $sort) : void {
-                    $queryBuilder->orderBy('_user.surname', $sort['surname'] === 'DESC' ? 'DESC' : 'ASC')
-                        ->addOrderBy('_user.name', $sort['surname'] === 'DESC' ? 'DESC' : 'ASC')
-                        ->addOrderBy('_user.id', 'ASC');
-                }
-            )
             ->setFilterText()
             ->setCondition(
                 function (QueryBuilder $queryBuilder, mixed $surname) : void {

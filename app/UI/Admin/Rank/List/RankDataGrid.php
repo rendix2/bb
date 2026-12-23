@@ -5,6 +5,7 @@ namespace App\UI\Admin\Rank\List;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RankEntity;
 use App\Model\Entity\UserEntity;
+use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Datagrid;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Localization\Translator;
@@ -23,7 +24,7 @@ class RankDataGrid
 
     public function create() : Datagrid
     {
-        $grid = new Datagrid();
+        $grid = new SecuredDatagrid();
         $grid->setPrimaryKey('id');
         $grid->setDefaultPerPage(50);
         $grid->setTranslator($this->translator);

@@ -4,6 +4,7 @@ namespace App\UI\Admin\Ban\List;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\BanEntity;
+use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Datagrid;
 use DateTimeImmutable;
 use Doctrine\ORM\QueryBuilder;
@@ -24,7 +25,7 @@ class BanDataGrid
     public function create() : Datagrid
     {
         $now = new DateTimeImmutable();
-        $grid = new Datagrid();
+        $grid = new SecuredDatagrid();
         $grid->setPrimaryKey('id');
         $grid->setDefaultPerPage(20);
         $grid->setTranslator($this->translator);

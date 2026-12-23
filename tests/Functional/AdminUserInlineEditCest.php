@@ -96,6 +96,7 @@ class AdminUserInlineEditCest
         $I->assertNotNull($saved);
         $I->assertTrue($saved->isActive);
         $I->assertNotSame('Changed', $saved->name, 'A refused quick edit changed the other fields.');
+        $I->seePageIsOk('quick edit');
         $I->seeInSource('Poslední aktivní správce musí zůstat aktivní a mít roli Admin.');
     }
 

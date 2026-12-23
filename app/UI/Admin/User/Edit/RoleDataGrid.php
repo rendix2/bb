@@ -7,6 +7,7 @@ use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\AdminUserRoleResult;
 use App\Model\Facade\AdminUserRoleRemoveFacade;
+use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Datagrid;
 use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
@@ -40,7 +41,7 @@ class RoleDataGrid
     public function create() : Datagrid
     {
         // a new grid for every call: this class is a service, a second render must not add the columns again
-        $this->grid = new Datagrid();
+        $this->grid = new SecuredDatagrid();
 
         $this->createColumns();
         $this->createActions();

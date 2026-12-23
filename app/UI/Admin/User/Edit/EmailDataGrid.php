@@ -5,6 +5,7 @@ namespace App\UI\Admin\User\Edit;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
+use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Datagrid;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Localization\Translator;
@@ -33,7 +34,7 @@ class EmailDataGrid
     public function create() : Datagrid
     {
         // a new grid for every call: this class is a service, a second render must not add the columns again
-        $this->grid = new Datagrid();
+        $this->grid = new SecuredDatagrid();
 
         return $this->createColumns();
     }

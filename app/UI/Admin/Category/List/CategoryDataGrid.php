@@ -4,6 +4,7 @@ namespace App\UI\Admin\Category\List;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\CategoryEntity;
+use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Datagrid;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Localization\Translator;
@@ -23,7 +24,7 @@ class CategoryDataGrid
 
     public function create() : Datagrid
     {
-        $grid = new Datagrid();
+        $grid = new SecuredDatagrid();
         $grid->setPrimaryKey('id');
         $grid->setDefaultPerPage(20);
         $grid->setTranslator($this->translator);

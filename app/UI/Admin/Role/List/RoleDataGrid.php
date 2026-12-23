@@ -9,6 +9,7 @@ use App\Model\Enum\AdminRoleResult;
 use App\Model\Facade\AdminRoleDeleteFacade;
 use App\Model\Facade\AdminRoleRenameFacade;
 use App\Model\Rule\ProtectedRoleRule;
+use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Column\Action\Confirmation\CallbackConfirmation;
 use Contributte\Datagrid\Datagrid;
 use Doctrine\DBAL\Exception as DbalException;
@@ -43,7 +44,7 @@ class RoleDataGrid
     public function create() : Datagrid
     {
         // a new grid for every call: this class is a service, a second render must not add the columns again
-        $this->grid = new Datagrid();
+        $this->grid = new SecuredDatagrid();
 
         $this->createColumns();
         $this->createActions();
