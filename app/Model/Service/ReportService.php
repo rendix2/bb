@@ -6,7 +6,9 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\ReportEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\ReportHandlingProblem;
 use App\Model\Enum\ReportStatus;
+use App\Model\Rule\ReportHandlingRule;
 use App\Model\Security\ForumPermissionService;
 use App\Model\Security\ForumPrivilege;
 use App\Settings\SiteUrl;
@@ -40,6 +42,7 @@ class ReportService
         private readonly Translator $translator,
         private readonly LinkGenerator $linkGenerator,
         private readonly SiteUrl $siteUrl,
+        private readonly ReportHandlingRule $reportHandlingRule,
     )
     {
     }
@@ -169,18 +172,17 @@ class ReportService
             throw new PostWriteException(PostWriteService::ERROR_NOT_ALLOWED);
         }
 
-        if (!$status->isResult()) {
-            throw new PostWriteException(self::ERROR_STATUS);
-        }
-
-        if ($report->status !== ReportStatus::Open) {
-            throw new PostWriteException(self::ERROR_HANDLED);
-        }
-
         $note = $note !== null ? Strings::trim($note) : '';
+        $problem = $this->reportHandlingRule->problemOf($report->status, $status, $note, self::TEXT_MAX_LENGTH);
 
-        if (Strings::length($note) > self::TEXT_MAX_LENGTH) {
-            throw new PostWriteException(self::ERROR_NOTE_TOO_LONG);
+        if ($problem !== null) {
+            throw new PostWriteException(
+                match ($problem) {
+                    ReportHandlingProblem::NotResult => self::ERROR_STATUS,
+                    ReportHandlingProblem::AlreadyHandled => self::ERROR_HANDLED,
+                    ReportHandlingProblem::NoteTooLong => self::ERROR_NOTE_TOO_LONG,
+                }
+            );
         }
 
         $report->status = $status;

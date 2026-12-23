@@ -4,6 +4,8 @@ namespace App\DI;
 
 use App\ConsoleModule\Commands\CreateDatabaseCommand;
 use App\ConsoleModule\Commands\InfoCommand;
+use App\Model\Rule\AttachmentRule;
+use App\Model\Rule\BanInputRule;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\ForumTreeRule;
 use App\Model\Rule\FullNameRule;
@@ -14,6 +16,7 @@ use App\Model\Rule\LoginRule;
 use App\Model\Rule\PasswordHashRule;
 use App\Model\Rule\PasswordRequestAttemptRule;
 use App\Model\Rule\PollRule;
+use App\Model\Rule\ReportHandlingRule;
 use App\Model\Rule\UserRankRule;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\FormsBootstrap\Enums\BootstrapVersion;
@@ -52,6 +55,9 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('UserRankRule'), (new ServiceDefinition())->setType(UserRankRule::class));
         $builder->addDefinition($this->prefix('PollRule'), (new ServiceDefinition())->setType(PollRule::class));
         $builder->addDefinition($this->prefix('ForumTreeRule'), (new ServiceDefinition())->setType(ForumTreeRule::class));
+        $builder->addDefinition($this->prefix('AttachmentRule'), (new ServiceDefinition())->setType(AttachmentRule::class));
+        $builder->addDefinition($this->prefix('BanInputRule'), (new ServiceDefinition())->setType(BanInputRule::class));
+        $builder->addDefinition($this->prefix('ReportHandlingRule'), (new ServiceDefinition())->setType(ReportHandlingRule::class));
     }
 
     private function registerCommands() : void

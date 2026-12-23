@@ -7,6 +7,8 @@ use App\Model\Entity\FileEntity;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\AttachmentProblem;
+use App\Model\Rule\AttachmentRule;
 use App\Settings\PostSetting;
 use Nette\Http\FileUpload;
 use Nette\Utils\FileSystem;
@@ -28,6 +30,7 @@ class AttachmentService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly PostSetting $postSetting,
+        private readonly AttachmentRule $attachmentRule,
     )
     {
     }
@@ -41,21 +44,28 @@ class AttachmentService
     {
         $settings = $this->settings();
 
-        if (count($uploads) > $settings['maxFiles']) {
+        if ($this->attachmentRule->isTooMany(count($uploads), $settings['maxFiles'])) {
             throw new PostWriteException(self::ERROR_COUNT);
         }
 
         foreach ($uploads as $upload) {
-            if (!$upload->isOk()) {
-                throw new PostWriteException(self::ERROR_UPLOAD);
-            }
+            $problem = $this->attachmentRule
+                ->problemOf(
+                    $upload->isOk(),
+                    $upload->isOk() ? $upload->getSize() : 0,
+                    $upload->isOk() ? (string) $upload->getContentType() : '',
+                    $settings['maxSize'],
+                    $settings['allowedTypes'],
+                );
 
-            if ($upload->getSize() > $settings['maxSize']) {
-                throw new PostWriteException(self::ERROR_SIZE);
-            }
-
-            if (!isset($settings['allowedTypes'][(string) $upload->getContentType()])) {
-                throw new PostWriteException(self::ERROR_TYPE);
+            if ($problem !== null) {
+                throw new PostWriteException(
+                    match ($problem) {
+                        AttachmentProblem::Upload => self::ERROR_UPLOAD,
+                        AttachmentProblem::Size => self::ERROR_SIZE,
+                        AttachmentProblem::Type => self::ERROR_TYPE,
+                    }
+                );
             }
         }
     }

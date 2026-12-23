@@ -6,12 +6,12 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\BanEntity;
 use App\Model\Entity\BanReasonEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\BanProblem;
 use App\Model\Enum\BanScope;
+use App\Model\Rule\BanInputRule;
 use App\Model\Security\ForumPrivilege;
 use DateTimeImmutable;
-use Nette\Http\IPAddress;
 use Nette\Utils\Strings;
-use Nette\Utils\Validators;
 
 /**
  * The administration of bans and of their predefined reasons (slice 7c1). A ban has a target (a user, an e-mail, an IP
@@ -30,6 +30,7 @@ class BanAdminService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly BanService $banService,
+        private readonly BanInputRule $banInputRule,
     )
     {
     }
@@ -50,7 +51,7 @@ class BanAdminService
         $ipAddress = $this->optional($ipAddress);
         $reason = Strings::trim($reason);
 
-        if ($username === null && $email === null && $ipAddress === null) {
+        if (!$this->banInputRule->hasTarget($username, $email, $ipAddress)) {
             throw new AdminException(self::ERROR_TARGET);
         }
 
@@ -69,20 +70,17 @@ class BanAdminService
             }
         }
 
-        if ($email !== null && (!Validators::isEmail($email) || Strings::length($email) > 512)) {
-            throw new AdminException(self::ERROR_EMAIL);
-        }
+        $problem = $this->banInputRule->problemOf($email, $ipAddress, $reason, $expiresAt, new DateTimeImmutable());
 
-        if ($ipAddress !== null && !IPAddress::isValid($ipAddress)) {
-            throw new AdminException(self::ERROR_IP);
-        }
-
-        if ($reason === '') {
-            throw new AdminException(self::ERROR_REASON);
-        }
-
-        if ($expiresAt !== null && $expiresAt <= new DateTimeImmutable()) {
-            throw new AdminException(self::ERROR_EXPIRES);
+        if ($problem !== null) {
+            throw new AdminException(
+                match ($problem) {
+                    BanProblem::Email => self::ERROR_EMAIL,
+                    BanProblem::IpAddress => self::ERROR_IP,
+                    BanProblem::Reason => self::ERROR_REASON,
+                    BanProblem::Expiry => self::ERROR_EXPIRES,
+                }
+            );
         }
 
         if ($ban === null) {
