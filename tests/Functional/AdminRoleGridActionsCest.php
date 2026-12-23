@@ -12,8 +12,8 @@ use Tests\Support\FunctionalTester;
 /**
  * The row actions of the two role grids over real HTTP (the in-process suites do not see what the debug mode of the web makes fatal):
  * a role is deleted in the list of the roles, and given to a user and taken away in the edit of the user. The role Admin is neither deleted
- * nor renamed, whatever request is forged; the tests that touch it put it and its place at the fixture
- * administrator back in `finally` (Codeception does not run `_after` of a failed test), so a failure here does not break the other tests.
+ * nor renamed, whatever request is forged; `_after` puts it and its place at the fixture administrator back,
+ * so a failure here does not break the other tests.
  */
 class AdminRoleGridActionsCest
 {
@@ -45,67 +45,56 @@ class AdminRoleGridActionsCest
 
         $em->flush();
         $this->roleIds = [];
+        $this->restoreAdministrator($I);
     }
 
     public function theRoleAdminIsNotDeleted(FunctionalTester $I) : void
     {
-        try {
-            $I->loginAs(FunctionalTester::ROLE_ADMIN);
+        $I->loginAs(FunctionalTester::ROLE_ADMIN);
 
-            $I->amOnPage(
-                '/admin.role.list/?' . http_build_query(
-                    [
-                        'grid-__id' => $this->adminRoleId,
-                        'grid-__key' => 'delete',
-                        'do' => 'grid-actionCallback',
-                    ],
-                ),
-            );
+        $I->amOnPage(
+            '/admin.role.list/?' . http_build_query(
+                [
+                    'grid-__id' => $this->adminRoleId,
+                    'grid-__key' => 'delete',
+                    'do' => 'grid-actionCallback',
+                ],
+            ),
+        );
 
-            $I->assertSame(BuiltInRole::Admin->value, $this->roleName($I, $this->adminRoleId));
-        } finally {
-            $this->restoreAdministrator($I);
-        }
+        $I->assertSame(BuiltInRole::Admin->value, $this->roleName($I, $this->adminRoleId));
     }
 
     public function theRoleAdminIsNotRenamedByTheQuickEditOfTheList(FunctionalTester $I) : void
     {
-        try {
-            $other = $this->createRole($I);
-            $I->loginAs(FunctionalTester::ROLE_ADMIN);
+        $other = $this->createRole($I);
+        $I->loginAs(FunctionalTester::ROLE_ADMIN);
 
-            // the grid draws the form for the other role only: the id in the request is forged
-            $I->amOnPage('/admin.role.list/?grid-id=' . $other->id . '&do=grid-inlineEdit');
-            $I->submitForm(
-                Locator::find('form', ['id' => 'frm-grid-filter']),
-                [
-                    'inline_edit' => [
-                        '_id' => (string) $this->adminRoleId,
-                        'name' => 'Boss',
-                    ]],
-                'inline_edit[submit]',
-            );
+        // the grid draws the form for the other role only: the id in the request is forged
+        $I->amOnPage('/admin.role.list/?grid-id=' . $other->id . '&do=grid-inlineEdit');
+        $I->submitForm(
+            Locator::find('form', ['id' => 'frm-grid-filter']),
+            [
+                'inline_edit' => [
+                    '_id' => (string) $this->adminRoleId,
+                    'name' => 'Boss',
+                ]],
+            'inline_edit[submit]',
+        );
 
-            $I->assertSame(BuiltInRole::Admin->value, $this->roleName($I, $this->adminRoleId));
-            $I->seeInSource('Roli Admin nelze přejmenovat.');
-        } finally {
-            $this->restoreAdministrator($I);
-        }
+        $I->assertSame(BuiltInRole::Admin->value, $this->roleName($I, $this->adminRoleId));
+        $I->seeInSource('Roli Admin nelze přejmenovat.');
     }
 
     public function theRoleAdminIsNotRenamedByItsForm(FunctionalTester $I) : void
     {
-        try {
-            $I->loginAs(FunctionalTester::ROLE_ADMIN);
-            $I->amOnPage('/admin.role.edit/default/' . $this->adminRoleId);
+        $I->loginAs(FunctionalTester::ROLE_ADMIN);
+        $I->amOnPage('/admin.role.edit/default/' . $this->adminRoleId);
 
-            $I->submitForm(Locator::find('form', ['id' => 'frm-editForm']), ['name' => 'Boss'], 'send');
+        $I->submitForm(Locator::find('form', ['id' => 'frm-editForm']), ['name' => 'Boss'], 'send');
 
-            $I->assertSame(BuiltInRole::Admin->value, $this->roleName($I, $this->adminRoleId));
-            $I->seeInSource('Roli Admin nelze přejmenovat.');
-        } finally {
-            $this->restoreAdministrator($I);
-        }
+        $I->assertSame(BuiltInRole::Admin->value, $this->roleName($I, $this->adminRoleId));
+        $I->seeInSource('Roli Admin nelze přejmenovat.');
     }
 
     public function aRoleIsDeletedInTheList(FunctionalTester $I) : void
@@ -147,22 +136,18 @@ class AdminRoleGridActionsCest
 
     public function theRoleAdminIsNotTakenFromTheLastAdministrator(FunctionalTester $I) : void
     {
-        try {
-            $I->loginAs(FunctionalTester::ROLE_ADMIN);
-            $em = $I->grabService(EntityManagerDecorator::class);
-            $admin = $em->getRepository(UserEntity::class)->findOneBy(['username' => 'TestUsername']);
-            $role = $em->getRepository(RoleEntity::class)->findOneBy(['name' => BuiltInRole::Admin->value]);
-            $I->assertNotNull($admin);
-            $I->assertNotNull($role);
-            $adminId = $admin->id;
+        $I->loginAs(FunctionalTester::ROLE_ADMIN);
+        $em = $I->grabService(EntityManagerDecorator::class);
+        $admin = $em->getRepository(UserEntity::class)->findOneBy(['username' => 'TestUsername']);
+        $role = $em->getRepository(RoleEntity::class)->findOneBy(['name' => BuiltInRole::Admin->value]);
+        $I->assertNotNull($admin);
+        $I->assertNotNull($role);
+        $adminId = $admin->id;
 
-            $this->roleAction($I, '/admin.user.edit/' . $admin->uuid->toString() . '?', 'deleteRole', $role->id);
+        $this->roleAction($I, '/admin.user.edit/' . $admin->uuid->toString() . '?', 'deleteRole', $role->id);
 
-            $I->seeInSource('Poslední aktivní správce musí zůstat aktivní a mít roli Admin.');
-            $I->assertContains(BuiltInRole::Admin->value, $this->roleNames($I, $adminId));
-        } finally {
-            $this->restoreAdministrator($I);
-        }
+        $I->seeInSource('Poslední aktivní správce musí zůstat aktivní a mít roli Admin.');
+        $I->assertContains(BuiltInRole::Admin->value, $this->roleNames($I, $adminId));
     }
 
     private function roleAction(FunctionalTester $I, string $page, string $key, int $roleId) : void
