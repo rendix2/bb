@@ -146,17 +146,17 @@ class UserFavouritePagesCest
         $I->amOnPage('/web.user.view/');
         $I->click(Locator::firstElement('.profile-favourites-link'));
         $I->seeResponseCodeIs(200);
-        $I->see($star->username, Locator::contains('.user-favourite-name', ''));
+        $I->see($star->username, Locator::find('*', ['class' => 'user-favourite-name']));
         $I->dontSee($secret->username);
 
         $I->amOnPage('/web.user.favourites/' . $other->uuid->toString());
-        $I->see($star->username, Locator::contains('.user-favourite-name', ''));
+        $I->see($star->username, Locator::find('*', ['class' => 'user-favourite-name']));
         $I->dontSee($secret->username);
 
         // the other user does not see the list of the owner
         $I->login($other->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/web.user.favourites/' . $owner->uuid->toString());
-        $I->see($secret->username, Locator::contains('.user-favourite-name', ''));
+        $I->see($secret->username, Locator::find('*', ['class' => 'user-favourite-name']));
         $I->dontSee($star->username);
         $I->amOnPage('/web.user.view/' . $owner->uuid->toString());
         $I->dontSeeElement(Locator::firstElement('.profile-favourites-link'));

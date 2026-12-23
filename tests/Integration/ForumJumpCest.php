@@ -37,7 +37,7 @@ class ForumJumpCest
         $topic = $this->createTopic($I, $forum);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->seeOptionIsSelected('#frm-forumJumpForm select[name=forum]', 'Jump forum');
+        $I->seeOptionIsSelected(Locator::find('select', ['name' => 'forum']), 'Jump forum');
         $I->seeElement(Locator::firstElement('#frm-forumJumpForm option[value="' . $target->uuid->toString() . '"]'));
         $I->dontSeeElement(Locator::firstElement('#frm-forumJumpForm option[value="' . $hidden->uuid->toString() . '"]'));
         $I->dontSeeElement(Locator::firstElement('#frm-forumJumpForm option[value="' . $inHiddenCategory->uuid->toString() . '"]'));
@@ -45,7 +45,7 @@ class ForumJumpCest
 
         $I->submitForm(Locator::find('form', ['id' => 'frm-forumJumpForm']), ['forum' => $target->uuid->toString()]);
         $I->seeInCurrentUrl('/forum.forum.view/' . $target->uuid->toString());
-        $I->seeOptionIsSelected('#frm-forumJumpForm select[name=forum]', 'Jump target');
+        $I->seeOptionIsSelected(Locator::find('select', ['name' => 'forum']), 'Jump target');
     }
 
     private function createCategory(IntegrationTester $I, string $name, bool $active) : CategoryEntity

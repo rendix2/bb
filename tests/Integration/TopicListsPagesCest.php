@@ -43,11 +43,11 @@ class TopicListsPagesCest
         $this->thank($I, $postThanker, $topic, $post);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->click(Locator::firstElement('.topic-thanks-link'));
+        $I->click(Locator::firstElement(Locator::find('*', ['class' => 'topic-thanks-link'])));
 
         $I->seeInCurrentUrl('/forum.topic.thanks/' . $topic->uuid->toString());
         $I->see($topicThanker->username, Locator::contains('.topic-thanks-list .thank-user', ''));
-        $I->dontSee($postThanker->username, Locator::contains('.topic-thanks-list', ''));
+        $I->dontSee($postThanker->username, Locator::find('*', ['class' => 'topic-thanks-list']));
         $I->see($postThanker->username, Locator::contains('#post-thanks-' . $post->id . ' .thank-user', ''));
         $I->seeLink($postThanker->username, '/web.user.view/' . $postThanker->uuid->toString());
         $I->seeElement(Locator::firstElement('#post-thanks-' . $post->id . ' a[href$="#post-' . $post->id . '"]'));
@@ -74,7 +74,7 @@ class TopicListsPagesCest
 
         $I->login($author->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->dontSeeElement(Locator::firstElement('.topic-watchers-link'));
+        $I->dontSeeElement(Locator::firstElement(Locator::find('*', ['class' => 'topic-watchers-link'])));
         $I->seePageIsRefused('/forum.topic.watchers/' . $topic->uuid->toString(), 403);
 
         $service = $I->grabService(TopicWatchService::class);
@@ -88,7 +88,7 @@ class TopicListsPagesCest
 
         $I->login($moderator->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->click(Locator::firstElement('.topic-watchers-link'));
+        $I->click(Locator::firstElement(Locator::find('*', ['class' => 'topic-watchers-link'])));
         $I->see($watcher->username, Locator::contains('.topic-watchers .watcher', ''));
     }
 
@@ -107,7 +107,7 @@ class TopicListsPagesCest
         $I->em()->flush();
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->click(Locator::firstElement('.topic-attachments-link'));
+        $I->click(Locator::firstElement(Locator::find('*', ['class' => 'topic-attachments-link'])));
 
         $I->seeInCurrentUrl('/forum.topic.attachments/' . $topic->uuid->toString());
         $I->seeLink('plan.pdf', '/forum.post.attachment/' . $file->uuid->toString());

@@ -89,7 +89,7 @@ class ThankWatchPagesCest
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
         $I->submitForm(Locator::find('form', ['id' => 'frm-thankTopicForm']), []);
 
-        $I->see('1', Locator::contains('.topic-thank-count', ''));
+        $I->see('1', Locator::find('*', ['class' => 'topic-thank-count']));
         $I->dontSeeElement(Locator::find('form', ['id' => 'frm-thankTopicForm']));
         $I->assertSame(
             1,

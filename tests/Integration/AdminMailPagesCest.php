@@ -37,7 +37,7 @@ class AdminMailPagesCest
 
         $I->amOnPage('/admin.mail.list/');
         $I->click(Locator::firstElement('.mail-create-link'));
-        $I->see((string) $activeUsers, Locator::contains('.mail-recipient-count', ''));
+        $I->see((string) $activeUsers, Locator::find('*', ['class' => 'mail-recipient-count']));
         $I->submitForm(
             Locator::find('form', ['id' => 'frm-mailForm']),
             [
@@ -67,9 +67,9 @@ class AdminMailPagesCest
         $I->assertSame($activeUsers, $I->em()->getRepository(MailEntity::class)->count(['subject' => 'Maintenance tonight']));
 
         $I->amOnPage('/admin.mail.list/');
-        $I->see('Maintenance tonight', Locator::contains('.mass-mail', ''));
+        $I->see('Maintenance tonight', Locator::find('*', ['class' => 'mass-mail']));
         $I->amOnPage('/admin.mail.queue/');
-        $I->see($active->email, Locator::contains('.queued-mail', ''));
+        $I->see($active->email, Locator::find('*', ['class' => 'queued-mail']));
     }
 
     public function theDashboardCountsOnlyTheQueuedMails(IntegrationTester $I) : void

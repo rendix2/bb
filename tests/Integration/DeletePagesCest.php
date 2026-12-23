@@ -65,7 +65,7 @@ class DeletePagesCest
         $I->login($other->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->dontSeeElement(Locator::firstElement('.post-delete-link'));
+        $I->dontSeeElement(Locator::firstElement(Locator::find('*', ['class' => 'post-delete-link'])));
         $I->dontSeeElement(Locator::firstElement('.topic-delete-link'));
         $I->seePageIsRefused('/forum.post.delete/' . $reply->uuid->toString(), 403);
         $I->seePageIsRefused('/forum.topic.delete/' . $topic->uuid->toString(), 403);

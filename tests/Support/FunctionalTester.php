@@ -7,6 +7,7 @@ use App\Model\Entity\LanguageEntity;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
 use Codeception\Actor;
+use Codeception\Util\Locator;
 use Nette\Application\BadRequestException;
 use Nette\Security\Passwords;
 
@@ -67,7 +68,7 @@ class FunctionalTester extends Actor
             ],
         );
         $this->seeResponseCodeIs(200);
-        $this->dontSeeElement('#frm-loginForm');
+        $this->dontSeeElement(Locator::find('form', ['id' => 'frm-loginForm']));
     }
 
     /**

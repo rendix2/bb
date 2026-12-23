@@ -13,7 +13,7 @@ class PasswordToggleCest
 {
     public function theEyeButtonShowsAndHidesThePassword(AcceptanceTester $I) : void
     {
-        $button = Locator::firstElement('button[data-password-toggle]');
+        $button = Locator::firstElement(Locator::find('button', ['data-password-toggle']));
         $hidden = Locator::find(
             'input',
             [

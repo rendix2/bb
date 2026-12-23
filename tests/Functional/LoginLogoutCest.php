@@ -23,7 +23,7 @@ class LoginLogoutCest
         $userEntity = $I->createUser('stay');
 
         $I->amOnPage('/web.user.login/');
-        $I->checkOption(Locator::firstElement('#frm-loginForm-stayLoggedIn'));
+        $I->checkOption(Locator::firstElement(Locator::find('*', ['id' => 'frm-loginForm-stayLoggedIn'])));
         $I->submitForm(
             Locator::find('form', ['id' => 'frm-loginForm']),
             [
@@ -79,7 +79,7 @@ class LoginLogoutCest
         $userEntity = $I->createUser('logout');
 
         $I->amOnPage('/web.user.login/');
-        $I->checkOption(Locator::firstElement('#frm-loginForm-stayLoggedIn'));
+        $I->checkOption(Locator::firstElement(Locator::find('*', ['id' => 'frm-loginForm-stayLoggedIn'])));
         $I->submitForm(
             Locator::find('form', ['id' => 'frm-loginForm']),
             [
@@ -128,7 +128,7 @@ class LoginLogoutCest
         $userEntity = $I->createUser('cookieforum');
 
         $I->amOnPage('/web.user.login/');
-        $I->checkOption(Locator::firstElement('#frm-loginForm-stayLoggedIn'));
+        $I->checkOption(Locator::firstElement(Locator::find('*', ['id' => 'frm-loginForm-stayLoggedIn'])));
         $I->submitForm(
             Locator::find('form', ['id' => 'frm-loginForm']),
             [

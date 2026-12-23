@@ -49,7 +49,7 @@ class UserProfilePagesCest
             ],
         );
         $I->seeResponseCodeIs(200);
-        $I->see($user->username, Locator::contains('.profile-username', ''));
+        $I->see($user->username, Locator::find('*', ['class' => 'profile-username']));
     }
 
     public function anUnknownProfileIsNotFound(IntegrationTester $I) : void
@@ -71,7 +71,7 @@ class UserProfilePagesCest
         $I->amOnPage('/web.user.view/');
         $I->seeResponseCodeIs(200);
         $I->seeInCurrentUrl($user->uuid->toString());
-        $I->see($user->username, Locator::contains('.profile-username', ''));
+        $I->see($user->username, Locator::find('*', ['class' => 'profile-username']));
         $I->see('In Process', Locator::contains('.profile-real-name', ''));
         $I->seeElement(Locator::firstElement('.profile-edit-link'));
         $I->see('Č', Locator::contains('.profile-initials', ''));
@@ -84,7 +84,7 @@ class UserProfilePagesCest
         $I->login($reader->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/web.user.view/' . $user->uuid->toString());
-        $I->see($user->username, Locator::contains('.profile-username', ''));
+        $I->see($user->username, Locator::find('*', ['class' => 'profile-username']));
         $I->dontSeeElement(Locator::firstElement('.profile-real-name'));
         $I->dontSee('Process');
         $I->dontSeeElement(Locator::firstElement('.profile-edit-link'));
@@ -122,9 +122,9 @@ class UserProfilePagesCest
         $I->amOnPage('/web.user.view/' . $author->uuid->toString());
         $I->seeResponseCodeIs(200);
 
-        $I->see('2', Locator::contains('.profile-post-count', ''));
-        $I->see('1', Locator::contains('.profile-topic-count', ''));
-        $I->see('2', Locator::contains('.profile-thank-count', ''));
+        $I->see('2', Locator::find('*', ['class' => 'profile-post-count']));
+        $I->see('1', Locator::find('*', ['class' => 'profile-topic-count']));
+        $I->see('2', Locator::find('*', ['class' => 'profile-thank-count']));
         $I->see('Visible forum', Locator::contains('.profile-moderated-forums', ''));
         $I->dontSee('Inactive forum');
         $I->dontSee('Forum of inactive category');
@@ -140,7 +140,7 @@ class UserProfilePagesCest
         [, $topic] = $this->createTopic($I, $author, 'Linked forum', true, true);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->click($author->username, '.post-author');
+        $I->click($author->username, Locator::find('*', ['class' => 'post-author']));
         $I->seeResponseCodeIs(200);
         $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
     }
@@ -161,19 +161,19 @@ class UserProfilePagesCest
 
         $I->amOnPage('/web.user.posts/' . $author->uuid->toString());
         $I->seeResponseCodeIs(200);
-        $I->see($visiblePost->text, Locator::contains('.user-post', ''));
+        $I->see($visiblePost->text, Locator::find('*', ['class' => 'user-post']));
         $I->dontSee($inactivePost->text);
         $I->dontSee($hiddenPost->text);
         $I->seeElement(Locator::firstElement('a.user-post-topic[href*="' . $visibleTopic->uuid->toString() . '"][href*="#post-' . $visiblePost->id . '"]'));
 
         $I->amOnPage('/web.user.topics/' . $author->uuid->toString());
         $I->seeResponseCodeIs(200);
-        $I->see($visibleTopic->name, Locator::contains('.user-topic-name', ''));
+        $I->see($visibleTopic->name, Locator::find('*', ['class' => 'user-topic-name']));
         $I->dontSee($inactiveTopic->name);
         $I->dontSee($hiddenTopic->name);
 
         $I->amOnPage('/web.user.view/' . $author->uuid->toString());
-        $I->click(Locator::firstElement('.profile-post-count'));
+        $I->click(Locator::firstElement(Locator::find('*', ['class' => 'profile-post-count'])));
         $I->seeInCurrentUrl('/web.user.posts/');
     }
 
@@ -192,12 +192,12 @@ class UserProfilePagesCest
 
         $I->amOnPage('/web.user.posts/');
         $I->seeInCurrentUrl($author->uuid->toString());
-        $I->seeNumberOfElements(Locator::contains('.user-post', ''), $perPage);
+        $I->seeNumberOfElements(Locator::find('*', ['class' => 'user-post']), $perPage);
         $I->seeElement(Locator::firstElement('a.user-post-topic[href*="#post-' . $last->id . '"]'));
         $I->dontSeeElement(Locator::firstElement('a.user-post-topic[href*="#post-' . $first->id . '"]'));
 
         $I->amOnPage('/web.user.posts/' . $author->uuid->toString() . '?page=2');
-        $I->seeNumberOfElements(Locator::contains('.user-post', ''), 1);
+        $I->seeNumberOfElements(Locator::find('*', ['class' => 'user-post']), 1);
         $I->seeElement(Locator::firstElement('a.user-post-topic[href*="#post-' . $first->id . '"]'));
     }
 

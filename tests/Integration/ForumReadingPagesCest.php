@@ -107,7 +107,7 @@ class ForumReadingPagesCest
 
         $I->amOnPage($this->url('topic', $topic->uuid->toString()));
         $I->see('Nováček', Locator::contains('.post-rank', ''));
-        $I->see('1', Locator::contains('.post-count', ''));
+        $I->see('1', Locator::find('*', ['class' => 'post-count']));
     }
 
     /**
@@ -136,9 +136,9 @@ class ForumReadingPagesCest
         $I->em()->flush();
 
         $I->amOnPage($this->url('forum', $forum->uuid->toString()));
-        $I->click(Locator::firstElement('.forum-rules-link'));
+        $I->click(Locator::firstElement(Locator::find('*', ['class' => 'forum-rules-link'])));
         $I->seeResponseCodeIs(200);
-        $I->see('Be nice.', Locator::contains('.forum-rules', ''));
+        $I->see('Be nice.', Locator::find('*', ['class' => 'forum-rules']));
         $I->dontSeeInSource("<script>alert('rules')</script>");
 
         $forum->active = false;

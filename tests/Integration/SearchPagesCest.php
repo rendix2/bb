@@ -79,8 +79,8 @@ class SearchPagesCest
         $this->createTopic($I, $author, 'Hidden too ' . $word, true, false);
 
         $I->amOnPage('/forum.search/?q=' . $word . '&type=topics');
-        $I->seeNumberOfElements(Locator::contains('.forum-search-topic-row', ''), 1);
-        $I->see($found->name, Locator::contains('.forum-search-topic', ''));
+        $I->seeNumberOfElements(Locator::find('*', ['class' => 'forum-search-topic-row']), 1);
+        $I->see($found->name, Locator::find('*', ['class' => 'forum-search-topic']));
         $I->dontSee('Hidden');
     }
 
@@ -103,8 +103,8 @@ class SearchPagesCest
                 'password' => IntegrationTester::PASSWORD,
             ],
         );
-        $I->seeNumberOfElements(Locator::contains('.forum-search-user', ''), 1);
-        $I->see($found->username, Locator::contains('.forum-search-username', ''));
+        $I->seeNumberOfElements(Locator::find('*', ['class' => 'forum-search-user']), 1);
+        $I->see($found->username, Locator::find('*', ['class' => 'forum-search-username']));
         $I->seeElement(Locator::firstElement('input[name="in"][value="users"]'));
     }
 
@@ -121,7 +121,7 @@ class SearchPagesCest
         $I->amOnPage('/forum.search/?q=' . $word);
         $I->see('26', Locator::contains('.forum-search-count', ''));
         $I->seeNumberOfElements(Locator::contains('.forum-search-post', ''), 25);
-        $I->click('2', '.pagination');
+        $I->click('2', Locator::find('*', ['class' => 'pagination']));
         $I->seeNumberOfElements(Locator::contains('.forum-search-post', ''), 1);
 
         // the service itself: nothing without a query, an unknown type of the address goes to the posts

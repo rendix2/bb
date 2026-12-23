@@ -64,7 +64,7 @@ class AdminLanguagePagesCest
         $added = $I->em()->getRepository(LanguageEntity::class)->findOneBy(['locale' => 'en']);
         $I->assertSame('English', $added?->name);
         $I->assertSame('english', $added->fileName);
-        $I->see('English', Locator::contains('.language', ''));
+        $I->see('English', Locator::find('*', ['class' => 'language']));
     }
 
     public function onlyAnAllowedCompleteLanguageIsAdded(IntegrationTester $I) : void

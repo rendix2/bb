@@ -63,8 +63,8 @@ class UserListPagesCest
         $I->amOnPage('/web.user.list/');
         $I->submitForm(Locator::firstElement('.user-list-filter'), ['username' => mb_strtoupper($tag)]);
         $I->seeInCurrentUrl('filter=');
-        $I->seeNumberOfElements(Locator::contains('.user-list-item', ''), 1);
-        $I->see($found->username, Locator::contains('.user-list-username', ''));
+        $I->seeNumberOfElements(Locator::find('*', ['class' => 'user-list-item']), 1);
+        $I->see($found->username, Locator::find('*', ['class' => 'user-list-username']));
         $I->dontSee($inactive->username);
         $I->dontSee($found->name . ' ' . $found->surname);
 
@@ -121,10 +121,10 @@ class UserListPagesCest
 
         $I->login($last->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/web.user.list/?filter=' . $tag);
-        $I->seeNumberOfElements(Locator::contains('.user-list-item', ''), 25);
-        $I->click('2', '.pagination');
-        $I->seeNumberOfElements(Locator::contains('.user-list-item', ''), 1);
-        $I->see($tag . '26', Locator::contains('.user-list-username', ''));
+        $I->seeNumberOfElements(Locator::find('*', ['class' => 'user-list-item']), 25);
+        $I->click('2', Locator::find('*', ['class' => 'pagination']));
+        $I->seeNumberOfElements(Locator::find('*', ['class' => 'user-list-item']), 1);
+        $I->see($tag . '26', Locator::find('*', ['class' => 'user-list-username']));
     }
 
     private function createNamed(IntegrationTester $I, string $username) : UserEntity

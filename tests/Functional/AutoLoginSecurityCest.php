@@ -156,7 +156,7 @@ class AutoLoginSecurityCest
     private function loginAndStay(FunctionalTester $I, UserEntity $user) : string
     {
         $I->amOnPage('/web.user.login/');
-        $I->checkOption(Locator::firstElement('#frm-loginForm-stayLoggedIn'));
+        $I->checkOption(Locator::firstElement(Locator::find('*', ['id' => 'frm-loginForm-stayLoggedIn'])));
         $I->submitForm(
             Locator::find('form', ['id' => 'frm-loginForm']),
             [

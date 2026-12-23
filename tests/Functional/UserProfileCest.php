@@ -48,7 +48,7 @@ class UserProfileCest
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
         $I->seePageIsOk('topic');
-        $I->click($topic->user->username, '.post-author');
+        $I->click($topic->user->username, Locator::find('*', ['class' => 'post-author']));
         $I->seePageIsOk('profile of a guest');
         $I->seeElement(Locator::find('form', ['id' => 'frm-loginForm']));
     }
@@ -72,14 +72,14 @@ class UserProfileCest
         $I->login($user->username, FunctionalTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->click($topic->user->username, '.post-author');
+        $I->click($topic->user->username, Locator::find('*', ['class' => 'post-author']));
         $I->seePageIsOk('profile');
-        $I->see($topic->user->username, Locator::contains('.profile-username', ''));
+        $I->see($topic->user->username, Locator::find('*', ['class' => 'profile-username']));
 
         $I->amOnPage('/forum.index/');
         $I->click(Locator::firstElement('.own-profile-link'));
         $I->seePageIsOk('own profile');
-        $I->see($user->username, Locator::contains('.profile-username', ''));
+        $I->see($user->username, Locator::find('*', ['class' => 'profile-username']));
         $I->seeInCurrentUrl($user->uuid->toString());
     }
 

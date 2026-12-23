@@ -156,7 +156,7 @@ class WebUserPagesCest
         $user = $I->createUser('instay');
 
         $I->amOnPage('/web.user.login/');
-        $I->checkOption(Locator::firstElement('#frm-loginForm-stayLoggedIn'));
+        $I->checkOption(Locator::firstElement(Locator::find('*', ['id' => 'frm-loginForm-stayLoggedIn'])));
         $I->submitForm(
             Locator::find('form', ['id' => 'frm-loginForm']),
             [
@@ -211,7 +211,7 @@ class WebUserPagesCest
 
         $I->amOnPage('/web.user.edit/');
         $I->seeResponseCodeIs(200);
-        $I->assertSame('In', $I->grabValueFrom(Locator::firstElement('#frm-editForm-name')));
+        $I->assertSame('In', $I->grabValueFrom(Locator::firstElement(Locator::find('*', ['id' => 'frm-editForm-name']))));
 
         $I->submitForm(
             Locator::find('form', ['id' => 'frm-editForm']),

@@ -61,8 +61,8 @@ class AdminFilePagesCest
 
         $I->loginAsAdmin();
         $I->amOnPage('/admin.file.list/');
-        $I->see('admin-test.png', Locator::contains('.attachment', ''));
-        $I->see($user->username, Locator::contains('.attachment', ''));
+        $I->see('admin-test.png', Locator::find('*', ['class' => 'attachment']));
+        $I->see($user->username, Locator::find('*', ['class' => 'attachment']));
 
         $I->amOnPage('/admin.file.delete/default/' . $fileId);
         $I->submitForm(Locator::find('form', ['id' => 'frm-deleteForm']), []);

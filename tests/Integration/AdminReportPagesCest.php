@@ -35,7 +35,7 @@ class AdminReportPagesCest
         $I->loginAsAdmin();
 
         $I->amOnPage('/admin.report.list/');
-        $I->see('Spam in the administration', Locator::contains('#report-' . $report->id, ''));
+        $I->see('Spam in the administration', Locator::find('*', ['id' => 'report-' . $report->id]));
         $I->dontSeeElement(Locator::firstElement('#report-' . $report->id . ' a[href*="delete"]'));
         $I->submitForm(
             Locator::find('form', ['id' => 'frm-handleForm-' . $report->id]),
@@ -51,7 +51,7 @@ class AdminReportPagesCest
         $I->seeInCurrentUrl('/admin.report.list');
 
         $I->amOnPage('/admin.report.list/?status=handled');
-        $I->see('Spam in the administration', Locator::contains('#report-' . $report->id, ''));
+        $I->see('Spam in the administration', Locator::find('*', ['id' => 'report-' . $report->id]));
     }
 
     public function theDashboardCountsTheForum(IntegrationTester $I) : void

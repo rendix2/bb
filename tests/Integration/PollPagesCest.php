@@ -54,7 +54,7 @@ class PollPagesCest
         $voter = $I->createUser('Voter', role: 'Normal');
         $I->login($voter->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->see('Best colour?', Locator::contains('.poll-question', ''));
+        $I->see('Best colour?', Locator::find('*', ['class' => 'poll-question']));
         $blue = $I->grabService(PollService::class)->results($poll)[1]['answer'];
         $I->submitForm(Locator::find('form', ['id' => 'frm-voteForm']), ['answer' => (string) $blue->id]);
 

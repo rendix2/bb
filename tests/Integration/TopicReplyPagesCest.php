@@ -52,7 +52,7 @@ class TopicReplyPagesCest
         $post = $this->lastPostOf($I, $topic);
         $I->assertSame($user->id, $post->user->id);
         $I->assertSame('A **fast** reply', $post->text);
-        $I->seeElement(Locator::firstElement('#post-' . $post->id));
+        $I->seeElement(Locator::firstElement(Locator::find('*', ['id' => 'post-' . $post->id])));
         $I->seeInSource('<strong>fast</strong>');
     }
 
@@ -88,7 +88,7 @@ class TopicReplyPagesCest
         // the flash message does not survive the redirect in the test process (it does over HTTP, checked with curl)
         $post = $this->lastPostOf($I, $topic);
         $I->assertSame('My title', $post->title);
-        $I->seeElement(Locator::firstElement('#post-' . $post->id));
+        $I->seeElement(Locator::firstElement(Locator::find('*', ['id' => 'post-' . $post->id])));
         $I->seeInCurrentUrl('/forum.topic.view/' . $topic->uuid->toString());
     }
 
@@ -130,7 +130,7 @@ class TopicReplyPagesCest
         $I->login($user->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->click(Locator::firstElement('.post-quote-link'));
+        $I->click(Locator::firstElement(Locator::find('*', ['class' => 'post-quote-link'])));
 
         $I->seeInField('text', '> **' . $topic->user->username . "** napsal:\n>\n> First post of the topic\n\n");
     }

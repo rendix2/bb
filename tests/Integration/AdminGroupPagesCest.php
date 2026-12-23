@@ -61,7 +61,7 @@ class AdminGroupPagesCest
                     ],
                 ),
         );
-        $I->see($member->username, Locator::contains('.group-member', ''));
+        $I->see($member->username, Locator::find('*', ['class' => 'group-member']));
 
         $I->submitForm(Locator::find('form', ['id' => 'frm-addMemberForm']), ['username' => $member->username]);
         $I->see('už ve skupině je');
@@ -170,7 +170,7 @@ class AdminGroupPagesCest
         $I->assertTrue($grant?->permissions->postAdd);
         $I->assertTrue($grant->permissions->topicThank);
         $I->assertFalse($grant->permissions->topicAdd);
-        $I->see($user->username, Locator::contains('.forum-grant', ''));
+        $I->see($user->username, Locator::find('*', ['class' => 'forum-grant']));
 
         $I->submitForm(Locator::find('form', ['id' => 'frm-removeGrantForm-' . $grant->id]), []);
         $I->assertSame(0, $I->em()->getRepository(UserForumPermissionEntity::class)->count(['forum' => $forum->id]));

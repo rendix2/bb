@@ -70,7 +70,7 @@ class UserWatchesAndThanksPagesCest
         $I->seeNumberOfElements(Locator::contains('tr.user-watch-inaccessible', ''), 1);
 
         $I->amOnPage('/web.user.watches/' . $other->uuid->toString());
-        $I->see($visible->name, Locator::contains('.user-watch-topic', ''));
+        $I->see($visible->name, Locator::find('*', ['class' => 'user-watch-topic']));
         $I->dontSee($foreign->name);
 
         $I->amOnPage('/web.user.view/' . $other->uuid->toString());
@@ -129,19 +129,19 @@ class UserWatchesAndThanksPagesCest
 
         $I->login($someone->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/web.user.view/' . $author->uuid->toString());
-        $I->see('3', Locator::contains('.profile-thank-count', ''));
-        $I->click(Locator::firstElement('.profile-thank-count'));
+        $I->see('3', Locator::find('*', ['class' => 'profile-thank-count']));
+        $I->click(Locator::firstElement(Locator::find('*', ['class' => 'profile-thank-count'])));
         $I->seeResponseCodeIs(200);
         $I->seeInCurrentUrl('/web.user.thanks/' . $author->uuid->toString());
 
-        $I->seeNumberOfElements(Locator::contains('.user-thank', ''), 3);
+        $I->seeNumberOfElements(Locator::find('*', ['class' => 'user-thank']), 3);
         $I->seeElement(Locator::firstElement('a.user-thank-post[href*="' . $topic->uuid->toString() . '"][href*="#post-' . $post->id . '"]'));
         $I->seeElement(Locator::firstElement('a.user-thank-post[href*="#post-' . $hisReply->id . '"]'));
         $I->seeElement(Locator::firstElement('a.user-thank-topic[href*="' . $topic->uuid->toString() . '"]'));
         $I->dontSeeElement(Locator::firstElement('a[href*="#post-' . $reply->id . '"]'));
         $I->dontSeeElement(Locator::firstElement('a.user-thank-topic[href*="' . $otherTopic->uuid->toString() . '"]'));
-        $I->see($thanker->username, Locator::contains('.user-thank-who', ''));
-        $I->see($someone->username, Locator::contains('.user-thank-who', ''));
+        $I->see($thanker->username, Locator::find('*', ['class' => 'user-thank-who']));
+        $I->see($someone->username, Locator::find('*', ['class' => 'user-thank-who']));
         $I->dontSee($closedTopic->name);
         $I->dontSee($hiddenTopic->name);
     }
@@ -154,7 +154,7 @@ class UserWatchesAndThanksPagesCest
         $I->amOnPage('/web.user.thanks/');
         $I->seeResponseCodeIs(200);
         $I->seeInCurrentUrl($author->uuid->toString());
-        $I->dontSeeElement(Locator::firstElement('.user-thank'));
+        $I->dontSeeElement(Locator::firstElement(Locator::find('*', ['class' => 'user-thank'])));
     }
 
     private function watchCount(IntegrationTester $I, UserEntity $user, TopicEntity $topic) : int

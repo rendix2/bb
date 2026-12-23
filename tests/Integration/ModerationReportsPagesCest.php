@@ -56,17 +56,17 @@ class ModerationReportsPagesCest
 
         $I->click(Locator::firstElement('.reports-link'));
         $I->seeInCurrentUrl('/forum.moderation.reports');
-        $I->seeElement(Locator::firstElement('#report-' . $reportA->id));
+        $I->seeElement(Locator::firstElement(Locator::find('*', ['id' => 'report-' . $reportA->id])));
         $I->see('Spam in A');
-        $I->dontSeeElement(Locator::firstElement('#report-' . $reportB->id));
+        $I->dontSeeElement(Locator::firstElement(Locator::find('*', ['id' => 'report-' . $reportB->id])));
         $I->dontSee('Spam in B');
 
         // the admin sees both
         $I->logout();
         $I->loginAsAdmin();
         $I->amOnPage('/forum.moderation.reports/');
-        $I->seeElement(Locator::firstElement('#report-' . $reportA->id));
-        $I->seeElement(Locator::firstElement('#report-' . $reportB->id));
+        $I->seeElement(Locator::firstElement(Locator::find('*', ['id' => 'report-' . $reportA->id])));
+        $I->seeElement(Locator::firstElement(Locator::find('*', ['id' => 'report-' . $reportB->id])));
     }
 
     public function othersHaveNoLinkAndAre403GuestGoesToTheLogin(IntegrationTester $I) : void
@@ -149,7 +149,7 @@ class ModerationReportsPagesCest
 
         // the handled tab shows the result, the open one nothing
         $I->amOnPage('/forum.moderation.reports/');
-        $I->dontSeeElement(Locator::firstElement('#report-' . $report->id));
+        $I->dontSeeElement(Locator::firstElement(Locator::find('*', ['id' => 'report-' . $report->id])));
         $I->amOnPage('/forum.moderation.reports/?status=handled');
         $I->see('Edited the post', Locator::contains('#report-' . $report->id . ' .report-note', ''));
         $I->see($moderator->username, Locator::contains('#report-' . $report->id . ' .report-result', ''));

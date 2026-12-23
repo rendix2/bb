@@ -43,7 +43,7 @@ class UserSettingsPagesCest
 
         $I->amOnPage('/web.user.edit/');
         $I->seeResponseCodeIs(200);
-        $I->dontSeeElement(Locator::firstElement('#frm-editForm-username'));
+        $I->dontSeeElement(Locator::firstElement(Locator::find('*', ['id' => 'frm-editForm-username'])));
 
         $I->submitForm(
             Locator::find('form', ['id' => 'frm-editForm']),
@@ -94,7 +94,7 @@ class UserSettingsPagesCest
         $I->login($user->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/web.user.edit/');
-        $I->dontSeeElement(Locator::firstElement('#frm-editForm-username'));
+        $I->dontSeeElement(Locator::firstElement(Locator::find('*', ['id' => 'frm-editForm-username'])));
         $I->submitForm(Locator::find('form', ['id' => 'frm-editForm']), ['username' => 'Changed' . random_int(100000, 999999)]);
 
         $I->assertSame($user->username, $I->reload(UserEntity::class, $user->id)?->username);
@@ -108,7 +108,7 @@ class UserSettingsPagesCest
         $I->login($user->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/web.user.edit/');
-        $I->assertSame($user->username, $I->grabValueFrom(Locator::firstElement('#frm-editForm-username')));
+        $I->assertSame($user->username, $I->grabValueFrom(Locator::firstElement(Locator::find('*', ['id' => 'frm-editForm-username']))));
 
         // taken by another account in other case
         $I->submitForm(Locator::find('form', ['id' => 'frm-editForm']), ['username' => strtoupper($taken->username)]);

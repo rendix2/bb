@@ -61,7 +61,7 @@ class PrivateMessagePagesCest
         $I->assertNotNull($thread);
         $I->seeInCurrentUrl('/forum.pm.thread/' . $thread->uuid->toString());
         $I->see('tomorrow', Locator::contains('.pm-message-text strong', ''));
-        $I->seeNumberOfElements(Locator::contains('.pm-participant', ''), 3);
+        $I->seeNumberOfElements(Locator::find('*', ['class' => 'pm-participant']), 3);
         $I->seeElement(Locator::find('form', ['id' => 'frm-addParticipantsForm']));
         $I->dontSeeElement(Locator::firstElement('.pm-unread-count'));
 
@@ -206,7 +206,7 @@ class PrivateMessagePagesCest
         $I->submitForm(Locator::find('form', ['id' => 'frm-addParticipantsForm']), ['usernames' => $anna->username]);
         $I->see('už je účastníkem konverzace');
         $I->submitForm(Locator::find('form', ['id' => 'frm-addParticipantsForm']), ['usernames' => mb_strtoupper($bob->username)]);
-        $I->seeNumberOfElements(Locator::contains('.pm-participant', ''), 3);
+        $I->seeNumberOfElements(Locator::find('*', ['class' => 'pm-participant']), 3);
         $I->assertNotNull($I->grabService(PrivateMessageService::class)->participantOf($bob, $thread));
     }
 

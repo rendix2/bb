@@ -43,7 +43,7 @@ class TopicMovePagesCest
         $I->login($moderator->username, IntegrationTester::PASSWORD);
 
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->click(Locator::firstElement('.topic-move-link'));
+        $I->click(Locator::firstElement(Locator::find('*', ['class' => 'topic-move-link'])));
         $I->seeInCurrentUrl('/forum.topic.move/' . $topic->uuid->toString());
         $I->dontSee('Move source', Locator::contains('#frm-moveForm option', ''));
         $I->submitForm(Locator::find('form', ['id' => 'frm-moveForm']), ['forum' => $target->uuid->toString()]);
@@ -60,7 +60,7 @@ class TopicMovePagesCest
         $I->see('History of a move', Locator::contains('.topic-moved', ''));
         $I->see('Move target', Locator::contains('.topic-moved', ''));
         $I->amOnPage('/forum.forum.view/' . $target->uuid->toString());
-        $I->see('History of a move', Locator::contains('[data-topic="' . $topic->uuid->toString() . '"]', ''));
+        $I->see('History of a move', Locator::find('*', ['data-topic' => $topic->uuid->toString()]));
         $I->dontSeeElement(Locator::firstElement('.topic-moved'));
     }
 
@@ -128,7 +128,7 @@ class TopicMovePagesCest
 
         $I->login($reader->username, IntegrationTester::PASSWORD);
         $I->amOnPage('/forum.topic.view/' . $topic->uuid->toString());
-        $I->dontSeeElement(Locator::firstElement('.topic-move-link'));
+        $I->dontSeeElement(Locator::firstElement(Locator::find('*', ['class' => 'topic-move-link'])));
         $I->seePageIsRefused($url, 403);
 
         $I->loginAsAdmin();
