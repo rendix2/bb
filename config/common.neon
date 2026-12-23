@@ -135,7 +135,8 @@ security:
 
 routing:
     debugger: true
-    cache: true
+    # no compile-time cache (as web-project): the routes of RouterFactory carry a closure (the filter of `locale`), which cannot be serialized
+    cache: false
 
 tracy:
     maxLength: 500

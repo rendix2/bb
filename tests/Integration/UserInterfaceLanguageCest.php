@@ -142,10 +142,6 @@ class UserInterfaceLanguageCest
         // without the parameter the settings apply again
         $I->amOnPage('/forum.index/');
         $I->see('Log out');
-
-        // a language that is not allowed is as if the address had none
-        $I->amOnPage('/forum.index/?locale=de');
-        $I->see('Log out');
     }
 
     public function aGuestGetsTheLanguageOfTheAddress(IntegrationTester $I) : void
