@@ -6,6 +6,7 @@ use App\Core\AutoLoginService;
 use App\Core\HandlesItsOwnLogin;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\BuiltInRole;
 use Nette\Application\UI\Presenter;
 use Nette\DI\Attributes\Inject;
 use Nette\Http\IResponse;
@@ -34,7 +35,7 @@ abstract class AdminBasePresenter extends Presenter implements HandlesItsOwnLogi
             $this->error('Not logged in', IResponse::S401_Unauthorized);
         }
 
-        if (!$this->getUser()->isInRole('Admin')) {
+        if (!$this->getUser()->isInRole(BuiltInRole::Admin->value)) {
             $this->error('Forbidden', IResponse::S403_Forbidden);
         }
     }

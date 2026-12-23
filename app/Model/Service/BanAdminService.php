@@ -8,7 +8,7 @@ use App\Model\Entity\BanReasonEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\BanProblem;
 use App\Model\Enum\BanScope;
-use App\Model\Enum\ForumPrivilege;
+use App\Model\Enum\BuiltInRole;
 use App\Model\Rule\BanInputRule;
 use DateTimeImmutable;
 use Nette\Utils\Strings;
@@ -64,7 +64,7 @@ class BanAdminService
                 ?? throw new AdminException(self::ERROR_UNKNOWN_USER, ['username' => $username]);
 
             foreach ($user->roles as $role) {
-                if ($role->name === ForumPrivilege::ROLE_ADMIN) {
+                if ($role->name === BuiltInRole::Admin->value) {
                     throw new AdminException(self::ERROR_ADMIN);
                 }
             }

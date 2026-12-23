@@ -21,8 +21,6 @@ final class ForumPrivilege
     public const string MODERATE = 'moderate';
 
     public const string ROLE_GUEST = 'guest';
-    public const string ROLE_NORMAL = 'Normal';
-    public const string ROLE_ADMIN = 'Admin';
 
     // contextual roles: given by ForumPermissionService for one forum / topic / post, computed from the database
     public const string ROLE_MODERATOR = 'moderator';

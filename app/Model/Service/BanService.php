@@ -6,7 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\BanEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\BanScope;
-use App\Model\Enum\ForumPrivilege;
+use App\Model\Enum\BuiltInRole;
 use DateTimeImmutable;
 use Nette\Http\IPAddress;
 use Nette\Utils\Strings;
@@ -90,7 +90,7 @@ class BanService
     private function isAdmin(UserEntity $user) : bool
     {
         foreach ($user->roles as $role) {
-            if ($role->name === ForumPrivilege::ROLE_ADMIN) {
+            if ($role->name === BuiltInRole::Admin->value) {
                 return true;
             }
         }

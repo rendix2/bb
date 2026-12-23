@@ -2,6 +2,7 @@
 
 namespace App\Model\Security;
 
+use App\Model\Enum\BuiltInRole;
 use App\Model\Enum\ForumPrivilege;
 use Nette\Security\Permission;
 
@@ -16,8 +17,8 @@ class ForumAclFactory
         $acl = new Permission();
 
         $acl->addRole(ForumPrivilege::ROLE_GUEST);
-        $acl->addRole(ForumPrivilege::ROLE_NORMAL, ForumPrivilege::ROLE_GUEST);
-        $acl->addRole(ForumPrivilege::ROLE_ADMIN, ForumPrivilege::ROLE_NORMAL);
+        $acl->addRole(BuiltInRole::Normal->value, ForumPrivilege::ROLE_GUEST);
+        $acl->addRole(BuiltInRole::Admin->value, BuiltInRole::Normal->value);
 
         foreach ([
             ForumPrivilege::ROLE_MODERATOR,
@@ -49,7 +50,7 @@ class ForumAclFactory
 
         // a moderator may do everything in his forum, the admin everywhere
         $acl->allow(ForumPrivilege::ROLE_MODERATOR, $all);
-        $acl->allow(ForumPrivilege::ROLE_ADMIN, $all);
+        $acl->allow(BuiltInRole::Admin->value, $all);
 
         return $acl;
     }

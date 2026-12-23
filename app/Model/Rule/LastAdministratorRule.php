@@ -2,13 +2,11 @@
 
 namespace App\Model\Rule;
 
-use App\Model\Enum\ForumPrivilege;
+use App\Model\Enum\BuiltInRole;
 
 /**
  * Who is "the last administrator": an ACTIVE user who has the role Admin, while no other active user has it. The data (the roles, the flag,
  * the count of the others) come in, so the rule is tested without a database; the service that asks it only fetches them.
- *
- * bb: the name of the role Admin is `ForumPrivilege::ROLE_ADMIN` (bb has no `BuiltInRole` enum); the rest is as in web-project.
  */
 class LastAdministratorRule
 {
@@ -18,7 +16,7 @@ class LastAdministratorRule
     public function isAdministrator(iterable $roleNames) : bool
     {
         foreach ($roleNames as $name) {
-            if ($name === ForumPrivilege::ROLE_ADMIN) {
+            if ($name === BuiltInRole::Admin->value) {
                 return true;
             }
         }

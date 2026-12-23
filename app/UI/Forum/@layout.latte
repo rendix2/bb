@@ -68,7 +68,7 @@
         </ul>
 
         {* the role of the database is "Admin" (the old layout asked for "admin" and never showed the link) *}
-        <ul n:if="$user->isInRole('Admin')" class="navbar-nav navbar-right">
+        <ul n:if="$user->isInRole(\App\Model\Enum\BuiltInRole::Admin->value)" class="navbar-nav navbar-right">
             <li class="nav-item">
                 <a class="nav-link admin-link" n:href=":Admin:User:List:default">{_forum-layout.admin}</a>
             </li>

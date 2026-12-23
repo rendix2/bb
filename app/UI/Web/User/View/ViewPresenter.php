@@ -4,7 +4,7 @@ namespace App\UI\Web\User\View;
 
 use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
-use App\Model\Enum\ForumPrivilege;
+use App\Model\Enum\BuiltInRole;
 use App\Model\Repository\PostRepository;
 use App\Model\Service\UserFavouriteException;
 use App\Model\Service\UserFavouriteService;
@@ -46,7 +46,7 @@ class ViewPresenter extends ProfilePresenter
         $isAdmin = false;
 
         foreach ($this->viewer->roles as $role) {
-            $isAdmin = $isAdmin || $role->name === ForumPrivilege::ROLE_ADMIN;
+            $isAdmin = $isAdmin || $role->name === BuiltInRole::Admin->value;
         }
 
         $this->getTemplate()->userEntity = $this->userEntity;
