@@ -107,19 +107,16 @@ class LanguageAdminService
 
     public function delete(LanguageEntity $language) : void
     {
-        $users = 0;
         $problem = $this->languageRemovalRule
             ->problemOf(
                 $language->id === $this->defaultLanguage->get()->id,
-                function () use ($language) : int {
-                    return $this->em->getRepository(UserEntity::class)->count(['language' => $language]);
-                },
+                fn () : int => $this->usersOf($language),
             );
 
         if ($problem !== null) {
             throw match ($problem) {
                 LanguageRemovalProblem::IsDefault => new AdminException(self::ERROR_DEFAULT),
-                LanguageRemovalProblem::HasUsers => new AdminException(self::ERROR_USED, ['users' => $users]),
+                LanguageRemovalProblem::HasUsers => new AdminException(self::ERROR_USED, ['users' => $this->usersOf($language)]),
             };
         }
 
@@ -133,5 +130,10 @@ class LanguageAdminService
     public function nameOf(string $locale) : string
     {
         return Strings::capitalize(Locale::getDisplayLanguage($locale, $locale));
+    }
+
+    private function usersOf(LanguageEntity $language) : int
+    {
+        return $this->em->getRepository(UserEntity::class)->count(['language' => $language]);
     }
 }
