@@ -6,6 +6,8 @@ use App\Core\DefaultLanguageService;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\LanguageEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\LanguageRemovalProblem;
+use App\Model\Rule\LanguageRemovalRule;
 use App\Settings\AppDir;
 use Contributte\Translation\Translator;
 use Locale;
@@ -31,6 +33,7 @@ class LanguageAdminService
         private readonly Translator $translator,
         private readonly DefaultLanguageService $defaultLanguage,
         private readonly AppDir $appDir,
+        private readonly LanguageRemovalRule $languageRemovalRule,
     )
     {
     }
@@ -104,14 +107,20 @@ class LanguageAdminService
 
     public function delete(LanguageEntity $language) : void
     {
-        if ($language->id === $this->defaultLanguage->get()->id) {
-            throw new AdminException(self::ERROR_DEFAULT);
-        }
+        $users = 0;
+        $problem = $this->languageRemovalRule
+            ->problemOf(
+                $language->id === $this->defaultLanguage->get()->id,
+                function () use ($language) : int {
+                    return $this->em->getRepository(UserEntity::class)->count(['language' => $language]);
+                },
+            );
 
-        $users = $this->em->getRepository(UserEntity::class)->count(['language' => $language]);
-
-        if ($users > 0) {
-            throw new AdminException(self::ERROR_USED, ['users' => $users]);
+        if ($problem !== null) {
+            throw match ($problem) {
+                LanguageRemovalProblem::IsDefault => new AdminException(self::ERROR_DEFAULT),
+                LanguageRemovalProblem::HasUsers => new AdminException(self::ERROR_USED, ['users' => $users]),
+            };
         }
 
         $this->em->remove($language);

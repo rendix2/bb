@@ -7,6 +7,7 @@ use App\Model\Entity\CategoryEntity;
 use App\Model\Entity\ForumEntity;
 use App\Model\Entity\ForumPermissions;
 use App\Model\Entity\TopicEntity;
+use App\Model\Rule\ForumStructureRule;
 use DateTimeImmutable;
 use Nette\Utils\Strings;
 
@@ -27,6 +28,7 @@ class ForumAdminService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly ForumTreeService $forumTree,
+        private readonly ForumStructureRule $forumStructureRule,
     )
     {
     }
@@ -56,7 +58,7 @@ class ForumAdminService
         $forums = $this->em->getRepository(ForumEntity::class)->count(['category' => $category]);
         $children = $this->em->getRepository(CategoryEntity::class)->count(['parent' => $category]);
 
-        if ($forums > 0 || $children > 0) {
+        if (!$this->forumStructureRule->isCategoryDeletable($forums, $children)) {
             throw new AdminException(self::ERROR_CATEGORY_NOT_EMPTY);
         }
 
@@ -81,7 +83,7 @@ class ForumAdminService
     {
         $name = $this->name($name);
 
-        if (($category === null) === ($parent === null)) {
+        if (!$this->forumStructureRule->hasOnePlace($category !== null, $parent !== null)) {
             throw new AdminException(self::ERROR_PLACE);
         }
 
@@ -121,7 +123,7 @@ class ForumAdminService
         $topics = $this->em->getRepository(TopicEntity::class)->count(['forum' => $forum]);
         $children = $this->em->getRepository(ForumEntity::class)->count(['parent' => $forum]);
 
-        if ($topics > 0 || $children > 0) {
+        if (!$this->forumStructureRule->isForumDeletable($topics, $children)) {
             throw new AdminException(self::ERROR_FORUM_NOT_EMPTY);
         }
 
