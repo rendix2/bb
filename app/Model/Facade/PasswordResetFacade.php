@@ -9,6 +9,7 @@ use App\Model\Entity\UserPasswordRequestEntity;
 use App\Model\Enum\LinkState;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\LinkStateRule;
+use App\Model\Rule\PasswordHashRule;
 use App\Model\Service\PasswordResetException;
 use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
@@ -26,6 +27,7 @@ class PasswordResetFacade
         private readonly Passwords $passwords,
         private readonly ExpiryRule             $expiryRule,
         private readonly LinkStateRule          $linkStateRule,
+        private readonly PasswordHashRule $passwordHashRule,
     )
     {
     }
@@ -75,13 +77,9 @@ class PasswordResetFacade
         #[SensitiveParameter] string $password,
     ) : bool
     {
-        foreach ($this->requestOfLink($userId, $forgetKey)->user->passwords as $used) {
-            if ($this->passwords->verify($password, $used->password)) {
-                return true;
-            }
-        }
+        $used = $this->requestOfLink($userId, $forgetKey)->user->passwords;
 
-        return false;
+        return $this->passwordHashRule->matchesAny($password, $used->map(static fn (UserPasswordEntity $item) : string => $item->password));
     }
 
     /**

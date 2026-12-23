@@ -3,6 +3,8 @@
 namespace App\Forms;
 
 use App\Model\Entity\UserEntity;
+use App\Model\Entity\UserPasswordEntity;
+use App\Model\Rule\PasswordHashRule;
 use Contributte\FormsBootstrap\Inputs\TextInput;
 use Jgxvx\Cilician\Service\Cilician;
 use Nette\Application\UI\Form;
@@ -29,6 +31,7 @@ class PasswordFormControl extends TextInput
         private readonly Translator $translator,
         private readonly Cilician   $cilician,
         private readonly Passwords  $passwords,
+        private readonly PasswordHashRule $passwordHashRule,
     )
     {
         parent::__construct($label);
@@ -72,16 +75,16 @@ class PasswordFormControl extends TextInput
                         return true;
                     }
 
-                    foreach ($this->historyUser->passwords as $usedPassword) {
-                        if ($this->passwords->verify($password, $usedPassword->password)) {
-                            $presenter = $this->lookup(Presenter::class, false);
+                    $hashes = $this->historyUser->passwords->map(static fn (UserPasswordEntity $item) : string => $item->password);
 
-                            if ($presenter instanceof Presenter) {
-                                $presenter->redrawControl();
-                            }
+                    if ($this->passwordHashRule->matchesAny($password, $hashes)) {
+                        $presenter = $this->lookup(Presenter::class, false);
 
-                            return false;
+                        if ($presenter instanceof Presenter) {
+                            $presenter->redrawControl();
                         }
+
+                        return false;
                     }
 
                     return true;

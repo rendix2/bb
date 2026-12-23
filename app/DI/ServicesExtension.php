@@ -9,6 +9,7 @@ use App\Model\Rule\IpAddressRule;
 use App\Model\Rule\LinkStateRule;
 use App\Model\Rule\LoginAttemptRule;
 use App\Model\Rule\LoginRule;
+use App\Model\Rule\PasswordHashRule;
 use App\Model\Rule\PasswordRequestAttemptRule;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\FormsBootstrap\Enums\BootstrapVersion;
@@ -42,6 +43,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('IpAddressRule'), (new ServiceDefinition())->setType(IpAddressRule::class));
         $builder->addDefinition($this->prefix('LoginRule'), (new ServiceDefinition())->setType(LoginRule::class));
         $builder->addDefinition($this->prefix('PasswordRequestAttemptRule'), (new ServiceDefinition())->setType(PasswordRequestAttemptRule::class));
+        $builder->addDefinition($this->prefix('PasswordHashRule'), (new ServiceDefinition())->setType(PasswordHashRule::class));
     }
 
     private function registerCommands() : void

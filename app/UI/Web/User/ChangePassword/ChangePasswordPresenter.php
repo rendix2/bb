@@ -9,6 +9,7 @@ use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
+use App\Model\Rule\PasswordHashRule;
 use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
@@ -27,6 +28,7 @@ class ChangePasswordPresenter extends Presenter
         private readonly Translator                 $translator,
         private readonly Passwords                  $passwords,
         private readonly PasswordFormControlFactory $passwordFormControlFactory,
+        private readonly PasswordHashRule $passwordHashRule,
     )
     {
         parent::__construct();
@@ -105,16 +107,15 @@ class ChangePasswordPresenter extends Presenter
         }
 
         if ($this->passwords->verify($values->currentPassword, $userEntity->password)) {
-            foreach ($userEntity->passwords as $userPassword) {
-                if ($this->passwords->verify($values->password, $userPassword->password)) {
-                    $form->addError(
-                        $this->translator->translate('admin-user-edit.form.password.alreadyUsed')
-                    );
-                    $this->redrawControl('changePasswordFormWrapper');
-                    $this->redrawControl('changePasswordForm');
-                    $this->redrawControl('flashes');
-                    break;
-                }
+            $hashes = $userEntity->passwords->map(static fn (UserPasswordEntity $item) : string => $item->password);
+
+            if ($this->passwordHashRule->matchesAny($values->password, $hashes)) {
+                $form->addError(
+                    $this->translator->translate('admin-user-edit.form.password.alreadyUsed')
+                );
+                $this->redrawControl('changePasswordFormWrapper');
+                $this->redrawControl('changePasswordForm');
+                $this->redrawControl('flashes');
             }
         } else {
             $form->addError($this->translator->translate('web-user-changePassword.form.currentPassword.notMatch'));
