@@ -37,16 +37,14 @@ class UserRankService
      */
     private function ranksByPosts() : array
     {
-        if ($this->ranksByPosts === null) {
-            $this->ranksByPosts = $this->em
-                ->getRepository(RankEntity::class)
-                ->createQueryBuilder('_r')
-                ->where('_r.minPosts IS NOT NULL')
-                ->orderBy('_r.minPosts', 'DESC')
-                ->addOrderBy('_r.id', 'ASC')
-                ->getQuery()
-                ->getResult();
-        }
+        $this->ranksByPosts ??= $this->em
+            ->getRepository(RankEntity::class)
+            ->createQueryBuilder('_r')
+            ->where('_r.minPosts IS NOT NULL')
+            ->orderBy('_r.minPosts', 'DESC')
+            ->addOrderBy('_r.id', 'ASC')
+            ->getQuery()
+            ->getResult();
 
         return $this->ranksByPosts;
     }

@@ -61,7 +61,7 @@ class PasswordFormControl extends TextInput
                         $result = $this->cilician->checkPassword($password);
 
                         return !$result->isPwned();
-                    } catch (\Throwable $e) {
+                    } catch (\Throwable) {
                         return true;
                     }
                 },

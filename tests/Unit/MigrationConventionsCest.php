@@ -5,6 +5,7 @@ namespace Tests\Unit;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\NodeFinder;
 use PhpParser\ParserFactory;
@@ -428,13 +429,7 @@ class MigrationConventionsCest
             return true;
         }
 
-        foreach (explode(',', $match[2]) as $column) {
-            if (preg_match('~^\s*"?\w+"?(?:\s+(?:ASC|DESC))?\s*$~', $column) !== 1) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(explode(',', $match[2]), fn (string $column) : bool => preg_match('~^\s*"?\w+"?(?:\s+(?:ASC|DESC))?\s*$~', $column) !== 1);
     }
 
     /**
@@ -523,14 +518,14 @@ class MigrationConventionsCest
      */
     private function hasComment(MethodCall $call, ClassMethod $method) : bool
     {
-        foreach ((new NodeFinder())->findInstanceOf($method->stmts ?? [], Node\Stmt::class) as $statement) {
-            if ($statement->getStartFilePos() <= $call->getStartFilePos() && $call->getEndFilePos() <= $statement->getEndFilePos()
-                && $statement->getComments() !== []) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(
+            (new NodeFinder())->findInstanceOf($method->stmts ?? [], Node\Stmt::class),
+            static function (Stmt $statement) use ($call) : bool {
+                return $statement->getStartFilePos() <= $call->getStartFilePos()
+                    && $call->getEndFilePos() <= $statement->getEndFilePos()
+                    && $statement->getComments() !== [];
+            },
+        );
     }
 
     private function argument(MethodCall $call, int $position, string $name) : ?Expr

@@ -89,13 +89,7 @@ class ForumPermissions
      */
     public function isEmpty() : bool
     {
-        foreach (self::FLAGS as $flag) {
-            if ($this->$flag) {
-                return false;
-            }
-        }
-
-        return true;
+        return array_all(self::FLAGS, fn (string $flag) => !$this->$flag);
     }
 
     /**

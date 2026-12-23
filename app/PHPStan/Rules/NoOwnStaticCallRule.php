@@ -74,12 +74,6 @@ final readonly class NoOwnStaticCallRule implements Rule
 
     private function isOwn(string $class) : bool
     {
-        foreach ($this->ownNamespaces as $namespace) {
-            if (str_starts_with($class, $namespace)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($this->ownNamespaces, fn (string $namespace) => str_starts_with($class, $namespace));
     }
 }

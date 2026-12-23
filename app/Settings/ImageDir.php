@@ -25,16 +25,11 @@ abstract class ImageDir
 
     public const string ENABLED_EXTENSIONS = 'enabledExtension';
 
-    /** @var array<string, mixed> */
-    private array $dir;
-
     /**
      * @param array<string, mixed> $dir
      */
-    public function __construct(array $dir)
+    public function __construct(private array $dir)
     {
-        $this->dir = $dir;
-
         /*
         if (!file_exists($this->dir[self::DIR]) && !is_dir($this->dir[self::DIR])) {
             mkdir($this->dir[self::DIR]);

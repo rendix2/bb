@@ -11,6 +11,7 @@ use PhpParser\Node\Expr\BinaryOp\Concat;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\ConstFetch;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\InterpolatedStringPart;
 use PhpParser\Node\Scalar\InterpolatedString;
 use PhpParser\Node\Scalar\String_;
 use PHPStan\Analyser\Scope;
@@ -253,13 +254,7 @@ final class QueryBuilderStyleRule implements Rule
     private function hasVariable(Expr $expression) : bool
     {
         if ($expression instanceof InterpolatedString) {
-            foreach ($expression->parts as $part) {
-                if (!$part instanceof Node\InterpolatedStringPart) {
-                    return true;
-                }
-            }
-
-            return false;
+            return array_any($expression->parts, fn (Expr|InterpolatedStringPart $part) => !$part instanceof Node\InterpolatedStringPart);
         }
 
         return $expression instanceof Concat && ($this->isVariablePart($expression->left) || $this->isVariablePart($expression->right));

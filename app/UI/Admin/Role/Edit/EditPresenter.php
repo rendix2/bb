@@ -10,11 +10,11 @@ use App\UI\Admin\AdminBasePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\MenuControl\UI\MenuComponent;
 use Contributte\MenuControl\UI\MenuComponentFactory;
-use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
 use stdClass;
+use Throwable;
 use Tracy\Debugger;
 use Tracy\ILogger;
 
@@ -114,17 +114,7 @@ class EditPresenter extends AdminBasePresenter
             $this->redrawControl('flashes');
             $this->redrawControl('editFormWrapper');
             $this->redrawControl('editForm');
-        } catch (DbalException $exception) {
-            // the text of the exception goes to the log, the user gets a translated message
-            Debugger::log($exception, ILogger::EXCEPTION);
-            $flash = new stdClass();
-            $flash->place = 'general';
-            $flash->type = 'danger';
-            $flash->message = $this->translator->translate('messages.operationFailed');
-
-            $this->flashMessage($flash);
-            $this->redrawControl('flashes');
-        } catch (\Throwable $exception) {
+        } catch (Throwable $exception) {
             // the text of the exception goes to the log, the user gets a translated message
             Debugger::log($exception, ILogger::EXCEPTION);
             $flash = new stdClass();

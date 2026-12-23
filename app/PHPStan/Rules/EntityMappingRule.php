@@ -377,13 +377,7 @@ final readonly class EntityMappingRule implements Rule
 
     private function isOwningOneToOne(ReflectionProperty $property) : bool
     {
-        foreach ($property->getAttributes(OneToOne::class) as $attribute) {
-            if (!isset($attribute->getArguments()['mappedBy'])) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($property->getAttributes(OneToOne::class), fn (\ReflectionAttribute $attribute) => !isset($attribute->getArguments()['mappedBy']));
     }
 
     /**
