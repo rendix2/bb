@@ -260,7 +260,27 @@ class UserDataGrid
         };
 
         $onSubmitEdit = function (string $uuid, UserInlineEditValues $values) : void {
-            $edit = $this->mapper->edit($values);
+            $stored = $this->em
+                ->getRepository(UserEntity::class)
+                ->findOneBy(
+                    [
+                        'uuid' => $uuid,
+                    ]
+                );
+
+            if ($stored === null) {
+                $flash = new stdClass();
+                $flash->place = 'general';
+                $flash->type = 'danger';
+                $flash->message = $this->translator->translate('messages.operationFailed');
+
+                $this->grid->getPresenter()->flashMessage($flash);
+                $this->grid->getPresenter()->redrawControl('flashes');
+
+                return;
+            }
+
+            $edit = $this->mapper->edit($values, $stored);
 
             if ($edit === null) {
                 $flash = new stdClass();
