@@ -10,6 +10,7 @@ use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
+use App\Model\Rule\ExpiryRule;
 use App\Model\Service\ActivationException;
 use App\Model\Service\UserAvatarService;
 use App\UI\Admin\User\Edit\EditUserValues;
@@ -38,6 +39,7 @@ class UserFacade
         private readonly Translator             $translator,
         private readonly DefaultLanguageService $defaultLanguageService,
         private readonly UserAvatarService      $userAvatarService,
+        private readonly ExpiryRule             $expiryRule,
     )
     {
     }
@@ -143,7 +145,7 @@ class UserFacade
                 ]
             );
 
-        if ($activation === null || (new DateTimeImmutable()) > $activation->validUntil) {
+        if ($activation === null || $this->expiryRule->isExpired($activation->validUntil, new DateTimeImmutable())) {
             throw new ActivationException('Invalid or expired activation key');
         }
 

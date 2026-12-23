@@ -7,6 +7,7 @@ use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEmailChangeRequestEntity;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Rule\ExpiryRule;
 use Contributte\Mailing\IMailBuilderFactory;
 use DateTimeImmutable;
 use Exception;
@@ -31,6 +32,7 @@ class UserEmailChangeService
         private readonly EntityManagerDecorator $em,
         private readonly IMailBuilderFactory    $mailBuilderFactory,
         private readonly Translator             $translator,
+        private readonly ExpiryRule             $expiryRule,
     )
     {
     }
@@ -108,7 +110,7 @@ class UserEmailChangeService
             throw new EmailChangeException('invalid');
         }
 
-        if ($request->validUntil < new DateTimeImmutable()) {
+        if ($this->expiryRule->isExpired($request->validUntil, new DateTimeImmutable())) {
             $this->em->remove($request);
             $this->em->flush();
 

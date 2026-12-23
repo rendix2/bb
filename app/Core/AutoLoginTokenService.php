@@ -5,6 +5,7 @@ namespace App\Core;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Rule\ExpiryRule;
 use DateTimeImmutable;
 use Nette\Utils\Random;
 use SensitiveParameter;
@@ -18,6 +19,7 @@ class AutoLoginTokenService
 {
     public function __construct(
         private readonly EntityManagerDecorator $em,
+        private readonly ExpiryRule             $expiryRule,
     )
     {
     }
@@ -53,7 +55,7 @@ class AutoLoginTokenService
             return null;
         }
 
-        if ($entity->validUntil < new DateTimeImmutable()) {
+        if ($this->expiryRule->isExpired($entity->validUntil, new DateTimeImmutable())) {
             $this->em->remove($entity);
             $this->em->flush();
 

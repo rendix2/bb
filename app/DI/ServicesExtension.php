@@ -4,6 +4,7 @@ namespace App\DI;
 
 use App\ConsoleModule\Commands\CreateDatabaseCommand;
 use App\ConsoleModule\Commands\InfoCommand;
+use App\Model\Rule\ExpiryRule;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\DI\CompilerExtension;
@@ -23,6 +24,14 @@ class ServicesExtension extends CompilerExtension
     public function loadConfiguration() : void
     {
         $this->registerCommands();
+        $this->registerRules();
+    }
+
+    private function registerRules() : void
+    {
+        $builder = $this->getContainerBuilder();
+
+        $builder->addDefinition($this->prefix('ExpiryRule'), (new ServiceDefinition())->setType(ExpiryRule::class));
     }
 
     private function registerCommands() : void

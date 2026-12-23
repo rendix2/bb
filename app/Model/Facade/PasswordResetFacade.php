@@ -6,6 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserPasswordEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
+use App\Model\Rule\ExpiryRule;
 use App\Model\Service\PasswordResetException;
 use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
@@ -21,6 +22,7 @@ class PasswordResetFacade
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly Passwords $passwords,
+        private readonly ExpiryRule             $expiryRule,
     )
     {
     }
@@ -49,7 +51,7 @@ class PasswordResetFacade
             throw new PasswordResetException(PasswordResetException::Unknown);
         }
 
-        if ($request->validUntil < new DateTimeImmutable()) {
+        if ($this->expiryRule->isExpired($request->validUntil, new DateTimeImmutable())) {
             $this->em->remove($request);
             $this->em->flush();
 
