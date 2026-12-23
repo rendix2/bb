@@ -316,7 +316,7 @@ class MigrationConventionsCest
         }
 
         $firstLine = trim(explode("\n", trim($sql))[0]);
-        $statement = strtoupper(trim((string) preg_replace('~^(?:\s+|--[^\n]*\n|/\*.*?\*/)+~s', '', $sql)));
+        $statement = strtoupper(trim(preg_replace('~^(?:\s+|--[^\n]*\n|/\*.*?\*/)+~s', '', $sql)));
 
         if (preg_match('~^(?:INSERT|UPDATE|DELETE|SELECT|WITH)\b~', $statement) === 1) {
             return [];
@@ -326,7 +326,7 @@ class MigrationConventionsCest
 
         // the name with its schema as the Schema API writes it ("public.post"), not only "public"
         // without the string literals: the text of a comment names no table
-        $code = (string) preg_replace("~'(?:[^']|'')*'~", "''", $statement);
+        $code = preg_replace("~'(?:[^']|'')*'~", "''", $statement);
         $pattern = '~\b(?:ON\s+TABLE|TABLE|ON)\s+(?:ONLY\s+|IF\s+(?:NOT\s+)?EXISTS\s+)*"?((?:\w+\.)?\w+)~';
 
         if (preg_match_all($pattern, $code, $matches) > 0) {
@@ -571,6 +571,6 @@ class MigrationConventionsCest
 
     private function withoutPublic(string $table) : string
     {
-        return (string) preg_replace('~^public\.~', '', $table);
+        return preg_replace('~^public\.~', '', $table);
     }
 }

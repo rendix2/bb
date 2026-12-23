@@ -74,7 +74,7 @@ class InfoCommand extends Command
         if ($input->getOption('phpinfo') === true) {
             ob_start();
             phpinfo(INFO_GENERAL | INFO_CONFIGURATION | INFO_MODULES);
-            $output->write((string) ob_get_clean(), false, OutputInterface::OUTPUT_RAW);
+            $output->write(ob_get_clean(), false, OutputInterface::OUTPUT_RAW);
         }
 
         return Command::SUCCESS;
