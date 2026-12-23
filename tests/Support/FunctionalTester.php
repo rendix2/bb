@@ -29,9 +29,9 @@ class FunctionalTester extends Actor
     use _generated\FunctionalTesterActions;
 
     /** the roles of the smoke tests: nobody logged in, a plain user (role Normal), an admin (role Admin) */
-    public const ROLE_ANONYMOUS = 'anonymous';
-    public const ROLE_USER = 'User';
-    public const ROLE_ADMIN = 'Admin';
+    public const string ROLE_ANONYMOUS = 'anonymous';
+    public const string ROLE_USER = 'User';
+    public const string ROLE_ADMIN = 'Admin';
 
     /** the password of the users made by createUser() and loginAs() */
     public const string PASSWORD = 'Abcdefgh1234!x';

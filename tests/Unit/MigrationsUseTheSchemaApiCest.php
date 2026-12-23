@@ -25,9 +25,9 @@ class MigrationsUseTheSchemaApiCest
      * The migrations up to this version are history written before the guard (they use hand-written DDL; a migration is never
      * rewritten): only a newer one is checked. A new migration therefore always uses the Schema API.
      */
-    private const CheckedAfterVersion = '20261119121200';
+    private const string CheckedAfterVersion = '20261119121200';
 
-    private const Forbidden = [
+    private const array Forbidden = [
         '~\bCREATE\s+(?:TEMPORARY\s+)?TABLE\b~i' => 'CREATE TABLE ($schema->createTable())',
         '~\bDROP\s+TABLE\b~i' => 'DROP TABLE ($schema->dropTable())',
         '~\bALTER\s+TABLE\b[^;]*?\b(?:ADD|DROP|RENAME)\b~is' =>

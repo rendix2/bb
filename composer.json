@@ -93,7 +93,8 @@
         "deptrac/deptrac": "^4.7",
         "shipmonk/composer-dependency-analyser": "^1.8",
         "nette/phpstan-rules": "^1.0",
-        "shipmonk/phpstan-rules": "^4.4"
+        "shipmonk/phpstan-rules": "^4.4",
+        "tomasvotruba/type-coverage": "^2.5"
     },
     "autoload": {
         "psr-4": {

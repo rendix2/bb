@@ -36,11 +36,11 @@ use PHPStan\Type\ObjectType;
  */
 final class QueryBuilderStyleRule implements Rule
 {
-    private const ConditionMethods = ['where', 'andWhere', 'orWhere', 'having', 'andHaving', 'orHaving'];
+    private const array ConditionMethods = ['where', 'andWhere', 'orWhere', 'having', 'andHaving', 'orHaving'];
 
-    private const JoinMethods = ['join', 'innerJoin', 'leftJoin'];
+    private const array JoinMethods = ['join', 'innerJoin', 'leftJoin'];
 
-    private const SelectMethods = ['select', 'addSelect'];
+    private const array SelectMethods = ['select', 'addSelect'];
 
     public function getNodeType() : string
     {

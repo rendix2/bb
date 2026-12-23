@@ -14,7 +14,7 @@ use Tests\Support\FunctionalTester;
  */
 class LoginThrottlingCest
 {
-    private const IP = '10.77.77.77';
+    private const string IP = '10.77.77.77';
 
     public function _before(FunctionalTester $I) : void
     {

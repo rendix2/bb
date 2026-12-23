@@ -13,17 +13,17 @@ use SplFileInfo;
  */
 abstract class ImageDir
 {
-    public const DIR = 'dir';
+    public const string DIR = 'dir';
 
-    public const RELATIVE_DIR = 'relativeDir';
+    public const string RELATIVE_DIR = 'relativeDir';
 
-    public const MAX_HEIGHT = 'maxHeight';
+    public const string MAX_HEIGHT = 'maxHeight';
 
-    public const MAX_WIDTH = 'maxWidth';
+    public const string MAX_WIDTH = 'maxWidth';
 
-    public const MAX_FILE_SIZE = 'maxFileSize';
+    public const string MAX_FILE_SIZE = 'maxFileSize';
 
-    public const ENABLED_EXTENSIONS = 'enabledExtension';
+    public const string ENABLED_EXTENSIONS = 'enabledExtension';
 
     /** @var array<string, mixed> */
     private array $dir;

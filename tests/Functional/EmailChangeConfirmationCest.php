@@ -19,7 +19,7 @@ use Tests\Support\FunctionalTester;
  */
 class EmailChangeConfirmationCest
 {
-    private const PASSWORD = 'Abcdefgh1234!x';
+    private const string PASSWORD = 'Abcdefgh1234!x';
 
     /** @var list<string> */
     private array $newEmails;

@@ -15,7 +15,7 @@ use SensitiveParameter;
  */
 class AutoLoginAuthenticator implements Authenticator
 {
-    public const COOKIE_NAME = 'autoLogin';
+    public const string COOKIE_NAME = 'autoLogin';
 
     public function __construct(
         private readonly AutoLoginTokenService $tokens,
