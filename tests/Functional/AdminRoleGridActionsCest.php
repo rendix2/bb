@@ -48,6 +48,20 @@ class AdminRoleGridActionsCest
         $this->restoreAdministrator($I);
     }
 
+    public function aRoleIsRenamedByTheQuickEditOfTheList(FunctionalTester $I) : void
+    {
+        $role = $this->createRole($I);
+        $id = $role->id;
+        $name = 'renamed' . $id;
+        $I->loginAs(FunctionalTester::ROLE_ADMIN);
+
+        $I->amOnPage('/admin.role.list/?grid-id=' . $id . '&do=grid-inlineEdit');
+        $I->submitForm(Locator::find('form', ['id' => 'frm-grid-filter']), ['inline_edit' => ['name' => $name]], 'inline_edit[submit]');
+
+        $I->seePageIsOk('quick edit of a role');
+        $I->assertSame($name, $this->roleName($I, $id));
+    }
+
     public function theRoleAdminIsNotDeleted(FunctionalTester $I) : void
     {
         $I->loginAs(FunctionalTester::ROLE_ADMIN);

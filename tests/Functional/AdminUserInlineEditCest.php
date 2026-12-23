@@ -49,6 +49,31 @@ class AdminUserInlineEditCest
         $I->assertCount(1, $saved->emails);
     }
 
+    public function everyFieldOfTheRowIsSaved(FunctionalTester $I) : void
+    {
+        $user = $I->createUser('inlineall', false);
+        $id = $user->id;
+        $username = 'x' . $user->username;
+        $email = 'x' . $user->email;
+        $I->loginAs(FunctionalTester::ROLE_ADMIN);
+
+        $this->quickEdit(
+            $I,
+            $user->uuid->toString(),
+            [
+                'fullName' => 'Every Field',
+                'username' => $username,
+                'email' => $email,
+                'isActive' => '1',
+            ],
+        );
+        $I->seePageIsOk('quick edit');
+
+        $saved = $this->userOf($I, $id);
+        $I->assertNotNull($saved);
+        $I->assertSame(['Every', 'Field', $username, $email, true], [$saved->name, $saved->surname, $saved->username, $saved->email, $saved->isActive]);
+    }
+
     public function theLastAdministratorIsNotDeactivated(FunctionalTester $I) : void
     {
         $I->loginAs(FunctionalTester::ROLE_ADMIN);
