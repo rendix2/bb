@@ -6,7 +6,8 @@ use Tests\Support\UnitTester;
 
 /**
  * No hand written CSS selector either (`'#frm-loginForm'`, `'.card'`, `'table tr[data-id]'`): `Locator::find()`,
- * `Locator::firstElement()` ... build it (a CSS selector inside them is fine; JavaScript in executeJS() is not a path).
+ * `Locator::firstElement()` ... build it (hand written CSS is not allowed inside them either, decided by the user 2026-12-23; the guard
+ * does not read inside them yet, the places find() cannot express are still being converted; JavaScript in executeJS() is not a path).
  *
  * Where every match of a CSS selector is meant (see(), dontSee(), seeNumberOfElements()), it is `Locator::contains($css, '')`: the
  * empty text is in every element, firstElement() would look at the first one only.
