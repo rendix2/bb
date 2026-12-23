@@ -7,6 +7,7 @@ use App\ConsoleModule\Commands\InfoCommand;
 use App\Model\Rule\AttachmentRule;
 use App\Model\Rule\BanInputRule;
 use App\Model\Rule\ExpiryRule;
+use App\Model\Rule\ForumRoleRule;
 use App\Model\Rule\ForumTreeRule;
 use App\Model\Rule\FullNameRule;
 use App\Model\Rule\IpAddressRule;
@@ -58,6 +59,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('AttachmentRule'), (new ServiceDefinition())->setType(AttachmentRule::class));
         $builder->addDefinition($this->prefix('BanInputRule'), (new ServiceDefinition())->setType(BanInputRule::class));
         $builder->addDefinition($this->prefix('ReportHandlingRule'), (new ServiceDefinition())->setType(ReportHandlingRule::class));
+        $builder->addDefinition($this->prefix('ForumRoleRule'), (new ServiceDefinition())->setType(ForumRoleRule::class));
     }
 
     private function registerCommands() : void

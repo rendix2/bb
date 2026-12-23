@@ -15,6 +15,7 @@ use App\Model\Entity\UserGroupMemberEntity;
 use App\Model\Entity\UserModeratorEntity;
 use App\Model\Enum\BanScope;
 use App\Model\Enum\ForumPrivilege;
+use App\Model\Rule\ForumRoleRule;
 use App\Model\Service\BanService;
 use Nette\Http\IRequest;
 use Nette\Security\Permission;
@@ -36,6 +37,7 @@ class ForumPermissionService
         ForumAclFactory $aclFactory,
         private readonly BanService $banService,
         private readonly IRequest $httpRequest,
+        private readonly ForumRoleRule $forumRoleRule,
     )
     {
         $this->forumRoles = [];
@@ -126,15 +128,7 @@ class ForumPermissionService
             'moderator' => $moderator,
         ] = $this->forumRoles($user, $forum);
 
-        if ($moderator) {
-            $roles[] = ForumPrivilege::ROLE_MODERATOR;
-        }
-
-        if ($flags->topicAdd) {
-            $roles[] = ForumPrivilege::ROLE_TOPIC_ADDER;
-        }
-
-        return $roles;
+        return $this->forumRoleRule->inForum($roles, $flags, $moderator);
     }
 
     /**
@@ -155,31 +149,7 @@ class ForumPermissionService
         $open = !$topic->isLocked;
         $author = $topic->user->id === $user->id;
 
-        if ($moderator) {
-            $roles[] = ForumPrivilege::ROLE_MODERATOR;
-        }
-
-        if ($flags->postAdd && $open) {
-            $roles[] = ForumPrivilege::ROLE_REPLIER;
-        }
-
-        if ($flags->topicFastReply && $open) {
-            $roles[] = ForumPrivilege::ROLE_FAST_REPLIER;
-        }
-
-        if ($flags->topicThank) {
-            $roles[] = ForumPrivilege::ROLE_THANKER;
-        }
-
-        if ($author && $open && $flags->topicUpdate) {
-            $roles[] = ForumPrivilege::ROLE_EDITOR;
-        }
-
-        if ($author && $open && $flags->topicDelete) {
-            $roles[] = ForumPrivilege::ROLE_REMOVER;
-        }
-
-        return $roles;
+        return $this->forumRoleRule->inTopic($roles, $flags, $moderator, $open, $author);
     }
 
     /**
@@ -201,19 +171,7 @@ class ForumPermissionService
         $open = !$post->topic->isLocked && !$post->isLocked;
         $author = $post->user->id === $user->id;
 
-        if ($moderator) {
-            $roles[] = ForumPrivilege::ROLE_MODERATOR;
-        }
-
-        if ($author && $open && $flags->postUpdate) {
-            $roles[] = ForumPrivilege::ROLE_EDITOR;
-        }
-
-        if ($author && $open && $flags->postDelete) {
-            $roles[] = ForumPrivilege::ROLE_REMOVER;
-        }
-
-        return $roles;
+        return $this->forumRoleRule->atPost($roles, $flags, $moderator, $open, $author);
     }
 
     /**
