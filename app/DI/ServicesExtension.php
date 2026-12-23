@@ -5,6 +5,7 @@ namespace App\DI;
 use App\ConsoleModule\Commands\CreateDatabaseCommand;
 use App\ConsoleModule\Commands\InfoCommand;
 use App\Model\Rule\ExpiryRule;
+use App\Model\Rule\ForumTreeRule;
 use App\Model\Rule\FullNameRule;
 use App\Model\Rule\IpAddressRule;
 use App\Model\Rule\LinkStateRule;
@@ -12,6 +13,8 @@ use App\Model\Rule\LoginAttemptRule;
 use App\Model\Rule\LoginRule;
 use App\Model\Rule\PasswordHashRule;
 use App\Model\Rule\PasswordRequestAttemptRule;
+use App\Model\Rule\PollRule;
+use App\Model\Rule\UserRankRule;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\DI\CompilerExtension;
@@ -46,6 +49,9 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('PasswordRequestAttemptRule'), (new ServiceDefinition())->setType(PasswordRequestAttemptRule::class));
         $builder->addDefinition($this->prefix('PasswordHashRule'), (new ServiceDefinition())->setType(PasswordHashRule::class));
         $builder->addDefinition($this->prefix('FullNameRule'), (new ServiceDefinition())->setType(FullNameRule::class));
+        $builder->addDefinition($this->prefix('UserRankRule'), (new ServiceDefinition())->setType(UserRankRule::class));
+        $builder->addDefinition($this->prefix('PollRule'), (new ServiceDefinition())->setType(PollRule::class));
+        $builder->addDefinition($this->prefix('ForumTreeRule'), (new ServiceDefinition())->setType(ForumTreeRule::class));
     }
 
     private function registerCommands() : void

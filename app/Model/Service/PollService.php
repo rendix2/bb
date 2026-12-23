@@ -8,6 +8,7 @@ use App\Model\Entity\PollEntity;
 use App\Model\Entity\PollVoteEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Rule\PollRule;
 use App\Model\Security\ForumPermissionService;
 use App\Model\Security\ForumPrivilege;
 use DateTimeImmutable;
@@ -32,6 +33,7 @@ class PollService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly ForumPermissionService $permissions,
+        private readonly PollRule $pollRule,
     )
     {
     }
@@ -47,8 +49,12 @@ class PollService
             return false;
         }
 
-        return ($topic->user->id === $user->id && !$topic->isLocked)
-            || $this->permissions->isAllowed($user, $topic, ForumPrivilege::MODERATE);
+        return $this->pollRule
+            ->mayAdd(
+                $topic->user->id === $user->id,
+                $topic->isLocked,
+                fn () : bool => $this->permissions->isAllowed($user, $topic, ForumPrivilege::MODERATE),
+            );
     }
 
     /**
@@ -108,7 +114,7 @@ class PollService
 
     public function isOpen(PollEntity $poll) : bool
     {
-        return $poll->endsAt === null || $poll->endsAt > new DateTimeImmutable();
+        return $this->pollRule->isOpen($poll->endsAt, new DateTimeImmutable());
     }
 
     public function hasVoted(?UserEntity $user, PollEntity $poll) : bool

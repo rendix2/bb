@@ -5,6 +5,7 @@ namespace App\Model\Service;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RankEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Rule\UserRankRule;
 
 /**
  * The rank shown at a user: his special rank (given by the admin), else the rank of his post count.
@@ -20,6 +21,7 @@ class UserRankService
 
     public function __construct(
         private readonly EntityManagerDecorator $em,
+        private readonly UserRankRule $userRankRule,
     )
     {
         $this->ranksByPosts = null;
@@ -27,17 +29,7 @@ class UserRankService
 
     public function rankOf(UserEntity $user, int $postCount) : ?RankEntity
     {
-        if ($user->rank !== null) {
-            return $user->rank;
-        }
-
-        foreach ($this->ranksByPosts() as $rank) {
-            if ($postCount >= (int) $rank->minPosts) {
-                return $rank;
-            }
-        }
-
-        return null;
+        return $this->userRankRule->rankOf($user->rank, $postCount, fn () : array => $this->ranksByPosts());
     }
 
     /**

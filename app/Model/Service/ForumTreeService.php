@@ -5,6 +5,7 @@ namespace App\Model\Service;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\CategoryEntity;
 use App\Model\Entity\ForumEntity;
+use App\Model\Rule\ForumTreeRule;
 
 /**
  * The tree of forums: a forum belongs to a category, a subforum (no category) to its parent forum.
@@ -13,6 +14,7 @@ class ForumTreeService
 {
     public function __construct(
         private readonly EntityManagerDecorator $em,
+        private readonly ForumTreeRule $forumTreeRule,
     )
     {
     }
@@ -66,18 +68,6 @@ class ForumTreeService
      */
     public function isInSubtree(ForumEntity $forum, ForumEntity $candidate) : bool
     {
-        $node = $candidate;
-        $seen = [];
-
-        while ($node !== null && !isset($seen[$node->id])) {
-            if ($node->id === $forum->id) {
-                return true;
-            }
-
-            $seen[$node->id] = true;
-            $node = $node->parent;
-        }
-
-        return false;
+        return $this->forumTreeRule->isInSubtree($forum, $candidate);
     }
 }
