@@ -6,7 +6,6 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Service\BrowserNameService;
-use App\UI\Admin\AdminBasePresenter;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\Application;
 use Nette\Application\IPresenter;
@@ -85,7 +84,7 @@ class AutoLoginService
             return;
         }
 
-        if ($presenter instanceof AdminBasePresenter) {
+        if ($presenter instanceof HandlesItsOwnLogin) {
             return;
         }
 

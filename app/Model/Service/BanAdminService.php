@@ -7,7 +7,6 @@ use App\Model\Entity\BanEntity;
 use App\Model\Entity\BanReasonEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\BanScope;
-use App\Model\Repository\UserRepository;
 use App\Model\Security\ForumPrivilege;
 use DateTimeImmutable;
 use Nette\Http\IPAddress;
@@ -30,7 +29,6 @@ class BanAdminService
 
     public function __construct(
         private readonly EntityManagerDecorator $em,
-        private readonly UserRepository $users,
         private readonly BanService $banService,
     )
     {
@@ -59,7 +57,10 @@ class BanAdminService
         $user = null;
 
         if ($username !== null) {
-            $user = $this->users->findOneByUsername($username) ?? throw new AdminException(self::ERROR_UNKNOWN_USER, ['username' => $username]);
+            $user = $this->em
+                ->getRepository(UserEntity::class)
+                ->findOneByUsername($username)
+                ?? throw new AdminException(self::ERROR_UNKNOWN_USER, ['username' => $username]);
 
             foreach ($user->roles as $role) {
                 if ($role->name === ForumPrivilege::ROLE_ADMIN) {

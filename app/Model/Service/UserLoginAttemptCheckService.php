@@ -1,11 +1,9 @@
 <?php declare(strict_types=1);
 
-namespace App\UI\Web\User\Login;
+namespace App\Model\Service;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserLoginAttemptEntity;
-use App\Model\Service\BrowserNameService;
-use App\Model\Service\GeoIpService;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use Nette\Http\IPAddress;

@@ -4,7 +4,7 @@ namespace Tests\Functional;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserLoginAttemptEntity;
-use App\UI\Web\User\Login\UserLoginAttemptCheckService;
+use App\Model\Service\UserLoginAttemptCheckService;
 use Tests\Support\FunctionalTester;
 
 /**

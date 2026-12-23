@@ -6,7 +6,6 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\BanScope;
 use App\Model\Service\BanService;
-use App\UI\Web\Banned\BannedPresenter;
 use Nette\Application\Application;
 use Nette\Application\IPresenter;
 use Nette\Application\UI\Presenter;
@@ -28,7 +27,7 @@ class BanGuard
 
     public function onPresenter(Application $application, IPresenter $presenter) : void
     {
-        if (!$presenter instanceof Presenter || $presenter instanceof BannedPresenter || str_starts_with($presenter::class, 'App\\UI\\Error\\')) {
+        if (!$presenter instanceof Presenter || $presenter instanceof ShownToBanned || str_starts_with($presenter::class, 'App\\UI\\Error\\')) {
             return;
         }
 

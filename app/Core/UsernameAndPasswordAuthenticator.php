@@ -4,7 +4,7 @@ namespace App\Core;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
-use App\UI\Web\User\Login\UserLoginAttemptCheckService;
+use App\Model\Service\UserLoginAttemptCheckService;
 use DateTimeImmutable;
 use Nette\Http\IRequest;
 use Nette\Security\AuthenticationException;

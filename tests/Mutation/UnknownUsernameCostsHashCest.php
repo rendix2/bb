@@ -5,7 +5,7 @@ namespace Tests\Mutation;
 use App\Core\UsernameAndPasswordAuthenticator;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserLoginAttemptEntity;
-use App\UI\Web\User\Login\UserLoginAttemptCheckService;
+use App\Model\Service\UserLoginAttemptCheckService;
 use Nette\Http\IRequest;
 use Nette\Security\AuthenticationException;
 use Nette\Security\Passwords;

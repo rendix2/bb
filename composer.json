@@ -89,7 +89,8 @@
         "nikic/php-parser": "^5.0",
         "infection/codeception-adapter": "^0.4.7",
         "infection/infection": "^0.35.15",
-        "spaze/phpstan-disallowed-calls": "^4.15"
+        "spaze/phpstan-disallowed-calls": "^4.15",
+        "deptrac/deptrac": "^4.7"
     },
     "autoload": {
         "psr-4": {

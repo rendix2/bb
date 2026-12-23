@@ -95,6 +95,10 @@ phpstan:
 	php vendor/bin/codecept build
 	php vendor/bin/phpstan analyse -vvv --memory-limit 2048M
 
+# the layers of app/ (deptrac.yaml): the model (Entity, Facade, Service...) never depends on the UI
+deptrac:
+	php vendor/bin/deptrac analyse --no-progress
+
 # coding standard: ruleset.xml (contributte/qa adjusted; the same file in alfred, web-project and family-tree)
 qa:
 	composer qa

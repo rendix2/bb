@@ -8,7 +8,6 @@ use App\Model\Entity\PrivateMessageParticipantEntity;
 use App\Model\Entity\PrivateMessageThreadEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\BanScope;
-use App\Model\Repository\UserRepository;
 use App\Settings\PostSetting;
 use DateTimeImmutable;
 use Doctrine\ORM\QueryBuilder;
@@ -47,7 +46,6 @@ class PrivateMessageService
 
     public function __construct(
         private readonly EntityManagerDecorator $em,
-        private readonly UserRepository $userRepository,
         private readonly PostSetting $postSetting,
         private readonly PrivateMessageNotificationService $notification,
         private readonly BanService $banService,
@@ -395,7 +393,7 @@ class PrivateMessageService
         $recipients = [];
 
         foreach ($usernames as $username) {
-            $recipient = $this->userRepository->findOneByUsername(Strings::trim($username));
+            $recipient = $this->em->getRepository(UserEntity::class)->findOneByUsername(Strings::trim($username));
 
             if ($recipient === null || !$recipient->isActive) {
                 throw new PrivateMessageException(self::ERROR_UNKNOWN_RECIPIENT, ['username' => Strings::trim($username)]);

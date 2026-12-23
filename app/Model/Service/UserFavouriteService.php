@@ -5,7 +5,6 @@ namespace App\Model\Service;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserFavouriteUserEntity;
-use App\Model\Repository\UserFavouriteUserRepository;
 
 /**
  * The favourite users of a user (slice 4f): private (decision of 2026-11-19), the list sees only its owner. A user is never his own
@@ -17,7 +16,6 @@ class UserFavouriteService
 
     public function __construct(
         private readonly EntityManagerDecorator $em,
-        private readonly UserFavouriteUserRepository $repository,
     )
     {
     }
@@ -35,7 +33,7 @@ class UserFavouriteService
      */
     public function favouritesOf(UserEntity $user) : array
     {
-        return $this->repository->favouritesOf($user);
+        return $this->em->getRepository(UserFavouriteUserEntity::class)->favouritesOf($user);
     }
 
     public function add(UserEntity $user, UserEntity $favourite) : void
@@ -67,7 +65,8 @@ class UserFavouriteService
 
     private function find(UserEntity $user, UserEntity $favourite) : ?UserFavouriteUserEntity
     {
-        return $this->repository
+        return $this->em
+            ->getRepository(UserFavouriteUserEntity::class)
             ->findOneBy(
                 [
                     'user' => $user,

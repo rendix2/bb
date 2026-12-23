@@ -3,6 +3,7 @@
 namespace App\UI\Admin;
 
 use App\Core\AutoLoginService;
+use App\Core\HandlesItsOwnLogin;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
 use Nette\Application\UI\Presenter;
@@ -15,7 +16,7 @@ use stdClass;
  *
  * @package App\UI\Admin
  */
-abstract class AdminBasePresenter extends Presenter
+abstract class AdminBasePresenter extends Presenter implements HandlesItsOwnLogin
 {
     #[Inject]
     public AutoLoginService $autoLoginService;

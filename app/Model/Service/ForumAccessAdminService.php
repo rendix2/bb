@@ -12,7 +12,6 @@ use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserForumPermissionEntity;
 use App\Model\Entity\UserGroupMemberEntity;
 use App\Model\Entity\UserModeratorEntity;
-use App\Model\Repository\UserRepository;
 use DateTimeImmutable;
 use Nette\Utils\Strings;
 
@@ -32,7 +31,6 @@ class ForumAccessAdminService
 
     public function __construct(
         private readonly EntityManagerDecorator $em,
-        private readonly UserRepository $users,
     )
     {
     }
@@ -334,7 +332,7 @@ class ForumAccessAdminService
 
     private function user(string $username) : UserEntity
     {
-        return $this->users->findOneByUsername(Strings::trim($username))
+        return $this->em->getRepository(UserEntity::class)->findOneByUsername(Strings::trim($username))
             ?? throw new AdminException(self::ERROR_UNKNOWN_USER, ['username' => Strings::trim($username)]);
     }
 }
