@@ -140,8 +140,13 @@ test: test-build test-database
 	php vendor/bin/codecept run --steps -v --skip-group known-bug Unit $(call suite-output,Unit)
 	php vendor/bin/codecept run --steps -v --skip-group known-bug Integration $(call suite-output,Integration)
 	php vendor/bin/codecept run --steps -v --skip-group known-bug Regression $(call suite-output,Regression)
+	php vendor/bin/codecept run --steps -v --skip-group known-bug Mutation $(call suite-output,Mutation)
 	php vendor/bin/codecept run --steps -v --skip-group known-bug Functional $(call suite-output,Functional)
 	php vendor/bin/codecept run --steps -v --skip-group known-bug Acceptance $(call suite-output,Acceptance)
+
+# Mutation = tests that exist because Infection found behaviour nothing watched (tests/Mutation.suite.yml)
+mutation: test-build test-database
+	php vendor/bin/codecept run --steps -v --skip-group known-bug Mutation $(call suite-output,Mutation)
 
 # line coverage of app/ (codeception.yml `coverage:`): pcov is in the dev image only and off by default
 coverage: test-build test-database
@@ -172,7 +177,7 @@ scheduler-loop:
 #   that no test notices ran out of time and was reported as "timed out" instead of "escaped"
 INFECTION_COVERAGE := temp/infection/coverage
 INFECTION_PHP := PHP_INI_SCAN_DIR=/usr/local/etc/php/conf.d:$(CURDIR)/tests/infection-ini php
-INFECTION_COVERAGE_RUN = umask 000 && $(INFECTION_PHP) -d pcov.enabled=1 vendor/bin/codecept run Unit,Integration,Regression --skip-group=known-bug --skip-group=jit-settings --no-colors --coverage-phpunit coverage-xml --xml junit.xml -o "paths: output: $(CURDIR)/$(INFECTION_COVERAGE)" -o "coverage: enabled: true" -o "coverage: include: [app/*]" --disable-coverage-php > /dev/null
+INFECTION_COVERAGE_RUN = umask 000 && $(INFECTION_PHP) -d pcov.enabled=1 vendor/bin/codecept run Unit,Integration,Mutation,Regression --skip-group=known-bug --skip-group=jit-settings --no-colors --coverage-phpunit coverage-xml --xml junit.xml -o "paths: output: $(CURDIR)/$(INFECTION_COVERAGE)" -o "coverage: enabled: true" -o "coverage: include: [app/*]" --disable-coverage-php > /dev/null
 infection: test-build test-database
 	$(RM) -r $(INFECTION_COVERAGE)
 	$(INFECTION_COVERAGE_RUN)
