@@ -22,6 +22,7 @@ use App\Model\Service\PostWriteException;
 use App\Model\Service\PostWriteService;
 use App\Model\Service\ReportService;
 use Codeception\Util\Locator;
+use DateTimeImmutable;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -234,14 +235,14 @@ class ModerationReportsPagesCest
     {
         $em = $I->em();
 
-        $category = new CategoryEntity();
+        $category = new CategoryEntity(new DateTimeImmutable());
         $category->name = 'Category of ' . $name;
         $category->sortOrder = 1000;
         $category->active = true;
         $category->parent = null;
         $em->persist($category);
 
-        $forum = new ForumEntity();
+        $forum = new ForumEntity(new DateTimeImmutable());
         $forum->name = $name;
         $forum->description = null;
         $forum->category = $category;
@@ -270,14 +271,14 @@ class ModerationReportsPagesCest
         $reporter = $I->createUser('Reporter', role: 'Normal');
         $category = $forum->category ?? throw new \LogicException('A forum without a category.');
 
-        $topic = new TopicEntity();
+        $topic = new TopicEntity(new DateTimeImmutable());
         $topic->name = 'Topic of ' . $forum->name;
         $topic->category = $category;
         $topic->forum = $forum;
         $topic->user = $author;
         $em->persist($topic);
 
-        $post = new PostEntity();
+        $post = new PostEntity(new DateTimeImmutable());
         $post->user = $author;
         $post->topic = $topic;
         $post->title = null;

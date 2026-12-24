@@ -15,6 +15,7 @@ use App\Model\Entity\UserGroupMemberEntity;
 use App\Model\Entity\UserModeratorEntity;
 use App\Model\Enum\ForumPrivilege as P;
 use App\Model\Security\ForumPermissionService;
+use DateTimeImmutable;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -277,14 +278,14 @@ class ForumPermissionServiceCest
     {
         $em = $I->em();
 
-        $category = new CategoryEntity();
+        $category = new CategoryEntity(new DateTimeImmutable());
         $category->name = 'Permissions category';
         $category->sortOrder = 1000;
         $category->active = true;
         $category->parent = null;
         $em->persist($category);
 
-        $forum = new ForumEntity();
+        $forum = new ForumEntity(new DateTimeImmutable());
         $forum->name = 'Permissions forum';
         $forum->description = null;
         $forum->category = $category;
@@ -294,14 +295,14 @@ class ForumPermissionServiceCest
         $forum->sortOrder = 1;
         $em->persist($forum);
 
-        $topic = new TopicEntity();
+        $topic = new TopicEntity(new DateTimeImmutable());
         $topic->name = 'Permissions topic';
         $topic->category = $category;
         $topic->forum = $forum;
         $topic->user = $author;
         $em->persist($topic);
 
-        $post = new PostEntity();
+        $post = new PostEntity(new DateTimeImmutable());
         $post->user = $author;
         $post->topic = $topic;
         $post->title = null;

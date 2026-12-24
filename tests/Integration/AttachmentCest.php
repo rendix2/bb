@@ -11,6 +11,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Service\AttachmentService;
 use App\Model\Service\PostWriteException;
 use App\Model\Service\PostWriteService;
+use DateTimeImmutable;
 use Nette\DI\Container;
 use Nette\Http\FileUpload;
 use Tests\Support\IntegrationTester;
@@ -142,14 +143,14 @@ class AttachmentCest
         $em = $I->em();
         $user = $I->createUser('Attacher', role: 'Normal');
 
-        $category = new CategoryEntity();
+        $category = new CategoryEntity(new DateTimeImmutable());
         $category->name = 'Attachment category';
         $category->sortOrder = 1000;
         $category->active = true;
         $category->parent = null;
         $em->persist($category);
 
-        $forum = new ForumEntity();
+        $forum = new ForumEntity(new DateTimeImmutable());
         $forum->name = 'Attachment forum';
         $forum->description = null;
         $forum->category = $category;
@@ -159,7 +160,7 @@ class AttachmentCest
         $forum->sortOrder = 1;
         $em->persist($forum);
 
-        $topic = new TopicEntity();
+        $topic = new TopicEntity(new DateTimeImmutable());
         $topic->name = 'Attachment topic';
         $topic->category = $category;
         $topic->forum = $forum;
@@ -169,7 +170,7 @@ class AttachmentCest
         $posts = [];
 
         foreach (['The first post', 'A reply with an attachment'] as $text) {
-            $post = new PostEntity();
+            $post = new PostEntity(new DateTimeImmutable());
             $post->user = $user;
             $post->topic = $topic;
             $post->title = null;

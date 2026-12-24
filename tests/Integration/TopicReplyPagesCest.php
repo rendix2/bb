@@ -7,6 +7,7 @@ use App\Model\Entity\ForumEntity;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
 use Codeception\Util\Locator;
+use DateTimeImmutable;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -149,14 +150,14 @@ class TopicReplyPagesCest
         $em = $I->em();
         $author = $I->createUser('Author', role: 'Normal');
 
-        $category = new CategoryEntity();
+        $category = new CategoryEntity(new DateTimeImmutable());
         $category->name = 'Reply category';
         $category->sortOrder = 1000;
         $category->active = true;
         $category->parent = null;
         $em->persist($category);
 
-        $forum = new ForumEntity();
+        $forum = new ForumEntity(new DateTimeImmutable());
         $forum->name = 'Reply forum';
         $forum->description = null;
         $forum->category = $category;
@@ -166,14 +167,14 @@ class TopicReplyPagesCest
         $forum->sortOrder = 1;
         $em->persist($forum);
 
-        $topic = new TopicEntity();
+        $topic = new TopicEntity(new DateTimeImmutable());
         $topic->name = 'Reply topic';
         $topic->category = $category;
         $topic->forum = $forum;
         $topic->user = $author;
         $em->persist($topic);
 
-        $post = new PostEntity();
+        $post = new PostEntity(new DateTimeImmutable());
         $post->user = $author;
         $post->topic = $topic;
         $post->title = null;

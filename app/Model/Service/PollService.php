@@ -88,7 +88,7 @@ class PollService
             throw new PostWriteException(self::ERROR_ANSWERS);
         }
 
-        $poll = new PollEntity();
+        $poll = new PollEntity($this->clock->now());
         $poll->user = $user;
         $poll->topic = $topic;
         $poll->question = $question;
@@ -100,7 +100,7 @@ class PollService
                     $this->em->persist($poll);
 
                     foreach ($answers as $text) {
-                        $answer = new PollAnswerEntity();
+                        $answer = new PollAnswerEntity($this->clock->now());
                         $answer->poll = $poll;
                         $answer->user = $user;
                         $answer->topic = $topic;
@@ -168,7 +168,7 @@ class PollService
             throw new PostWriteException(self::ERROR_ANSWER);
         }
 
-        $vote = new PollVoteEntity();
+        $vote = new PollVoteEntity($this->clock->now());
         $vote->user = $user;
         $vote->poll = $poll;
         $vote->pollAnswer = $answer;

@@ -10,6 +10,7 @@ use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserModeratorEntity;
 use Codeception\Util\Locator;
+use DateTimeImmutable;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -218,14 +219,14 @@ class UserProfilePagesCest
     {
         $em = $I->em();
 
-        $category = new CategoryEntity();
+        $category = new CategoryEntity(new DateTimeImmutable());
         $category->name = 'Category of ' . $forumName;
         $category->sortOrder = 1000;
         $category->active = $categoryActive;
         $category->parent = null;
         $em->persist($category);
 
-        $forum = new ForumEntity();
+        $forum = new ForumEntity(new DateTimeImmutable());
         $forum->name = $forumName;
         $forum->description = null;
         $forum->category = $category;
@@ -235,7 +236,7 @@ class UserProfilePagesCest
         $forum->sortOrder = 1;
         $em->persist($forum);
 
-        $topic = new TopicEntity();
+        $topic = new TopicEntity(new DateTimeImmutable());
         $topic->name = 'Topic in ' . $forumName;
         $topic->category = $category;
         $topic->forum = $forum;
@@ -248,7 +249,7 @@ class UserProfilePagesCest
 
     private function addPost(IntegrationTester $I, TopicEntity $topic, UserEntity $author) : PostEntity
     {
-        $post = new PostEntity();
+        $post = new PostEntity(new DateTimeImmutable());
         $post->user = $author;
         $post->topic = $topic;
         $post->title = null;
@@ -263,7 +264,7 @@ class UserProfilePagesCest
 
     private function thank(IntegrationTester $I, UserEntity $thanker, TopicEntity $topic, ?PostEntity $post) : void
     {
-        $thank = new ThankEntity();
+        $thank = new ThankEntity(new DateTimeImmutable());
         $thank->user = $thanker;
         $thank->topic = $topic;
         $thank->post = $post;

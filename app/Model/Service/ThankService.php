@@ -9,6 +9,7 @@ use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\ForumPrivilege;
 use App\Model\Security\ForumPermissionService;
+use Psr\Clock\ClockInterface;
 
 /**
  * Thanks for a topic (post = null) or for one post: THANK permission, never for one's own topic / post, once per user
@@ -22,6 +23,7 @@ class ThankService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly ForumPermissionService $permissions,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -177,7 +179,7 @@ class ThankService
 
     private function save(UserEntity $user, TopicEntity $topic, ?PostEntity $post, string $ipAddress) : void
     {
-        $thank = new ThankEntity();
+        $thank = new ThankEntity($this->clock->now());
         $thank->user = $user;
         $thank->topic = $topic;
         $thank->post = $post;

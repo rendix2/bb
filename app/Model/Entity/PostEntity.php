@@ -70,7 +70,7 @@ class PostEntity
     #[OneToMany(targetEntity: FileEntity::class, mappedBy: 'post', cascade: ['persist', 'remove'])]
     public Collection $files;
 
-    public function __construct()
+    public function __construct(DateTimeImmutable $now)
     {
         $this->isLocked = false;
         $this->uuid = Uuid::uuid4();
@@ -78,7 +78,7 @@ class PostEntity
         $this->historyPosts = new ArrayCollection();
         $this->files = new ArrayCollection();
 
-        $this->createdAt = new DateTimeImmutable();
+        $this->createdAt = $now;
         $this->updatedAt = null;
     }
 }

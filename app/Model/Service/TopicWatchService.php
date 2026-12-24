@@ -9,6 +9,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Enum\ForumPrivilege;
 use App\Model\Security\ForumPermissionService;
 use App\Model\Security\ForumVisibilityService;
+use Psr\Clock\ClockInterface;
 
 /**
  * A logged-in user watches a topic: he gets a mail about a new reply (queued, one until his next visit of the topic).
@@ -19,6 +20,7 @@ class TopicWatchService
         private readonly EntityManagerDecorator $em,
         private readonly ForumPermissionService $permissions,
         private readonly ForumVisibilityService $visibility,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -97,7 +99,7 @@ class TopicWatchService
             return;
         }
 
-        $watch = new TopicWatchEntity();
+        $watch = new TopicWatchEntity($this->clock->now());
         $watch->user = $user;
         $watch->topic = $topic;
         $this->em->persist($watch);

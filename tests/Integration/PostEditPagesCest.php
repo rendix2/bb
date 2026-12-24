@@ -8,6 +8,7 @@ use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
 use Codeception\Util\Locator;
+use DateTimeImmutable;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -67,14 +68,14 @@ class PostEditPagesCest
     {
         $em = $I->em();
 
-        $category = new CategoryEntity();
+        $category = new CategoryEntity(new DateTimeImmutable());
         $category->name = 'Edit category';
         $category->sortOrder = 1000;
         $category->active = true;
         $category->parent = null;
         $em->persist($category);
 
-        $forum = new ForumEntity();
+        $forum = new ForumEntity(new DateTimeImmutable());
         $forum->name = 'Edit forum';
         $forum->description = null;
         $forum->category = $category;
@@ -84,14 +85,14 @@ class PostEditPagesCest
         $forum->sortOrder = 1;
         $em->persist($forum);
 
-        $topic = new TopicEntity();
+        $topic = new TopicEntity(new DateTimeImmutable());
         $topic->name = 'Edit topic';
         $topic->category = $category;
         $topic->forum = $forum;
         $topic->user = $author;
         $em->persist($topic);
 
-        $post = new PostEntity();
+        $post = new PostEntity(new DateTimeImmutable());
         $post->user = $author;
         $post->topic = $topic;
         $post->title = null;

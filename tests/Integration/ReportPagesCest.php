@@ -12,6 +12,7 @@ use App\Model\Enum\ReportStatus;
 use App\Model\Service\PostWriteException;
 use App\Model\Service\ReportService;
 use Codeception\Util\Locator;
+use DateTimeImmutable;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -132,14 +133,14 @@ class ReportPagesCest
     {
         $em = $I->em();
 
-        $category = new CategoryEntity();
+        $category = new CategoryEntity(new DateTimeImmutable());
         $category->name = 'Report category';
         $category->sortOrder = 1000;
         $category->active = true;
         $category->parent = null;
         $em->persist($category);
 
-        $forum = new ForumEntity();
+        $forum = new ForumEntity(new DateTimeImmutable());
         $forum->name = 'Report forum';
         $forum->description = null;
         $forum->category = $category;
@@ -149,14 +150,14 @@ class ReportPagesCest
         $forum->sortOrder = 1;
         $em->persist($forum);
 
-        $topic = new TopicEntity();
+        $topic = new TopicEntity(new DateTimeImmutable());
         $topic->name = 'Report topic';
         $topic->category = $category;
         $topic->forum = $forum;
         $topic->user = $author;
         $em->persist($topic);
 
-        $post = new PostEntity();
+        $post = new PostEntity(new DateTimeImmutable());
         $post->user = $author;
         $post->topic = $topic;
         $post->title = null;

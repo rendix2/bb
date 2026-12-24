@@ -21,6 +21,7 @@ use Codeception\Attribute\DataProvider;
 use Codeception\Example;
 use Codeception\Util\Locator;
 use Contributte\Translation\Translator;
+use DateTimeImmutable;
 use Nette\Security\User;
 use Tests\Support\IntegrationTester;
 
@@ -160,14 +161,14 @@ class EveryMailCest
         $watcher->language = $this->language($I, $locale);
         $em = $I->em();
 
-        $category = new CategoryEntity();
+        $category = new CategoryEntity(new DateTimeImmutable());
         $category->name = 'Mail category';
         $category->sortOrder = 1000;
         $category->active = true;
         $category->parent = null;
         $em->persist($category);
 
-        $forum = new ForumEntity();
+        $forum = new ForumEntity(new DateTimeImmutable());
         $forum->name = 'Mail forum';
         $forum->description = null;
         $forum->category = $category;
@@ -177,14 +178,14 @@ class EveryMailCest
         $forum->sortOrder = 1;
         $em->persist($forum);
 
-        $topic = new TopicEntity();
+        $topic = new TopicEntity(new DateTimeImmutable());
         $topic->name = 'Mail topic';
         $topic->category = $category;
         $topic->forum = $forum;
         $topic->user = $author;
         $em->persist($topic);
 
-        $post = new PostEntity();
+        $post = new PostEntity(new DateTimeImmutable());
         $post->user = $author;
         $post->topic = $topic;
         $post->title = null;

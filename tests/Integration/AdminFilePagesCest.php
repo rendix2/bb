@@ -12,6 +12,7 @@ use App\Model\Service\AttachmentService;
 use App\Model\Service\UserAvatarService;
 use App\Settings\ImagesDir;
 use Codeception\Util\Locator;
+use DateTimeImmutable;
 use Nette\Http\FileUpload;
 use Nette\Utils\FileSystem;
 use Nette\Utils\Image;
@@ -129,14 +130,14 @@ class AdminFilePagesCest
         $em = $I->em();
         $user = $I->createUser('Attacher', role: 'Normal');
 
-        $category = new CategoryEntity();
+        $category = new CategoryEntity(new DateTimeImmutable());
         $category->name = 'Admin file category';
         $category->sortOrder = 1000;
         $category->active = true;
         $category->parent = null;
         $em->persist($category);
 
-        $forum = new ForumEntity();
+        $forum = new ForumEntity(new DateTimeImmutable());
         $forum->name = 'Admin file forum';
         $forum->description = null;
         $forum->category = $category;
@@ -146,14 +147,14 @@ class AdminFilePagesCest
         $forum->sortOrder = 1;
         $em->persist($forum);
 
-        $topic = new TopicEntity();
+        $topic = new TopicEntity(new DateTimeImmutable());
         $topic->name = 'Admin file topic';
         $topic->category = $category;
         $topic->forum = $forum;
         $topic->user = $user;
         $em->persist($topic);
 
-        $post = new PostEntity();
+        $post = new PostEntity(new DateTimeImmutable());
         $post->user = $user;
         $post->topic = $topic;
         $post->title = null;

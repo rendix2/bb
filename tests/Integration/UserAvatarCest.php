@@ -13,6 +13,7 @@ use App\Settings\Avatars;
 use App\Settings\ImageDir;
 use App\Settings\ImagesDir;
 use Codeception\Util\Locator;
+use DateTimeImmutable;
 use Nette\DI\Container;
 use Nette\Http\FileUpload;
 use Nette\Http\IResponse;
@@ -308,14 +309,14 @@ class UserAvatarCest
     {
         $em = $I->em();
 
-        $category = new CategoryEntity();
+        $category = new CategoryEntity(new DateTimeImmutable());
         $category->name = 'Avatar category';
         $category->sortOrder = 1000;
         $category->active = true;
         $category->parent = null;
         $em->persist($category);
 
-        $forum = new ForumEntity();
+        $forum = new ForumEntity(new DateTimeImmutable());
         $forum->name = 'Avatar forum';
         $forum->description = null;
         $forum->category = $category;
@@ -325,14 +326,14 @@ class UserAvatarCest
         $forum->sortOrder = 1;
         $em->persist($forum);
 
-        $topic = new TopicEntity();
+        $topic = new TopicEntity(new DateTimeImmutable());
         $topic->name = 'Avatar topic';
         $topic->category = $category;
         $topic->forum = $forum;
         $topic->user = $user;
         $em->persist($topic);
 
-        $post = new PostEntity();
+        $post = new PostEntity(new DateTimeImmutable());
         $post->user = $user;
         $post->topic = $topic;
         $post->title = null;

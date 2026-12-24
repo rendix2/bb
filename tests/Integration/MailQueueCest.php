@@ -198,7 +198,7 @@ class MailQueueCest
 
     private function createReply(IntegrationTester $I, TopicEntity $topic) : PostEntity
     {
-        $post = new PostEntity();
+        $post = new PostEntity(new DateTimeImmutable());
         $post->user = $I->createUser('Replier', role: 'Normal');
         $post->topic = $topic;
         $post->title = null;
@@ -227,14 +227,14 @@ class MailQueueCest
         $em = $I->em();
         $author = $I->createUser('Author', role: 'Normal');
 
-        $category = new CategoryEntity();
+        $category = new CategoryEntity(new DateTimeImmutable());
         $category->name = 'Mail category';
         $category->sortOrder = 1000;
         $category->active = true;
         $category->parent = null;
         $em->persist($category);
 
-        $forum = new ForumEntity();
+        $forum = new ForumEntity(new DateTimeImmutable());
         $forum->name = 'Mail forum';
         $forum->description = null;
         $forum->category = $category;
@@ -244,14 +244,14 @@ class MailQueueCest
         $forum->sortOrder = 1;
         $em->persist($forum);
 
-        $topic = new TopicEntity();
+        $topic = new TopicEntity(new DateTimeImmutable());
         $topic->name = 'Mail topic';
         $topic->category = $category;
         $topic->forum = $forum;
         $topic->user = $author;
         $em->persist($topic);
 
-        $post = new PostEntity();
+        $post = new PostEntity(new DateTimeImmutable());
         $post->user = $author;
         $post->topic = $topic;
         $post->title = null;

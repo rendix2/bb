@@ -69,7 +69,7 @@ class CategoryEntity
     #[OneToMany(targetEntity: TopicEntity::class, mappedBy: 'category', cascade: ['persist', 'remove'])]
     public Collection $topics;
 
-    public function __construct()
+    public function __construct(DateTimeImmutable $now)
     {
         $this->uuid = Uuid::uuid4();
 
@@ -77,7 +77,7 @@ class CategoryEntity
         $this->topics = new ArrayCollection();
         $this->forums = new ArrayCollection();
 
-        $this->createdAt = new DateTimeImmutable();
+        $this->createdAt = $now;
         $this->updatedAt = null;
     }
 }

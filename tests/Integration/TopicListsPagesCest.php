@@ -14,6 +14,7 @@ use App\Model\Entity\UserModeratorEntity;
 use App\Model\Service\PostWriteException;
 use App\Model\Service\TopicWatchService;
 use Codeception\Util\Locator;
+use DateTimeImmutable;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -58,7 +59,7 @@ class TopicListsPagesCest
         $author = $I->createUser('Author', role: 'Normal');
         [$topic] = $this->createTopic($I, $author);
         $watcher = $I->createUser('Watcher', role: 'Normal');
-        $watch = new TopicWatchEntity();
+        $watch = new TopicWatchEntity(new DateTimeImmutable());
         $watch->user = $watcher;
         $watch->topic = $topic;
         $I->em()->persist($watch);
@@ -96,7 +97,7 @@ class TopicListsPagesCest
     {
         $author = $I->createUser('Author', role: 'Normal');
         [$topic, $post] = $this->createTopic($I, $author);
-        $file = new FileEntity();
+        $file = new FileEntity(new DateTimeImmutable());
         $file->user = $author;
         $file->post = $post;
         $file->originalName = 'plan.pdf';
@@ -115,7 +116,7 @@ class TopicListsPagesCest
 
     private function thank(IntegrationTester $I, UserEntity $user, TopicEntity $topic, ?PostEntity $post) : void
     {
-        $thank = new ThankEntity();
+        $thank = new ThankEntity(new DateTimeImmutable());
         $thank->user = $user;
         $thank->topic = $topic;
         $thank->post = $post;
@@ -131,14 +132,14 @@ class TopicListsPagesCest
     {
         $em = $I->em();
 
-        $category = new CategoryEntity();
+        $category = new CategoryEntity(new DateTimeImmutable());
         $category->name = 'Lists category';
         $category->sortOrder = 1000;
         $category->active = true;
         $category->parent = null;
         $em->persist($category);
 
-        $forum = new ForumEntity();
+        $forum = new ForumEntity(new DateTimeImmutable());
         $forum->name = 'Lists forum';
         $forum->description = null;
         $forum->category = $category;
@@ -148,14 +149,14 @@ class TopicListsPagesCest
         $forum->sortOrder = 1;
         $em->persist($forum);
 
-        $topic = new TopicEntity();
+        $topic = new TopicEntity(new DateTimeImmutable());
         $topic->name = 'Lists topic';
         $topic->category = $category;
         $topic->forum = $forum;
         $topic->user = $author;
         $em->persist($topic);
 
-        $post = new PostEntity();
+        $post = new PostEntity(new DateTimeImmutable());
         $post->user = $author;
         $post->topic = $topic;
         $post->title = null;

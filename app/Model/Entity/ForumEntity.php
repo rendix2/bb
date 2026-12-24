@@ -83,14 +83,14 @@ class ForumEntity
 
     public int $hasNewTopics = 0;
 
-    public function __construct()
+    public function __construct(DateTimeImmutable $now)
     {
         $this->permissions = new ForumPermissions();
         // defaults of logged-in users in this forum
         $this->permissions->grantDefaultsOfNewForum();
         $this->uuid = Uuid::uuid4();
 
-        $this->createdAt = new DateTimeImmutable();
+        $this->createdAt = $now;
         $this->updatedAt = null;
 
         $this->topics = new ArrayCollection();

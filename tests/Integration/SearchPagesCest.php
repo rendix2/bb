@@ -9,6 +9,7 @@ use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Service\SearchService;
 use Codeception\Util\Locator;
+use DateTimeImmutable;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -165,14 +166,14 @@ class SearchPagesCest
     {
         $em = $I->em();
 
-        $category = new CategoryEntity();
+        $category = new CategoryEntity(new DateTimeImmutable());
         $category->name = 'Search category';
         $category->sortOrder = 1000;
         $category->active = $categoryActive;
         $category->parent = null;
         $em->persist($category);
 
-        $forum = new ForumEntity();
+        $forum = new ForumEntity(new DateTimeImmutable());
         $forum->name = 'Search forum';
         $forum->description = null;
         $forum->category = $category;
@@ -182,7 +183,7 @@ class SearchPagesCest
         $forum->sortOrder = 1;
         $em->persist($forum);
 
-        $topic = new TopicEntity();
+        $topic = new TopicEntity(new DateTimeImmutable());
         $topic->name = $name;
         $topic->category = $category;
         $topic->forum = $forum;
@@ -195,7 +196,7 @@ class SearchPagesCest
 
     private function addPost(IntegrationTester $I, TopicEntity $topic, UserEntity $author, string $text) : PostEntity
     {
-        $post = new PostEntity();
+        $post = new PostEntity(new DateTimeImmutable());
         $post->user = $author;
         $post->topic = $topic;
         $post->title = null;

@@ -216,14 +216,14 @@ class PostWriteServiceCest
 
     private function createForum(IntegrationTester $I) : ForumEntity
     {
-        $category = new CategoryEntity();
+        $category = new CategoryEntity(new DateTimeImmutable());
         $category->name = 'Write category';
         $category->sortOrder = 1000;
         $category->active = true;
         $category->parent = null;
         $I->em()->persist($category);
 
-        $forum = new ForumEntity();
+        $forum = new ForumEntity(new DateTimeImmutable());
         $forum->name = 'Write forum';
         $forum->description = null;
         $forum->category = $category;
@@ -241,7 +241,7 @@ class PostWriteServiceCest
     {
         $forum = $this->createForum($I);
 
-        $topic = new TopicEntity();
+        $topic = new TopicEntity(new DateTimeImmutable());
         $topic->name = 'Write topic';
         $topic->category = $forum->category ?? throw new \LogicException('No category.');
         $topic->forum = $forum;

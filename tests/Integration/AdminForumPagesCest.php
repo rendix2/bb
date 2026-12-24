@@ -10,6 +10,7 @@ use App\Model\Entity\TopicEntity;
 use App\Model\Service\AdminException;
 use App\Model\Service\ForumAdminService;
 use Codeception\Util\Locator;
+use DateTimeImmutable;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -187,14 +188,14 @@ class AdminForumPagesCest
     private function createTopic(IntegrationTester $I, ForumEntity $forum, CategoryEntity $category) : TopicEntity
     {
         $author = $I->createUser('Author', role: 'Normal');
-        $topic = new TopicEntity();
+        $topic = new TopicEntity(new DateTimeImmutable());
         $topic->name = 'Admin topic';
         $topic->category = $category;
         $topic->forum = $forum;
         $topic->user = $author;
         $I->em()->persist($topic);
 
-        $post = new PostEntity();
+        $post = new PostEntity(new DateTimeImmutable());
         $post->user = $author;
         $post->topic = $topic;
         $post->title = null;

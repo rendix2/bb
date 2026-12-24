@@ -4,6 +4,7 @@ namespace Tests\Unit\Model\Rule;
 
 use App\Model\Entity\ForumEntity;
 use App\Model\Rule\ForumTreeRule;
+use DateTimeImmutable;
 use Tests\Support\UnitTester;
 
 /**
@@ -36,7 +37,7 @@ class ForumTreeRuleCest
 
     private function forum(int $id, ?ForumEntity $parent) : ForumEntity
     {
-        $forum = new ForumEntity();
+        $forum = new ForumEntity(new DateTimeImmutable());
         $forum->id = $id;
         $forum->parent = $parent;
 

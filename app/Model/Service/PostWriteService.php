@@ -80,7 +80,7 @@ class PostWriteService
         $text = $this->checkText($text);
         $this->checkFlood($user);
 
-        $topic = new TopicEntity();
+        $topic = new TopicEntity($this->clock->now());
         $topic->name = $name;
         $topic->user = $user;
         $topic->forum = $forum;
@@ -114,7 +114,7 @@ class PostWriteService
             return;
         }
 
-        $history = new PostHistoryEntity();
+        $history = new PostHistoryEntity($this->clock->now());
         $history->post = $post;
         $history->user = $editor;
         $history->topic = $post->topic;
@@ -286,7 +286,7 @@ class PostWriteService
 
     private function newPost(UserEntity $user, TopicEntity $topic, string $text, ?string $title, string $ipAddress) : PostEntity
     {
-        $post = new PostEntity();
+        $post = new PostEntity($this->clock->now());
         $post->user = $user;
         $post->topic = $topic;
         $post->title = $title !== null && Strings::trim($title) !== '' ? Strings::trim($title) : null;

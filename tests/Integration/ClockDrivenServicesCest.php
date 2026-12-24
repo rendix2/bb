@@ -74,7 +74,7 @@ class ClockDrivenServicesCest
             new PollRule(),
             $clock,
         );
-        $poll = new PollEntity();
+        $poll = new PollEntity(new DateTimeImmutable());
         $poll->endsAt = new DateTimeImmutable('2030-01-01 12:00:00');
 
         $I->assertTrue($service->isOpen($poll));
@@ -184,6 +184,7 @@ class ClockDrivenServicesCest
         $clock->moveTo(new DateTimeImmutable('+1 hour'));
         $reply = $service->reply($user, $topic, 'Later is fine', null, '127.0.0.1');
         $I->assertInstanceOf(PostEntity::class, $reply);
+        $I->assertEquals($clock->now(), $reply->createdAt, 'The entity did not get the moment of the clock.');
 
         $service->edit($user, $reply, null, 'Edited later', '127.0.0.1');
         $I->assertEquals($clock->now(), $reply->updatedAt);
@@ -232,14 +233,14 @@ class ClockDrivenServicesCest
 
     private function createForum(IntegrationTester $I) : ForumEntity
     {
-        $category = new CategoryEntity();
+        $category = new CategoryEntity(new DateTimeImmutable());
         $category->name = 'Clock category';
         $category->sortOrder = 1000;
         $category->active = true;
         $category->parent = null;
         $I->em()->persist($category);
 
-        $forum = new ForumEntity();
+        $forum = new ForumEntity(new DateTimeImmutable());
         $forum->name = 'Clock forum';
         $forum->description = null;
         $forum->category = $category;

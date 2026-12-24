@@ -4,6 +4,7 @@ namespace Tests\Regression\Ordering;
 
 use App\Model\Entity\CategoryEntity;
 use App\Model\Entity\ForumEntity;
+use DateTimeImmutable;
 use Tests\Support\RegressionTester;
 
 /**
@@ -58,7 +59,7 @@ class GridRowsWithEqualValuesKeepTheirOrderCest
 
     private function category(RegressionTester $I, string $name, int $sortOrder) : CategoryEntity
     {
-        $category = new CategoryEntity();
+        $category = new CategoryEntity(new DateTimeImmutable());
         $category->name = $name;
         $category->sortOrder = $sortOrder;
         $category->active = true;
@@ -71,7 +72,7 @@ class GridRowsWithEqualValuesKeepTheirOrderCest
 
     private function forum(RegressionTester $I, CategoryEntity $category, string $name, int $sortOrder) : ForumEntity
     {
-        $forum = new ForumEntity();
+        $forum = new ForumEntity(new DateTimeImmutable());
         $forum->name = $name;
         $forum->description = null;
         $forum->category = $category;

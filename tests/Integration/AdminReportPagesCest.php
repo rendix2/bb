@@ -11,6 +11,7 @@ use App\Model\Entity\TopicEntity;
 use App\Model\Enum\ReportStatus;
 use App\Model\Service\ReportService;
 use Codeception\Util\Locator;
+use DateTimeImmutable;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -81,14 +82,14 @@ class AdminReportPagesCest
         $author = $I->createUser('Author', role: 'Normal');
         $reporter = $I->createUser('Reporter', role: 'Normal');
 
-        $category = new CategoryEntity();
+        $category = new CategoryEntity(new DateTimeImmutable());
         $category->name = 'Report category';
         $category->sortOrder = 1000;
         $category->active = true;
         $category->parent = null;
         $em->persist($category);
 
-        $forum = new ForumEntity();
+        $forum = new ForumEntity(new DateTimeImmutable());
         $forum->name = 'Report forum';
         $forum->description = null;
         $forum->category = $category;
@@ -99,14 +100,14 @@ class AdminReportPagesCest
         $forum->permissions = new ForumPermissions();
         $em->persist($forum);
 
-        $topic = new TopicEntity();
+        $topic = new TopicEntity(new DateTimeImmutable());
         $topic->name = 'Reported topic';
         $topic->category = $category;
         $topic->forum = $forum;
         $topic->user = $author;
         $em->persist($topic);
 
-        $post = new PostEntity();
+        $post = new PostEntity(new DateTimeImmutable());
         $post->user = $author;
         $post->topic = $topic;
         $post->title = null;

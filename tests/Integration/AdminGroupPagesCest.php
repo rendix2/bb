@@ -17,6 +17,7 @@ use App\Model\Security\ForumPermissionService;
 use App\Model\Service\AdminException;
 use App\Model\Service\ForumAccessAdminService;
 use Codeception\Util\Locator;
+use DateTimeImmutable;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Nette\Utils\Random;
 use Tests\Support\IntegrationTester;
@@ -261,14 +262,14 @@ class AdminGroupPagesCest
 
     private function createForum(IntegrationTester $I) : ForumEntity
     {
-        $category = new CategoryEntity();
+        $category = new CategoryEntity(new DateTimeImmutable());
         $category->name = 'Access category';
         $category->sortOrder = 1000;
         $category->active = true;
         $category->parent = null;
         $I->em()->persist($category);
 
-        $forum = new ForumEntity();
+        $forum = new ForumEntity(new DateTimeImmutable());
         $forum->name = 'Access forum';
         $forum->description = null;
         $forum->category = $category;

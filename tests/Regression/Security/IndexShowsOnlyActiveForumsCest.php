@@ -8,6 +8,7 @@ use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
 use Codeception\Util\Locator;
+use DateTimeImmutable;
 use Tests\Support\RegressionTester;
 
 /**
@@ -34,7 +35,7 @@ class IndexShowsOnlyActiveForumsCest
     public function nothingOfAnInactiveForumIsShown(RegressionTester $I) : void
     {
         $user = $I->createUser('Hidden');
-        $category = new CategoryEntity();
+        $category = new CategoryEntity(new DateTimeImmutable());
         $category->name = 'Visibility category';
         $category->sortOrder = 1000;
         $category->active = true;
@@ -60,7 +61,7 @@ class IndexShowsOnlyActiveForumsCest
     public function theTotalsCountOnlyWhatTheViewerMayRead(RegressionTester $I) : void
     {
         $user = $I->createUser('Counted');
-        $category = new CategoryEntity();
+        $category = new CategoryEntity(new DateTimeImmutable());
         $category->name = 'Counted category';
         $category->sortOrder = 1000;
         $category->active = true;
@@ -85,7 +86,7 @@ class IndexShowsOnlyActiveForumsCest
 
     private function forum(RegressionTester $I, CategoryEntity $category, string $name, bool $active) : ForumEntity
     {
-        $forum = new ForumEntity();
+        $forum = new ForumEntity(new DateTimeImmutable());
         $forum->name = $name;
         $forum->description = null;
         $forum->category = $category;
@@ -101,7 +102,7 @@ class IndexShowsOnlyActiveForumsCest
 
     private function topic(RegressionTester $I, ForumEntity $forum, UserEntity $user, string $name) : TopicEntity
     {
-        $topic = new TopicEntity();
+        $topic = new TopicEntity(new DateTimeImmutable());
         $topic->name = $name;
         $topic->category = $forum->category;
         $topic->forum = $forum;
@@ -114,7 +115,7 @@ class IndexShowsOnlyActiveForumsCest
 
     private function post(RegressionTester $I, TopicEntity $topic, UserEntity $user, string $title) : void
     {
-        $post = new PostEntity();
+        $post = new PostEntity(new DateTimeImmutable());
         $post->topic = $topic;
         $post->user = $user;
         $post->title = $title;

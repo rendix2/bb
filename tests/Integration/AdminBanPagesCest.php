@@ -221,14 +221,14 @@ class AdminBanPagesCest
 
     private function createForum(IntegrationTester $I) : ForumEntity
     {
-        $category = new CategoryEntity();
+        $category = new CategoryEntity(new DateTimeImmutable());
         $category->name = 'Ban category';
         $category->sortOrder = 1000;
         $category->active = true;
         $category->parent = null;
         $I->em()->persist($category);
 
-        $forum = new ForumEntity();
+        $forum = new ForumEntity(new DateTimeImmutable());
         $forum->name = 'Ban forum';
         $forum->description = null;
         $forum->category = $category;

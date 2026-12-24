@@ -7,6 +7,7 @@ use App\Model\Entity\ForumEntity;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
 use Codeception\Util\Locator;
+use DateTimeImmutable;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -103,14 +104,14 @@ class TopicCreatePagesCest
 
     private function createForum(IntegrationTester $I) : ForumEntity
     {
-        $category = new CategoryEntity();
+        $category = new CategoryEntity(new DateTimeImmutable());
         $category->name = 'Create category';
         $category->sortOrder = 1000;
         $category->active = true;
         $category->parent = null;
         $I->em()->persist($category);
 
-        $forum = new ForumEntity();
+        $forum = new ForumEntity(new DateTimeImmutable());
         $forum->name = 'Create forum';
         $forum->description = null;
         $forum->category = $category;

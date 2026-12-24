@@ -7,6 +7,7 @@ use App\Model\Entity\ForumEntity;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
+use DateTimeImmutable;
 use Doctrine\Common\DataFixtures\FixtureInterface;
 use Doctrine\Common\DataFixtures\OrderedFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
@@ -22,7 +23,7 @@ class ForumFixture implements FixtureInterface, OrderedFixtureInterface
         $users = $manager->getRepository(UserEntity::class)->findAll();
 
         for ($c = 1; $c <= 3; $c++) {
-            $category = new CategoryEntity();
+            $category = new CategoryEntity(new DateTimeImmutable());
             $category->name = 'Kategorie ' . $faker->word;
             $category->active = true;
             $category->sortOrder = $c;
@@ -31,7 +32,7 @@ class ForumFixture implements FixtureInterface, OrderedFixtureInterface
 
             // 3. Do každé kategorie dáme pár fór
             for ($f = 1; $f <= 4; $f++) {
-                $forum = new ForumEntity();
+                $forum = new ForumEntity(new DateTimeImmutable());
                 $forum->name = 'Fórum ' . $faker->sentence(2);
                 $forum->category = $category;
                 $forum->active = true;
@@ -41,13 +42,13 @@ class ForumFixture implements FixtureInterface, OrderedFixtureInterface
                 $manager->persist($forum);
 
                 for ($t = 1; $t <= 10; $t++) {
-                    $topic = new TopicEntity();
+                    $topic = new TopicEntity(new DateTimeImmutable());
                     $topic->name = $faker->sentence(5);
                     $topic->category = $category;
                     $topic->forum = $forum;
                     $topic->user = $faker->randomElement($users);
 
-                    $firstPost = new PostEntity();
+                    $firstPost = new PostEntity(new DateTimeImmutable());
                     $firstPost->user = $topic->user;
                     $firstPost->topic = $topic;
                     $firstPost->title = $topic->name;
@@ -61,7 +62,7 @@ class ForumFixture implements FixtureInterface, OrderedFixtureInterface
                     $replyCount = random_int(5, 25);
 
                     for ($r = 1; $r <= $replyCount; $r++) {
-                        $reply = new PostEntity();
+                        $reply = new PostEntity(new DateTimeImmutable());
                         $reply->user = $faker->randomElement($users);
                         $reply->topic = $topic;
                         $reply->text = $faker->paragraph(random_int(1, 5));

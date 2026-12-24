@@ -14,6 +14,7 @@ use Nette\Http\FileUpload;
 use Nette\Utils\FileSystem;
 use Nette\Utils\Random;
 use Nette\Utils\Strings;
+use Psr\Clock\ClockInterface;
 
 /**
  * Attachments of posts (posts.attachments): stored OUTSIDE www/ under a random name with the extension of the type
@@ -31,6 +32,7 @@ class AttachmentService
         private readonly EntityManagerDecorator $em,
         private readonly PostSetting $postSetting,
         private readonly AttachmentRule $attachmentRule,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -80,7 +82,7 @@ class AttachmentService
 
         foreach ($uploads as $upload) {
             $type = (string) $upload->getContentType();
-            $file = new FileEntity();
+            $file = new FileEntity($this->clock->now());
             $file->user = $user;
             $file->post = $post;
             $file->originalName = Strings::substring($upload->getSanitizedName(), 0, 255);

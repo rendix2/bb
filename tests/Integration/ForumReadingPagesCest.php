@@ -7,6 +7,7 @@ use App\Model\Entity\ForumEntity;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
 use Codeception\Util\Locator;
+use DateTimeImmutable;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -175,14 +176,14 @@ class ForumReadingPagesCest
         $em = $I->em();
         $user = $I->createUser($label);
 
-        $category = new CategoryEntity();
+        $category = new CategoryEntity(new DateTimeImmutable());
         $category->name = $label . ' category';
         $category->sortOrder = 1000;
         $category->active = true;
         $category->parent = null;
         $em->persist($category);
 
-        $forum = new ForumEntity();
+        $forum = new ForumEntity(new DateTimeImmutable());
         $forum->name = $label . ' forum';
         $forum->description = null;
         $forum->category = $category;
@@ -192,7 +193,7 @@ class ForumReadingPagesCest
         $forum->sortOrder = 1;
         $em->persist($forum);
 
-        $topic = new TopicEntity();
+        $topic = new TopicEntity(new DateTimeImmutable());
         $topic->name = $label . ' topic ' . random_int(100000, 999999);
         $topic->category = $category;
         $topic->forum = $forum;
@@ -202,7 +203,7 @@ class ForumReadingPagesCest
         $posts = [];
 
         for ($i = 0; $i < $postCount; $i++) {
-            $post = new PostEntity();
+            $post = new PostEntity(new DateTimeImmutable());
             $post->user = $user;
             $post->topic = $topic;
             $post->title = null;

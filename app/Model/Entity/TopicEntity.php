@@ -82,7 +82,7 @@ class TopicEntity
     #[OneToMany(targetEntity: PollVoteEntity::class, mappedBy: 'topic', cascade: ['persist', 'remove'])]
     public Collection $pollVotes;
 
-    public function __construct()
+    public function __construct(DateTimeImmutable $now)
     {
         $this->uuid = Uuid::uuid4();
         $this->isLocked = false;
@@ -96,7 +96,7 @@ class TopicEntity
         $this->pollAnswers = new ArrayCollection();
         $this->pollVotes = new ArrayCollection();
 
-        $this->createdAt = new DateTimeImmutable();
+        $this->createdAt = $now;
         $this->updatedAt = null;
     }
 }

@@ -71,7 +71,7 @@ class TopicMoveService
             throw new PostWriteException(self::ERROR_TARGET);
         }
 
-        $move = new TopicMoveEntity();
+        $move = new TopicMoveEntity($this->clock->now());
         $move->topic = $topic;
         $move->fromForum = $topic->forum;
         $move->toForum = $target;

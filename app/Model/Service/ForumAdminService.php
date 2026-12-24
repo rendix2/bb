@@ -39,7 +39,7 @@ class ForumAdminService
         $name = $this->name($name);
 
         if ($category === null) {
-            $category = new CategoryEntity();
+            $category = new CategoryEntity($this->clock->now());
             $category->parent = null;
             $this->em->persist($category);
         } else {
@@ -93,7 +93,7 @@ class ForumAdminService
         }
 
         if ($forum === null) {
-            $forum = new ForumEntity();
+            $forum = new ForumEntity($this->clock->now());
             $this->em->persist($forum);
         } else {
             $forum->updatedAt = $this->clock->now();

@@ -94,7 +94,7 @@ class ReportService
             throw new PostWriteException(self::ERROR_ALREADY);
         }
 
-        $report = new ReportEntity();
+        $report = new ReportEntity($this->clock->now());
         $report->user = $user;
         $report->post = $post;
         $report->topic = $post->topic;
