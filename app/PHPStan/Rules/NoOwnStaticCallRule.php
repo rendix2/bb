@@ -14,7 +14,7 @@ use PHPStan\Rules\RuleErrorBuilder;
  * No static call of our own code (AGENTS.md "No static calls, never"): every behaviour is an instance method of a service that is
  * constructor-injected, so it can be mocked and replaced. Fine: class constants and enum cases (`Foo::BAR` is no call), `new`, the
  * static API of a vendor library (it is not our namespace; also a static method that an own class only INHERITS from a vendor
- * class, e.g. a child of `Nette\Utils\Strings` - what decides is the class that declares the method), `self::` / `static::` /
+ * class, e.g. Nutgram `Conversation::begin()` - what decides is the class that declares the method), `self::` / `static::` /
  * `parent::` (also `parent::__construct()`), and the built-in static methods of an enum (`from()`, `tryFrom()`, `cases()`).
  *
  * The legacy helpers that still have static methods (about 180 calls) are listed in `allowedClasses`: the list only shrinks, a call

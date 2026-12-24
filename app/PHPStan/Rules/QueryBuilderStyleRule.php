@@ -62,7 +62,7 @@ final class QueryBuilderStyleRule implements Rule
         $callerType = $scope->getType($node->var);
 
         if ($method === 'createQueryBuilder') {
-            return (new ObjectType(EntityManagerInterface::class))->isSuperTypeOf($callerType)->yes()
+            return new ObjectType(EntityManagerInterface::class)->isSuperTypeOf($callerType)->yes()
                 ? [$this->error(
                     $node,
                     'queryBuilder.noRepository',
@@ -71,7 +71,7 @@ final class QueryBuilderStyleRule implements Rule
                 : [];
         }
 
-        if (!(new ObjectType(QueryBuilder::class))->isSuperTypeOf($callerType)->yes()) {
+        if (!new ObjectType(QueryBuilder::class)->isSuperTypeOf($callerType)->yes()) {
             return [];
         }
 
@@ -120,8 +120,8 @@ final class QueryBuilderStyleRule implements Rule
         return [$this->error(
             $join,
             'queryBuilder.joinWithoutSelect',
-            'The join of \'' . $alias . '\' needs ->addSelect(\'' . $alias . '\') directly in front of it'
-            . ' (a join that is not selected leaves a lazy proxy: N+1).'
+            'The join of \'' . $alias . '\' needs ->addSelect(\'' . $alias . '\') directly in front of it '
+                . '(a join that is not selected leaves a lazy proxy: N+1).'
         )];
     }
 
@@ -150,8 +150,8 @@ final class QueryBuilderStyleRule implements Rule
             return [$this->error(
                 $condition,
                 'queryBuilder.compoundCondition',
-                'Build a compound condition with $qb->expr()->andX() / orX() / in(), not with AND / OR in a string'
-                . ' (a subquery in parentheses may keep its own).'
+                'Build a compound condition with $qb->expr()->andX() / orX() / in(), not with AND / OR in a string '
+                . '(a subquery in parentheses may keep its own).'
             )];
         }
 
@@ -259,7 +259,7 @@ final class QueryBuilderStyleRule implements Rule
     private function hasVariable(Expr $expression) : bool
     {
         if ($expression instanceof InterpolatedString) {
-            return array_any($expression->parts, fn (Expr|InterpolatedStringPart $part) : bool => !$part instanceof Node\InterpolatedStringPart);
+            return array_any($expression->parts, fn (Expr|InterpolatedStringPart $part) : bool => !$part instanceof InterpolatedStringPart);
         }
 
         return $expression instanceof Concat && ($this->isVariablePart($expression->left) || $this->isVariablePart($expression->right));

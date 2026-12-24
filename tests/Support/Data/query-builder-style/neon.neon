@@ -8,7 +8,7 @@ parameters:
         - ../../../../app/Model/Entity
     bootstrapFiles:
         - ../../../../vendor/autoload.php
-    # the extension installer loads shipmonk/phpstan-rules into every run: only the rules of this directory are tested here
+    # the extension installer loads shipmonk/phpstan-rules into every run: only the rule of this directory is tested here
     shipmonkRules:
         enforceReadonlyPublicProperty:
             enabled: false

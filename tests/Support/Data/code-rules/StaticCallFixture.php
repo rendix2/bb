@@ -45,6 +45,6 @@ class StaticCallFixture extends OwnHelper
 
     public function newIsFine() : int
     {
-        return (new OwnHelper())->instance();
+        return new OwnHelper()->instance();
     }
 }
