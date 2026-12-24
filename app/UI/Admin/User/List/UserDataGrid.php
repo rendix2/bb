@@ -23,6 +23,7 @@ use Doctrine\ORM\QueryBuilder;
 use Nette\Forms\Container;
 use Nette\Forms\Form;
 use Nette\Localization\Translator;
+use Ramsey\Uuid\Uuid;
 use stdClass;
 use Throwable;
 use Tracy\Debugger;
@@ -299,10 +300,13 @@ class UserDataGrid
         };
 
         $inlineEdit->onControlAdd[] = function (Container $container) : void {
-            $uuid = $this->grid->getPresenter()->getHttpRequest()->getPost('inline_edit')['_id'] ?? null;
+            $inlineEditPost = $this->grid->getPresenter()->getHttpRequest()->getPost('inline_edit');
+            $uuid = is_array($inlineEditPost) ? ($inlineEditPost['_id'] ?? null) : null;
             $userId = null;
 
-            if ($uuid !== null) {
+            // straight from the request: a malformed uuid never reaches Doctrine (ValueNotConvertible, a 500); SecuredDatagrid
+            // answers the submit with a 404 right after the form is built
+            if (is_string($uuid) && Uuid::isValid($uuid)) {
                 $user = $this->em
                     ->getRepository(UserEntity::class)
                     ->findOneBy(
