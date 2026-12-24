@@ -6,6 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\MailEntity;
 use App\Model\Entity\MassMailEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Rule\NameRule;
 use Nette\Utils\Strings;
 use Psr\Clock\ClockInterface;
 
@@ -24,6 +25,7 @@ class MassMailService
         private readonly MailQueueService $mailQueue,
         private readonly MarkdownRenderer $markdownRenderer,
         private readonly ClockInterface $clock,
+        private readonly NameRule $nameRule,
     )
     {
     }
@@ -51,7 +53,7 @@ class MassMailService
         $subject = Strings::trim($subject);
         $body = Strings::trim($body);
 
-        if ($subject === '' || Strings::length($subject) > 1024) {
+        if (!$this->nameRule->isValid($subject, 1024)) {
             throw new AdminException(self::ERROR_SUBJECT);
         }
 

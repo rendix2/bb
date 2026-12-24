@@ -26,6 +26,7 @@ use App\Model\Rule\LinkStateRule;
 use App\Model\Rule\LoginAttemptRule;
 use App\Model\Rule\LoginRule;
 use App\Model\Rule\MessageTextRule;
+use App\Model\Rule\NameRule;
 use App\Model\Rule\OwnAccountRule;
 use App\Model\Rule\PasswordHashRule;
 use App\Model\Rule\PasswordRequestAttemptRule;
@@ -99,6 +100,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('ForumReadableRule'), (new ServiceDefinition())->setType(ForumReadableRule::class));
         $builder->addDefinition($this->prefix('FloodRule'), (new ServiceDefinition())->setType(FloodRule::class));
         $builder->addDefinition($this->prefix('ForumTreeRule'), (new ServiceDefinition())->setType(ForumTreeRule::class));
+        $builder->addDefinition($this->prefix('NameRule'), (new ServiceDefinition())->setType(NameRule::class));
         $builder->addDefinition($this->prefix('ForumGrantRule'), (new ServiceDefinition())->setType(ForumGrantRule::class));
         $builder->addDefinition($this->prefix('UploadedImageRule'), (new ServiceDefinition())->setType(UploadedImageRule::class));
         $builder->addDefinition($this->prefix('PollInputRule'), (new ServiceDefinition())->setType(PollInputRule::class));

@@ -14,6 +14,7 @@ use App\Model\Entity\UserGroupMemberEntity;
 use App\Model\Entity\UserModeratorEntity;
 use App\Model\Enum\ForumGrantChange;
 use App\Model\Rule\ForumGrantRule;
+use App\Model\Rule\NameRule;
 use Nette\Utils\Strings;
 use Psr\Clock\ClockInterface;
 
@@ -35,6 +36,7 @@ class ForumAccessAdminService
         private readonly EntityManagerDecorator $em,
         private readonly ClockInterface $clock,
         private readonly ForumGrantRule $forumGrantRule,
+        private readonly NameRule $nameRule,
     )
     {
     }
@@ -43,7 +45,7 @@ class ForumAccessAdminService
     {
         $name = Strings::trim($name);
 
-        if ($name === '' || Strings::length($name) > 255) {
+        if (!$this->nameRule->isValid($name, 255)) {
             throw new AdminException(self::ERROR_GROUP_NAME);
         }
 

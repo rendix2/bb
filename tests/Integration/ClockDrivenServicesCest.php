@@ -16,6 +16,7 @@ use App\Model\Rule\FloodRule;
 use App\Model\Rule\IpAddressRule;
 use App\Model\Rule\LoginAttemptRule;
 use App\Model\Rule\MessageTextRule;
+use App\Model\Rule\NameRule;
 use App\Model\Rule\PollInputRule;
 use App\Model\Rule\PollRule;
 use App\Model\Rule\PrivateMessageRule;
@@ -180,6 +181,7 @@ class ClockDrivenServicesCest
             $clock,
             new MessageTextRule(),
             new FloodRule(),
+            new NameRule(),
         );
         $topic = $service->createTopic($user, $forum, 'Clock topic', 'The first text', '127.0.0.1');
 
@@ -260,6 +262,7 @@ class ClockDrivenServicesCest
             $clock,
             new MessageTextRule(),
             new FloodRule(),
+            new NameRule(),
         );
         $topic = $posts->createTopic($user, $forum, 'Edge', 'The first text', '127.0.0.1');
         $refused = static function (string $text, string $error, string $moment) use ($I, $posts, $user, $topic, $clock) : void {

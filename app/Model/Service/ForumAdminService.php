@@ -8,6 +8,7 @@ use App\Model\Entity\ForumEntity;
 use App\Model\Entity\ForumPermissions;
 use App\Model\Entity\TopicEntity;
 use App\Model\Rule\ForumStructureRule;
+use App\Model\Rule\NameRule;
 use Nette\Utils\Strings;
 use Psr\Clock\ClockInterface;
 
@@ -30,6 +31,7 @@ class ForumAdminService
         private readonly ForumTreeService $forumTree,
         private readonly ForumStructureRule $forumStructureRule,
         private readonly ClockInterface $clock,
+        private readonly NameRule $nameRule,
     )
     {
     }
@@ -161,7 +163,7 @@ class ForumAdminService
     {
         $name = Strings::trim($name);
 
-        if ($name === '' || Strings::length($name) > 255) {
+        if (!$this->nameRule->isValid($name, 255)) {
             throw new AdminException(self::ERROR_NAME);
         }
 

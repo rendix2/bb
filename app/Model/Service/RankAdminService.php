@@ -4,6 +4,7 @@ namespace App\Model\Service;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RankEntity;
+use App\Model\Rule\NameRule;
 use Nette\Http\FileUpload;
 use Nette\Utils\Strings;
 use Psr\Clock\ClockInterface;
@@ -22,6 +23,7 @@ class RankAdminService
         private readonly EntityManagerDecorator $em,
         private readonly RankImageService $rankImage,
         private readonly ClockInterface $clock,
+        private readonly NameRule $nameRule,
     )
     {
     }
@@ -30,7 +32,7 @@ class RankAdminService
     {
         $name = Strings::trim($name);
 
-        if ($name === '' || Strings::length($name) > 255) {
+        if (!$this->nameRule->isValid($name, 255)) {
             throw new AdminException(self::ERROR_NAME);
         }
 

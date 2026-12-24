@@ -12,6 +12,7 @@ use App\Model\Enum\ForumPrivilege;
 use App\Model\Enum\MessageTextProblem;
 use App\Model\Rule\FloodRule;
 use App\Model\Rule\MessageTextRule;
+use App\Model\Rule\NameRule;
 use App\Model\Security\ForumPermissionService;
 use App\Settings\PostSetting;
 use Nette\Utils\Strings;
@@ -32,7 +33,7 @@ class PostWriteService
     public const string ERROR_TOPIC_NAME = 'forum-post-write.error.topicName';
     public const string ERROR_FIRST_POST = 'forum-post-write.error.firstPost';
 
-    private const int TOPIC_NAME_MAX_LENGTH = 1024;
+    public const int TOPIC_NAME_MAX_LENGTH = 1024;
 
     public function __construct(
         private readonly EntityManagerDecorator $em,
@@ -44,6 +45,7 @@ class PostWriteService
         private readonly ClockInterface $clock,
         private readonly MessageTextRule $messageTextRule,
         private readonly FloodRule $floodRule,
+        private readonly NameRule $nameRule,
     )
     {
     }
@@ -78,7 +80,7 @@ class PostWriteService
 
         $name = Strings::trim($name);
 
-        if ($name === '' || Strings::length($name) > self::TOPIC_NAME_MAX_LENGTH) {
+        if (!$this->nameRule->isValid($name, self::TOPIC_NAME_MAX_LENGTH)) {
             throw new PostWriteException(self::ERROR_TOPIC_NAME);
         }
 
