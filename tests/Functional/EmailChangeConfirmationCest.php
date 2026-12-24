@@ -7,6 +7,8 @@ use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEmailChangeRequestEntity;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Entity\UserPasswordRequestAttemptEntity;
+use App\Model\Enum\FormAttemptType;
 use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Nette\Security\Passwords;
@@ -38,6 +40,14 @@ class EmailChangeConfirmationCest
             $em->createQuery('DELETE FROM ' . MailEntity::class . ' m WHERE m.emailTo = :e')->setParameter('e', $email)->execute();
             $em->createQuery('DELETE FROM ' . UserEmailEntity::class . ' e WHERE e.email = :e')->setParameter('e', $email)->execute();
         }
+
+        // the requests of the tests count against one address of the client, the limit of the next test must not see them
+        $em->createQueryBuilder()
+            ->delete(UserPasswordRequestAttemptEntity::class, '_attempt')
+            ->where('_attempt.type = :type')
+            ->setParameter('type', FormAttemptType::EmailChange)
+            ->getQuery()
+            ->execute();
     }
 
     public function theFormDoesNotChangeTheEmailButSendsTheConfirmationAndTheWarning(FunctionalTester $I) : void

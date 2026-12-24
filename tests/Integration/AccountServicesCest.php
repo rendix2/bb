@@ -6,6 +6,7 @@ use App\Core\UsernameAndPasswordAuthenticator;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\GeoIpCacheEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\FormAttemptType;
 use App\Model\Service\GeoIpService;
 use App\Model\Service\UserLoginAttemptCheckService;
 use App\UI\Web\User\ForgetPassword\Request\UserPasswordRequestAttemptCheckService;
@@ -44,18 +45,18 @@ class AccountServicesCest
         $email = 'InThrottle' . random_int(100000, 999999) . '@example.com';
         $ip = '198.18.' . random_int(0, 255) . '.' . random_int(1, 254);
 
-        $I->assertFalse($service->isEmailBlocked($email));
-        $I->assertFalse($service->isIpBlocked($ip));
+        $I->assertFalse($service->isEmailBlocked(FormAttemptType::PasswordRequest, $email));
+        $I->assertFalse($service->isIpBlocked(FormAttemptType::PasswordRequest, $ip));
 
         for ($i = 0; $i < 5; $i++) {
-            $service->logAttempt($email, $ip);
+            $service->logAttempt(FormAttemptType::PasswordRequest, $email, $ip);
         }
 
-        $I->assertTrue($service->isEmailBlocked(strtolower($email)));
-        $I->assertTrue($service->isIpBlocked($ip));
+        $I->assertTrue($service->isEmailBlocked(FormAttemptType::PasswordRequest, strtolower($email)));
+        $I->assertTrue($service->isIpBlocked(FormAttemptType::PasswordRequest, $ip));
 
-        $I->expectThrowable(InvalidArgumentException::class, static fn () => $service->logAttempt($email, 'not-an-ip'));
-        $I->expectThrowable(InvalidArgumentException::class, static fn () => $service->isIpBlocked('not-an-ip'));
+        $I->expectThrowable(InvalidArgumentException::class, static fn () => $service->logAttempt(FormAttemptType::PasswordRequest, $email, 'not-an-ip'));
+        $I->expectThrowable(InvalidArgumentException::class, static fn () => $service->isIpBlocked(FormAttemptType::PasswordRequest, 'not-an-ip'));
     }
 
     public function theLoginOfBlockedUsernameIsRefusedBeforeThePasswordIsChecked(IntegrationTester $I) : void

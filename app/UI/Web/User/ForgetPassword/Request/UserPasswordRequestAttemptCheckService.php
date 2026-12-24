@@ -4,6 +4,7 @@ namespace App\UI\Web\User\ForgetPassword\Request;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserPasswordRequestAttemptEntity;
+use App\Model\Enum\FormAttemptType;
 use App\Model\Rule\IpAddressRule;
 use App\Model\Rule\PasswordRequestAttemptRule;
 use InvalidArgumentException;
@@ -30,13 +31,13 @@ class UserPasswordRequestAttemptCheckService
     {
     }
 
-    public function logAttempt(string $email, string $ipAddress) : void
+    public function logAttempt(FormAttemptType $type, string $email, string $ipAddress) : void
     {
         if (!$this->ipAddressRule->isValid($ipAddress)) {
             throw new InvalidArgumentException("Neplatná IP adresa: $ipAddress");
         }
 
-        $userPasswordRequestAttemptEntity = new UserPasswordRequestAttemptEntity($this->clock->now());
+        $userPasswordRequestAttemptEntity = new UserPasswordRequestAttemptEntity($type, $this->clock->now());
         $userPasswordRequestAttemptEntity->email = $this->passwordRequestAttemptRule->emailKey($email);
         $userPasswordRequestAttemptEntity->ipAddress = $ipAddress;
 
@@ -44,7 +45,7 @@ class UserPasswordRequestAttemptCheckService
         $this->em->flush();
     }
 
-    public function isIpBlocked(string $ipAddress) : bool
+    public function isIpBlocked(FormAttemptType $type, string $ipAddress) : bool
     {
         if (!$this->ipAddressRule->isValid($ipAddress)) {
             throw new InvalidArgumentException("Neplatná IP adresa: $ipAddress");
@@ -64,13 +65,16 @@ class UserPasswordRequestAttemptCheckService
             ->andWhere('_attempt.createdAt >= :since')
             ->setParameter('since', $since)
 
+            ->andWhere('_attempt.type = :type')
+            ->setParameter('type', $type)
+
             ->getQuery()
             ->getSingleScalarResult();
 
         return $this->passwordRequestAttemptRule->isBlocked((int) $count);
     }
 
-    public function isEmailBlocked(string $email) : bool
+    public function isEmailBlocked(FormAttemptType $type, string $email) : bool
     {
         $since = $this->passwordRequestAttemptRule->windowStart($this->clock->now());
 
@@ -89,6 +93,9 @@ class UserPasswordRequestAttemptCheckService
 
             ->andWhere('_attempt.createdAt >= :since')
             ->setParameter('since', $since)
+
+            ->andWhere('_attempt.type = :type')
+            ->setParameter('type', $type)
 
             ->getQuery()
             ->getSingleScalarResult();

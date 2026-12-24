@@ -8,6 +8,7 @@ use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
+use App\Model\Enum\FormAttemptType;
 use Contributte\Mailing\IMailBuilderFactory;
 use Doctrine\DBAL\Exception as DbalException;
 use Exception;
@@ -65,8 +66,13 @@ class RequestPresenter extends Presenter
         $ip = $this->getHttpRequest()->getRemoteAddress() ?? '0.0.0.0';
         $succeeded = true;
 
-        if (!$this->attemptCheckService->isIpBlocked($ip) && !$this->attemptCheckService->isEmailBlocked($values->email)) {
-            $this->attemptCheckService->logAttempt($values->email, $ip);
+        if (!$this->attemptCheckService
+            ->isIpBlocked(FormAttemptType::PasswordRequest, $ip) && !$this->attemptCheckService
+            ->isEmailBlocked(
+                FormAttemptType::PasswordRequest,
+                $values->email
+            )) {
+            $this->attemptCheckService->logAttempt(FormAttemptType::PasswordRequest, $values->email, $ip);
 
             $userEntity = $this->em
                 ->getRepository(UserEntity::class)

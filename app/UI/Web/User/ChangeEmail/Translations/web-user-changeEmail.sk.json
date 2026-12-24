@@ -1,4 +1,5 @@
 {
+    "form.submit.tooMany": "Žiadostí o zmenu e-mailu bolo príliš veľa. Skúste to prosím o chvíľu.",
     "mail.confirm.subject": "Potvrdenie zmeny e-mailu",
     "mail.requested.subject": "Žiadosť o zmenu e-mailu",
     "mail.changed.subject": "E-mail účtu bol zmenený"

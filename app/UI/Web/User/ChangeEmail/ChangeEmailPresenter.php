@@ -7,8 +7,10 @@ use App\Forms\EmailFormControlFactory;
 use App\Forms\IconBootstrapForm;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\FormAttemptType;
 use App\Model\Rule\EmailChangeRule;
 use App\Model\Service\UserEmailChangeService;
+use App\UI\Web\User\ForgetPassword\Request\UserPasswordRequestAttemptCheckService;
 use Nette\Application\AbortException;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
@@ -34,6 +36,7 @@ class ChangeEmailPresenter extends Presenter
         private readonly UserEmailChangeService     $emailChangeService,
         private readonly EmailFormControlFactory    $emailFormControlFactory,
         private readonly EmailChangeRule            $emailRule,
+        private readonly UserPasswordRequestAttemptCheckService $attemptCheckService,
     )
     {
         parent::__construct();
@@ -118,6 +121,25 @@ class ChangeEmailPresenter extends Presenter
 
             return;
         }
+
+        // the mail goes to an address the user types: without a limit this form sends mails to anybody without end
+        $ip = $this->getHttpRequest()->getRemoteAddress() ?? '0.0.0.0';
+
+        if ($this->attemptCheckService->isIpBlocked(FormAttemptType::EmailChange, $ip)
+            || $this->attemptCheckService->isEmailBlocked(FormAttemptType::EmailChange, $userEntity->email)
+        ) {
+            $flash = new stdClass();
+            $flash->place = 'general';
+            $flash->type = 'danger';
+            $flash->message = $this->translator->translate('web-user-changeEmail.form.submit.tooMany');
+
+            $this->flashMessage($flash);
+            $this->redrawControl('flashes');
+
+            return;
+        }
+
+        $this->attemptCheckService->logAttempt(FormAttemptType::EmailChange, $userEntity->email, $ip);
 
         try {
             // nothing is changed here: the new address gets a confirmation link, the current one a warning

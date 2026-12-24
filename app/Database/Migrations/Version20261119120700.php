@@ -25,6 +25,10 @@ final class Version20261119120700 extends AbstractMigration
             ->setAutoincrement(true)
             ->setComment('ID');
 
+        $table->addColumn('type', Types::STRING)
+            ->setLength(32)
+            ->setComment('Form');
+
         $table->addColumn('email', Types::STRING)
             ->setLength(512)
             ->setComment('Email');
@@ -42,8 +46,8 @@ final class Version20261119120700 extends AbstractMigration
         $table->addPrimaryKeyConstraint($primaryKey->create())
             ->setComment('Password reset request attempts')
 
-            ->addIndex(['email', 'created_at'], 'K__User_password_request_attempt__Email_created_at')
-            ->addIndex(['ip_address', 'created_at'], 'K__User_password_request_attempt__Ip_address_created_at');
+            ->addIndex(['type', 'email', 'created_at'], 'K__User_password_request_attempt__Type_email_created_at')
+            ->addIndex(['type', 'ip_address', 'created_at'], 'K__User_password_request_attempt__Type_ip_address_created_at');
     }
 
     public function down(Schema $schema) : void
