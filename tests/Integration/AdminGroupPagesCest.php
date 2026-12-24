@@ -238,6 +238,35 @@ class AdminGroupPagesCest
         }
     }
 
+    public function savingAgainChangesTheGrantAndKeepsOneRow(IntegrationTester $I) : void
+    {
+        $user = $I->createUser('Twice', role: 'Normal');
+        $service = $I->grabService(ForumAccessAdminService::class);
+        $group = $service->saveGroup(null, 'Twice group');
+        $forum = $this->createForum($I);
+
+        foreach (['topicAdd', 'postAdd'] as $flag) {
+            $permissions = new ForumPermissions();
+            $permissions->$flag = true;
+            $service->setGroupAccess($group, $forum, $permissions, true);
+            $service->setUserGrant($forum, $user->username, $permissions);
+        }
+
+        foreach ([GroupForumPermissionEntity::class, UserForumPermissionEntity::class] as $class) {
+            $grants = $I->em()->getRepository($class)->findBy(['forum' => $forum->id]);
+            $I->assertCount(1, $grants);
+            $I->assertFalse($grants[0]->permissions->topicAdd);
+            $I->assertTrue($grants[0]->permissions->postAdd);
+            $I->assertNotNull($grants[0]->updatedAt);
+        }
+
+        $I->assertSame(1, $I->em()->getRepository(GroupModeratorEntity::class)->count(['forum' => $forum->id]));
+
+        // an empty grant where there is none makes none
+        $service->setGroupAccess($group, $this->createForum($I), new ForumPermissions(), false);
+        $I->assertSame(1, $I->em()->getRepository(GroupForumPermissionEntity::class)->count(['group' => $group->id]));
+    }
+
     public function deletingGroupKeepsItsUsers(IntegrationTester $I) : void
     {
         $member = $I->createUser('Member', role: 'Normal');

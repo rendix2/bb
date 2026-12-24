@@ -12,6 +12,8 @@ use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserForumPermissionEntity;
 use App\Model\Entity\UserGroupMemberEntity;
 use App\Model\Entity\UserModeratorEntity;
+use App\Model\Enum\ForumGrantChange;
+use App\Model\Rule\ForumGrantRule;
 use Nette\Utils\Strings;
 use Psr\Clock\ClockInterface;
 
@@ -32,6 +34,7 @@ class ForumAccessAdminService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly ClockInterface $clock,
+        private readonly ForumGrantRule $forumGrantRule,
     )
     {
     }
@@ -186,17 +189,17 @@ class ForumAccessAdminService
                         ->getQuery()
                         ->getOneOrNullResult();
 
-                    if ($permissions->isEmpty()) {
-                        if ($grant !== null) {
-                            $this->em->remove($grant);
-                        }
-                    } elseif ($grant === null) {
+                    $change = $this->forumGrantRule->changeOfGrant($permissions->isEmpty(), $grant !== null);
+
+                    if ($change === ForumGrantChange::Delete) {
+                        $this->em->remove($grant);
+                    } elseif ($change === ForumGrantChange::Create) {
                         $grant = new GroupForumPermissionEntity($this->clock->now());
                         $grant->group = $group;
                         $grant->forum = $forum;
                         $grant->permissions = $permissions;
                         $this->em->persist($grant);
-                    } else {
+                    } elseif ($change === ForumGrantChange::Update) {
                         $grant->permissions = $permissions;
                         $grant->updatedAt = $this->clock->now();
                     }
@@ -212,12 +215,14 @@ class ForumAccessAdminService
                         ->getQuery()
                         ->getOneOrNullResult();
 
-                    if ($moderator && $moderation === null) {
+                    $moderationChange = $this->forumGrantRule->changeOfModeration($moderator, $moderation !== null);
+
+                    if ($moderationChange === ForumGrantChange::Create) {
                         $moderation = new GroupModeratorEntity($this->clock->now());
                         $moderation->group = $group;
                         $moderation->forum = $forum;
                         $this->em->persist($moderation);
-                    } elseif (!$moderator && $moderation !== null) {
+                    } elseif ($moderationChange === ForumGrantChange::Delete) {
                         $this->em->remove($moderation);
                     }
 
@@ -317,17 +322,17 @@ class ForumAccessAdminService
             ->getQuery()
             ->getOneOrNullResult();
 
-        if ($permissions->isEmpty()) {
-            if ($grant !== null) {
-                $this->em->remove($grant);
-            }
-        } elseif ($grant === null) {
+        $change = $this->forumGrantRule->changeOfGrant($permissions->isEmpty(), $grant !== null);
+
+        if ($change === ForumGrantChange::Delete) {
+            $this->em->remove($grant);
+        } elseif ($change === ForumGrantChange::Create) {
             $grant = new UserForumPermissionEntity($this->clock->now());
             $grant->forum = $forum;
             $grant->user = $user;
             $grant->permissions = $permissions;
             $this->em->persist($grant);
-        } else {
+        } elseif ($change === ForumGrantChange::Update) {
             $grant->permissions = $permissions;
             $grant->updatedAt = $this->clock->now();
         }

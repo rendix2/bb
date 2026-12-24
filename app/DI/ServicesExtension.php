@@ -13,6 +13,7 @@ use App\Model\Rule\BanInputRule;
 use App\Model\Rule\EmailChangeRule;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\FloodRule;
+use App\Model\Rule\ForumGrantRule;
 use App\Model\Rule\ForumReadableRule;
 use App\Model\Rule\ForumRoleRule;
 use App\Model\Rule\ForumStructureRule;
@@ -98,6 +99,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('ForumReadableRule'), (new ServiceDefinition())->setType(ForumReadableRule::class));
         $builder->addDefinition($this->prefix('FloodRule'), (new ServiceDefinition())->setType(FloodRule::class));
         $builder->addDefinition($this->prefix('ForumTreeRule'), (new ServiceDefinition())->setType(ForumTreeRule::class));
+        $builder->addDefinition($this->prefix('ForumGrantRule'), (new ServiceDefinition())->setType(ForumGrantRule::class));
         $builder->addDefinition($this->prefix('UploadedImageRule'), (new ServiceDefinition())->setType(UploadedImageRule::class));
         $builder->addDefinition($this->prefix('PollInputRule'), (new ServiceDefinition())->setType(PollInputRule::class));
         $builder->addDefinition($this->prefix('PrivateMessageRule'), (new ServiceDefinition())->setType(PrivateMessageRule::class));
