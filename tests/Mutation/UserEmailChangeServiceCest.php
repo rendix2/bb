@@ -25,6 +25,8 @@ use Nette\Utils\Finder;
 use Nette\Utils\Strings;
 use RuntimeException;
 use Tests\Support\MutationTester;
+use Tracy\Debugger;
+use Tracy\ILogger;
 
 /**
  * One request waits per account, the link of the mail confirms it, the mails say who they are about, and an address that somebody
@@ -116,11 +118,35 @@ class UserEmailChangeServiceCest
         $I->em()->persist($request);
         $I->em()->flush();
 
-        $this->serviceWithoutMail(
+        $service = $this->serviceWithoutMail(
             $I,
             static function () : void {
             },
-        )->confirm((string) $user->id, str_repeat('d', 64));
+        );
+        $logger = new class implements ILogger {
+            /** @var list<mixed> */
+            public array $logged;
+
+            public function __construct()
+            {
+                $this->logged = [];
+            }
+
+            public function log(mixed $value, string $level = self::INFO) : void
+            {
+                $this->logged[] = $value;
+            }
+        };
+        $previous = Debugger::getLogger();
+        Debugger::setLogger($logger);
+
+        try {
+            $service->confirm((string) $user->id, str_repeat('d', 64));
+        } finally {
+            Debugger::setLogger($previous);
+        }
+
+        $I->assertCount(1, $logger->logged, 'The notice that was not sent leaves no trace.');
         $I->em()->clear();
 
         $I->assertSame($new, $I->em()->find(UserEntity::class, $user->id)?->email);
