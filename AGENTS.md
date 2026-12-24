@@ -5,8 +5,8 @@ Paměť pro AI agenty (Claude Code). Podrobná dokumentace je v Obsidianu:
 
 ## Co to je
 Diskusní fórum (styl phpBB: kategorie → fóra → témata → příspěvky, PM, ankety, poděkování,
-hlášení, ranky, avatary, moderace, admin). Historie od 2018 (dibi + MySQL), od 2026 probíhá
-**přepis na Doctrine (nettrine) + PostgreSQL + nová UI struktura**.
+hlášení, ranky, avatary, moderace, admin). Historie od 2018 (dibi + MySQL); **přepis na Doctrine (nettrine) + PostgreSQL + novou
+UI strukturu je hotový** (starý kód smazán 2026-11-25). PHP >= 8.5.
 
 ## Prostředí
 - Docker: `docker compose up -d`, služba **`bb-web`** (PHP 8.5 Apache, http://localhost:9380), adminer 9382, `bb-postgres` 5732,
@@ -36,32 +36,67 @@ hlášení, ranky, avatary, moderace, admin). Historie od 2018 (dibi + MySQL), o
 - **Žádné proxy třídy Doctrine** (jako web-project): `lazyNativeObjects: true` v `config/ext/nettrine.neon`, líné entity jsou nativní lazy objekty PHP; `symfony/cache` `^8`,
   `symfony/var-exporter` se přímo nepožaduje.
 - Codestyle: `ruleset.xml` = `contributte/qa` + sniffy `tools/phpcs/Rendix2` (stejný soubor jako web-project, neměnit bez uživatele; hlídá `Unit/CodingStandardSniffsCest`). `make qa` (`composer qa`) musí mít **0 nálezů**, `make cs-fix` opraví, co umí.
-- Konzole: `php bin/console` (contributte/console; migrations, fixtures, `database:create`).
+- Konzole: `php bin/console` (contributte/console; migrations, fixtures, `database:create`, `mail:send-queue`, scheduler).
+  Cron = `contributte/scheduler` (`config/scheduler.neon`, `make scheduler-run` / `scheduler-loop`; sám se nespouští).
+- Další cíle: `make deps` (composer-dependency-analyser), `make deptrac` (vrstvy `app/` podle `deptrac.yaml`: model nezná UI, `Rule` smí jen
+  na `Entity` a `Enum`), `make lint` (ESLint).
+- `vendor/` patří rootovi: `composer install` / `require` = `docker compose exec -T bb-web composer …`; testy a `make` jako vývojář
+  (`docker compose exec -T -u 1000:1000 -e HOME=/tmp bb-web make …`).
+- `composer.json` má `conflict` na `latte/latte >= 3.1.8`: aktualizaci Latte uživatel schválil (2026-12-24), dělá ji nejdřív web-project;
+  v bb ji zatím nedělat.
 
 ## Architektura
 - `app/Bootstrap.php` – kontext `web`/`console` (oddělené `temp/<ctx>`, `log/<ctx>`); načítá
   `config/common.neon`, `config/services.neon`, `config/env/{dev,prod}.neon`.
   Debug režim (Tracy) zapíná jen proměnná `NETTE_DEBUG=1` (nastavuje ji `docker-compose.yml`); bez ní je vypnutý (`Regression/Security/DebugModeIsOffWithoutTheVariableCest`).
-- Mapování presenterů: `App\UI\*\**Presenter` → **jen `app/UI/` je živé**. Router: `App\Core\RouterFactory`
+- Mapování presenterů: `App\UI\*\**Presenter` → **stránky jsou jen v `app/UI/`**. Router: `App\Core\RouterFactory`
   (`<presenter>/<action>/<uuid|id>`, výchozí `Web:Home`).
-- **Nový kód**: `app/UI/<Modul>/<Entita>/<Akce>/` (presenter + `*Values` + DataGrid + `default.latte` + `Translations/*.cs|en.json`),
-  `app/Model/Entity` (Doctrine atributy, `id` BIGINT + `uuid` Ramsey), `app/Model/Repository`, `app/Model/Facade`,
-  `app/Database/{Migrations,Fixtures,Types}`, `app/Core` (authenticatory, router).
-- **Starý kód smazán** (řez 8a, 2026-11-25): dibi, `app/models`, `app/*Module`, `app/presenters`, `app/controls`, `app/authorization`, staré neony.
-  Z `app/Forms` zůstávají jen kopie z web-project (`App\Forms`: `*FormControl*`, `IconBootstrapForm`, `Renderer`, `Mapper`).
+- Stránka: `app/UI/<Modul>/<Entita>/<Akce>/` (presenter + `*Values` + DataGrid + `default.latte` + `Translations/*.cs|en.json`).
+- Model: `app/Model/Entity` (Doctrine atributy, `id` BIGINT + `uuid` Ramsey), `Repository`, `Facade`, `Service`, `Security` (práva a
+  viditelnost fór), `Rule` (rozhodování bez spolupracovníků), `Enum` (mj. výsledky pravidel).
+- Dál: `app/Database/{Migrations,Fixtures,Types}`, `app/Core` (authenticatory, router, automatické přihlášení), `app/Settings` (hodnoty z neonu),
+  `app/DI/ServicesExtension` (registrace příkazů, pravidel a hodin), `app/ConsoleModule` (příkazy a scheduler), `app/PHPStan` (vlastní pravidla),
+  `app/Forms` (kopie z web-project: `*FormControl*`, `IconBootstrapForm`, `Renderer`, `Mapper`).
 - Repozitáře se registrují v `config/services.neon` přes `entityManagerDecorator::getRepository(...)`.
 
-## Přepis (rozhodnutí 2026-11-19)
-- **bb se píše znovu, ale funkčně zhruba jak to bylo.** Nový kód vzniká od nuly v `app/UI` nad Doctrine modelem podle konvencí web-project
-  (nekopírovat a nepřevádět starý kód 1:1, git historie se neprochází).
-- **Starý kód se NEMAŽE předem:** zůstává jako připomínka funkcí (co fórum umělo). Starou část smaž až ve chvíli, kdy ji nová stránka nahradí.
+## Model/Rule (priorita uživatele, 2026-12-24)
+- Rozhodovací logika se vytahuje z presenterů a služeb do `app/Model/Rule`: třída bez spolupracovníků (data přijdou parametrem), problém
+  vrací jako enum z `Model/Enum`, hlášku a výjimku volí volající. Registruje se v `ServicesExtension::registerRules()`, Unit test v
+  `tests/Unit/Model/Rule`.
+- **Nejdřív test dnešního chování (i na hranicích), pak přesun**; samotný přesun chování nemění. Nalezená chyba = samostatný commit
+  s regresním testem. Jedno pravidlo = jeden commit. Triviální pravidlo (jedna podmínka bez duplicity) se nevyrábí; nejdřív se podívat,
+  jestli už pravidlo neexistuje (`LastAdministratorRule::isAdministrator()` tři místa opisovala).
+- Testy, které služby skládají ručně (`ClockDrivenServicesCest`, `ClockDrivenAdminCest`), je po přidání parametru konstruktoru potřeba doplnit.
+
+## Čas
+- „Teď“ jde jen z `Psr\Clock\ClockInterface` (`App\Model\Service\SystemClock`); entity berou okamžik v konstruktoru (`DateTimeImmutable $now`).
+  Hlídá `NoSystemTimeRule` (PHPStan) a `Unit/NoDirectClockReadCest`; uložený text se parsuje přes `Nette\Utils\DateTime::from()`.
+  V testech `Tests\Support\Clock\FixedClock`.
+
+## Tajemství v logech a v image
+- Tracy skrývá jména z `Bootstrap::HIDDEN_KEYS` (ne z neonu: platí i pro chybu před vytvořením kontejneru); nový parametr nebo hlavička se
+  secretem tam patří, hlavička i jako `http_…` (`Regression/Mail/SecretOf{Url,Header}StaysOutOfTheLogCest`).
+- Mimo debug `zend.exception_ignore_args=1` (nastavuje `Bootstrap` po `enableTracy()`), Apache loguje požadavky s tokenem bez query stringu,
+  mailový log má tokeny nahrazené `[token]`.
+- Prod image: `docker build -f .docker/web/prod.Dockerfile .` (bez CI, `config/env/prod.neon` musí v kontextu být a v image zůstane).
+  Co ignoruje git, ignoruje i `.dockerignore` (`Unit/NothingLocalGoesIntoTheImageCest`).
+
+## Přepis (rozhodnutí 2026-11-19, hotovo)
+- bb se psal znovu, funkčně zhruba jak to bylo: nový kód nad Doctrine modelem podle konvencí web-project, starý se mazal, až ho nová stránka
+  nahradila. Dibi, MySQL (vč. `pdo_mysql` a `dev/sql/`) i starý kód jsou pryč (jsou v historii gitu).
 
 ## Cíle modernizace (2026-11-19, detail v Obsidianu „2026-11-19 BB – cíle a analýza modernizace“)
-- **Pořadí: nejdřív odstranit dibi** (převést starý kód na Doctrine do `app/UI` + `app/Model`, pak legacy smazat), teprve potom ostatní.
-- bb nikde neběží, žádná produkční data: MySQL se jen maže, nic se nepřevádí. Hotovo 2026-12-22 (i `pdo_mysql` a staré skripty `dev/sql/`; jsou v historii gitu).
-- bb **sleduje web-project** (šablona, stejně jako alfred a family-tree), změny z ní se portují.
-- Pryč s dibi, MySQL, traity a statickými metodami. Codestyle contributte/qa (společný `ruleset.xml` z web-project), PHPStan level 10, sladit s web-project (tests/, Makefile, latte-lint, konvenční testy).
+- bb nikde neběží, žádná produkční data.
+- bb **sleduje web-project** (šablona, stejně jako alfred a family-tree), změny z ní se portují; společné mechanismy 1:1, rozdíly jen doménové
+  s komentářem `bb:`.
+- Hotovo: bez dibi, MySQL, traitů a vlastních statických volání; codestyle contributte/qa; tests/, Makefile a konvenční testy jako web-project.
+  Zbývá: PHPStan level 10 (dnes 2 + strict rules; úroveň nezvedat bez uživatele), pravidla z `phpstan.entities.neon` a `phpstan.query-builder.neon`.
 - Dotazy: hybrid jako ve web-project. Jednoduché `find`/`findOneBy` přímo přes `$em->getRepository()`, repozitářová metoda jen pro QB s joiny/agregací, opakovaný dotaz nebo doménové pravidlo (s přesným `@return`). Žádné prázdné repozitáře ani wrappery `findByXId`/`findByX`.
+
+## Otevřené (k rozhodnutí uživatele)
+- Podfóra: vypnutá kategorie se na stránky podfóra (fórum, pravidla, nové téma) a do seznamu viditelných fór nepřenáší; oprava je hotová
+  v lokální větvi `subforum-of-switched-off-category`. Vypnuté nadřazené fórum se na podfóra nepřenáší také. Dnešní chování popisuje
+  `Integration/ForumReadableCest`.
 
 ## Pravidla (navíc ke globálnímu ~/.claude/CLAUDE.md)
 - **Nette first, our own code second** (decided by the user 2026-12-22): before writing a helper, a service or a rule of our own, look for the solution in the Nette packages that are installed (`nette/utils`: `Random`, `Strings`, `Arrays`, `Validators`, `Json`, `Finder`, `FileSystem`, `DateTime`, `Html`, `Image`, `Type`; `nette/http`, `nette/security`, `nette/caching`, `nette/mail`, `nette/forms`, `nette/application`, `nette/di`, `nette/schema`, `latte`, `tracy`) and in their documentation (https://doc.nette.org), then in the Contributte packages we use, and only then our own solution (order: 1. Nette and its documentation, 2. Contributte, 3. our own). **Our own solution is never written on one's own** (clarified by the user 2026-12-22): when neither Nette nor Contributte has it, tell the user what was looked at and why it is not enough, discuss it, and write it only after that (and say in its docblock what was looked at and why it was not enough). A PHP function that Nette wraps is not called directly: a random token is `Nette\Utils\Random::generate(64, '0-9a-f')`, never `bin2hex(random_bytes(32))` (`random_bytes()`, `rand()`, `mt_rand()`, `uniqid()` are refused by `phpstan.disallowed.neon`). The static API of a Nette class is fine (see "No static calls"); the skill `nette:nette-utils` and the others list what exists.
@@ -93,8 +128,8 @@ Every `make` run writes to `tests/_output/<date>-<n of the run that day>/<Suite>
 
 Ported from family-tree (details and the history: Obsidian `2026-12-09 Family-tree – PHPStan pravidla pro QueryBuilder a entity, N+1, pokrytí testy`). Both rules live in `app/PHPStan/Rules/`, are pinned by `tests/Unit/QueryBuilderStyleRuleCest` / `EntityMappingRuleCest` on the fixtures in `tests/Support/Data/query-builder-style` and `entity-mapping` (excluded from the analysis; a line `// expect: <identifier>` must be reported with exactly that identifier). The baseline stays empty, so a check is switched on only when it has no violation left.
 
-- **QueryBuilder style (`QueryBuilderStyleRule`, NOT enabled yet):** `$em->getRepository(X::class)->createQueryBuilder('_x')->select('_x')->addSelect('_y')->leftJoin('_x.y', '_y')->addSelect('_z')->leftJoin(...)->where('...')->setParameter('a', $a)->andWhere('...')->setParameter('b', $b)`. A query starts at the repository with an alias (not `$em->createQueryBuilder()->from()`), `select()` / `addSelect()` takes one alias, every join has its `addSelect()` DIRECTLY in front of it (N+1: an unselected join leaves a lazy proxy; scalar / aggregate queries are exempt), a parameter is set directly after its condition, a compound condition (AND / OR outside a subquery) is built with `$qb->expr()->andX()` / `orX()` / `in()`, no variable is concatenated or interpolated into DQL. Violations today: 49 joins without `addSelect`, 32 parameters not after their condition, 29 `select()` with several aliases, 8 `noRepository`, 4 compound conditions, 1 variable in DQL. List them: `php vendor/bin/phpstan analyse -c phpstan.query-builder.neon --no-progress --error-format=raw`; when the last one is rewritten, move the rule into `rules:` of `phpstan.neon` and delete `phpstan.query-builder.neon`.
-- **Entity mapping (`EntityMappingRule`, eleven checks, each switched on in `checks` of the service in `phpstan.neon`):** `entity.dateTimeWithoutZone` (a time is `Types::DATETIMETZ_IMMUTABLE`), `entity.propertyNotPublic`, `entity.columnWithoutComment` (`options: ['comment' => '...']` on every `#[Column]` and `#[JoinColumn]`; an owning `#[ManyToOne]` / `#[OneToOne]` needs a `#[JoinColumn]`), `entity.tableWithoutComment` (`#[Table(name: '...', options: ['comment' => '...'])]`; Doctrine's `Table` has no `comment:` parameter), `entity.withoutPrimaryKey`, `entity.indexName` (`#[Index]` = `K__<Table>__<Columns>`, `#[UniqueConstraint]` = `UK__...`, no `unique: true`, no `#[Table(indexes:, uniqueConstraints:)]`), `entity.eagerFetch`, `entity.collectionNotInitialised` (`new ArrayCollection()` in the constructor), `entity.nullableNotInitialised` (a nullable property is assigned in the constructor), `entity.stringWithoutLength`, `entity.nameNotExplicit` (`name:` on `#[Table]`, `#[Column]`, `#[JoinColumn]`). Switched OFF today (violations: 318 without an explicit `name:`, 40 index names, 10 nullable properties not assigned in the constructor, 3 initialised at the declaration, 1 string without length) - list them with `php vendor/bin/phpstan analyse -c phpstan.entities.neon --no-progress --error-format=raw`. A new / changed entity follows all eleven at once; a comment of a column goes into the migration too.
+- **QueryBuilder style (`QueryBuilderStyleRule`, NOT enabled yet):** `$em->getRepository(X::class)->createQueryBuilder('_x')->select('_x')->addSelect('_y')->leftJoin('_x.y', '_y')->addSelect('_z')->leftJoin(...)->where('...')->setParameter('a', $a)->andWhere('...')->setParameter('b', $b)`. A query starts at the repository with an alias (not `$em->createQueryBuilder()->from()`), `select()` / `addSelect()` takes one alias, every join has its `addSelect()` DIRECTLY in front of it (N+1: an unselected join leaves a lazy proxy; scalar / aggregate queries are exempt), a parameter is set directly after its condition, a compound condition (AND / OR outside a subquery) is built with `$qb->expr()->andX()` / `orX()` / `in()`, no variable is concatenated or interpolated into DQL. Violations on 2026-12-24: 49 joins without `addSelect`, 34 parameters not after their condition, 29 `select()` with several aliases, 16 `noRepository`, 4 compound conditions, 1 variable in DQL. List them: `php vendor/bin/phpstan analyse -c phpstan.query-builder.neon --no-progress --error-format=raw`; when the last one is rewritten, move the rule into `rules:` of `phpstan.neon` and delete `phpstan.query-builder.neon`.
+- **Entity mapping (`EntityMappingRule`, eleven checks, each switched on in `checks` of the service in `phpstan.neon`):** `entity.dateTimeWithoutZone` (a time is `Types::DATETIMETZ_IMMUTABLE`), `entity.propertyNotPublic`, `entity.columnWithoutComment` (`options: ['comment' => '...']` on every `#[Column]` and `#[JoinColumn]`; an owning `#[ManyToOne]` / `#[OneToOne]` needs a `#[JoinColumn]`), `entity.tableWithoutComment` (`#[Table(name: '...', options: ['comment' => '...'])]`; Doctrine's `Table` has no `comment:` parameter), `entity.withoutPrimaryKey`, `entity.indexName` (`#[Index]` = `K__<Table>__<Columns>`, `#[UniqueConstraint]` = `UK__...`, no `unique: true`, no `#[Table(indexes:, uniqueConstraints:)]`), `entity.eagerFetch`, `entity.collectionNotInitialised` (`new ArrayCollection()` in the constructor), `entity.nullableNotInitialised` (a nullable property is assigned in the constructor), `entity.stringWithoutLength`, `entity.nameNotExplicit` (`name:` on `#[Table]`, `#[Column]`, `#[JoinColumn]`). Switched OFF today (violations: on 2026-12-24: 318 without an explicit `name:`, 40 index names, 10 nullable properties not assigned in the constructor, 1 string without length) - list them with `php vendor/bin/phpstan analyse -c phpstan.entities.neon --no-progress --error-format=raw`. A new / changed entity follows all eleven at once; a comment of a column goes into the migration too.
 - Run the tests as the developer (`docker compose exec -u 1000:1000 <service> php vendor/bin/codecept run Unit ...`), not as root; after a `chown` of `temp` / `log` run `chmod -R a+rwX temp log`.
 
 ## Code rules (PHPStan + tests, ported from family-tree 2026-12-10)
