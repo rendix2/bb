@@ -35,6 +35,8 @@ use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\DI\CompilerExtension;
 use Nette\DI\Definitions\ServiceDefinition;
+use Nette\Forms\Form;
+use Nette\Forms\Validator;
 use Nette\PhpGenerator\ClassType;
 use Nette\PhpGenerator\Literal;
 
@@ -44,7 +46,13 @@ class ServicesExtension extends CompilerExtension
     {
         // Forms are Bootstrap 5 since the start of the container: no presenter switches the version
         $class->getMethod('initialize')
-            ->addBody('?::switchBootstrapVersion(?);', [new Literal('\\' . BootstrapForm::class), BootstrapVersion::V5]);
+            ->addBody('?::switchBootstrapVersion(?);', [new Literal('\\' . BootstrapForm::class), BootstrapVersion::V5])
+            // the built-in English message of a required field without a message of its own (the quick edit of the grids): a key,
+            // translated like every other text
+            ->addBody(
+                '?::$messages[?] = ?;',
+                [new Literal('\\' . Validator::class), new Literal('\\' . Form::class . '::Filled'), 'forms.error.required'],
+            );
     }
 
     public function loadConfiguration() : void

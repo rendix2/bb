@@ -11,7 +11,12 @@ use Contributte\Datagrid\DataSource\DoctrineDataSource;
 use Contributte\Datagrid\InlineEdit\InlineEdit;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
+use Nette\Forms\Container;
+use Nette\Forms\Controls\BaseControl;
+use Nette\Forms\Controls\SubmitButton;
+use Nette\Forms\Form as NetteForm;
 use Nette\Http\IResponse;
+use stdClass;
 
 /**
  * A datagrid whose row conditions (`allowRowsAction()`, `allowRowsInlineEdit()`) are enforced on the server. Every grid of the
@@ -65,6 +70,27 @@ class SecuredDatagrid extends Datagrid
         return $this;
     }
 
+    /**
+     * The datagrid drops an inline edit / add that is not valid without a word: the row only closes. The user is told why.
+     */
+    public function filterSucceeded(NetteForm $form) : void
+    {
+        $containers = ['inline_edit', 'inline_add'];
+
+        foreach ($containers as $name) {
+            $row = $form->getComponent($name, false);
+            $submit = $row instanceof Container ? $row->getComponent('submit', false) : null;
+
+            // only the save button of a row: a cancel or a filter has nothing to say
+            if ($row instanceof Container && $submit instanceof SubmitButton && $submit->isSubmittedBy()) {
+                $this->refuseRowWithFormErrors($form, $submit);
+                $this->flashRefusedRow($row);
+            }
+        }
+
+        parent::filterSucceeded($form);
+    }
+
     public function addInlineEdit(?string $primaryWhereColumn = null) : InlineEdit
     {
         $inlineEdit = parent::addInlineEdit($primaryWhereColumn);
@@ -114,6 +140,60 @@ class SecuredDatagrid extends Datagrid
         }
 
         parent::redrawItem($id, $this->inlineEdit?->getPrimaryWhereColumn());
+    }
+
+    /**
+     * The datagrid asks only the fields of the row for errors: with an error on the FORM (`$form->addError()` of a validation across
+     * fields) it SAVED the row and nobody saw the error. Handed to the save button of the row, the row is refused and the error shown.
+     */
+    private function refuseRowWithFormErrors(NetteForm $form, SubmitButton $submit) : void
+    {
+        foreach ($form->getOwnErrors() as $error) {
+            $submit->addError($error, false);
+        }
+    }
+
+    /**
+     * One flash with every error of the submitted row, each after the header of its column (the fields of a row have no labels). A column
+     * may hold several fields in a container of its own (`inline_edit[town][name]`): the header is the one of the top level key.
+     */
+    private function flashRefusedRow(Container $row) : void
+    {
+        $messages = [];
+
+        foreach ($row->getComponents() as $field => $component) {
+            $column = $this->columns[$field] ?? null;
+            $header = $column === null ? null : $column->getName();
+            $errors = [];
+
+            // a container answers with the errors of all its fields, however deep
+            if ($component instanceof BaseControl || $component instanceof Container) {
+                $errors = $component->getErrors();
+            }
+
+            foreach ($errors as $error) {
+                $text = (string) $error;
+
+                if (is_string($header)) {
+                    $text = $this->getTranslator()->translate($header) . ': ' . $text;
+                }
+
+                $messages[] = $text;
+            }
+        }
+
+        if ($messages === []) {
+            return;
+        }
+
+        $flash = new stdClass();
+        $flash->place = 'general';
+        // bb: the type of a flash is a string (web-project: enum FlashType)
+        $flash->type = 'danger';
+        $flash->message = implode(' ', $messages);
+
+        $this->getPresenter()->flashMessage($flash);
+        $this->getPresenter()->redrawControl('flashes');
     }
 
     private function assertRowAllowed(string $name, ?string $key, mixed $id) : void
