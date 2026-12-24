@@ -4,8 +4,9 @@ namespace App\UI\Web\User\View;
 
 use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
-use App\Model\Enum\BuiltInRole;
+use App\Model\Entity\RoleEntity;
 use App\Model\Repository\PostRepository;
+use App\Model\Rule\LastAdministratorRule;
 use App\Model\Service\UserFavouriteException;
 use App\Model\Service\UserFavouriteService;
 use App\Model\Service\UserProfileService;
@@ -29,6 +30,7 @@ class ViewPresenter extends ProfilePresenter
         private readonly UserProfileService $userProfileService,
         private readonly UserRankService $userRankService,
         private readonly UserFavouriteService $userFavouriteService,
+        private readonly LastAdministratorRule $lastAdministratorRule,
     )
     {
         parent::__construct($em);
@@ -43,11 +45,7 @@ class ViewPresenter extends ProfilePresenter
     {
         $allPosts = $this->postRepository->countByUsers([$this->userEntity->id])[$this->userEntity->id];
 
-        $isAdmin = false;
-
-        foreach ($this->viewer->roles as $role) {
-            $isAdmin = $isAdmin || $role->name === BuiltInRole::Admin->value;
-        }
+        $isAdmin = $this->lastAdministratorRule->isAdministrator($this->viewer->roles->map(static fn (RoleEntity $role) : string => $role->name));
 
         $this->getTemplate()->userEntity = $this->userEntity;
         $this->getTemplate()->isOwn = $this->userEntity->id === $this->viewer->id;

@@ -5,11 +5,12 @@ namespace App\Model\Service;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\BanEntity;
 use App\Model\Entity\BanReasonEntity;
+use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\BanProblem;
 use App\Model\Enum\BanScope;
-use App\Model\Enum\BuiltInRole;
 use App\Model\Rule\BanInputRule;
+use App\Model\Rule\LastAdministratorRule;
 use DateTimeImmutable;
 use Nette\Utils\Strings;
 use Psr\Clock\ClockInterface;
@@ -33,6 +34,7 @@ class BanAdminService
         private readonly BanService $banService,
         private readonly BanInputRule $banInputRule,
         private readonly ClockInterface $clock,
+        private readonly LastAdministratorRule $lastAdministratorRule,
     )
     {
     }
@@ -65,10 +67,8 @@ class BanAdminService
                 ->findOneByUsername($username)
                 ?? throw new AdminException(self::ERROR_UNKNOWN_USER, ['username' => $username]);
 
-            foreach ($user->roles as $role) {
-                if ($role->name === BuiltInRole::Admin->value) {
-                    throw new AdminException(self::ERROR_ADMIN);
-                }
+            if ($this->lastAdministratorRule->isAdministrator($user->roles->map(static fn (RoleEntity $role) : string => $role->name))) {
+                throw new AdminException(self::ERROR_ADMIN);
             }
         }
 

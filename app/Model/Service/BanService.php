@@ -4,9 +4,10 @@ namespace App\Model\Service;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\BanEntity;
+use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\BanScope;
-use App\Model\Enum\BuiltInRole;
+use App\Model\Rule\LastAdministratorRule;
 use Nette\Http\IPAddress;
 use Nette\Utils\Strings;
 use Psr\Clock\ClockInterface;
@@ -23,6 +24,7 @@ class BanService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly ClockInterface $clock,
+        private readonly LastAdministratorRule $lastAdministratorRule,
     )
     {
         $this->found = [];
@@ -30,7 +32,7 @@ class BanService
 
     public function find(?UserEntity $user, ?string $email, ?string $ipAddress, BanScope $scope) : ?BanEntity
     {
-        if ($user !== null && $this->isAdmin($user)) {
+        if ($user !== null && $this->lastAdministratorRule->isAdministrator($user->roles->map(static fn (RoleEntity $role) : string => $role->name))) {
             return null;
         }
 
@@ -90,16 +92,5 @@ class BanService
     public function forget() : void
     {
         $this->found = [];
-    }
-
-    private function isAdmin(UserEntity $user) : bool
-    {
-        foreach ($user->roles as $role) {
-            if ($role->name === BuiltInRole::Admin->value) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

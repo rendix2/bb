@@ -6,6 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\BanEntity;
 use App\Model\Enum\BanScope;
 use App\Model\Rule\BanInputRule;
+use App\Model\Rule\LastAdministratorRule;
 use App\Model\Service\AdminException;
 use App\Model\Service\BanAdminService;
 use App\Model\Service\BanService;
@@ -35,7 +36,7 @@ class ClockDrivenAdminCest
         $user = $I->createUser('clockbanned', role: 'Normal');
         $clock = new FixedClock(new DateTimeImmutable('2030-01-01 12:00:00'));
         $em = $I->grabService(EntityManagerDecorator::class);
-        $bans = new BanAdminService($em, new BanService($em, $clock), new BanInputRule(), $clock);
+        $bans = new BanAdminService($em, new BanService($em, $clock, new LastAdministratorRule()), new BanInputRule(), $clock, new LastAdministratorRule());
 
         $I->expectThrowable(
             AdminException::class,
@@ -44,12 +45,12 @@ class ClockDrivenAdminCest
 
         $ban = $bans->saveBan(null, $user->username, null, null, BanScope::Web, 'clock', new DateTimeImmutable('2030-01-02 12:00:00'), $admin);
         $clock->moveTo(new DateTimeImmutable('2030-01-02 11:59:59'));
-        $I->assertInstanceOf(BanEntity::class, new BanService($em, $clock)->find($user, null, null, BanScope::Web));
+        $I->assertInstanceOf(BanEntity::class, new BanService($em, $clock, new LastAdministratorRule())->find($user, null, null, BanScope::Web));
 
         $bans->saveBan($ban, $user->username, null, null, BanScope::Web, 'clock', new DateTimeImmutable('2030-01-02 12:00:00'), $admin);
         $I->assertEquals(new DateTimeImmutable('2030-01-02 11:59:59'), $ban->updatedAt);
 
         $clock->moveTo(new DateTimeImmutable('2030-01-02 12:00:00'));
-        $I->assertNull(new BanService($em, $clock)->find($user, null, null, BanScope::Web));
+        $I->assertNull(new BanService($em, $clock, new LastAdministratorRule())->find($user, null, null, BanScope::Web));
     }
 }
