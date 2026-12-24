@@ -37,6 +37,51 @@ class ForumReadableRuleCest
         $I->assertSame($example[2], new ForumReadableRule()->isTopicShown($topic));
     }
 
+    public function theSubforumTakesTheCategoryOfItsRootForum(UnitTester $I) : void
+    {
+        foreach ([true, false] as $categoryActive) {
+            $middle = $this->forum(true, null);
+            $middle->id = 2;
+            $middle->parent = $this->forum(true, $categoryActive);
+            $middle->parent->id = 1;
+            $middle->parent->parent = null;
+            $subforum = $this->forum(true, null);
+            $subforum->id = 3;
+            $subforum->parent = $middle;
+
+            $I->assertSame($categoryActive, new ForumReadableRule()->isForumShown($subforum));
+        }
+    }
+
+    public function theSwitchedOffForumOrCategoryAboveHidesTheSubforumAndItsTopics(UnitTester $I) : void
+    {
+        $rule = new ForumReadableRule();
+
+        foreach (['forum', 'category'] as $off) {
+            $root = $this->forum($off !== 'forum', $off !== 'category');
+            $middle = $this->forum(true, null);
+            $middle->parent = $root;
+            $subforum = $this->forum(true, null);
+            $subforum->parent = $middle;
+            $topic = new TopicEntity(new DateTimeImmutable('2026-01-01'));
+            $topic->forum = $subforum;
+            $topic->category = $this->category(true);
+
+            $I->assertFalse($rule->isForumShown($subforum), $off);
+            $I->assertFalse($rule->isTopicShown($topic), $off);
+        }
+    }
+
+    public function theCycleOfParentsEnds(UnitTester $I) : void
+    {
+        $first = $this->forum(true, null);
+        $second = $this->forum(true, null);
+        $first->parent = $second;
+        $second->parent = $first;
+
+        $I->assertTrue(new ForumReadableRule()->isForumShown($first));
+    }
+
     /**
      * @return list<array{bool, bool|null, bool}> forum on, its category on (null = a subforum), shown
      */
@@ -57,6 +102,7 @@ class ForumReadableRuleCest
     {
         $forum = new ForumEntity(new DateTimeImmutable('2026-01-01'));
         $forum->active = $active;
+        $forum->parent = null;
         $forum->category = $categoryActive === null ? null : $this->category($categoryActive);
 
         return $forum;

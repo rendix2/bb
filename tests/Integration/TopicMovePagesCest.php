@@ -10,6 +10,7 @@ use App\Model\Entity\TopicEntity;
 use App\Model\Entity\TopicMoveEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserModeratorEntity;
+use App\Model\Rule\ForumReadableRule;
 use App\Model\Security\ForumPermissionService;
 use App\Model\Service\ForumTreeService;
 use App\Model\Service\PostWriteException;
@@ -82,6 +83,7 @@ class TopicMovePagesCest
             $I->grabService(ForumTreeService::class),
             $I->grabService(TopicsSetting::class),
             $clock,
+            new ForumReadableRule(),
         );
         $days = (int) $I->grabService(TopicsSetting::class)->get()['movedNoticeDays'];
 

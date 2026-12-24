@@ -93,10 +93,11 @@ UI strukturu je hotový** (starý kód smazán 2026-11-25). PHP >= 8.5.
   Zbývá: PHPStan level 10 (dnes 2 + strict rules; úroveň nezvedat bez uživatele), pravidla z `phpstan.entities.neon` a `phpstan.query-builder.neon`.
 - Dotazy: hybrid jako ve web-project. Jednoduché `find`/`findOneBy` přímo přes `$em->getRepository()`, repozitářová metoda jen pro QB s joiny/agregací, opakovaný dotaz nebo doménové pravidlo (s přesným `@return`). Žádné prázdné repozitáře ani wrappery `findByXId`/`findByX`.
 
-## Otevřené (k rozhodnutí uživatele)
-- Podfóra: vypnutá kategorie se na stránky podfóra (fórum, pravidla, nové téma) a do seznamu viditelných fór nepřenáší; oprava je hotová
-  v lokální větvi `subforum-of-switched-off-category`. Vypnuté nadřazené fórum se na podfóra nepřenáší také. Dnešní chování popisuje
-  `Integration/ForumReadableCest`.
+## Viditelnost fór
+- Vypnuté fórum nebo kategorie vypíná i všechna podfóra (rozhodnutí uživatele 2026-12-24): rozhoduje `ForumReadableRule` (celá cesta
+  k nejvyššímu fóru), ptají se ho stránky, `ForumVisibilityService` (hledání, profily, seznamy) i přesun témat (cíle a hlášky „přesunuto do“).
+  Nové místo, které fóra nebo témata vypisuje, se ho musí zeptat taky.
+- Nadřazená **kategorie** (`category.parent`) se na podkategorie nepřenáší; o tom se nerozhodovalo.
 
 ## Pravidla (navíc ke globálnímu ~/.claude/CLAUDE.md)
 - **Nette first, our own code second** (decided by the user 2026-12-22): before writing a helper, a service or a rule of our own, look for the solution in the Nette packages that are installed (`nette/utils`: `Random`, `Strings`, `Arrays`, `Validators`, `Json`, `Finder`, `FileSystem`, `DateTime`, `Html`, `Image`, `Type`; `nette/http`, `nette/security`, `nette/caching`, `nette/mail`, `nette/forms`, `nette/application`, `nette/di`, `nette/schema`, `latte`, `tracy`) and in their documentation (https://doc.nette.org), then in the Contributte packages we use, and only then our own solution (order: 1. Nette and its documentation, 2. Contributte, 3. our own). **Our own solution is never written on one's own** (clarified by the user 2026-12-22): when neither Nette nor Contributte has it, tell the user what was looked at and why it is not enough, discuss it, and write it only after that (and say in its docblock what was looked at and why it was not enough). A PHP function that Nette wraps is not called directly: a random token is `Nette\Utils\Random::generate(64, '0-9a-f')`, never `bin2hex(random_bytes(32))` (`random_bytes()`, `rand()`, `mt_rand()`, `uniqid()` are refused by `phpstan.disallowed.neon`). The static API of a Nette class is fine (see "No static calls"); the skill `nette:nette-utils` and the others list what exists.

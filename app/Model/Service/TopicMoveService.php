@@ -8,6 +8,7 @@ use App\Model\Entity\TopicEntity;
 use App\Model\Entity\TopicMoveEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\ForumPrivilege;
+use App\Model\Rule\ForumReadableRule;
 use App\Model\Security\ForumPermissionService;
 use App\Settings\TopicsSetting;
 use Psr\Clock\ClockInterface;
@@ -28,6 +29,7 @@ class TopicMoveService
         private readonly ForumTreeService $forumTree,
         private readonly TopicsSetting $topicsSetting,
         private readonly ClockInterface $clock,
+        private readonly ForumReadableRule $forumReadableRule,
     )
     {
     }
@@ -128,7 +130,8 @@ class TopicMoveService
             $last[$move->topic->id] ??= $move;
         }
 
-        return array_values($last);
+        // no notice of a topic that went where nobody can follow it (the name of the topic and of the forum would be told)
+        return array_values(array_filter($last, fn (TopicMoveEntity $move) : bool => $this->forumReadableRule->isTopicShown($move->topic)));
     }
 
     private function isTarget(UserEntity $user, TopicEntity $topic, ForumEntity $forum) : bool
@@ -136,9 +139,8 @@ class TopicMoveService
         $category = $this->forumTree->categoryOf($forum);
 
         return $forum->id !== $topic->forum->id
-            && $forum->active
             && $category !== null
-            && $category->active
+            && $this->forumReadableRule->isForumShown($forum)
             && $this->permissions->isAllowed($user, $forum, ForumPrivilege::TOPIC_ADD);
     }
 }

@@ -8,6 +8,7 @@ use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Security\ForumVisibilityService;
+use App\Model\Service\TopicMoveService;
 use DateTimeImmutable;
 use Tests\Support\IntegrationTester;
 
@@ -106,10 +107,7 @@ class ForumReadableCest
         $this->seeUnreadable($I, $topic);
     }
 
-    /**
-     * Today's behaviour, not a wish: a subforum has no category of its own and the forum pages look only at that one.
-     */
-    public function theForumPagesOfSubforumInSwitchedOffCategoryAreThere(IntegrationTester $I) : void
+    public function theForumPagesOfSubforumInSwitchedOffCategoryAreNotThere(IntegrationTester $I) : void
     {
         $author = $I->createUser('Author', role: 'Normal');
         $I->loginAsAdmin();
@@ -118,15 +116,14 @@ class ForumReadableCest
         $I->em()->flush();
 
         foreach (self::FORUM_PAGES as $page) {
-            $I->amOnPage('/' . $page . '/' . $forum->uuid->toString());
-            $I->seeResponseCodeIsSuccessful();
+            $I->seePageIsRefused('/' . $page . '/' . $forum->uuid->toString(), 404);
         }
+
+        // nor among the forums of the search and of the activity of a user
+        $I->assertNotContains($forum->id, $I->grabService(ForumVisibilityService::class)->visibleForumIds(null));
     }
 
-    /**
-     * Today's behaviour: switching a forum off does not reach its subforums.
-     */
-    public function everythingOfSubforumUnderSwitchedOffForumIsThere(IntegrationTester $I) : void
+    public function nothingOfSubforumUnderSwitchedOffForumIsThere(IntegrationTester $I) : void
     {
         $author = $I->createUser('Author', role: 'Normal');
         $I->loginAsAdmin();
@@ -137,11 +134,36 @@ class ForumReadableCest
         $I->em()->flush();
 
         foreach ($this->urls($forum, $topic, $reply) as $url) {
-            $I->amOnPage($url);
-            $I->seeResponseCodeIsSuccessful();
+            $I->seePageIsRefused($url, 404);
         }
 
-        $I->assertTrue($I->grabService(ForumVisibilityService::class)->canReadTopic(null, $topic));
+        $this->seeUnreadable($I, $topic);
+        $I->assertNotContains($forum->id, $I->grabService(ForumVisibilityService::class)->visibleForumIds(null));
+    }
+
+    /**
+     * A topic cannot be moved into a hidden subforum and a move that ended in one is not announced.
+     */
+    public function theMovesLeaveOutHiddenSubforums(IntegrationTester $I) : void
+    {
+        $author = $I->createUser('Author', role: 'Normal');
+        $admin = $I->createUser('Mover', role: 'Admin');
+        $moves = $I->grabService(TopicMoveService::class);
+        [$from, $topic] = $this->create($I, $author, false);
+        [$subforum] = $this->create($I, $author, true);
+
+        $I->assertContains($subforum, $moves->targets($admin, $topic));
+        $moves->move($admin, $topic, $subforum);
+        $I->assertCount(1, $moves->recentMovesFrom($from));
+
+        $parent = $subforum->parent;
+        assert($parent !== null);
+        $parent->active = false;
+        $I->em()->flush();
+
+        $I->assertSame([], $moves->recentMovesFrom($from));
+        [, $other] = $this->create($I, $author, false);
+        $I->assertNotContains($subforum, $moves->targets($admin, $other));
     }
 
     private function seeUnreadable(IntegrationTester $I, TopicEntity $topic) : void

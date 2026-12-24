@@ -12,18 +12,31 @@ use App\Model\Entity\TopicEntity;
 class ForumReadableRule
 {
     /**
-     * The forum is on and so is its category, where it has one of its own (a subforum has none).
+     * The forum and every forum above it is on and so is the category of each that has one (a subforum has none, its root forum has): a
+     * switched-off forum or category takes all its subforums. A cycle in the data ends the walk.
      */
     public function isForumShown(ForumEntity $forum) : bool
     {
-        return $forum->active && ($forum->category === null || $forum->category->active);
+        $node = $forum;
+        $seen = [];
+
+        while ($node !== null && !in_array($node, $seen, true)) {
+            if (!$node->active || ($node->category !== null && !$node->category->active)) {
+                return false;
+            }
+
+            $seen[] = $node;
+            $node = $node->parent;
+        }
+
+        return true;
     }
 
     /**
-     * The forum of the topic is on and so is the category of the topic.
+     * The forum of the topic is shown and the category of the topic is on.
      */
     public function isTopicShown(TopicEntity $topic) : bool
     {
-        return $topic->forum->active && $topic->category->active;
+        return $this->isForumShown($topic->forum) && $topic->category->active;
     }
 }

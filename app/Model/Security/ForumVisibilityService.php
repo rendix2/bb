@@ -52,7 +52,10 @@ class ForumVisibilityService
         $ids = [];
 
         foreach ($forums as $forum) {
-            if ($this->permissions->isAllowed($viewer, $forum, ForumPrivilege::VIEW)) {
+            // the query cannot see the category of a subforum, the rule can
+            if ($this->forumReadableRule->isForumShown($forum)
+                && $this->permissions->isAllowed($viewer, $forum, ForumPrivilege::VIEW)
+            ) {
                 $ids[] = $forum->id;
             }
         }
@@ -68,8 +71,7 @@ class ForumVisibilityService
     {
         $forum = $topic->forum;
 
-        return $this->forumReadableRule->isForumShown($forum)
-            && $this->forumReadableRule->isTopicShown($topic)
+        return $this->forumReadableRule->isTopicShown($topic)
             && $this->permissions->isAllowed($viewer, $forum, ForumPrivilege::VIEW);
     }
 }
