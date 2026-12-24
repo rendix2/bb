@@ -351,7 +351,9 @@ class UserDataGrid
                     1 => 'yes',
                 ],
             )
-                ->setPrompt('select');
+                ->setPrompt('select')
+                // the empty prompt is no answer: it is `null`, which the values object refuses (a 500)
+                ->setRequired();
         };
 
         $inlineEdit->onSetDefaults[] = $setDefaultsCallback;
