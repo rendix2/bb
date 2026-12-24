@@ -14,6 +14,7 @@ use App\Model\Rule\EmailChangeRule;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\IpAddressRule;
 use App\Model\Rule\LoginAttemptRule;
+use App\Model\Rule\MessageTextRule;
 use App\Model\Rule\PollRule;
 use App\Model\Security\ForumPermissionService;
 use App\Model\Service\AttachmentService;
@@ -173,6 +174,7 @@ class ClockDrivenServicesCest
             $I->grabService(AttachmentService::class),
             $I->grabService(ForumTreeService::class),
             $clock,
+            new MessageTextRule(),
         );
         $topic = $service->createTopic($user, $forum, 'Clock topic', 'The first text', '127.0.0.1');
 
@@ -202,6 +204,7 @@ class ClockDrivenServicesCest
             $I->grabService(BanService::class),
             $I->grabService(IRequest::class),
             $clock,
+            new MessageTextRule(),
         );
         $thread = $service->createThread($author, 'Clock', [$reader->username], 'The first message');
 

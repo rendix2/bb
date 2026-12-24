@@ -9,6 +9,8 @@ use App\Model\Entity\PostHistoryEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\ForumPrivilege;
+use App\Model\Enum\MessageTextProblem;
+use App\Model\Rule\MessageTextRule;
 use App\Model\Security\ForumPermissionService;
 use App\Settings\PostSetting;
 use Nette\Utils\Strings;
@@ -39,6 +41,7 @@ class PostWriteService
         private readonly AttachmentService $attachments,
         private readonly ForumTreeService $forumTree,
         private readonly ClockInterface $clock,
+        private readonly MessageTextRule $messageTextRule,
     )
     {
     }
@@ -225,16 +228,22 @@ class PostWriteService
 
     private function checkText(string $text) : string
     {
-        $text = Strings::trim(Strings::unixNewLines($text));
+        $text = $this->messageTextRule->normalize($text);
         $settings = $this->postSetting->get();
-        $length = Strings::length($text);
+        $problem = $this->messageTextRule
+            ->problemOf(
+                $text,
+                $settings['minLength'] === null ? null : (int) $settings['minLength'],
+                $settings['maxLength'] === null ? null : (int) $settings['maxLength'],
+            );
 
-        if ($length === 0 || ($settings['minLength'] !== null && $length < (int) $settings['minLength'])) {
-            throw new PostWriteException(self::ERROR_TOO_SHORT);
-        }
-
-        if ($settings['maxLength'] !== null && $length > (int) $settings['maxLength']) {
-            throw new PostWriteException(self::ERROR_TOO_LONG);
+        if ($problem !== null) {
+            throw new PostWriteException(
+                match ($problem) {
+                    MessageTextProblem::TooShort => self::ERROR_TOO_SHORT,
+                    MessageTextProblem::TooLong => self::ERROR_TOO_LONG,
+                },
+            );
         }
 
         return $text;

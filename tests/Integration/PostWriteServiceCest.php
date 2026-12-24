@@ -125,6 +125,16 @@ class PostWriteServiceCest
         );
     }
 
+    public function theTextOnTheLimitsIsTaken(IntegrationTester $I) : void
+    {
+        $topic = $this->createTopicOf($I, $I->createUser('Author', role: 'Normal'));
+        $shortest = $this->service->reply($I->createUser('Short', role: 'Normal'), $topic, "  a\r\nbcd  ", null, '127.0.0.1');
+        $longest = $this->service->reply($I->createUser('Long', role: 'Normal'), $topic, str_repeat('ř', 100000), null, '127.0.0.1');
+
+        $I->assertSame("a\nbcd", $shortest->text);
+        $I->assertSame(str_repeat('ř', 100000), $longest->text);
+    }
+
     public function aUserCannotWriteTooFastNorTheSamePostTwice(IntegrationTester $I) : void
     {
         $user = $I->createUser('Writer', role: 'Normal');

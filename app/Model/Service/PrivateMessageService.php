@@ -8,6 +8,8 @@ use App\Model\Entity\PrivateMessageParticipantEntity;
 use App\Model\Entity\PrivateMessageThreadEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\BanScope;
+use App\Model\Enum\MessageTextProblem;
+use App\Model\Rule\MessageTextRule;
 use App\Settings\PostSetting;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Http\IRequest;
@@ -51,6 +53,7 @@ class PrivateMessageService
         private readonly BanService $banService,
         private readonly IRequest $httpRequest,
         private readonly ClockInterface $clock,
+        private readonly MessageTextRule $messageTextRule,
     )
     {
     }
@@ -127,7 +130,7 @@ class PrivateMessageService
                     $this->newParticipant($thread, $author)->isRead = true;
                     $this->newParticipant($thread, $recipient);
 
-                    return $this->newMessage($thread, $author, Strings::trim(Strings::unixNewLines($text)));
+                    return $this->newMessage($thread, $author, $this->messageTextRule->normalize($text));
                 },
             );
         $this->notification->notify($message);
@@ -454,16 +457,22 @@ class PrivateMessageService
 
     private function checkText(string $text) : string
     {
-        $text = Strings::trim(Strings::unixNewLines($text));
+        $text = $this->messageTextRule->normalize($text);
         $settings = $this->postSetting->get();
-        $length = Strings::length($text);
+        $problem = $this->messageTextRule
+            ->problemOf(
+                $text,
+                $settings['minLength'] === null ? null : (int) $settings['minLength'],
+                $settings['maxLength'] === null ? null : (int) $settings['maxLength'],
+            );
 
-        if ($length === 0 || ($settings['minLength'] !== null && $length < (int) $settings['minLength'])) {
-            throw new PrivateMessageException(self::ERROR_TOO_SHORT);
-        }
-
-        if ($settings['maxLength'] !== null && $length > (int) $settings['maxLength']) {
-            throw new PrivateMessageException(self::ERROR_TOO_LONG);
+        if ($problem !== null) {
+            throw new PrivateMessageException(
+                match ($problem) {
+                    MessageTextProblem::TooShort => self::ERROR_TOO_SHORT,
+                    MessageTextProblem::TooLong => self::ERROR_TOO_LONG,
+                },
+            );
         }
 
         return $text;

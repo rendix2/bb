@@ -23,6 +23,7 @@ use App\Model\Rule\LastAdministratorRule;
 use App\Model\Rule\LinkStateRule;
 use App\Model\Rule\LoginAttemptRule;
 use App\Model\Rule\LoginRule;
+use App\Model\Rule\MessageTextRule;
 use App\Model\Rule\OwnAccountRule;
 use App\Model\Rule\PasswordHashRule;
 use App\Model\Rule\PasswordRequestAttemptRule;
@@ -92,6 +93,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('PollRule'), (new ServiceDefinition())->setType(PollRule::class));
         $builder->addDefinition($this->prefix('ForumReadableRule'), (new ServiceDefinition())->setType(ForumReadableRule::class));
         $builder->addDefinition($this->prefix('ForumTreeRule'), (new ServiceDefinition())->setType(ForumTreeRule::class));
+        $builder->addDefinition($this->prefix('MessageTextRule'), (new ServiceDefinition())->setType(MessageTextRule::class));
         $builder->addDefinition($this->prefix('AccountDeletionRule'), (new ServiceDefinition())->setType(AccountDeletionRule::class));
         $builder->addDefinition($this->prefix('AttachmentRule'), (new ServiceDefinition())->setType(AttachmentRule::class));
         $builder->addDefinition($this->prefix('BanInputRule'), (new ServiceDefinition())->setType(BanInputRule::class));

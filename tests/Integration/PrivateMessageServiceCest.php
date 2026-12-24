@@ -118,6 +118,16 @@ class PrivateMessageServiceCest
         $this->service($I)->createThread($author, 'S', $usernames, 'Hello there');
     }
 
+    public function theTextOnTheLimitsIsTaken(IntegrationTester $I) : void
+    {
+        $anna = $I->createUser('Anna');
+        $shortest = $this->service($I)->createThread($I->createUser('Short'), 'S', [$anna->username], "  a\r\nbcd  ");
+        $longest = $this->service($I)->createThread($I->createUser('Long'), 'S', [$anna->username], str_repeat('ř', 100000));
+
+        $I->assertSame("a\nbcd", $this->service($I)->messagesOf($shortest)[0]->text);
+        $I->assertSame(str_repeat('ř', 100000), $this->service($I)->messagesOf($longest)[0]->text);
+    }
+
     public function theTextIsCheckedLikePostAndAgainstFlood(IntegrationTester $I) : void
     {
         $author = $I->createUser('Author');
