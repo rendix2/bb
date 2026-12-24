@@ -82,7 +82,8 @@ class UserEmailChangeServiceCest
         $I->assertCount(3, $mails);
 
         foreach ($mails as $mail) {
-            $I->assertStringContainsString($user->username, $mail->body, $mail->subject);
+            // in bold: the new address holds the name too
+            $I->assertStringContainsString('<strong>' . $user->username . '</strong>', $mail->body, $mail->subject);
         }
     }
 
