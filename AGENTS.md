@@ -61,7 +61,9 @@ UI strukturu je hotový** (starý kód smazán 2026-11-25). PHP >= 8.5.
 - Dál: `app/Database/{Migrations,Fixtures,Types}`, `app/Core` (authenticatory, router, automatické přihlášení), `app/Settings` (hodnoty z neonu),
   `app/DI/ServicesExtension` (registrace příkazů, pravidel a hodin), `app/ConsoleModule` (příkazy a scheduler), `app/PHPStan` (vlastní pravidla),
   `app/Forms` (kopie z web-project: `*FormControl*`, `IconBootstrapForm`, `Renderer`, `Mapper`).
-- Repozitáře se registrují v `config/services.neon` přes `entityManagerDecorator::getRepository(...)`.
+- Repozitářovou třídu má jen entita, jejíž repozitář má vlastní metody (dnes `User`, `Topic`, `Post`, `UserFavouriteUser`); ostatní
+  mají holé `#[Entity]` a berou se přes `$em->getRepository()`. Injektovaný repozitář se registruje v `config/services.neon` přes
+  `entityManagerDecorator::getRepository(...)`.
 
 ## Model/Rule (priorita uživatele, 2026-12-24)
 - Rozhodovací logika se vytahuje z presenterů a služeb do `app/Model/Rule`: třída bez spolupracovníků (data přijdou parametrem), problém
@@ -70,7 +72,8 @@ UI strukturu je hotový** (starý kód smazán 2026-11-25). PHP >= 8.5.
 - **Nejdřív test dnešního chování (i na hranicích), pak přesun**; samotný přesun chování nemění. Nalezená chyba = samostatný commit
   s regresním testem. Jedno pravidlo = jeden commit. Triviální pravidlo (jedna podmínka bez duplicity) se nevyrábí; nejdřív se podívat,
   jestli už pravidlo neexistuje (`LastAdministratorRule::isAdministrator()` tři místa opisovala).
-- Testy, které služby skládají ručně (`ClockDrivenServicesCest`, `ClockDrivenAdminCest`), je po přidání parametru konstruktoru potřeba doplnit.
+- Testy, které služby skládají ručně (`ClockDrivenServicesCest`, `ClockDrivenAdminCest`, `TopicMovePagesCest`, v `tests/Mutation`
+  `AttachmentServiceCest` a `UserEmailChangeServiceCest`), je po přidání parametru konstruktoru potřeba doplnit.
 
 ## Čas
 - „Teď“ jde jen z `Psr\Clock\ClockInterface` (`App\Model\Service\SystemClock`); entity berou okamžik v konstruktoru (`DateTimeImmutable $now`).
@@ -157,4 +160,13 @@ Rules in `app/PHPStan/Rules/`, pinned by `tests/Unit/CodeRulesCest` on `tests/Su
 - **JavaScript lint:** `docker compose exec bb-web npm run lint` (ESLint, `eslint.config.js`: `@nette/eslint-plugin`, 4 spaces as in web-project; no CI in this project).
 
 ## Mutation testing (Infection, 2026-12-22, taken over from web-project, the template)
-`make infection [PART=app/Core] [THREADS=1]` mutates `app/` (`infection.json5`, without migrations / fixtures / PHPStan rules) and runs `Unit,Integration,Mutation,Regression`. The Makefile makes the coverage itself (pcov, the JIT off through `PHP_INI_SCAN_DIR` + `tests/infection-ini/jit-off.ini`: pcov + JIT print a warning to stderr and Infection stops the tests on the first line there) and `bin/infection-junit.php` repairs what Codeception writes (Infection reads the time of a test class from its FIRST test and looks for `Class::method` while Codeception writes `Class:method`; without it a mutant nobody noticed looked like a timeout). `make infection-diff BASE=<commit>` mutates only the changed lines and fails below 100 % MSI. A test of the JIT settings gets `#[Group('jit-settings')]` (skipped there). Run as the developer: `docker compose exec -u 1000:1000 -e HOME=/tmp bb-web make infection PART=...` after `chmod -R a+rwX temp log tests/_output` as root. An escaped mutant: equivalent -> `infection.json5` with a comment; a defect -> fix the code; a weak assert -> tighten the test in place; nothing watches it -> a new test. `composer.lock` changed when `infection/*` was added (a few packages were raised by composer).
+`make infection [PART=app/Core] [THREADS=1]` mutates `app/` (`infection.json5`, without migrations / fixtures / PHPStan rules) and runs `Unit,Integration,Mutation,Regression`. The Makefile makes the coverage itself (pcov, the JIT off through `PHP_INI_SCAN_DIR` + `tests/infection-ini/jit-off.ini`: pcov + JIT print a warning to stderr and Infection stops the tests on the first line there) and `bin/infection-junit.php` repairs what Codeception writes (Infection reads the time of a test class from its FIRST test and looks for `Class::method` while Codeception writes `Class:method`; without it a mutant nobody noticed looked like a timeout). `make infection-diff BASE=<commit>` mutates only the changed lines and fails below 100 % MSI. A test of the JIT settings gets `#[Group('jit-settings')]` (skipped there). Spouští se jako ostatní cíle: `docker compose exec -T bb-web make infection PART=app/Model/Service/AttachmentService.php`. An escaped mutant: equivalent -> `infection.json5` with a comment; a defect -> fix the code; a weak assert -> tighten the test in place; nothing watches it -> a new test. `composer.lock` changed when `infection/*` was added (a few packages were raised by composer).
+
+- **Vždy jedno vlákno** (`threads: 1`; `THREADS=2` a víc nepoužívat): sady sdílejí jednu databázi, souběžní mutanti se můžou „zabít“ navzájem
+  a WSL už jednou spadl na paměť.
+- **Po částech** (složka nebo soubor v `PART`): jeden běh napřed měří pokrytí všemi čtyřmi sadami (kolem 7 minut). Během běhu neměnit
+  soubory a nepouštět jiné sady.
+- Příklad `#[DataProvider]` se zapíše do názvu testu v `junit.xml`: surové bajty (obrázek, `\x00`) předávat v base64, jinak běh skončí
+  chybou `is not valid XML` (`Unit/InfectionJunitReportCest`).
+- Ekvivalentní mutant: přednostně výjimka na konkrétní řádek (`ignoreSourceCodeByRegex`) nebo metodu, vždy s důvodem v komentáři. Výjimka
+  `setSubject()` platí jen, dokud se `<title>` šablony mailu rovná překladu předmětu.
