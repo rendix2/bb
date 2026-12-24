@@ -38,7 +38,7 @@
         "nette/robot-loader": "^4.1",
         "nette/security": "^3.2.6",
         "nette/utils": "^4.1",
-        "latte/latte": "^3.1",
+        "latte/latte": "^3.1.11",
         "tracy/tracy": "^v2.11",
         "contributte/console": "^0.11.0",
         "contributte/console-extra": "^0.9.0",
@@ -55,7 +55,7 @@
         "nettrine/orm": "^v0.10",
         "uestla/recaptcha-control": "^9.0",
         "nextras/secured-links": "^1.10",
-        "ublaboo/datagrid": "^7.2",
+        "ublaboo/datagrid": "^7.3",
         "symfony/cache": "^8.2",
         "ramsey/uuid": "^4.9",
         "ramsey/uuid-doctrine": "^2.1",
@@ -128,7 +128,6 @@
     },
     "conflict": {
         "contributte/codeception": "1.6.1",
-        "guzzlehttp/guzzle": "<7.19.1 || >=8.0.0 <8.8.1",
-        "latte/latte": ">=3.1.8"
+        "guzzlehttp/guzzle": "<7.19.1 || >=8.0.0 <8.8.1"
     }
 }

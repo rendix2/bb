@@ -42,8 +42,8 @@ UI strukturu je hotový** (starý kód smazán 2026-11-25). PHP >= 8.5.
   na `Entity` a `Enum`), `make lint` (ESLint).
 - `vendor/` patří rootovi: `composer install` / `require` = `docker compose exec -T bb-web composer …`; testy a `make` jako vývojář
   (`docker compose exec -T -u 1000:1000 -e HOME=/tmp bb-web make …`).
-- `composer.json` má `conflict` na `latte/latte >= 3.1.8`: aktualizaci Latte uživatel schválil (2026-12-24), dělá ji nejdřív web-project;
-  v bb ji zatím nedělat.
+- Latte `^3.1.11` a `ublaboo/datagrid ^7.3` (jako web-project, 2026-12-24); dřívější `conflict` na `latte/latte >= 3.1.8` je pryč. Po zvednutí
+  Latte proklikat gridy administrace za běhu (dřív byl každý grid 500 kvůli deprecation v `datagrid.latte` pod `tracy.strictMode`).
 
 ## Architektura
 - `app/Bootstrap.php` – kontext `web`/`console` (oddělené `temp/<ctx>`, `log/<ctx>`); načítá
