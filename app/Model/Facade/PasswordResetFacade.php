@@ -12,9 +12,9 @@ use App\Model\Rule\LinkStateRule;
 use App\Model\Rule\PasswordHashRule;
 use App\Model\Service\PasswordResetException;
 use App\Model\Service\RecordIdService;
-use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Security\Passwords;
+use Psr\Clock\ClockInterface;
 use SensitiveParameter;
 
 /**
@@ -30,6 +30,7 @@ class PasswordResetFacade
         private readonly LinkStateRule          $linkStateRule,
         private readonly PasswordHashRule $passwordHashRule,
         private readonly RecordIdService $recordIds,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -58,7 +59,7 @@ class PasswordResetFacade
             ->getOneOrNullResult()
             : null;
 
-        $expired = $request !== null && $this->expiryRule->isExpired($request->validUntil, new DateTimeImmutable());
+        $expired = $request !== null && $this->expiryRule->isExpired($request->validUntil, $this->clock->now());
         $state = $this->linkStateRule->stateOf($request !== null, $expired);
 
         if ($request !== null && $state === LinkState::Expired) {
@@ -105,7 +106,7 @@ class PasswordResetFacade
         $hash = $this->passwords->hash($password);
 
         $user->password = $hash;
-        $user->updatedAt = new DateTimeImmutable();
+        $user->updatedAt = $this->clock->now();
 
         $used = new UserPasswordEntity();
         $used->user = $user;

@@ -8,8 +8,8 @@ use App\Model\Entity\UserEntity;
 use App\Model\Enum\AdminUserRoleResult;
 use App\Model\Enum\BuiltInRole;
 use App\Model\Service\LastAdministratorService;
-use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
+use Psr\Clock\ClockInterface;
 
 /**
  * An administrator takes a role from an account. The role Admin is not taken from the last active administrator: asked BEFORE the account is
@@ -20,6 +20,7 @@ class AdminUserRoleRemoveFacade
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly LastAdministratorService $administrators,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -37,8 +38,7 @@ class AdminUserRoleRemoveFacade
                     }
 
                     $userEntity->removeRoleEntity($roleEntity);
-                    // bb: no ClockInterface in this project yet, the other facades take the time the same way
-                    $userEntity->updatedAt = new DateTimeImmutable();
+                    $userEntity->updatedAt = $this->clock->now();
 
                     $this->em->persist($userEntity);
 

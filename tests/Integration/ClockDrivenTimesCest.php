@@ -3,19 +3,42 @@
 namespace Tests\Integration;
 
 use App\Core\AutoLoginTokenService;
+use App\Core\DefaultLanguageService;
 use App\Core\IdentityFactory;
 use App\Database\EntityManagerDecorator;
+use App\Forms\Mapper\UserFormMapper;
+use App\Model\Entity\MailEntity;
+use App\Model\Entity\RoleEntity;
+use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserAutoLoginEntity;
+use App\Model\Entity\UserEntity;
+use App\Model\Entity\UserPasswordRequestEntity;
+use App\Model\Facade\AdminUserRoleRemoveFacade;
+use App\Model\Facade\PasswordResetFacade;
+use App\Model\Facade\UserFacade;
 use App\Model\Rule\ExpiryRule;
+use App\Model\Rule\LinkStateRule;
+use App\Model\Rule\PasswordHashRule;
+use App\Model\Service\ActivationException;
+use App\Model\Service\LastAdministratorService;
+use App\Model\Service\PasswordResetException;
+use App\Model\Service\RecordIdService;
 use App\Settings\StartDay;
+use App\UI\Admin\User\Edit\EditUserValues;
+use App\UI\Web\User\Registration\RegistrationValues;
+use Contributte\Mailing\IMailBuilderFactory;
 use DateTimeImmutable;
+use Nette\Localization\Translator;
 use Nette\Security\IIdentity;
+use Nette\Security\Passwords;
+use Nette\Utils\Random;
+use Psr\Clock\ClockInterface;
 use Tests\Support\Clock\FixedClock;
 use Tests\Support\IntegrationTester;
 
 /**
  * The times decided by the injected PSR-20 clock (Tests\Support\Clock\FixedClock): the "stay logged in" token, the time of the login
- * kept in the identity and the number of days the forum runs.
+ * kept in the identity, the number of days the forum runs and what the facades write and let expire.
  */
 class ClockDrivenTimesCest
 {
@@ -60,6 +83,120 @@ class ClockDrivenTimesCest
 
         $I->assertSame(10, $startDay->getRunningDays());
         $I->assertInstanceOf(StartDay::class, $I->grabService(StartDay::class));
+    }
+
+    public function aResetLinkIsValidToTheSecondAndTheResetIsDatedByTheClock(IntegrationTester $I) : void
+    {
+        $user = $I->createUser('clockreset');
+        $this->resetRequest($I, $user);
+        $clock = new FixedClock(new DateTimeImmutable('2030-01-01 12:00:00'));
+        $facade = new PasswordResetFacade(
+            $I->grabService(EntityManagerDecorator::class),
+            $I->grabService(Passwords::class),
+            new ExpiryRule(),
+            new LinkStateRule(),
+            $I->grabService(PasswordHashRule::class),
+            $I->grabService(RecordIdService::class),
+            $clock,
+        );
+
+        $facade->reset((string) $user->id, 'clock-secret', 'New-Password-1234!');
+
+        $I->assertEquals(new DateTimeImmutable('2030-01-01 12:00:00'), $user->updatedAt);
+
+        $this->resetRequest($I, $user);
+        $clock->moveTo(new DateTimeImmutable('2030-01-01 12:00:01'));
+        $I->expectThrowable(
+            PasswordResetException::class,
+            static fn () => $facade->requestOfLink((string) $user->id, 'clock-secret'),
+        );
+    }
+
+    public function theRegistrationTheActivationAndTheAdministratorAreDatedByTheClock(IntegrationTester $I) : void
+    {
+        $clock = new FixedClock(new DateTimeImmutable('2030-01-01 12:00:00'));
+        $facade = $this->userFacade($I, $clock);
+        $values = new RegistrationValues();
+        $values->name = 'Clock';
+        $values->surname = 'Registered';
+        $values->username = 'clockreg' . Random::generate(6, '0-9');
+        $values->email = $values->username . '@example.com';
+        $values->password = 'New-Password-1234!';
+        $values->homepage = '';
+
+        $facade->register($values);
+
+        $user = $I->em()->getRepository(UserEntity::class)->findOneBy(['username' => $values->username]);
+        $I->assertNotNull($user);
+        $I->trackCreatedEntity(UserEntity::class, $user->id);
+        $mail = $I->em()->getRepository(MailEntity::class)->findOneBy(['emailTo' => $values->email]);
+        $I->assertNotNull($mail);
+        $I->trackCreatedEntity(MailEntity::class, $mail->id);
+        $I->assertEquals(new DateTimeImmutable('2030-01-01 12:00:00'), $mail->sentAt);
+
+        $activation = $I->em()->getRepository(UserActivationEntity::class)->findOneBy(['user' => $user->id]);
+        $I->assertNotNull($activation);
+        $activation->validUntil = new DateTimeImmutable('2030-01-02 12:00:00');
+        $I->em()->flush();
+        $clock->moveTo(new DateTimeImmutable('2030-01-02 12:00:01'));
+        $I->expectThrowable(ActivationException::class, static fn () => $facade->activate((string) $user->id, $activation->activationKey));
+
+        $clock->moveTo(new DateTimeImmutable('2030-01-02 12:00:00'));
+        $facade->activate((string) $user->id, $activation->activationKey);
+        $I->assertEquals(new DateTimeImmutable('2030-01-02 12:00:00'), $user->updatedAt);
+
+        $edit = new EditUserValues();
+        $edit->name = 'Clock';
+        $edit->surname = 'Edited';
+        $edit->username = $user->username;
+        $edit->email = $user->email;
+        $edit->password = '';
+        $edit->isActive = true;
+        $clock->moveTo(new DateTimeImmutable('2030-02-01 08:00:00'));
+        $facade->update($user->uuid->toString(), $edit);
+        $I->assertEquals(new DateTimeImmutable('2030-02-01 08:00:00'), $user->updatedAt);
+    }
+
+    public function aTakenRoleIsDatedByTheClock(IntegrationTester $I) : void
+    {
+        $user = $I->createUser('clockrole', true, 'Normal');
+        $role = $I->em()->getRepository(RoleEntity::class)->findOneBy(['name' => 'Normal']);
+        $I->assertNotNull($role);
+        $facade = new AdminUserRoleRemoveFacade(
+            $I->grabService(EntityManagerDecorator::class),
+            $I->grabService(LastAdministratorService::class),
+            new FixedClock(new DateTimeImmutable('2030-01-01 12:00:00')),
+        );
+
+        $facade->remove($user, $role);
+
+        $I->assertEquals(new DateTimeImmutable('2030-01-01 12:00:00'), $user->updatedAt);
+    }
+
+    private function resetRequest(IntegrationTester $I, UserEntity $user) : void
+    {
+        $request = new UserPasswordRequestEntity();
+        $request->user = $user;
+        $request->forgetKey = 'clock-secret';
+        $request->validUntil = new DateTimeImmutable('2030-01-01 12:00:00');
+        $I->em()->persist($request);
+        $I->em()->flush();
+    }
+
+    private function userFacade(IntegrationTester $I, ClockInterface $clock) : UserFacade
+    {
+        return new UserFacade(
+            $I->grabService(EntityManagerDecorator::class),
+            $I->grabService(UserFormMapper::class),
+            $I->grabService(Passwords::class),
+            $I->grabService(IMailBuilderFactory::class),
+            $I->grabService(Translator::class),
+            $I->grabService(DefaultLanguageService::class),
+            $I->grabService(LastAdministratorService::class),
+            new ExpiryRule(),
+            $I->grabService(RecordIdService::class),
+            $clock,
+        );
     }
 
     /**

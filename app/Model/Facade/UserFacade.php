@@ -18,11 +18,11 @@ use App\Model\Service\RecordIdService;
 use App\UI\Admin\User\Edit\EditUserValues;
 use App\UI\Web\User\Registration\RegistrationValues;
 use Contributte\Mailing\IMailBuilderFactory;
-use DateTimeImmutable;
 use Exception;
 use Nette\Localization\Translator;
 use Nette\Security\Passwords;
 use Nette\Utils\Random;
+use Psr\Clock\ClockInterface;
 use SensitiveParameter;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 
@@ -43,6 +43,7 @@ class UserFacade
         private readonly LastAdministratorService $administrators,
         private readonly ExpiryRule             $expiryRule,
         private readonly RecordIdService $recordIds,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -117,7 +118,7 @@ class UserFacade
                         $userEntity->autoLogins->clear();
                     }
 
-                    $userEntity->updatedAt = new DateTimeImmutable();
+                    $userEntity->updatedAt = $this->clock->now();
 
                     $this->em->persist($userEntity);
                     $this->em->flush();
@@ -147,13 +148,13 @@ class UserFacade
             ->getQuery()
             ->getOneOrNullResult();
 
-        if ($activation === null || $this->expiryRule->isExpired($activation->validUntil, new DateTimeImmutable())) {
+        if ($activation === null || $this->expiryRule->isExpired($activation->validUntil, $this->clock->now())) {
             throw new ActivationException('Invalid or expired activation key');
         }
 
         $user = $activation->user;
         $user->isActive = true;
-        $user->updatedAt = new DateTimeImmutable();
+        $user->updatedAt = $this->clock->now();
 
         $this->em->remove($activation);
         $this->em->flush();
@@ -225,7 +226,7 @@ class UserFacade
         $mailEntity->subject = $subject;
         $mailEntity->body = $mail->getMessage()->getHtmlBody();
         // sent above: without the time the queue would send it again
-        $mailEntity->sentAt = new DateTimeImmutable();
+        $mailEntity->sentAt = $this->clock->now();
 
         $this->em->persist($mailEntity);
     }

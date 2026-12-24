@@ -38,7 +38,7 @@ class RoleFormMapper
      */
     public function apply(CreateRoleValues|EditRoleValues $values, ?RoleEntity $role = null) : RoleEntity
     {
-        // bb: no ClockInterface and RoleEntity takes no time
+        // bb: RoleEntity takes no time yet
         $role ??= new RoleEntity();
         $role->name = $values->name;
 
