@@ -8,6 +8,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Rule\ExpiryRule;
 use DateTimeImmutable;
 use Nette\Utils\Random;
+use Psr\Clock\ClockInterface;
 use SensitiveParameter;
 
 /**
@@ -20,6 +21,7 @@ class AutoLoginTokenService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly ExpiryRule             $expiryRule,
+        private readonly ClockInterface         $clock,
     )
     {
     }
@@ -55,7 +57,7 @@ class AutoLoginTokenService
             return null;
         }
 
-        if ($this->expiryRule->isExpired($entity->validUntil, new DateTimeImmutable())) {
+        if ($this->expiryRule->isExpired($entity->validUntil, $this->clock->now())) {
             $this->em->remove($entity);
             $this->em->flush();
 
@@ -74,7 +76,7 @@ class AutoLoginTokenService
 
         $entity->tokenHash = $this->hash($token);
         $entity->validUntil = $this->expiry();
-        $entity->updatedAt = new DateTimeImmutable();
+        $entity->updatedAt = $this->clock->now();
 
         $this->em->flush();
 
@@ -107,7 +109,9 @@ class AutoLoginTokenService
 
     private function expiry() : DateTimeImmutable
     {
-        return new DateTimeImmutable(UserAutoLoginEntity::LIFETIME_DAYS . ' days');
+        return $this->clock
+            ->now()
+            ->modify('+' . UserAutoLoginEntity::LIFETIME_DAYS . ' days');
     }
 
     private function hash(#[SensitiveParameter] string $token) : string

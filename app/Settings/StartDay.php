@@ -4,6 +4,7 @@ namespace App\Settings;
 
 use DateInterval;
 use Nette\Utils\DateTime;
+use Psr\Clock\ClockInterface;
 
 /**
  * Description of StartDay
@@ -13,10 +14,18 @@ use Nette\Utils\DateTime;
  */
 class StartDay extends Setting
 {
+    public function __construct(
+        string $setting,
+        private readonly ClockInterface $clock,
+    )
+    {
+        parent::__construct($setting);
+    }
+
     public function getDiff() : DateInterval
     {
         $start = new DateTime($this->get());
-        $end   = new DateTime();
+        $end   = $this->clock->now();
 
         return $end->diff($start);
     }

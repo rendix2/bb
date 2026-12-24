@@ -6,6 +6,7 @@ use App\Model\Entity\UserEntity;
 use DateTimeImmutable;
 use Nette\Security\IIdentity;
 use Nette\Security\SimpleIdentity;
+use Psr\Clock\ClockInterface;
 
 /**
  * The identity of a signed in user, kept in the session. It remembers a fingerprint of the password: when the password changes
@@ -22,6 +23,12 @@ class IdentityFactory
     /** bb: the forum index shows what is new since the login */
     public const string LAST_LOGIN_TIME = 'user_last_login_time';
 
+    public function __construct(
+        private readonly ClockInterface $clock,
+    )
+    {
+    }
+
     public function create(UserEntity $user, ?int $deviceId = null, ?DateTimeImmutable $loggedInAt = null) : SimpleIdentity
     {
         return new SimpleIdentity(
@@ -31,7 +38,7 @@ class IdentityFactory
                 'username' => $user->username,
                 self::FINGERPRINT => $this->fingerprint($user),
                 self::DEVICE => $deviceId,
-                self::LAST_LOGIN_TIME => $loggedInAt ?? new DateTimeImmutable(),
+                self::LAST_LOGIN_TIME => $loggedInAt ?? $this->clock->now(),
             ],
         );
     }

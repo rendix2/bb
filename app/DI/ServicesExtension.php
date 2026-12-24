@@ -41,6 +41,7 @@ use Nette\Forms\Form;
 use Nette\Forms\Validator;
 use Nette\PhpGenerator\ClassType;
 use Nette\PhpGenerator\Literal;
+use Psr\Clock\ClockInterface;
 
 class ServicesExtension extends CompilerExtension
 {
@@ -67,7 +68,7 @@ class ServicesExtension extends CompilerExtension
         $this->registerRules();
 
         $builder = $this->getContainerBuilder();
-        $builder->addDefinition($this->prefix('SystemClock'), (new ServiceDefinition())->setType(SystemClock::class));
+        $builder->addDefinition($this->prefix('SystemClock'), (new ServiceDefinition())->setType(ClockInterface::class)->setFactory(SystemClock::class));
     }
 
     private function registerRules() : void
