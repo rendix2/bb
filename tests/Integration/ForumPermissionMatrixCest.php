@@ -204,6 +204,37 @@ class ForumPermissionMatrixCest
     }
 
     /**
+     * The list of the moderated forums for every kind of viewer. A ban does not shorten it, although isAllowed() refuses MODERATE then:
+     * the banned moderator still sees the reports of his forum and cannot handle them.
+     */
+    public function theModeratedForumsOfEveryKindOfViewer(IntegrationTester $I) : void
+    {
+        $service = $I->grabService(ForumPermissionService::class);
+
+        foreach (['author', 'reader', 'withoutRole', 'moderator', 'groupModerator', 'moderatorElsewhere', 'admin'] as $kind) {
+            [$user, $subjects] = $this->create($I, $kind, true, false, false);
+            assert($user !== null);
+            $ids = $service->moderatedForumIds($user);
+            $here = in_array($kind, ['moderator', 'groupModerator', 'admin'], true);
+
+            $I->assertSame($here, in_array($subjects[0]->id, $ids, true), $kind);
+
+            if ($kind === 'admin') {
+                $I->assertCount($I->em()->getRepository(ForumEntity::class)->count([]), $ids);
+            } else {
+                $I->assertCount($here || $kind === 'moderatorElsewhere' ? 1 : 0, $ids, $kind);
+            }
+        }
+
+        [$user, $subjects] = $this->create($I, 'moderator', true, false, false);
+        assert($user !== null);
+        $this->ban($I, $user, BanScope::Writing);
+
+        $I->assertSame([$subjects[0]->id], $service->moderatedForumIds($user));
+        $I->assertFalse($service->isAllowed($user, $subjects[0], P::MODERATE));
+    }
+
+    /**
      * @param array<string, array{string, string, string}> $expected kind of the viewer => what he may with the forum, the topic, the post
      */
     private function see(IntegrationTester $I, bool $flags, bool $lockedTopic, bool $lockedPost, array $expected) : void
