@@ -137,13 +137,6 @@ class UserEmailChangeService
         $user = $request->user;
         $newEmail = $request->newEmail;
 
-        if ($this->isTakenByAnother($user, $newEmail)) {
-            $this->em->remove($request);
-            $this->em->flush();
-
-            throw new EmailChangeException('taken');
-        }
-
         $oldEmail = $user->email;
 
         $user->changeEmail($newEmail, $this->clock->now());

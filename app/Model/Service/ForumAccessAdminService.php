@@ -227,8 +227,6 @@ class ForumAccessAdminService
                     } elseif ($moderationChange === ForumGrantChange::Delete) {
                         $this->em->remove($moderation);
                     }
-
-                    $this->em->flush();
                 },
             );
     }
