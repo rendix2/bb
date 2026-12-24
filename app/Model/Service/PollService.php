@@ -116,18 +116,6 @@ class PollService
         return $this->pollRule->isOpen($poll->endsAt, $this->clock->now());
     }
 
-    public function hasVoted(?UserEntity $user, PollEntity $poll) : bool
-    {
-        return $user !== null && $this->em
-            ->getRepository(PollVoteEntity::class)
-            ->count(
-                [
-                    'user' => $user,
-                    'poll' => $poll,
-                ],
-            ) > 0;
-    }
-
     public function mayVote(?UserEntity $user, PollEntity $poll) : bool
     {
         return $user !== null
@@ -216,5 +204,17 @@ class PollService
             },
             $answers,
         );
+    }
+
+    private function hasVoted(?UserEntity $user, PollEntity $poll) : bool
+    {
+        return $user !== null && $this->em
+            ->getRepository(PollVoteEntity::class)
+            ->count(
+                [
+                    'user' => $user,
+                    'poll' => $poll,
+                ],
+            ) > 0;
     }
 }
