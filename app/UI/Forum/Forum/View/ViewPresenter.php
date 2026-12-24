@@ -7,6 +7,7 @@ use App\Model\Entity\ForumEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\ForumPrivilege;
 use App\Model\Repository\TopicRepository;
+use App\Model\Rule\ForumReadableRule;
 use App\Model\Security\ForumPermissionService;
 use App\Model\Service\TopicMoveService;
 use App\Settings\ForumSettings;
@@ -28,6 +29,7 @@ class ViewPresenter extends Presenter
         private readonly ForumPermissionService $permissions,
         private readonly ForumJumpFormFactory $forumJumpFormFactory,
         private readonly TopicMoveService $topicMove,
+        private readonly ForumReadableRule $forumReadableRule,
     )
     {
         parent::__construct();
@@ -37,7 +39,7 @@ class ViewPresenter extends Presenter
     {
         $forum = $this->em->getRepository(ForumEntity::class)->findOneBy(['uuid' => $uuid]);
 
-        if ($forum === null || !$forum->active || ($forum->category !== null && !$forum->category->active)) {
+        if ($forum === null || !$this->forumReadableRule->isForumShown($forum)) {
             $this->error('Forum was not found.');
         }
 

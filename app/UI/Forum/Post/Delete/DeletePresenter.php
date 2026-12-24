@@ -7,6 +7,7 @@ use App\Forms\IconBootstrapForm;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\ForumPrivilege;
+use App\Model\Rule\ForumReadableRule;
 use App\Model\Security\ForumPermissionService;
 use App\Model\Service\PostWriteException;
 use App\Model\Service\PostWriteService;
@@ -30,6 +31,7 @@ class DeletePresenter extends ForumBasePresenter
         private readonly ForumPermissionService $permissions,
         private readonly PostWriteService $postWriteService,
         private readonly Translator $translator,
+        private readonly ForumReadableRule $forumReadableRule,
     )
     {
         parent::__construct();
@@ -39,7 +41,7 @@ class DeletePresenter extends ForumBasePresenter
     {
         $post = $this->em->getRepository(PostEntity::class)->findOneBy(['uuid' => $uuid]);
 
-        if ($post === null || !$post->topic->forum->active || !$post->topic->category->active) {
+        if ($post === null || !$this->forumReadableRule->isTopicShown($post->topic)) {
             $this->error('Post was not found.');
         }
 

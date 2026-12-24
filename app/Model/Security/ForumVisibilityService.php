@@ -7,6 +7,7 @@ use App\Model\Entity\ForumEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\ForumPrivilege;
+use App\Model\Rule\ForumReadableRule;
 
 /**
  * The forums whose content the viewer (null = guest) may read: active forums of an active category (or without one) where
@@ -21,6 +22,7 @@ class ForumVisibilityService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly ForumPermissionService $permissions,
+        private readonly ForumReadableRule $forumReadableRule,
     )
     {
         $this->visible = [];
@@ -66,9 +68,8 @@ class ForumVisibilityService
     {
         $forum = $topic->forum;
 
-        return $forum->active
-            && ($forum->category === null || $forum->category->active)
-            && $topic->category->active
+        return $this->forumReadableRule->isForumShown($forum)
+            && $this->forumReadableRule->isTopicShown($topic)
             && $this->permissions->isAllowed($viewer, $forum, ForumPrivilege::VIEW);
     }
 }

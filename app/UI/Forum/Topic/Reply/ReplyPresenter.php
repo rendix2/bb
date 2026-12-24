@@ -8,6 +8,7 @@ use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\ForumPrivilege;
+use App\Model\Rule\ForumReadableRule;
 use App\Model\Security\ForumPermissionService;
 use App\Model\Service\AttachmentService;
 use App\Model\Service\PostWriteException;
@@ -38,6 +39,7 @@ class ReplyPresenter extends ForumBasePresenter
         private readonly TopicPaginationService $topicPagination,
         private readonly Translator $translator,
         private readonly AttachmentService $attachmentService,
+        private readonly ForumReadableRule $forumReadableRule,
     )
     {
         parent::__construct();
@@ -47,7 +49,7 @@ class ReplyPresenter extends ForumBasePresenter
     {
         $topic = $this->em->getRepository(TopicEntity::class)->findOneBy(['uuid' => $uuid]);
 
-        if ($topic === null || !$topic->forum->active || !$topic->category->active) {
+        if ($topic === null || !$this->forumReadableRule->isTopicShown($topic)) {
             $this->error('Topic was not found.');
         }
 

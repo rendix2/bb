@@ -4,6 +4,7 @@ namespace App\UI\Forum\Topic\Attachments;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\TopicEntity;
+use App\Model\Rule\ForumReadableRule;
 use App\Model\Service\AttachmentService;
 use Nette\Application\UI\Presenter;
 
@@ -17,6 +18,7 @@ class AttachmentsPresenter extends Presenter
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly AttachmentService $attachmentService,
+        private readonly ForumReadableRule $forumReadableRule,
     )
     {
         parent::__construct();
@@ -26,7 +28,7 @@ class AttachmentsPresenter extends Presenter
     {
         $topic = $this->em->getRepository(TopicEntity::class)->findOneBy(['uuid' => $uuid]);
 
-        if ($topic === null || !$topic->forum->active || !$topic->category->active) {
+        if ($topic === null || !$this->forumReadableRule->isTopicShown($topic)) {
             $this->error('Topic was not found.');
         }
 

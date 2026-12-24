@@ -6,6 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\ForumPrivilege;
+use App\Model\Rule\ForumReadableRule;
 use App\Model\Security\ForumPermissionService;
 use App\Model\Service\TopicWatchService;
 use Nette\Application\UI\Presenter;
@@ -24,6 +25,7 @@ class WatchersPresenter extends Presenter
         private readonly EntityManagerDecorator $em,
         private readonly ForumPermissionService $permissions,
         private readonly TopicWatchService $topicWatchService,
+        private readonly ForumReadableRule $forumReadableRule,
     )
     {
         parent::__construct();
@@ -33,7 +35,7 @@ class WatchersPresenter extends Presenter
     {
         $topic = $this->em->getRepository(TopicEntity::class)->findOneBy(['uuid' => $uuid]);
 
-        if ($topic === null || !$topic->forum->active || !$topic->category->active) {
+        if ($topic === null || !$this->forumReadableRule->isTopicShown($topic)) {
             $this->error('Topic was not found.');
         }
 

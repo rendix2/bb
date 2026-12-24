@@ -5,6 +5,7 @@ namespace App\UI\Forum\Post\History;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Rule\ForumReadableRule;
 use App\Model\Service\PostHistoryService;
 use Nette\Application\UI\Presenter;
 use Nette\Http\IResponse;
@@ -20,6 +21,7 @@ class HistoryPresenter extends Presenter
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly PostHistoryService $postHistory,
+        private readonly ForumReadableRule $forumReadableRule,
     )
     {
         parent::__construct();
@@ -29,7 +31,7 @@ class HistoryPresenter extends Presenter
     {
         $post = $this->em->getRepository(PostEntity::class)->findOneBy(['uuid' => $uuid]);
 
-        if ($post === null || !$post->topic->forum->active || !$post->topic->category->active) {
+        if ($post === null || !$this->forumReadableRule->isTopicShown($post->topic)) {
             $this->error('Post was not found.');
         }
 

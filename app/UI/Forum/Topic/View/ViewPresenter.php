@@ -10,6 +10,7 @@ use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\ForumPrivilege;
 use App\Model\Repository\PostRepository;
+use App\Model\Rule\ForumReadableRule;
 use App\Model\Security\ForumPermissionService;
 use App\Model\Service\AttachmentService;
 use App\Model\Service\PollService;
@@ -57,6 +58,7 @@ class ViewPresenter extends ForumBasePresenter
         private readonly ReportService $reportService,
         private readonly PostHistoryService $postHistory,
         private readonly ForumJumpFormFactory $forumJumpFormFactory,
+        private readonly ForumReadableRule $forumReadableRule,
     )
     {
         parent::__construct();
@@ -69,7 +71,7 @@ class ViewPresenter extends ForumBasePresenter
     {
         $topic = $this->em->getRepository(TopicEntity::class)->findOneBy(['uuid' => $uuid]);
 
-        if ($topic === null || !$topic->forum->active || !$topic->category->active) {
+        if ($topic === null || !$this->forumReadableRule->isTopicShown($topic)) {
             $this->error('Topic was not found.');
         }
 

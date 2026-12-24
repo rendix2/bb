@@ -7,6 +7,7 @@ use App\Forms\IconBootstrapForm;
 use App\Model\Entity\ForumEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Rule\ForumReadableRule;
 use App\Model\Service\ForumTreeService;
 use App\Model\Service\PostWriteException;
 use App\Model\Service\TopicMoveService;
@@ -31,6 +32,7 @@ class MovePresenter extends ForumBasePresenter
         private readonly TopicMoveService $topicMove,
         private readonly ForumTreeService $forumTree,
         private readonly Translator $translator,
+        private readonly ForumReadableRule $forumReadableRule,
     )
     {
         parent::__construct();
@@ -40,7 +42,7 @@ class MovePresenter extends ForumBasePresenter
     {
         $topic = $this->em->getRepository(TopicEntity::class)->findOneBy(['uuid' => $uuid]);
 
-        if ($topic === null || !$topic->forum->active || !$topic->category->active) {
+        if ($topic === null || !$this->forumReadableRule->isTopicShown($topic)) {
             $this->error('Topic was not found.');
         }
 

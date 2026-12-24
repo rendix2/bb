@@ -6,6 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Rule\ForumReadableRule;
 use App\Model\Service\PostWriteException;
 use App\Model\Service\ReportService;
 use App\Model\Service\TopicPaginationService;
@@ -30,6 +31,7 @@ class ReportPresenter extends ForumBasePresenter
         private readonly ReportService $reportService,
         private readonly TopicPaginationService $topicPagination,
         private readonly Translator $translator,
+        private readonly ForumReadableRule $forumReadableRule,
     )
     {
         parent::__construct();
@@ -39,7 +41,7 @@ class ReportPresenter extends ForumBasePresenter
     {
         $post = $this->em->getRepository(PostEntity::class)->findOneBy(['uuid' => $uuid]);
 
-        if ($post === null || !$post->topic->forum->active || !$post->topic->category->active) {
+        if ($post === null || !$this->forumReadableRule->isTopicShown($post->topic)) {
             $this->error('Post was not found.');
         }
 

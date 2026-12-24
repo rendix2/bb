@@ -4,6 +4,7 @@ namespace App\UI\Forum\Forum\Rules;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\ForumEntity;
+use App\Model\Rule\ForumReadableRule;
 use Nette\Application\UI\Presenter;
 
 /**
@@ -13,6 +14,7 @@ class RulesPresenter extends Presenter
 {
     public function __construct(
         private readonly EntityManagerDecorator $em,
+        private readonly ForumReadableRule $forumReadableRule,
     )
     {
         parent::__construct();
@@ -22,7 +24,7 @@ class RulesPresenter extends Presenter
     {
         $forum = $this->em->getRepository(ForumEntity::class)->findOneBy(['uuid' => $uuid]);
 
-        if ($forum === null || !$forum->active || ($forum->category !== null && !$forum->category->active)) {
+        if ($forum === null || !$this->forumReadableRule->isForumShown($forum)) {
             $this->error('Forum was not found.');
         }
 

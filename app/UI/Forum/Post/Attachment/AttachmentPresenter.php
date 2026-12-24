@@ -4,6 +4,7 @@ namespace App\UI\Forum\Post\Attachment;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\FileEntity;
+use App\Model\Rule\ForumReadableRule;
 use App\Model\Service\AttachmentService;
 use Nette\Application\Responses\FileResponse;
 use Nette\Application\UI\Presenter;
@@ -17,6 +18,7 @@ class AttachmentPresenter extends Presenter
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly AttachmentService $attachmentService,
+        private readonly ForumReadableRule $forumReadableRule,
     )
     {
         parent::__construct();
@@ -26,7 +28,7 @@ class AttachmentPresenter extends Presenter
     {
         $file = $this->em->getRepository(FileEntity::class)->findOneBy(['uuid' => $uuid]);
 
-        if ($file === null || !$file->post->topic->forum->active || !$file->post->topic->category->active) {
+        if ($file === null || !$this->forumReadableRule->isTopicShown($file->post->topic)) {
             $this->error('Attachment was not found.');
         }
 

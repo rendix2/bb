@@ -12,6 +12,7 @@ use App\Model\Rule\AutoLoginRule;
 use App\Model\Rule\BanInputRule;
 use App\Model\Rule\EmailChangeRule;
 use App\Model\Rule\ExpiryRule;
+use App\Model\Rule\ForumReadableRule;
 use App\Model\Rule\ForumRoleRule;
 use App\Model\Rule\ForumStructureRule;
 use App\Model\Rule\ForumTreeRule;
@@ -89,6 +90,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('PasswordHashRule'), (new ServiceDefinition())->setType(PasswordHashRule::class));
         $builder->addDefinition($this->prefix('UserRankRule'), (new ServiceDefinition())->setType(UserRankRule::class));
         $builder->addDefinition($this->prefix('PollRule'), (new ServiceDefinition())->setType(PollRule::class));
+        $builder->addDefinition($this->prefix('ForumReadableRule'), (new ServiceDefinition())->setType(ForumReadableRule::class));
         $builder->addDefinition($this->prefix('ForumTreeRule'), (new ServiceDefinition())->setType(ForumTreeRule::class));
         $builder->addDefinition($this->prefix('AccountDeletionRule'), (new ServiceDefinition())->setType(AccountDeletionRule::class));
         $builder->addDefinition($this->prefix('AttachmentRule'), (new ServiceDefinition())->setType(AttachmentRule::class));

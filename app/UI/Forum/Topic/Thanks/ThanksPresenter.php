@@ -6,6 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\ThankEntity;
 use App\Model\Entity\TopicEntity;
+use App\Model\Rule\ForumReadableRule;
 use App\Model\Service\ThankService;
 use App\Model\Service\TopicPaginationService;
 use Nette\Application\UI\Presenter;
@@ -21,6 +22,7 @@ class ThanksPresenter extends Presenter
         private readonly EntityManagerDecorator $em,
         private readonly ThankService $thankService,
         private readonly TopicPaginationService $topicPagination,
+        private readonly ForumReadableRule $forumReadableRule,
     )
     {
         parent::__construct();
@@ -30,7 +32,7 @@ class ThanksPresenter extends Presenter
     {
         $topic = $this->em->getRepository(TopicEntity::class)->findOneBy(['uuid' => $uuid]);
 
-        if ($topic === null || !$topic->forum->active || !$topic->category->active) {
+        if ($topic === null || !$this->forumReadableRule->isTopicShown($topic)) {
             $this->error('Topic was not found.');
         }
 
