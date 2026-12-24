@@ -139,8 +139,6 @@ routing:
     cache: false
 
 tracy:
-    # never shown nor logged by Tracy (a BlueScreen in log/): also a parameter of the URL. The common list of the four projects
-    keysToHide: [password, pass, key, forgetKey, apiKey, apiToken, token, secret, x-api-token, authcode, PHPSESSID, passwordFingerprint]
     maxLength: 500
     maxDepth: 10
     showLocation: true
