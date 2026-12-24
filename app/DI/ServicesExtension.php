@@ -35,6 +35,7 @@ use App\Model\Rule\ProtectedRoleRule;
 use App\Model\Rule\ReportHandlingRule;
 use App\Model\Rule\RowIdRule;
 use App\Model\Rule\SessionRule;
+use App\Model\Rule\UploadedImageRule;
 use App\Model\Rule\UserRankRule;
 use App\Model\Service\SystemClock;
 use Contributte\FormsBootstrap\BootstrapForm;
@@ -97,6 +98,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('ForumReadableRule'), (new ServiceDefinition())->setType(ForumReadableRule::class));
         $builder->addDefinition($this->prefix('FloodRule'), (new ServiceDefinition())->setType(FloodRule::class));
         $builder->addDefinition($this->prefix('ForumTreeRule'), (new ServiceDefinition())->setType(ForumTreeRule::class));
+        $builder->addDefinition($this->prefix('UploadedImageRule'), (new ServiceDefinition())->setType(UploadedImageRule::class));
         $builder->addDefinition($this->prefix('PollInputRule'), (new ServiceDefinition())->setType(PollInputRule::class));
         $builder->addDefinition($this->prefix('PrivateMessageRule'), (new ServiceDefinition())->setType(PrivateMessageRule::class));
         $builder->addDefinition($this->prefix('MessageTextRule'), (new ServiceDefinition())->setType(MessageTextRule::class));

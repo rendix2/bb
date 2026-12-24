@@ -2,6 +2,7 @@
 
 namespace App\Model\Service;
 
+use App\Model\Rule\UploadedImageRule;
 use Nette\Http\FileUpload;
 use Nette\Utils\Image;
 use Nette\Utils\ImageException;
@@ -21,7 +22,11 @@ class UploadedImageReader
     public const string ERROR_DIMENSIONS = 'dimensions';
     public const string ERROR_ANIMATED = 'animated';
 
-    private const array TYPES = [ImageType::JPEG, ImageType::PNG, ImageType::GIF, ImageType::WEBP];
+    public function __construct(
+        private readonly UploadedImageRule $uploadedImageRule,
+    )
+    {
+    }
 
     /**
      * @throws UploadedImageException
@@ -39,17 +44,17 @@ class UploadedImageReader
         $path = $upload->getTemporaryFile();
         $type = Image::detectTypeFromFile($path, $width, $height);
 
-        if ($type === null || !in_array($type, self::TYPES, true)) {
+        if (!$this->uploadedImageRule->isAllowedType($type)) {
             throw new UploadedImageException(self::ERROR_TYPE);
         }
 
-        if ((int) $width > $maxWidth || (int) $height > $maxHeight) {
+        if ($this->uploadedImageRule->isTooBig((int) $width, (int) $height, $maxWidth, $maxHeight)) {
             throw new UploadedImageException(self::ERROR_DIMENSIONS);
         }
 
         $content = (string) file_get_contents($path);
 
-        if ($type === ImageType::GIF && $this->isAnimatedGif($content)) {
+        if ($type === ImageType::GIF && $this->uploadedImageRule->isAnimatedGif($content)) {
             throw new UploadedImageException(self::ERROR_ANIMATED);
         }
 
@@ -58,55 +63,5 @@ class UploadedImageReader
         } catch (ImageException $exception) {
             throw new UploadedImageException(self::ERROR_TYPE, previous: $exception);
         }
-    }
-
-    /**
-     * More than one image in the GIF (its blocks are walked; GD would quietly take the first frame only).
-     */
-    private function isAnimatedGif(string $content) : bool
-    {
-        $length = strlen($content);
-
-        if ($length < 13) {
-            return false;
-        }
-
-        $packed = ord($content[10]);
-        // the header (6), the logical screen descriptor (7) and the global color table
-        $position = 13 + (($packed & 0x80) !== 0 ? 3 * (2 << ($packed & 0x07)) : 0);
-        $frames = 0;
-
-        while ($position < $length) {
-            $block = ord($content[$position]);
-
-            if ($block === 0x2C) {
-                if (++$frames > 1) {
-                    return true;
-                }
-
-                if ($position + 10 > $length) {
-                    return false;
-                }
-
-                $packed = ord($content[$position + 9]);
-                // the image descriptor (10), the local color table and the LZW minimum code size (1)
-                $position += 10 + (($packed & 0x80) !== 0 ? 3 * (2 << ($packed & 0x07)) : 0) + 1;
-            } elseif ($block === 0x21) {
-                // an extension: the introducer and the label
-                $position += 2;
-            } else {
-                // the trailer (0x3B) or garbage
-                return false;
-            }
-
-            // the data sub-blocks up to the terminator
-            while ($position < $length && ($size = ord($content[$position])) !== 0) {
-                $position += $size + 1;
-            }
-
-            $position++;
-        }
-
-        return false;
     }
 }
