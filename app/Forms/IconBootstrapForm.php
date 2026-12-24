@@ -3,7 +3,7 @@
 namespace App\Forms;
 
 use App\Forms\Renderer\IconBootstrapRenderer;
-use App\Model\Service\PrivateMessageService;
+use App\Model\Rule\PrivateMessageRule;
 use Contributte\FormsBootstrap\BootstrapForm;
 
 /**
@@ -22,9 +22,9 @@ class IconBootstrapForm extends BootstrapForm
     public const int LONG_TEXT_MAX_LENGTH = 1000000;
 
     /**
-     * A list of usernames separated by commas: PrivateMessageService::MAX_PARTICIPANTS times a username (512) with ", ".
+     * A list of usernames separated by commas: PrivateMessageRule::MAX_PARTICIPANTS times a username (512) with ", ".
      */
-    public const int USERNAME_LIST_MAX_LENGTH = PrivateMessageService::MAX_PARTICIPANTS * 514;
+    public const int USERNAME_LIST_MAX_LENGTH = PrivateMessageRule::MAX_PARTICIPANTS * 514;
 
     public function __construct()
     {

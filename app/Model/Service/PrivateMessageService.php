@@ -9,8 +9,10 @@ use App\Model\Entity\PrivateMessageThreadEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\BanScope;
 use App\Model\Enum\MessageTextProblem;
+use App\Model\Enum\PrivateMessageRecipientProblem;
 use App\Model\Rule\FloodRule;
 use App\Model\Rule\MessageTextRule;
+use App\Model\Rule\PrivateMessageRule;
 use App\Settings\PostSetting;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Http\IRequest;
@@ -42,11 +44,6 @@ class PrivateMessageService
     public const string ERROR_TOO_LONG = 'forum-pm.error.tooLong';
     public const string ERROR_FLOOD = 'forum-pm.error.flood';
 
-    /** participants of one thread including the founder */
-    public const int MAX_PARTICIPANTS = 20;
-
-    private const int SUBJECT_MAX_LENGTH = 1024;
-
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly PostSetting $postSetting,
@@ -56,6 +53,7 @@ class PrivateMessageService
         private readonly ClockInterface $clock,
         private readonly MessageTextRule $messageTextRule,
         private readonly FloodRule $floodRule,
+        private readonly PrivateMessageRule $privateMessageRule,
     )
     {
     }
@@ -70,7 +68,7 @@ class PrivateMessageService
         $this->checkBan($author);
         $subject = Strings::trim($subject);
 
-        if ($subject === '' || Strings::length($subject) > self::SUBJECT_MAX_LENGTH) {
+        if (!$this->privateMessageRule->isSubjectValid($subject)) {
             throw new PrivateMessageException(self::ERROR_SUBJECT);
         }
 
@@ -80,8 +78,8 @@ class PrivateMessageService
             throw new PrivateMessageException(self::ERROR_NO_RECIPIENT);
         }
 
-        if (count($recipients) + 1 > self::MAX_PARTICIPANTS) {
-            throw new PrivateMessageException(self::ERROR_TOO_MANY, ['max' => self::MAX_PARTICIPANTS]);
+        if ($this->privateMessageRule->isTooMany(count($recipients) + 1)) {
+            throw new PrivateMessageException(self::ERROR_TOO_MANY, ['max' => PrivateMessageRule::MAX_PARTICIPANTS]);
         }
 
         $text = $this->checkText($text);
@@ -117,13 +115,13 @@ class PrivateMessageService
      */
     public function createAutomaticThread(UserEntity $author, UserEntity $recipient, string $subject, string $text) : ?PrivateMessageThreadEntity
     {
-        if ($recipient->id === $author->id || !$recipient->isActive) {
+        if (!$this->privateMessageRule->isAutomaticMessageSent($author, $recipient)) {
             return null;
         }
 
         $thread = new PrivateMessageThreadEntity($this->clock->now());
         $thread->user = $author;
-        $thread->subject = Strings::truncate(Strings::trim($subject), self::SUBJECT_MAX_LENGTH);
+        $thread->subject = Strings::truncate(Strings::trim($subject), PrivateMessageRule::SUBJECT_MAX_LENGTH);
 
         $message = $this->em
             ->wrapInTransaction(
@@ -177,7 +175,7 @@ class PrivateMessageService
         $this->checkBan($founder);
         $this->requireParticipant($founder, $thread);
 
-        if ($thread->user?->id !== $founder->id) {
+        if (!$this->privateMessageRule->isFounder($thread, $founder)) {
             throw new PrivateMessageException(self::ERROR_NOT_FOUNDER);
         }
 
@@ -189,16 +187,18 @@ class PrivateMessageService
 
         $active = $this->activeParticipants($thread);
 
-        foreach ($recipients as $recipient) {
-            foreach ($active as $participant) {
-                if ($participant->user->id === $recipient->id) {
-                    throw new PrivateMessageException(self::ERROR_ALREADY_PARTICIPANT, ['username' => $recipient->username]);
-                }
-            }
+        $present = $this->privateMessageRule
+            ->alreadyParticipating(
+                array_map(static fn (PrivateMessageParticipantEntity $participant) : int => $participant->user->id, $active),
+                $recipients,
+            );
+
+        if ($present !== null) {
+            throw new PrivateMessageException(self::ERROR_ALREADY_PARTICIPANT, ['username' => $present->username]);
         }
 
-        if (count($active) + count($recipients) > self::MAX_PARTICIPANTS) {
-            throw new PrivateMessageException(self::ERROR_TOO_MANY, ['max' => self::MAX_PARTICIPANTS]);
+        if ($this->privateMessageRule->isTooMany(count($active) + count($recipients))) {
+            throw new PrivateMessageException(self::ERROR_TOO_MANY, ['max' => PrivateMessageRule::MAX_PARTICIPANTS]);
         }
 
         $this->em
@@ -364,21 +364,6 @@ class PrivateMessageService
         return $result;
     }
 
-    /**
-     * Usernames written by the user ("a, b" or one per line) as a list without empty items.
-     *
-     * @return list<string>
-     */
-    public function parseUsernames(string $usernames) : array
-    {
-        return array_values(
-            array_filter(
-                array_map(static fn (string $username) : string => Strings::trim($username), Strings::split($usernames, '~[,;\n]~')),
-                static fn (string $username) : bool => $username !== '',
-            ),
-        );
-    }
-
     private function threadsQuery(UserEntity $user) : QueryBuilder
     {
         return $this->em
@@ -401,14 +386,19 @@ class PrivateMessageService
         foreach ($usernames as $username) {
             $recipient = $this->em->getRepository(UserEntity::class)->findOneByUsername(Strings::trim($username));
 
-            if ($recipient === null || !$recipient->isActive) {
-                throw new PrivateMessageException(self::ERROR_UNKNOWN_RECIPIENT, ['username' => Strings::trim($username)]);
+            $problem = $this->privateMessageRule->problemOfRecipient($recipient, $author);
+
+            if ($problem !== null) {
+                throw match ($problem) {
+                    PrivateMessageRecipientProblem::Unknown => new PrivateMessageException(
+                        self::ERROR_UNKNOWN_RECIPIENT,
+                        ['username' => Strings::trim($username)],
+                    ),
+                    PrivateMessageRecipientProblem::Self => new PrivateMessageException(self::ERROR_SELF),
+                };
             }
 
-            if ($recipient->id === $author->id) {
-                throw new PrivateMessageException(self::ERROR_SELF);
-            }
-
+            assert($recipient !== null);
             $recipients[$recipient->id] = $recipient;
         }
 

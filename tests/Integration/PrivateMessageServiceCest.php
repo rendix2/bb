@@ -6,6 +6,7 @@ use App\Model\Entity\PrivateMessageEntity;
 use App\Model\Entity\PrivateMessageParticipantEntity;
 use App\Model\Entity\PrivateMessageThreadEntity;
 use App\Model\Entity\UserEntity;
+use App\Model\Rule\PrivateMessageRule;
 use App\Model\Service\PrivateMessageException;
 use App\Model\Service\PrivateMessageService as S;
 use DateTimeImmutable;
@@ -103,7 +104,7 @@ class PrivateMessageServiceCest
 
         $usernames = [];
 
-        for ($i = 0; $i < S::MAX_PARTICIPANTS; $i++) {
+        for ($i = 0; $i < PrivateMessageRule::MAX_PARTICIPANTS; $i++) {
             $usernames[] = $I->createUser('Many')->username;
         }
 
@@ -116,6 +117,35 @@ class PrivateMessageServiceCest
         );
         array_pop($usernames);
         $this->service($I)->createThread($author, 'S', $usernames, 'Hello there');
+    }
+
+    public function theSubjectAndTheParticipantsOnTheLimitsAreTaken(IntegrationTester $I) : void
+    {
+        $author = $I->createUser('Limits');
+        $anna = $I->createUser('Anna');
+        $thread = $this->service($I)->createThread($author, ' ' . str_repeat('č', 1024) . ' ', [$anna->username], 'Hello there');
+        $I->assertSame(str_repeat('č', 1024), $thread->subject);
+
+        $more = [];
+
+        // with the author and Anna: exactly MAX_PARTICIPANTS
+        for ($i = 2; $i < PrivateMessageRule::MAX_PARTICIPANTS; $i++) {
+            $more[] = $I->createUser('More')->username;
+        }
+
+        $this->service($I)->addParticipants($author, $thread, $more);
+        $I->assertCount(PrivateMessageRule::MAX_PARTICIPANTS, $this->service($I)->activeParticipants($thread));
+        $last = $I->createUser('TooMany')->username;
+        $this->expectError($I, S::ERROR_TOO_MANY, fn () => $this->service($I)->addParticipants($author, $thread, [$last]));
+    }
+
+    public function theAutomaticMessageIsNotSentToTheAuthorNorToAnInactiveUser(IntegrationTester $I) : void
+    {
+        $author = $I->createUser('Moderator');
+        $inactive = $I->createUser('Gone', false);
+
+        $I->assertNull($this->service($I)->createAutomaticThread($author, $author, 'S', 'Text'));
+        $I->assertNull($this->service($I)->createAutomaticThread($author, $inactive, 'S', 'Text'));
     }
 
     public function theTextOnTheLimitsIsTaken(IntegrationTester $I) : void
@@ -294,12 +324,6 @@ class PrivateMessageServiceCest
         $I->assertSame(1, $this->service($I)->unreadCount($anna));
         $this->service($I)->setRead($anna, $thread, true);
         $I->assertSame(0, $this->service($I)->unreadCount($anna));
-    }
-
-    public function usernamesAreParsed(IntegrationTester $I) : void
-    {
-        $I->assertSame(['anna', 'Bob', 'c d'], $this->service($I)->parseUsernames(" anna, Bob;\n\n c d ,"));
-        $I->assertSame([], $this->service($I)->parseUsernames(' , '));
     }
 
     private function participant(IntegrationTester $I, UserEntity $user, PrivateMessageThreadEntity $thread) : PrivateMessageParticipantEntity

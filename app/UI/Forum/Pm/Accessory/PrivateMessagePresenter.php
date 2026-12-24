@@ -5,6 +5,7 @@ namespace App\UI\Forum\Pm\Accessory;
 use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
 use App\Model\Entity\UserEntity;
+use App\Model\Rule\PrivateMessageRule;
 use App\Model\Service\PrivateMessageException;
 use App\Model\Service\PrivateMessageService;
 use App\UI\Forum\ForumBasePresenter;
@@ -23,6 +24,7 @@ abstract class PrivateMessagePresenter extends ForumBasePresenter
         protected readonly EntityManagerDecorator $em,
         protected readonly PrivateMessageService $privateMessages,
         protected readonly Translator $translator,
+        protected readonly PrivateMessageRule $privateMessageRule,
     )
     {
         parent::__construct();

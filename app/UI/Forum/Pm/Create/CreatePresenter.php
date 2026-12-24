@@ -74,7 +74,7 @@ class CreatePresenter extends PrivateMessagePresenter
                 ->createThread(
                     $this->viewer,
                     $values->subject,
-                    $this->privateMessages->parseUsernames($values->recipients),
+                    $this->privateMessageRule->parseUsernames($values->recipients),
                     $values->text,
                 );
         } catch (PrivateMessageException $exception) {

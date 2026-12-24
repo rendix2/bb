@@ -17,6 +17,7 @@ use App\Model\Rule\IpAddressRule;
 use App\Model\Rule\LoginAttemptRule;
 use App\Model\Rule\MessageTextRule;
 use App\Model\Rule\PollRule;
+use App\Model\Rule\PrivateMessageRule;
 use App\Model\Security\ForumPermissionService;
 use App\Model\Service\AttachmentService;
 use App\Model\Service\BanService;
@@ -208,6 +209,7 @@ class ClockDrivenServicesCest
             $clock,
             new MessageTextRule(),
             new FloodRule(),
+            new PrivateMessageRule(),
         );
         $thread = $service->createThread($author, 'Clock', [$reader->username], 'The first message');
 
@@ -292,6 +294,7 @@ class ClockDrivenServicesCest
             $clock,
             new MessageTextRule(),
             new FloodRule(),
+            new PrivateMessageRule(),
         );
         $thread = $messages->createThread($author, 'Edge', [$reader->username], 'The first message');
         $clock->moveTo(new DateTimeImmutable('2030-01-01 12:00:19'));

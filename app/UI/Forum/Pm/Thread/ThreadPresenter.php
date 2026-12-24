@@ -107,7 +107,7 @@ class ThreadPresenter extends PrivateMessagePresenter
                     ->addParticipants(
                         $this->viewer,
                         $this->thread,
-                        $this->privateMessages->parseUsernames((string) $form->getValues('array')['usernames'])
+                        $this->privateMessageRule->parseUsernames((string) $form->getValues('array')['usernames'])
                     );
             } catch (PrivateMessageException $exception) {
                 $this->formError($form, $exception);
