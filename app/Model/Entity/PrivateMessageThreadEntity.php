@@ -59,11 +59,11 @@ class PrivateMessageThreadEntity
     #[OneToMany(targetEntity: PrivateMessageParticipantEntity::class, mappedBy: 'thread')]
     public Collection $participants;
 
-    public function __construct()
+    public function __construct(DateTimeImmutable $now)
     {
         $this->uuid = Uuid::uuid4();
         $this->user = null;
-        $this->createdAt = new DateTimeImmutable();
+        $this->createdAt = $now;
         $this->lastMessageAt = $this->createdAt;
         $this->updatedAt = null;
 

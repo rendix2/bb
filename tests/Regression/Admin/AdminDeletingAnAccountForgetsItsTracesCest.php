@@ -6,6 +6,7 @@ use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserLoginAttemptEntity;
 use App\Model\Entity\UserPasswordRequestAttemptEntity;
+use DateTimeImmutable;
 use Tests\Support\RegressionTester;
 
 /**
@@ -78,12 +79,12 @@ class AdminDeletingAnAccountForgetsItsTracesCest
         $mail->body = 'Body';
         $I->em()->persist($mail);
 
-        $passwordAttempt = new UserPasswordRequestAttemptEntity();
+        $passwordAttempt = new UserPasswordRequestAttemptEntity(new DateTimeImmutable());
         $passwordAttempt->email = $email;
         $passwordAttempt->ipAddress = '127.0.0.1';
         $I->em()->persist($passwordAttempt);
 
-        $loginAttempt = new UserLoginAttemptEntity();
+        $loginAttempt = new UserLoginAttemptEntity(new DateTimeImmutable());
         $loginAttempt->username = $username;
         $loginAttempt->ipAddress = '127.0.0.1';
         $loginAttempt->userAgent = null;

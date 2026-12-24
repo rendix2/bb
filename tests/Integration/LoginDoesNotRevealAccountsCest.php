@@ -33,7 +33,7 @@ class LoginDoesNotRevealAccountsCest
         /** @var Passwords $passwords */
         $passwords = $I->grabService(Passwords::class);
 
-        $user = new UserEntity();
+        $user = new UserEntity(new DateTimeImmutable());
 
         $user->language = $I->firstLanguage();
         $user->isActive = false;

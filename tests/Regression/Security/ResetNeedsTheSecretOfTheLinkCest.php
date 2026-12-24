@@ -4,6 +4,7 @@ namespace Tests\Regression\Security;
 
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
+use DateTimeImmutable;
 use Nette\Application\BadRequestException;
 use Tests\Support\RegressionTester;
 
@@ -46,7 +47,7 @@ class ResetNeedsTheSecretOfTheLinkCest
         $user = $I->createUser('Reset');
         $hashBefore = $user->password;
 
-        $request = new UserPasswordRequestEntity();
+        $request = new UserPasswordRequestEntity(new DateTimeImmutable());
         $request->user = $user;
         $request->forgetKey = 'the-secret';
         $request->validUntil = new \DateTimeImmutable($validUntil);

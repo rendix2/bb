@@ -48,11 +48,11 @@ class SessionEntity
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, options: ['comment' => 'Last activity'])]
     public DateTimeImmutable $lastActivity;
 
-    public function __construct()
+    public function __construct(DateTimeImmutable $now)
     {
         $this->uuid = Uuid::uuid4();
 
-        $this->createdAt = new DateTimeImmutable();
+        $this->createdAt = $now;
         $this->updatedAt = null;
     }
 }

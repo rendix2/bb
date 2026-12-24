@@ -48,9 +48,9 @@ class ClockDrivenTimesCest
         $clock = new FixedClock(new DateTimeImmutable('2030-01-01 12:00:00'));
         $tokens = new AutoLoginTokenService($I->grabService(EntityManagerDecorator::class), new ExpiryRule(), $clock);
         $token = $tokens->issue($user, '127.0.0.1', null, null);
-        // the entity still sets its first validity from the real time: the test puts it to the instant of the clock
         $record = $I->em()->getRepository(UserAutoLoginEntity::class)->findOneBy(['user' => $user->id]);
         $I->assertNotNull($record);
+        $I->assertEquals(new DateTimeImmutable('+' . UserAutoLoginEntity::LIFETIME_DAYS . ' days 2030-01-01 12:00:00'), $record->validUntil);
         $record->validUntil = $clock->now();
         $I->em()->flush();
         $I->assertNotNull($tokens->find($token));
@@ -175,7 +175,7 @@ class ClockDrivenTimesCest
 
     private function resetRequest(IntegrationTester $I, UserEntity $user) : void
     {
-        $request = new UserPasswordRequestEntity();
+        $request = new UserPasswordRequestEntity(new DateTimeImmutable());
         $request->user = $user;
         $request->forgetKey = 'clock-secret';
         $request->validUntil = new DateTimeImmutable('2030-01-01 12:00:00');

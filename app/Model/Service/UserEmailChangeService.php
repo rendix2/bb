@@ -58,7 +58,7 @@ class UserEmailChangeService
 
         $token = Random::generate(64, '0-9a-f');
 
-        $request = new UserEmailChangeRequestEntity();
+        $request = new UserEmailChangeRequestEntity($this->clock->now());
         $request->user = $user;
         $request->newEmail = $newEmail;
         $request->tokenHash = hash('sha256', $token);
@@ -146,7 +146,7 @@ class UserEmailChangeService
 
         $oldEmail = $user->email;
 
-        $user->changeEmail($newEmail);
+        $user->changeEmail($newEmail, $this->clock->now());
         $user->updatedAt = $this->clock->now();
 
         $this->em->remove($request);

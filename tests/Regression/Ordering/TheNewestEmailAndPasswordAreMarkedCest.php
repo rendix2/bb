@@ -62,7 +62,7 @@ class TheNewestEmailAndPasswordAreMarkedCest
 
     private function email(RegressionTester $I, UserEntity $user, string $address) : UserEmailEntity
     {
-        $email = new UserEmailEntity();
+        $email = new UserEmailEntity(new DateTimeImmutable());
         $email->user = $I->em()->getReference(UserEntity::class, $user->id);
         $email->email = $address;
         $I->em()->persist($email);
@@ -73,7 +73,7 @@ class TheNewestEmailAndPasswordAreMarkedCest
 
     private function password(RegressionTester $I, UserEntity $user, string $hash) : UserPasswordEntity
     {
-        $password = new UserPasswordEntity();
+        $password = new UserPasswordEntity(new DateTimeImmutable());
         $password->user = $I->em()->getReference(UserEntity::class, $user->id);
         $password->password = $hash;
         $I->em()->persist($password);

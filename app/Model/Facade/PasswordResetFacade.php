@@ -108,7 +108,7 @@ class PasswordResetFacade
         $user->password = $hash;
         $user->updatedAt = $this->clock->now();
 
-        $used = new UserPasswordEntity();
+        $used = new UserPasswordEntity($this->clock->now());
         $used->user = $user;
         $used->password = $hash;
         $user->addUserPasswordEntity($used);

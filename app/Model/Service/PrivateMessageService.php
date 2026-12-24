@@ -82,7 +82,7 @@ class PrivateMessageService
         $text = $this->checkText($text);
         $this->checkFlood($author);
 
-        $thread = new PrivateMessageThreadEntity();
+        $thread = new PrivateMessageThreadEntity($this->clock->now());
         $thread->user = $author;
         $thread->subject = $subject;
 
@@ -116,7 +116,7 @@ class PrivateMessageService
             return null;
         }
 
-        $thread = new PrivateMessageThreadEntity();
+        $thread = new PrivateMessageThreadEntity($this->clock->now());
         $thread->user = $author;
         $thread->subject = Strings::truncate(Strings::trim($subject), self::SUBJECT_MAX_LENGTH);
 
@@ -430,7 +430,7 @@ class PrivateMessageService
 
     private function newParticipant(PrivateMessageThreadEntity $thread, UserEntity $user) : PrivateMessageParticipantEntity
     {
-        $participant = new PrivateMessageParticipantEntity();
+        $participant = new PrivateMessageParticipantEntity($this->clock->now());
         $participant->thread = $thread;
         $participant->user = $user;
         $thread->participants->add($participant);
@@ -441,7 +441,7 @@ class PrivateMessageService
 
     private function newMessage(PrivateMessageThreadEntity $thread, UserEntity $author, string $text) : PrivateMessageEntity
     {
-        $message = new PrivateMessageEntity();
+        $message = new PrivateMessageEntity($this->clock->now());
         $message->thread = $thread;
         $message->user = $author;
         $message->text = $text;

@@ -111,7 +111,7 @@ class ClockDrivenServicesCest
         $name = 'clockattempts' . random_int(100000, 999999);
 
         for ($i = 0; $i < 5; $i++) {
-            $attempt = new UserLoginAttemptEntity();
+            $attempt = new UserLoginAttemptEntity(new DateTimeImmutable());
             $attempt->username = $name;
             $attempt->ipAddress = '127.0.0.1';
             $attempt->userAgent = null;
@@ -140,7 +140,7 @@ class ClockDrivenServicesCest
     {
         $user = $I->createUser('clockemail');
         $token = str_repeat('a', 64);
-        $request = new UserEmailChangeRequestEntity();
+        $request = new UserEmailChangeRequestEntity(new DateTimeImmutable());
         $request->user = $user;
         $request->newEmail = 'new' . $user->email;
         $request->tokenHash = hash('sha256', $token);

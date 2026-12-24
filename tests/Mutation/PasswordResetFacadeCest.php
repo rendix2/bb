@@ -55,7 +55,7 @@ class PasswordResetFacadeCest
 
     private function request(MutationTester $I, UserEntity $user) : void
     {
-        $request = new UserPasswordRequestEntity();
+        $request = new UserPasswordRequestEntity(new DateTimeImmutable());
         $request->user = $user;
         $request->forgetKey = self::KEY;
         $request->validUntil = new DateTimeImmutable('+1 day');

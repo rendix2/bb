@@ -5,6 +5,7 @@ namespace App\Model\Service;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserFavouriteUserEntity;
+use Psr\Clock\ClockInterface;
 
 /**
  * The favourite users of a user (slice 4f): private (decision of 2026-11-19), the list sees only its owner. A user is never his own
@@ -16,6 +17,7 @@ class UserFavouriteService
 
     public function __construct(
         private readonly EntityManagerDecorator $em,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -46,7 +48,7 @@ class UserFavouriteService
             return;
         }
 
-        $entity = new UserFavouriteUserEntity();
+        $entity = new UserFavouriteUserEntity($this->clock->now());
         $entity->user = $user;
         $entity->favouriteUser = $favourite;
         $this->em->persist($entity);

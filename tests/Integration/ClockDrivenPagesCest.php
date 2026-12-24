@@ -51,7 +51,7 @@ class ClockDrivenPagesCest
         $loggedAt = new DateTimeImmutable('2030-01-01 12:00:00');
 
         for ($i = 0; $i < 5; $i++) {
-            $attempt = new UserPasswordRequestAttemptEntity();
+            $attempt = new UserPasswordRequestAttemptEntity(new DateTimeImmutable());
             $attempt->email = $email;
             $attempt->ipAddress = '127.0.0.1';
             $attempt->createdAt = $loggedAt;

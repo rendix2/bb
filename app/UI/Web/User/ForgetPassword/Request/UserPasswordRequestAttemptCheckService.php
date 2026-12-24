@@ -36,7 +36,7 @@ class UserPasswordRequestAttemptCheckService
             throw new InvalidArgumentException("Neplatná IP adresa: $ipAddress");
         }
 
-        $userPasswordRequestAttemptEntity = new UserPasswordRequestAttemptEntity();
+        $userPasswordRequestAttemptEntity = new UserPasswordRequestAttemptEntity($this->clock->now());
         $userPasswordRequestAttemptEntity->email = $this->passwordRequestAttemptRule->emailKey($email);
         $userPasswordRequestAttemptEntity->ipAddress = $ipAddress;
 

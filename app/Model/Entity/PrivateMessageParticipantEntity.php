@@ -58,14 +58,14 @@ class PrivateMessageParticipantEntity
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true, options: ['comment' => 'Updated at'])]
     public ?DateTimeImmutable $updatedAt;
 
-    public function __construct()
+    public function __construct(DateTimeImmutable $now)
     {
         $this->isRead = false;
         $this->isDeleted = false;
         $this->isStarred = false;
         $this->wantsMail = false;
         $this->isNotified = false;
-        $this->createdAt = new DateTimeImmutable();
+        $this->createdAt = $now;
         $this->updatedAt = null;
     }
 }

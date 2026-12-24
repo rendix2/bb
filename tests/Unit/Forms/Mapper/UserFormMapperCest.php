@@ -4,8 +4,10 @@ namespace Tests\Unit\Forms\Mapper;
 
 use App\Forms\Mapper\UserFormMapper;
 use App\Model\Entity\UserEntity;
+use App\Model\Service\SystemClock;
 use App\UI\Admin\User\Create\CreateUserValues;
 use App\UI\Admin\User\Edit\EditUserValues;
+use DateTimeImmutable;
 use Tests\Support\Unit\DefaultsContainer;
 use Tests\Support\UnitTester;
 
@@ -16,7 +18,7 @@ class UserFormMapperCest
 {
     public function aUserIsFilledButTheHashIsNeverShown(UnitTester $I) : void
     {
-        $user = new UserEntity();
+        $user = new UserEntity(new DateTimeImmutable());
         $user->name = 'Eva';
         $user->surname = 'Nováková';
         $user->username = 'eva';
@@ -25,7 +27,7 @@ class UserFormMapperCest
         $user->isActive = true;
 
         $container = new DefaultsContainer();
-        (new UserFormMapper())->fill($container, $user);
+        (new UserFormMapper(new SystemClock()))->fill($container, $user);
 
         $I->assertSame(
             [
@@ -41,7 +43,7 @@ class UserFormMapperCest
 
     public function anEditWritesThePlainFieldsAndLeavesThePassword(UnitTester $I) : void
     {
-        $user = new UserEntity();
+        $user = new UserEntity(new DateTimeImmutable());
         $user->name = 'Old';
         $user->surname = 'Old';
         $user->username = 'old';
@@ -57,7 +59,7 @@ class UserFormMapperCest
         $values->password = 'plain-from-the-form';
         $values->isActive = false;
 
-        $I->assertSame($user, (new UserFormMapper())->apply($values, $user));
+        $I->assertSame($user, (new UserFormMapper(new SystemClock()))->apply($values, $user));
 
         $I->assertSame('New', $user->name);
         $I->assertSame('Person', $user->surname);
@@ -77,7 +79,7 @@ class UserFormMapperCest
         $values->password = 'plain';
         $values->isActive = true;
 
-        $user = (new UserFormMapper())->apply($values);
+        $user = (new UserFormMapper(new SystemClock()))->apply($values);
 
         $I->assertSame('Created', $user->name);
         $I->assertSame('created', $user->username);

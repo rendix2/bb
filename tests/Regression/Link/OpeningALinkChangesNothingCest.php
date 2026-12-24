@@ -22,7 +22,7 @@ class OpeningALinkChangesNothingCest
     {
         $user = $I->createUser('openlink', false);
 
-        $activation = new UserActivationEntity();
+        $activation = new UserActivationEntity(new DateTimeImmutable());
         $activation->user = $user;
         $activation->activationKey = 'open-link-key-' . $user->username;
         $activation->validUntil = new DateTimeImmutable('+1 hour');

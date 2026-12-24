@@ -9,6 +9,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserLoginAttemptEntity;
 use App\Model\Enum\BuiltInRole;
 use Codeception\Attribute\Group;
+use DateTimeImmutable;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -61,7 +62,7 @@ class GridRowPermissionsCest
         $mail->body = 'Hello';
         $em->persist($mail);
 
-        $attempt = new UserLoginAttemptEntity();
+        $attempt = new UserLoginAttemptEntity(new DateTimeImmutable());
         $attempt->username = $other->username;
         $attempt->ipAddress = '203.0.113.7';
         $em->persist($attempt);

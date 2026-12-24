@@ -326,7 +326,7 @@ class EmailChangeConfirmationCest
         $passwords = $I->grabService(Passwords::class);
         $em = $this->em($I);
 
-        $user = new UserEntity();
+        $user = new UserEntity(new DateTimeImmutable());
         $user->language = $I->firstLanguage();
         $user->name = 'Mail';
         $user->surname = 'Change';

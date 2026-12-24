@@ -19,6 +19,7 @@ use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
 use Nette\Localization\Translator;
 use Nette\Security\Passwords;
+use Psr\Clock\ClockInterface;
 use stdClass;
 use Tracy\Debugger;
 use Tracy\ILogger;
@@ -35,6 +36,7 @@ class CreatePresenter extends AdminBasePresenter
         private readonly UsernameFormControlFactory $usernameFormControlFactory,
         private readonly MenuComponentFactory       $menuFactory,
         private readonly DefaultLanguageService     $defaultLanguageService,
+        private readonly ClockInterface $clock,
     )
     {
         parent::__construct();
@@ -105,13 +107,13 @@ class CreatePresenter extends AdminBasePresenter
 
         $userEntity->password = $passwordHash;
 
-        $userPasswordEntity = new UserPasswordEntity();
+        $userPasswordEntity = new UserPasswordEntity($this->clock->now());
         $userPasswordEntity->user = $userEntity;
         $userPasswordEntity->password = $passwordHash;
 
         $userEntity->addUserPasswordEntity($userPasswordEntity);
 
-        $userEmailEntity = new UserEmailEntity();
+        $userEmailEntity = new UserEmailEntity($this->clock->now());
         $userEmailEntity->email = $values->email;
         $userEmailEntity->user = $userEntity;
 

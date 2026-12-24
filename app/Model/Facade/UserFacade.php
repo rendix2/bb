@@ -90,7 +90,7 @@ class UserFacade
                     $this->userFormMapper->apply($values, $userEntity);
 
                     if ($emailChanged) {
-                        $userEmailEntity = new UserEmailEntity();
+                        $userEmailEntity = new UserEmailEntity($this->clock->now());
                         $userEmailEntity->email = $values->email;
                         $userEmailEntity->user = $userEntity;
 
@@ -103,7 +103,7 @@ class UserFacade
                         // form would not have reached onSuccess otherwise.
                         $password = $this->passwords->hash($values->password);
 
-                        $userPasswordEntity = new UserPasswordEntity();
+                        $userPasswordEntity = new UserPasswordEntity($this->clock->now());
                         $userPasswordEntity->user = $userEntity;
                         $userPasswordEntity->password = $password;
 
@@ -162,7 +162,7 @@ class UserFacade
 
     private function registerInternal(RegistrationValues $values) : UserEntity
     {
-        $userEntity = new UserEntity();
+        $userEntity = new UserEntity($this->clock->now());
         $password = $this->passwords->hash($values->password);
 
         $userEntity->name = $values->name;
@@ -174,19 +174,19 @@ class UserFacade
         // bb: users.language_id is NOT NULL, a new user gets the language of the parameter defaultLanguage
         $userEntity->language = $this->defaultLanguageService->get();
 
-        $userPasswordEntity = new UserPasswordEntity();
+        $userPasswordEntity = new UserPasswordEntity($this->clock->now());
         $userPasswordEntity->user = $userEntity;
         $userPasswordEntity->password = $password;
 
         $userEntity->addUserPasswordEntity($userPasswordEntity);
 
-        $userEmailEntity = new UserEmailEntity();
+        $userEmailEntity = new UserEmailEntity($this->clock->now());
         $userEmailEntity->email = $values->email;
         $userEmailEntity->user = $userEntity;
 
         $userEntity->addUserEmailEntity($userEmailEntity);
 
-        $userActivationEntity = new UserActivationEntity();
+        $userActivationEntity = new UserActivationEntity($this->clock->now());
         $userActivationEntity->user = $userEntity;
         $userActivationEntity->activationKey = Random::generate(256);
 

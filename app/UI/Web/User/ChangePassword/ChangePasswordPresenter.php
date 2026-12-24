@@ -157,7 +157,7 @@ class ChangePasswordPresenter extends Presenter
         $userEntity->password = $password;
         $userEntity->updatedAt = $this->clock->now();
 
-        $userPasswordEntity = new UserPasswordEntity();
+        $userPasswordEntity = new UserPasswordEntity($this->clock->now());
         $userPasswordEntity->user = $userEntity;
         $userPasswordEntity->password = $password;
 

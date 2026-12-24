@@ -6,6 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserEntity;
 use Codeception\Util\Locator;
+use DateTimeImmutable;
 use Nette\Security\Passwords;
 use Tests\Support\FunctionalTester;
 
@@ -48,7 +49,7 @@ class UserAccountCest
 
         $tag = 'activate' . random_int(100000, 999999);
 
-        $userEntity = new UserEntity();
+        $userEntity = new UserEntity(new DateTimeImmutable());
 
         $userEntity->language = $I->firstLanguage();
         $userEntity->name = 'Activation';
@@ -62,7 +63,7 @@ class UserAccountCest
         $em->flush();
         $I->trackCreatedEntity(UserEntity::class, $userEntity->id);
 
-        $activationEntity = new UserActivationEntity();
+        $activationEntity = new UserActivationEntity(new DateTimeImmutable());
         $activationEntity->user = $userEntity;
         $activationEntity->activationKey = 'functional-test-activation-key-' . $tag;
 

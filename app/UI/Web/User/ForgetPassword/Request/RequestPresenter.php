@@ -110,7 +110,7 @@ class RequestPresenter extends Presenter
 
         $this->em->flush();
 
-        $userPasswordRequestEntity = new UserPasswordRequestEntity();
+        $userPasswordRequestEntity = new UserPasswordRequestEntity($this->clock->now());
         $userPasswordRequestEntity->user = $userEntity;
         $userPasswordRequestEntity->forgetKey = Random::generate(256);
 

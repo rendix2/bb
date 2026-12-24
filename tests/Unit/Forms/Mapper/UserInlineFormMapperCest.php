@@ -5,6 +5,7 @@ namespace Tests\Unit\Forms\Mapper;
 use App\Forms\Mapper\UserInlineFormMapper;
 use App\Model\Entity\UserEntity;
 use App\UI\Admin\User\List\UserInlineEditValues;
+use DateTimeImmutable;
 use Tests\Support\Unit\DefaultsContainer;
 use Tests\Support\UnitTester;
 
@@ -15,7 +16,7 @@ class UserInlineFormMapperCest
 {
     public function aUserIsFilledWithNameSurnameAndTheActiveFlagAsNumber(UnitTester $I) : void
     {
-        $user = new UserEntity();
+        $user = new UserEntity(new DateTimeImmutable());
         $user->name = 'Eva';
         $user->surname = 'van der Berg';
         $user->username = 'eva';
