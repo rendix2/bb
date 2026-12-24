@@ -33,6 +33,8 @@ final readonly class Bootstrap
         'token',
         'secret',
         'x-api-token',
+        // the same header as PHP names it in $_SERVER, which the report of an exception lists
+        'http_x_api_token',
         'authcode',
         'PHPSESSID',
         'passwordFingerprint',
