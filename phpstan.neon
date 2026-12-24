@@ -100,5 +100,7 @@ rules:
     - App\PHPStan\Rules\NoMatchTrueRule
     - App\PHPStan\Rules\NoSwitchRule
     - App\PHPStan\Rules\NoPropertyDefaultRule
+    # the time comes from the injected Psr\Clock\ClockInterface, never from the system (tests, fixtures and migrations may)
+    - App\PHPStan\Rules\NoSystemTimeRule
     # flashMessage() gets a \stdClass, never a string
     - App\PHPStan\Rules\FlashMessageStdClassRule

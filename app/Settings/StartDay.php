@@ -24,7 +24,7 @@ class StartDay extends Setting
 
     public function getDiff() : DateInterval
     {
-        $start = new DateTime($this->get());
+        $start = DateTime::from($this->get());
         $end   = $this->clock->now();
 
         return $end->diff($start);

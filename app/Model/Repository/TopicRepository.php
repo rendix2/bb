@@ -7,6 +7,7 @@ use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityRepository;
+use Nette\Utils\DateTime;
 
 /**
  * class TopicRepository
@@ -47,7 +48,7 @@ class TopicRepository extends EntityRepository
             $page[] = [
                 'topic' => $row[0],
                 'postCount' => $row['postCount'],
-                'lastPostAt' => new DateTimeImmutable($row['lastPostAt']),
+                'lastPostAt' => DateTimeImmutable::createFromInterface(DateTime::from($row['lastPostAt'])),
             ];
         }
 
