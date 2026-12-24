@@ -7,6 +7,7 @@ use App\Model\Entity\LanguageEntity;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
 use Codeception\Module;
+use Codeception\TestInterface;
 use Codeception\Util\Locator;
 use Contributte\Codeception\Module\NetteApplicationModule;
 use Contributte\Codeception\Module\NetteDIModule;
@@ -26,6 +27,21 @@ class AppSteps extends Module
 {
     /** the password of the users made by createUser() */
     public const string PASSWORD = 'Abcdefgh1234!x';
+
+    /** no way through the application is this long: more redirects are a loop */
+    private const int MAX_REDIRECTS = 10;
+
+    /**
+     * The browser of the test process follows redirects without a limit: a page that redirects to itself would hang the run
+     * instead of failing the test (`make infection` then only reports a timeout).
+     */
+    #[\Override]
+    public function _before(TestInterface $test) : void
+    {
+        if ($this->hasModule(NetteApplicationModule::class)) {
+            $this->browser()->client->setMaxRedirects(self::MAX_REDIRECTS);
+        }
+    }
 
     /**
      * The fixture admin TestUsername logs in (the login form of the application, in the test process).

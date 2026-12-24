@@ -164,6 +164,9 @@ Rules in `app/PHPStan/Rules/`, pinned by `tests/Unit/CodeRulesCest` on `tests/Su
 
 - **Vždy jedno vlákno** (`threads: 1`; `THREADS=2` a víc nepoužívat): sady sdílejí jednu databázi, souběžní mutanti se můžou „zabít“ navzájem
   a WSL už jednou spadl na paměť.
+- **Smyčka přesměrování shodí test, nezavěsí běh** (web-project 632bd15): prohlížeč testovacího procesu (`NetteApplicationModule`) jinak
+  přesměrování sleduje bez limitu, `Helper\AppSteps::_before()` nastaví `MAX_REDIRECTS`; sada s `NetteApplicationModule` proto zapíná
+  `AppSteps` (`Integration/RedirectLoopFailsTheTestCest`).
 - **Po částech** (složka nebo soubor v `PART`): jeden běh napřed měří pokrytí všemi čtyřmi sadami (kolem 7 minut). Během běhu neměnit
   soubory a nepouštět jiné sady.
 - Příklad `#[DataProvider]` se zapíše do názvu testu v `junit.xml`: surové bajty (obrázek, `\x00`) předávat v base64, jinak běh skončí
