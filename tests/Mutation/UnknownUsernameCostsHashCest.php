@@ -2,6 +2,8 @@
 
 namespace Tests\Mutation;
 
+use App\Core\IdentityFactory;
+use App\Core\SessionIdentityService;
 use App\Core\UsernameAndPasswordAuthenticator;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserLoginAttemptEntity;
@@ -63,6 +65,8 @@ class UnknownUsernameCostsHashCest
             $I->grabService(IRequest::class),
             $I->grabService(LoginRule::class),
             $I->grabService(PasswordHashRule::class),
+            $I->grabService(IdentityFactory::class),
+            $I->grabService(SessionIdentityService::class),
         );
 
         $I->expectThrowable(

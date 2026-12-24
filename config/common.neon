@@ -170,7 +170,7 @@ assets:
 services:
     -
         create: App\Core\UsernameAndPasswordAuthenticator
-        autowired: self
+        # the default authenticator of Nette\Security\User: as an IdentityHandler it checks the session at every request
 
     -
         create: App\Core\AutoLoginAuthenticator

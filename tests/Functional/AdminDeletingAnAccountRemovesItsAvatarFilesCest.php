@@ -3,9 +3,7 @@
 namespace Tests\Functional;
 
 use App\Database\EntityManagerDecorator;
-use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
-use App\Model\Enum\BuiltInRole;
 use Codeception\Util\Locator;
 use Nette\Utils\FileSystem;
 use Nette\Utils\Finder;
@@ -15,9 +13,8 @@ use Tests\Support\FunctionalTester;
  * An administrator who deletes an account in the list of the users deletes the files of its avatar too, and only then.
  *
  * `AccountDeletionFacade` (from web-project, which keeps no avatar files) knows nothing about files: `UserDataGrid` reads the avatar before the
- * delete and calls `UserAvatarService::removeFiles()` only after `AccountDeletionResult::Deleted`, so the last active administrator, who is
- * kept, keeps the files. Nobody is offered his own deletion (`OwnAccountRule`), so the request for him comes from a second administrator
- * whose role Admin was taken away after he signed in: the roles stay in the session until it ends. The test web server writes to temp/web-test/images (config/env/testDatabase.neon).
+ * delete and calls `UserAvatarService::removeFiles()` only after `AccountDeletionResult::Deleted`. The last active administrator can only
+ * be asked to be deleted by himself: the grid refuses that (`OwnAccountRule`), and he keeps the files. The test web server writes to temp/web-test/images (config/env/testDatabase.neon).
  */
 class AdminDeletingAnAccountRemovesItsAvatarFilesCest
 {
@@ -63,45 +60,23 @@ class AdminDeletingAnAccountRemovesItsAvatarFilesCest
 
     public function theFilesOfTheLastAdministratorStayWithHim(FunctionalTester $I) : void
     {
+        $I->loginAs(FunctionalTester::ROLE_ADMIN);
         $em = $I->grabService(EntityManagerDecorator::class);
         $admin = $em->getRepository(UserEntity::class)->findOneBy(['username' => 'TestUsername']);
-        $role = $em->getRepository(RoleEntity::class)->findOneBy(['name' => BuiltInRole::Admin->value]);
         $I->assertNotNull($admin);
-        $I->assertNotNull($role);
         $id = $admin->id;
         $uuid = $admin->uuid->toString();
-        $second = $I->createUser('formeradmin');
-        $second->addRoleEntity($role);
-        $em->flush();
-        $secondId = $second->id;
-        $secondName = $second->username;
-
-        $I->loginAs(FunctionalTester::ROLE_ADMIN);
         $name = $this->uploadAvatar($I, $id);
 
         try {
-            $I->resetCookie('PHPSESSID');
-            $I->login($secondName, FunctionalTester::PASSWORD);
-            $em->clear();
-            $former = $em->find(UserEntity::class, $secondId);
-            $I->assertNotNull($former);
-            // the role side owns the relation: clearing only the collection of the user would save nothing
-            $adminRole = $em->getRepository(RoleEntity::class)->findOneBy(['name' => BuiltInRole::Admin->value]);
-            $I->assertNotNull($adminRole);
-            $former->removeRoleEntity($adminRole);
-            $em->flush();
-
             $this->deleteInTheList($I, $uuid);
+            $I->seeRefused(403, 'delete own account');
 
-            $I->seePageIsOk('delete the last administrator');
-            $I->seeInSource('Poslední aktivní správce musí zůstat aktivní a mít roli Admin.');
             $I->assertNotNull($this->userOf($I, $id), 'The last administrator was deleted.');
             $I->assertFileExists($this->thumbnail($name));
             $I->assertFileExists($this->original($name));
         } finally {
             // the account of all tests gets back without an avatar, as the fixtures made it
-            $I->resetCookie('PHPSESSID');
-            $I->loginAs(FunctionalTester::ROLE_ADMIN);
             $I->amOnPage('/web.user.edit/');
             $I->submitForm(Locator::find('form', ['id' => 'frm-avatarDeleteForm']), [], 'delete');
         }

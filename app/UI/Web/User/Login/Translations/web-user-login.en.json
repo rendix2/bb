@@ -20,5 +20,6 @@
   "error.userBlocked": "This account is temporarily blocked. Please try again later.",
   "error.invalidCredentials": "Invalid username or password.",
   "error.userNotActive": "The account is not active.",
-  "error.userNotFoundAfterLogin": "The user was not found after the login."
+  "error.userNotFoundAfterLogin": "The user was not found after the login.",
+    "signedOutPasswordChanged": "You have been signed out because the password of the account has changed. Please log in with the new password."
 }

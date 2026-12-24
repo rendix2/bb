@@ -2,6 +2,7 @@
 
 namespace App\UI\Web\User\ChangePassword;
 
+use App\Core\AutoLoginService;
 use App\Database\EntityManagerDecorator;
 use App\Forms\IconBootstrapForm;
 use App\Forms\PasswordFormControlFactory;
@@ -29,6 +30,7 @@ class ChangePasswordPresenter extends Presenter
         private readonly Passwords                  $passwords,
         private readonly PasswordFormControlFactory $passwordFormControlFactory,
         private readonly PasswordHashRule $passwordHashRule,
+        private readonly AutoLoginService $autoLoginService,
     )
     {
         parent::__construct();
@@ -138,6 +140,9 @@ class ChangePasswordPresenter extends Presenter
             $this->error('user not found');
         }
 
+        // before the change deletes the tokens
+        $remembered = $this->autoLoginService->remembered($this);
+
         $autologinKeys = $this->em
             ->getRepository(UserAutoLoginEntity::class)
             ->findBy(
@@ -164,6 +169,8 @@ class ChangePasswordPresenter extends Presenter
 
             $this->em->persist($userEntity);
             $this->em->flush();
+            // this device stays signed in, every other session ends at its next request
+            $this->autoLoginService->keepSignedIn($this, $userEntity, $remembered);
 
             $flash = new stdClass();
             $flash->place = 'general';

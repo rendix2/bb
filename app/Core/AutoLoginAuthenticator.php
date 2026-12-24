@@ -2,23 +2,24 @@
 
 namespace App\Core;
 
-use DateTimeImmutable;
 use Nette\Security\AuthenticationException;
 use Nette\Security\Authenticator;
+use Nette\Security\IdentityHandler;
 use Nette\Security\IIdentity;
-use Nette\Security\SimpleIdentity;
 use SensitiveParameter;
 
 /**
  * Logs in by the token of the "stay logged in" cookie (the "username" argument is the token, there is no password).
  * Only an active user with a valid (existing, not expired) token gets in.
  */
-class AutoLoginAuthenticator implements Authenticator
+class AutoLoginAuthenticator implements Authenticator, IdentityHandler
 {
     public const string COOKIE_NAME = 'autoLogin';
 
     public function __construct(
         private readonly AutoLoginTokenService $tokens,
+        private readonly IdentityFactory       $identities,
+        private readonly SessionIdentityService $sessionIdentities,
     )
     {
     }
@@ -40,20 +41,16 @@ class AutoLoginAuthenticator implements Authenticator
             throw new AuthenticationException('User is not active.');
         }
 
-        $roles = [];
+        return $this->identities->create($user, $entity->id);
+    }
 
-        foreach ($user->roles as $role) {
-            $roles[] = $role->name;
-        }
+    public function sleepIdentity(IIdentity $identity) : IIdentity
+    {
+        return $identity;
+    }
 
-        // the same data as UsernameAndPasswordAuthenticator: the layout reads `username`, the forum index `user_last_login_time`
-        return new SimpleIdentity(
-            $user->id,
-            $roles,
-            [
-                'username' => $user->username,
-                'user_last_login_time' => new DateTimeImmutable(),
-            ],
-        );
+    public function wakeupIdentity(IIdentity $identity) : ?IIdentity
+    {
+        return $this->sessionIdentities->wakeup($identity);
     }
 }

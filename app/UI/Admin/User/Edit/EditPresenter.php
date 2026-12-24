@@ -2,6 +2,7 @@
 
 namespace App\UI\Admin\User\Edit;
 
+use App\Core\AutoLoginService;
 use App\Database\EntityManagerDecorator;
 use App\Forms\EmailFormControlFactory;
 use App\Forms\IconBootstrapForm;
@@ -40,6 +41,7 @@ class EditPresenter extends AdminBasePresenter
         private readonly UserFacade                 $userFacade,
         private readonly UserFormMapper             $userFormMapper,
         private readonly MenuComponentFactory       $menuFactory,
+        private readonly AutoLoginService           $ownSession,
     )
     {
         parent::__construct();
@@ -138,6 +140,8 @@ class EditPresenter extends AdminBasePresenter
         }
 
         try {
+            // before a new password deletes the "stay logged in" tokens
+            $remembered = $this->ownSession->remembered($this);
             $result = $this->userFacade->update($uuid, $values);
 
             if ($result === AdminUserUpdateResult::LastAdministrator) {
@@ -150,6 +154,11 @@ class EditPresenter extends AdminBasePresenter
                 $this->redrawControl('flashes');
 
                 return;
+            }
+
+            // the administrator's own password: this device stays signed in
+            if ($values->password !== '') {
+                $this->ownSession->keepSignedIn($this, $this->userEntity, $remembered);
             }
 
             $flash = new stdClass();

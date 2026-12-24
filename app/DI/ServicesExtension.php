@@ -4,8 +4,11 @@ namespace App\DI;
 
 use App\ConsoleModule\Commands\CreateDatabaseCommand;
 use App\ConsoleModule\Commands\InfoCommand;
+use App\Core\IdentityFactory;
+use App\Core\SessionIdentityService;
 use App\Model\Rule\AccountDeletionRule;
 use App\Model\Rule\AttachmentRule;
+use App\Model\Rule\AutoLoginRule;
 use App\Model\Rule\BanInputRule;
 use App\Model\Rule\EmailChangeRule;
 use App\Model\Rule\ExpiryRule;
@@ -26,6 +29,7 @@ use App\Model\Rule\PollRule;
 use App\Model\Rule\ProtectedRoleRule;
 use App\Model\Rule\ReportHandlingRule;
 use App\Model\Rule\RowIdRule;
+use App\Model\Rule\SessionRule;
 use App\Model\Rule\UserRankRule;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\FormsBootstrap\Enums\BootstrapVersion;
@@ -54,6 +58,10 @@ class ServicesExtension extends CompilerExtension
         $builder = $this->getContainerBuilder();
 
         $builder->addDefinition($this->prefix('EmailChangeRule'), (new ServiceDefinition())->setType(EmailChangeRule::class));
+        $builder->addDefinition($this->prefix('IdentityFactory'), (new ServiceDefinition())->setType(IdentityFactory::class));
+        $builder->addDefinition($this->prefix('SessionIdentityService'), (new ServiceDefinition())->setType(SessionIdentityService::class));
+        $builder->addDefinition($this->prefix('SessionRule'), (new ServiceDefinition())->setType(SessionRule::class));
+        $builder->addDefinition($this->prefix('AutoLoginRule'), (new ServiceDefinition())->setType(AutoLoginRule::class));
         $builder->addDefinition($this->prefix('ExpiryRule'), (new ServiceDefinition())->setType(ExpiryRule::class));
         $builder->addDefinition($this->prefix('LinkStateRule'), (new ServiceDefinition())->setType(LinkStateRule::class));
         $builder->addDefinition($this->prefix('LoginAttemptRule'), (new ServiceDefinition())->setType(LoginAttemptRule::class));

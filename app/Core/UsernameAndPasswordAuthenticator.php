@@ -8,13 +8,12 @@ use App\Model\Enum\LoginVerdict;
 use App\Model\Rule\LoginRule;
 use App\Model\Rule\PasswordHashRule;
 use App\Model\Service\UserLoginAttemptCheckService;
-use DateTimeImmutable;
 use Nette\Http\IRequest;
 use Nette\Security\AuthenticationException;
 use Nette\Security\Authenticator;
+use Nette\Security\IdentityHandler;
 use Nette\Security\IIdentity;
 use Nette\Security\Passwords;
-use Nette\Security\SimpleIdentity;
 use SensitiveParameter;
 
 /**
@@ -22,7 +21,7 @@ use SensitiveParameter;
  * a wrong password get the same message (LoginVerdict::errorKey()), and an unknown username costs a password hash too, so it does
  * not answer faster. "The account is not active" is said only after the right password of that account.
  */
-class UsernameAndPasswordAuthenticator implements Authenticator
+class UsernameAndPasswordAuthenticator implements Authenticator, IdentityHandler
 {
     public function __construct(
         private readonly EntityManagerDecorator       $em,
@@ -31,6 +30,8 @@ class UsernameAndPasswordAuthenticator implements Authenticator
         private readonly IRequest                     $request,
         private readonly LoginRule $loginRule,
         private readonly PasswordHashRule $passwordHashRule,
+        private readonly IdentityFactory              $identities,
+        private readonly SessionIdentityService       $sessionIdentities,
     )
     {
     }
@@ -77,12 +78,6 @@ class UsernameAndPasswordAuthenticator implements Authenticator
             throw new AuthenticationException((string) $verdict->errorKey());
         }
 
-        $roles = [];
-
-        foreach ($userEntity->roles as $role) {
-            $roles[] = $role->name;
-        }
-
         $this->userLoginAttemptCheckService->clearAttempts($username);
 
         // a hash made with weaker settings than today's is made again; not a change of the password, so no history and no time of change
@@ -93,14 +88,17 @@ class UsernameAndPasswordAuthenticator implements Authenticator
             $this->em->flush();
         }
 
-        return new SimpleIdentity(
-            $userEntity->id,
-            $roles,
-            [
-                'username' => $userEntity->username,
-                // bb: the forum index shows what is new since the login
-                'user_last_login_time' => new DateTimeImmutable(),
-            ],
-        );
+        // after the rehash: the identity remembers a fingerprint of the hash
+        return $this->identities->create($userEntity);
+    }
+
+    public function sleepIdentity(IIdentity $identity) : IIdentity
+    {
+        return $identity;
+    }
+
+    public function wakeupIdentity(IIdentity $identity) : ?IIdentity
+    {
+        return $this->sessionIdentities->wakeup($identity);
     }
 }

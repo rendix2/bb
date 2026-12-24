@@ -40,6 +40,17 @@ class LoginPresenter extends Presenter
 
     public function renderDefault() : void
     {
+        // bb: said on the login page (web-project: PresenterAccessService, when a page asks to sign in)
+        if ($this->autoLoginService->pullPasswordChangedNotice($this)) {
+            $flash = new stdClass();
+            $flash->place = 'general';
+            $flash->type = 'danger';
+            $flash->message = $this->translator->translate('web-user-login.signedOutPasswordChanged');
+
+            $this->flashMessage($flash);
+            $this->redrawControl('flashes');
+        }
+
         if ($this->getUser()->isLoggedIn()) {
             $flash = new stdClass();
             $flash->place = 'general';
