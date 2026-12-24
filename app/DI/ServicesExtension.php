@@ -35,6 +35,7 @@ use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\DI\CompilerExtension;
 use Nette\DI\Definitions\ServiceDefinition;
+use Nette\Forms\Controls\SelectBox;
 use Nette\Forms\Form;
 use Nette\Forms\Validator;
 use Nette\PhpGenerator\ClassType;
@@ -47,11 +48,15 @@ class ServicesExtension extends CompilerExtension
         // Forms are Bootstrap 5 since the start of the container: no presenter switches the version
         $class->getMethod('initialize')
             ->addBody('?::switchBootstrapVersion(?);', [new Literal('\\' . BootstrapForm::class), BootstrapVersion::V5])
-            // the built-in English message of a required field without a message of its own (the quick edit of the grids): a key,
-            // translated like every other text
+            // the built-in English messages a field has without a message of its own: of a required field (the quick edit of the grids) and of
+            // a select that got a value it does not offer (a forged request): keys, translated like every other text
             ->addBody(
                 '?::$messages[?] = ?;',
                 [new Literal('\\' . Validator::class), new Literal('\\' . Form::class . '::Filled'), 'forms.error.required'],
+            )
+            ->addBody(
+                '?::$messages[?] = ?;',
+                [new Literal('\\' . Validator::class), new Literal('\\' . SelectBox::class . '::Valid'), 'forms.error.selectValid'],
             );
     }
 
