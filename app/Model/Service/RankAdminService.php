@@ -4,9 +4,9 @@ namespace App\Model\Service;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RankEntity;
-use DateTimeImmutable;
 use Nette\Http\FileUpload;
 use Nette\Utils\Strings;
+use Psr\Clock\ClockInterface;
 
 /**
  * The administration of ranks (slice 7d): a rank by posts has a minimum of posts (unique, a user gets the rank of the highest
@@ -21,6 +21,7 @@ class RankAdminService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly RankImageService $rankImage,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -55,7 +56,7 @@ class RankAdminService
             $rank = new RankEntity();
             $this->em->persist($rank);
         } else {
-            $rank->updatedAt = new DateTimeImmutable();
+            $rank->updatedAt = $this->clock->now();
         }
 
         $rank->name = $name;

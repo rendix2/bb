@@ -10,7 +10,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Enum\ForumPrivilege;
 use App\Model\Security\ForumPermissionService;
 use App\Settings\TopicsSetting;
-use DateTimeImmutable;
+use Psr\Clock\ClockInterface;
 
 /**
  * Moving a topic to another forum (slice 6d): a moderator of the forum of the topic (or the admin) moves it to an active
@@ -27,6 +27,7 @@ class TopicMoveService
         private readonly ForumPermissionService $permissions,
         private readonly ForumTreeService $forumTree,
         private readonly TopicsSetting $topicsSetting,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -78,7 +79,7 @@ class TopicMoveService
 
         $topic->forum = $target;
         $topic->category = $category;
-        $topic->updatedAt = new DateTimeImmutable();
+        $topic->updatedAt = $this->clock->now();
 
         $this->em
             ->wrapInTransaction(
@@ -109,7 +110,12 @@ class TopicMoveService
             ->andWhere('_t.forum != :forum')
             ->andWhere('_m.createdAt > :since')
             ->setParameter('forum', $forum)
-            ->setParameter('since', new DateTimeImmutable('-' . $days . ' days'))
+            ->setParameter(
+                'since',
+                $this->clock
+                    ->now()
+                    ->modify('-' . $days . ' days'),
+            )
             ->orderBy('_m.createdAt', 'DESC')
             ->addOrderBy('_m.id', 'DESC')
             ->getQuery()

@@ -13,10 +13,10 @@ use App\Model\Rule\ReportHandlingRule;
 use App\Model\Security\ForumPermissionService;
 use App\Settings\SiteUrl;
 use Contributte\Translation\Translator;
-use DateTimeImmutable;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Application\LinkGenerator;
 use Nette\Utils\Strings;
+use Psr\Clock\ClockInterface;
 
 /**
  * A logged-in user reports a post he can see (not his own) to the moderators, once per post (also guarded by the unique
@@ -43,6 +43,7 @@ class ReportService
         private readonly LinkGenerator $linkGenerator,
         private readonly SiteUrl $siteUrl,
         private readonly ReportHandlingRule $reportHandlingRule,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -187,7 +188,7 @@ class ReportService
 
         $report->status = $status;
         $report->handledBy = $moderator;
-        $report->handledAt = new DateTimeImmutable();
+        $report->handledAt = $this->clock->now();
         $report->moderatorNote = $note !== '' ? $note : null;
         $report->updatedAt = $report->handledAt;
         $this->em->flush();

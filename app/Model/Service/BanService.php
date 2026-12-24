@@ -7,9 +7,9 @@ use App\Model\Entity\BanEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\BanScope;
 use App\Model\Enum\BuiltInRole;
-use DateTimeImmutable;
 use Nette\Http\IPAddress;
 use Nette\Utils\Strings;
+use Psr\Clock\ClockInterface;
 
 /**
  * Finds the active ban of a visitor (slice 7c1): by his account, e-mail or IP address, of the asked scope or of the whole web.
@@ -22,6 +22,7 @@ class BanService
 
     public function __construct(
         private readonly EntityManagerDecorator $em,
+        private readonly ClockInterface $clock,
     )
     {
         $this->found = [];
@@ -48,7 +49,11 @@ class BanService
             ->createQueryBuilder('_b')
             ->where('(_b.expiresAt IS NULL OR _b.expiresAt > :now)')
             ->andWhere('_b.scope IN (:scopes)')
-            ->setParameter('now', new DateTimeImmutable())
+            ->setParameter(
+                'now',
+                $this->clock
+                    ->now(),
+            )
             ->setParameter('scopes', array_unique([BanScope::Web->value, $scope->value]))
             ->orderBy('_b.expiresAt', 'DESC')
             ->addOrderBy('_b.id', 'DESC')

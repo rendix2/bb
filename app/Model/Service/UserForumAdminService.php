@@ -11,8 +11,8 @@ use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserForumPermissionEntity;
 use App\Model\Entity\UserGroupMemberEntity;
 use App\Settings\Users;
-use DateTimeImmutable;
 use Nette\Utils\Strings;
+use Psr\Clock\ClockInterface;
 
 /**
  * The forum side of a user in the administration (slice 7c2, Admin:User:Forum): the language, the signature and the special
@@ -25,6 +25,7 @@ class UserForumAdminService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly Users $users,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -45,7 +46,7 @@ class UserForumAdminService
         $user->language = $language;
         $user->signature = $signature !== '' ? $signature : null;
         $user->rank = $rank;
-        $user->updatedAt = new DateTimeImmutable();
+        $user->updatedAt = $this->clock->now();
         $this->em->flush();
     }
 

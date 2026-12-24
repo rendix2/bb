@@ -12,6 +12,7 @@ use App\Model\Enum\BuiltInRole;
 use App\Model\Rule\BanInputRule;
 use DateTimeImmutable;
 use Nette\Utils\Strings;
+use Psr\Clock\ClockInterface;
 
 /**
  * The administration of bans and of their predefined reasons (slice 7c1). A ban has a target (a user, an e-mail, an IP
@@ -31,6 +32,7 @@ class BanAdminService
         private readonly EntityManagerDecorator $em,
         private readonly BanService $banService,
         private readonly BanInputRule $banInputRule,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -70,7 +72,7 @@ class BanAdminService
             }
         }
 
-        $problem = $this->banInputRule->problemOf($email, $ipAddress, $reason, $expiresAt, new DateTimeImmutable());
+        $problem = $this->banInputRule->problemOf($email, $ipAddress, $reason, $expiresAt, $this->clock->now());
 
         if ($problem !== null) {
             throw new AdminException(
@@ -88,7 +90,7 @@ class BanAdminService
             $ban->createdBy = $admin;
             $this->em->persist($ban);
         } else {
-            $ban->updatedAt = new DateTimeImmutable();
+            $ban->updatedAt = $this->clock->now();
         }
 
         $ban->user = $user;
@@ -122,7 +124,7 @@ class BanAdminService
             $reason = new BanReasonEntity();
             $this->em->persist($reason);
         } else {
-            $reason->updatedAt = new DateTimeImmutable();
+            $reason->updatedAt = $this->clock->now();
         }
 
         $reason->text = $text;

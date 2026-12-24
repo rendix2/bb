@@ -7,8 +7,8 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\FaqEntity;
 use App\Model\Entity\FaqTranslationEntity;
 use App\Model\Entity\LanguageEntity;
-use DateTimeImmutable;
 use Nette\Utils\Strings;
+use Psr\Clock\ClockInterface;
 
 /**
  * The FAQ (slice 7e2): an item has a question and an answer (Markdown) for each language of the table language. The readers
@@ -21,6 +21,7 @@ class FaqService
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly DefaultLanguageService $defaultLanguage,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -85,7 +86,7 @@ class FaqService
             $this->em->persist($faq);
             $existing = [];
         } else {
-            $faq->updatedAt = new DateTimeImmutable();
+            $faq->updatedAt = $this->clock->now();
             $existing = $this->texts($faq);
         }
 
@@ -98,7 +99,7 @@ class FaqService
                 $text = new FaqTranslationEntity($faq, $language);
                 $this->em->persist($text);
             } else {
-                $text->updatedAt = new DateTimeImmutable();
+                $text->updatedAt = $this->clock->now();
             }
 
             $text->question = Strings::trim($texts[$language->id]['question']);

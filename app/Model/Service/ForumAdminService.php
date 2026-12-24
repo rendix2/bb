@@ -8,8 +8,8 @@ use App\Model\Entity\ForumEntity;
 use App\Model\Entity\ForumPermissions;
 use App\Model\Entity\TopicEntity;
 use App\Model\Rule\ForumStructureRule;
-use DateTimeImmutable;
 use Nette\Utils\Strings;
+use Psr\Clock\ClockInterface;
 
 /**
  * The administration of categories and forums (slice 7a). A forum belongs either to a category or to a parent forum
@@ -29,6 +29,7 @@ class ForumAdminService
         private readonly EntityManagerDecorator $em,
         private readonly ForumTreeService $forumTree,
         private readonly ForumStructureRule $forumStructureRule,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -42,7 +43,7 @@ class ForumAdminService
             $category->parent = null;
             $this->em->persist($category);
         } else {
-            $category->updatedAt = new DateTimeImmutable();
+            $category->updatedAt = $this->clock->now();
         }
 
         $category->name = $name;
@@ -95,7 +96,7 @@ class ForumAdminService
             $forum = new ForumEntity();
             $this->em->persist($forum);
         } else {
-            $forum->updatedAt = new DateTimeImmutable();
+            $forum->updatedAt = $this->clock->now();
         }
 
         $forum->name = $name;

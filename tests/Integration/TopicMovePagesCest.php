@@ -2,6 +2,7 @@
 
 namespace Tests\Integration;
 
+use App\Database\EntityManagerDecorator;
 use App\Model\Entity\CategoryEntity;
 use App\Model\Entity\ForumEntity;
 use App\Model\Entity\PostEntity;
@@ -9,11 +10,15 @@ use App\Model\Entity\TopicEntity;
 use App\Model\Entity\TopicMoveEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserModeratorEntity;
+use App\Model\Security\ForumPermissionService;
+use App\Model\Service\ForumTreeService;
 use App\Model\Service\PostWriteException;
 use App\Model\Service\PostWriteService;
 use App\Model\Service\TopicMoveService;
+use App\Settings\TopicsSetting;
 use Codeception\Util\Locator;
 use DateTimeImmutable;
+use Tests\Support\Clock\FixedClock;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -62,6 +67,35 @@ class TopicMovePagesCest
         $I->amOnPage('/forum.forum.view/' . $target->uuid->toString());
         $I->see('History of a move', Locator::find('*', ['data-topic' => $topic->uuid->toString()]));
         $I->dontSeeElement(Locator::firstElement('.topic-moved'));
+    }
+
+    public function theNoticeIsCountedFromTheTimeOfTheClock(IntegrationTester $I) : void
+    {
+        $moderator = $I->createUser('Moderator', role: 'Normal');
+        $source = $this->createForum($I, 'Move source', $moderator);
+        $target = $this->createForum($I, 'Move target', $moderator);
+        $topic = $this->createTopic($I, $source, $moderator, 'A dated move');
+        $clock = new FixedClock(new DateTimeImmutable('2030-01-01 12:00:00'));
+        $service = new TopicMoveService(
+            $I->grabService(EntityManagerDecorator::class),
+            $I->grabService(ForumPermissionService::class),
+            $I->grabService(ForumTreeService::class),
+            $I->grabService(TopicsSetting::class),
+            $clock,
+        );
+        $days = (int) $I->grabService(TopicsSetting::class)->get()['movedNoticeDays'];
+
+        $service->move($moderator, $topic, $target);
+        $I->assertEquals(new DateTimeImmutable('2030-01-01 12:00:00'), $topic->updatedAt);
+        $move = $I->em()->getRepository(TopicMoveEntity::class)->findOneBy(['topic' => $topic->id]);
+        $I->assertNotNull($move);
+        $move->createdAt = new DateTimeImmutable('2030-01-01 12:00:00');
+        $I->em()->flush();
+
+        $clock->moveTo(new DateTimeImmutable('2030-01-01 11:59:59 +' . $days . ' days'));
+        $I->assertCount(1, $service->recentMovesFrom($source));
+        $clock->moveTo(new DateTimeImmutable('2030-01-01 12:00:00 +' . $days . ' days'));
+        $I->assertSame([], $service->recentMovesFrom($source));
     }
 
     public function theNoticeEndsAfterTheDaysAndWhenTheTopicComesBack(IntegrationTester $I) : void

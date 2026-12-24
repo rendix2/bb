@@ -12,8 +12,8 @@ use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserForumPermissionEntity;
 use App\Model\Entity\UserGroupMemberEntity;
 use App\Model\Entity\UserModeratorEntity;
-use DateTimeImmutable;
 use Nette\Utils\Strings;
+use Psr\Clock\ClockInterface;
 
 /**
  * The administration of groups and of the access to forums (slice 7b). The permissions of a user in a forum are the defaults
@@ -31,6 +31,7 @@ class ForumAccessAdminService
 
     public function __construct(
         private readonly EntityManagerDecorator $em,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -62,7 +63,7 @@ class ForumAccessAdminService
             $group = new GroupEntity();
             $this->em->persist($group);
         } else {
-            $group->updatedAt = new DateTimeImmutable();
+            $group->updatedAt = $this->clock->now();
         }
 
         $group->name = $name;
@@ -197,7 +198,7 @@ class ForumAccessAdminService
                         $this->em->persist($grant);
                     } else {
                         $grant->permissions = $permissions;
-                        $grant->updatedAt = new DateTimeImmutable();
+                        $grant->updatedAt = $this->clock->now();
                     }
 
                     /** @var ?GroupModeratorEntity $moderation */
@@ -328,7 +329,7 @@ class ForumAccessAdminService
             $this->em->persist($grant);
         } else {
             $grant->permissions = $permissions;
-            $grant->updatedAt = new DateTimeImmutable();
+            $grant->updatedAt = $this->clock->now();
         }
 
         $this->em->flush();
