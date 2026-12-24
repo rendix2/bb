@@ -73,7 +73,7 @@ UI strukturu je hotový** (starý kód smazán 2026-11-25). PHP >= 8.5.
   s regresním testem. Jedno pravidlo = jeden commit. Triviální pravidlo (jedna podmínka bez duplicity) se nevyrábí; nejdřív se podívat,
   jestli už pravidlo neexistuje (`LastAdministratorRule::isAdministrator()` tři místa opisovala).
 - Testy, které služby skládají ručně (`ClockDrivenServicesCest`, `ClockDrivenAdminCest`, `TopicMovePagesCest`, v `tests/Mutation`
-  `AttachmentServiceCest` a `UserEmailChangeServiceCest`), je po přidání parametru konstruktoru potřeba doplnit.
+  `AttachmentServiceCest`, `LanguageAdminServiceCest` a `UserEmailChangeServiceCest`), je po přidání parametru konstruktoru potřeba doplnit.
 
 ## Čas
 - „Teď“ jde jen z `Psr\Clock\ClockInterface` (`App\Model\Service\SystemClock`); entity berou okamžik v konstruktoru (`DateTimeImmutable $now`).

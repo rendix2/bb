@@ -129,7 +129,7 @@ class LanguageAdminService
     /**
      * "Slovenčina": the name of the language in itself.
      */
-    public function nameOf(string $locale) : string
+    private function nameOf(string $locale) : string
     {
         return Strings::capitalize(Locale::getDisplayLanguage($locale, $locale));
     }
