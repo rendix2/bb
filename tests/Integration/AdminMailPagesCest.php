@@ -75,7 +75,7 @@ class AdminMailPagesCest
     public function theDashboardCountsOnlyTheQueuedMails(IntegrationTester $I) : void
     {
         $service = $I->grabService(MassMailService::class);
-        $sent = new MailEntity();
+        $sent = new MailEntity(new DateTimeImmutable());
         $sent->emailTo = 'sent@example.com';
         $sent->subject = 'Sent';
         $sent->body = 'x';

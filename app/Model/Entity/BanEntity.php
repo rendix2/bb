@@ -64,7 +64,7 @@ class BanEntity
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true, options: ['comment' => 'Updated at'])]
     public ?DateTimeImmutable $updatedAt;
 
-    public function __construct()
+    public function __construct(DateTimeImmutable $now)
     {
         $this->uuid = Uuid::uuid4();
         $this->user = null;
@@ -74,7 +74,7 @@ class BanEntity
         $this->expiresAt = null;
         $this->createdBy = null;
 
-        $this->createdAt = new DateTimeImmutable();
+        $this->createdAt = $now;
         $this->updatedAt = null;
     }
 

@@ -13,6 +13,7 @@ use Contributte\MenuControl\UI\MenuComponentFactory;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
 use Nette\Localization\Translator;
+use Psr\Clock\ClockInterface;
 use stdClass;
 use Tracy\Debugger;
 use Tracy\ILogger;
@@ -28,6 +29,7 @@ class CreatePresenter extends AdminBasePresenter
         private readonly Translator                 $translator,
         private readonly EntityManagerDecorator     $em,
         private readonly MenuComponentFactory       $menuFactory,
+        private readonly ClockInterface $clock,
     )
     {
         parent::__construct();
@@ -56,7 +58,7 @@ class CreatePresenter extends AdminBasePresenter
     {
         $values = $form->getValues(CreateRoleValues::class);
 
-        $roleEntity = new RoleEntity();
+        $roleEntity = new RoleEntity($this->clock->now());
         $roleEntity->name = $values->name;
 
         try {

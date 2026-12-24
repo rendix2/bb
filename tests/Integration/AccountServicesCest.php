@@ -112,7 +112,7 @@ class AccountServicesCest
     public function aFailedLookupAnswersFromAnOldCacheOrUnknown(IntegrationTester $I) : void
     {
         $ip = $this->publicIp();
-        $cache = new GeoIpCacheEntity();
+        $cache = new GeoIpCacheEntity(new DateTimeImmutable());
         $cache->ipAddress = $ip;
         $cache->countryCode = 'SK';
         $cache->city = 'Bratislava';

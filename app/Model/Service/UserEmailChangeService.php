@@ -218,7 +218,7 @@ class UserEmailChangeService
         $body = $mail->getMessage()->getHtmlBody();
         $token = $parameters['token'] ?? null;
 
-        $mailEntity = new MailEntity();
+        $mailEntity = new MailEntity($this->clock->now());
         $mailEntity->emailTo = $to;
         $mailEntity->subject = $subject;
         // the token of the link is the secret of the request: the log of the mails (a table) must not keep a working one

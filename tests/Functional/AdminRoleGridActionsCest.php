@@ -7,6 +7,7 @@ use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\BuiltInRole;
 use Codeception\Util\Locator;
+use DateTimeImmutable;
 use Tests\Support\FunctionalTester;
 
 /**
@@ -225,7 +226,7 @@ class AdminRoleGridActionsCest
     private function createRole(FunctionalTester $I) : RoleEntity
     {
         $em = $I->grabService(EntityManagerDecorator::class);
-        $role = new RoleEntity();
+        $role = new RoleEntity(new DateTimeImmutable());
         $role->name = 'GridRole' . random_int(100000, 999999);
         $role->description = 'A role of a test';
         $em->persist($role);

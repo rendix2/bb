@@ -89,14 +89,14 @@ class ModerationReportsPagesCest
         $other = $this->createForum($I, 'Other forum');
         $em = $I->em();
 
-        $group = new GroupEntity();
+        $group = new GroupEntity(new DateTimeImmutable());
         $group->name = 'Moderators ' . random_int(1000, 9999);
         $em->persist($group);
-        $member = new UserGroupMemberEntity();
+        $member = new UserGroupMemberEntity(new DateTimeImmutable());
         $member->user = $user;
         $member->group = $group;
         $em->persist($member);
-        $groupModerator = new GroupModeratorEntity();
+        $groupModerator = new GroupModeratorEntity(new DateTimeImmutable());
         $groupModerator->group = $group;
         $groupModerator->forum = $forum;
         $em->persist($groupModerator);
@@ -253,7 +253,7 @@ class ModerationReportsPagesCest
         $em->persist($forum);
 
         if ($moderator !== null) {
-            $moderatorEntity = new UserModeratorEntity();
+            $moderatorEntity = new UserModeratorEntity(new DateTimeImmutable());
             $moderatorEntity->user = $moderator;
             $moderatorEntity->forum = $forum;
             $em->persist($moderatorEntity);

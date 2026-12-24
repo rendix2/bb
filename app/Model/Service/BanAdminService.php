@@ -86,7 +86,7 @@ class BanAdminService
         }
 
         if ($ban === null) {
-            $ban = new BanEntity();
+            $ban = new BanEntity($this->clock->now());
             $ban->createdBy = $admin;
             $this->em->persist($ban);
         } else {
@@ -121,7 +121,7 @@ class BanAdminService
         }
 
         if ($reason === null) {
-            $reason = new BanReasonEntity();
+            $reason = new BanReasonEntity($this->clock->now());
             $this->em->persist($reason);
         } else {
             $reason->updatedAt = $this->clock->now();

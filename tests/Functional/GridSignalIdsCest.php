@@ -5,6 +5,7 @@ namespace Tests\Functional;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RoleEntity;
 use Codeception\Attribute\Group;
+use DateTimeImmutable;
 use Ramsey\Uuid\Uuid;
 use Tests\Support\FunctionalTester;
 
@@ -184,7 +185,7 @@ class GridSignalIdsCest
     {
         $em = $this->em($I);
 
-        $role = new RoleEntity();
+        $role = new RoleEntity(new DateTimeImmutable());
         $role->name = 'GridSignal' . random_int(100000, 999999);
         $role->description = 'grid signal test';
 

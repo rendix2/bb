@@ -73,7 +73,7 @@ class AdminDeletingAnAccountForgetsItsTracesCest
 
     private function addTraces(RegressionTester $I, string $email, string $username) : void
     {
-        $mail = new MailEntity();
+        $mail = new MailEntity(new DateTimeImmutable());
         $mail->emailTo = $email;
         $mail->subject = 'Subject';
         $mail->body = 'Body';

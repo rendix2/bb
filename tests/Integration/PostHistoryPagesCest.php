@@ -171,7 +171,7 @@ class PostHistoryPagesCest
 
     private function moderate(IntegrationTester $I, UserEntity $user, ForumEntity $forum) : void
     {
-        $moderator = new UserModeratorEntity();
+        $moderator = new UserModeratorEntity(new DateTimeImmutable());
         $moderator->user = $this->find($I, $user);
         $moderator->forum = $forum;
         $I->em()->persist($moderator);

@@ -117,7 +117,7 @@ class LockPagesCest
         $forum->sortOrder = 1;
         $em->persist($forum);
 
-        $moderatorEntity = new UserModeratorEntity();
+        $moderatorEntity = new UserModeratorEntity(new DateTimeImmutable());
         $moderatorEntity->user = $moderator;
         $moderatorEntity->forum = $forum;
         $em->persist($moderatorEntity);

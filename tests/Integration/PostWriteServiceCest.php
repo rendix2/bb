@@ -187,7 +187,7 @@ class PostWriteServiceCest
         $topic = $this->createTopicOf($I, $author);
         $post = $this->service->reply($author, $topic, 'The original text', null, '127.0.0.1');
 
-        $moderatorEntity = new UserModeratorEntity();
+        $moderatorEntity = new UserModeratorEntity(new DateTimeImmutable());
         $moderatorEntity->user = $moderator;
         $moderatorEntity->forum = $topic->forum;
         $I->em()->persist($moderatorEntity);

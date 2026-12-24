@@ -4,6 +4,7 @@ namespace Tests\Mutation;
 
 use App\Core\DefaultLanguageService;
 use App\Model\Entity\LanguageEntity;
+use DateTimeImmutable;
 use Ramsey\Uuid\Uuid;
 use Tests\Support\MutationTester;
 
@@ -51,7 +52,7 @@ class DefaultLanguageCest
 
     private function addLanguage(MutationTester $I, string $fileName, string $locale) : LanguageEntity
     {
-        $language = new LanguageEntity();
+        $language = new LanguageEntity(new DateTimeImmutable());
         $language->uuid = Uuid::uuid4();
         $language->name = 'Mutation';
         $language->fileName = $fileName;

@@ -146,7 +146,7 @@ class ForumPermissionServiceCest
         $group = $this->createGroup($I, [$moderator]);
 
         foreach ([$forum, $other] as $moderated) {
-            $groupModerator = new GroupModeratorEntity();
+            $groupModerator = new GroupModeratorEntity(new DateTimeImmutable());
             $groupModerator->group = $group;
             $groupModerator->forum = $moderated;
             $I->em()->persist($groupModerator);
@@ -191,7 +191,7 @@ class ForumPermissionServiceCest
         $forum->permissions->topicAdd = false;
         $group = $this->createGroup($I, [$member]);
 
-        $grant = new GroupForumPermissionEntity();
+        $grant = new GroupForumPermissionEntity(new DateTimeImmutable());
         $grant->group = $group;
         $grant->forum = $forum;
         $grant->permissions->topicAdd = true;
@@ -215,7 +215,7 @@ class ForumPermissionServiceCest
         [$forum] = $this->createForum($I, $granted);
         $forum->permissions->topicAdd = false;
 
-        $grant = new UserForumPermissionEntity();
+        $grant = new UserForumPermissionEntity(new DateTimeImmutable());
         $grant->user = $granted;
         $grant->forum = $forum;
         $grant->permissions->topicAdd = true;
@@ -243,7 +243,7 @@ class ForumPermissionServiceCest
 
         $this->makeUserModerator($I, $userModerator, $forum);
         $group = $this->createGroup($I, [$groupModerator]);
-        $groupModeratorEntity = new GroupModeratorEntity();
+        $groupModeratorEntity = new GroupModeratorEntity(new DateTimeImmutable());
         $groupModeratorEntity->group = $group;
         $groupModeratorEntity->forum = $forum;
         $I->em()->persist($groupModeratorEntity);
@@ -321,12 +321,12 @@ class ForumPermissionServiceCest
      */
     private function createGroup(IntegrationTester $I, array $members) : GroupEntity
     {
-        $group = new GroupEntity();
+        $group = new GroupEntity(new DateTimeImmutable());
         $group->name = 'Permissions group';
         $I->em()->persist($group);
 
         foreach ($members as $member) {
-            $membership = new UserGroupMemberEntity();
+            $membership = new UserGroupMemberEntity(new DateTimeImmutable());
             $membership->user = $member;
             $membership->group = $group;
             $I->em()->persist($membership);
@@ -339,7 +339,7 @@ class ForumPermissionServiceCest
 
     private function makeUserModerator(IntegrationTester $I, UserEntity $user, ForumEntity $forum) : void
     {
-        $moderator = new UserModeratorEntity();
+        $moderator = new UserModeratorEntity(new DateTimeImmutable());
         $moderator->user = $user;
         $moderator->forum = $forum;
         $I->em()->persist($moderator);

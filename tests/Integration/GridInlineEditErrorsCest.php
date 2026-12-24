@@ -5,6 +5,7 @@ namespace Tests\Integration;
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
 use Contributte\Translation\Translator;
+use DateTimeImmutable;
 use Nette\Application\Request;
 use Nette\DI\Container;
 use Nette\Utils\Random;
@@ -49,7 +50,7 @@ class GridInlineEditErrorsCest
 
     public function anInvalidRoleRowSaysWhy(IntegrationTester $I) : void
     {
-        $role = new RoleEntity();
+        $role = new RoleEntity(new DateTimeImmutable());
         $role->name = 'RowErrors' . Random::generate(8, '0-9a-f');
         $role->description = 'a role of the test';
         $I->em()->persist($role);

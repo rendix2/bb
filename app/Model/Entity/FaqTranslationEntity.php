@@ -53,12 +53,12 @@ class FaqTranslationEntity
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true, options: ['comment' => 'Updated at'])]
     public ?DateTimeImmutable $updatedAt;
 
-    public function __construct(FaqEntity $faq, LanguageEntity $language)
+    public function __construct(FaqEntity $faq, LanguageEntity $language, DateTimeImmutable $now)
     {
         $this->uuid = Uuid::uuid4();
         $this->faq = $faq;
         $this->language = $language;
-        $this->createdAt = new DateTimeImmutable();
+        $this->createdAt = $now;
         $this->updatedAt = null;
     }
 }

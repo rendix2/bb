@@ -26,7 +26,7 @@ class MailQueueService
 
     public function enqueue(string $to, string $subject, string $htmlBody) : MailEntity
     {
-        $mail = new MailEntity();
+        $mail = new MailEntity($this->clock->now());
         $mail->emailTo = $to;
         $mail->subject = $subject;
         $mail->body = $htmlBody;

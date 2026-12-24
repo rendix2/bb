@@ -7,6 +7,7 @@ use App\Model\Entity\MailEntity;
 use App\Model\Entity\MassMailEntity;
 use App\Model\Entity\UserEntity;
 use Nette\Utils\Strings;
+use Psr\Clock\ClockInterface;
 
 /**
  * Mass e-mails of the administration (slice 7e4): the text in Markdown goes to all active users through the mail queue
@@ -22,6 +23,7 @@ class MassMailService
         private readonly EntityManagerDecorator $em,
         private readonly MailQueueService $mailQueue,
         private readonly MarkdownRenderer $markdownRenderer,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -69,7 +71,7 @@ class MassMailService
             $this->mailQueue->enqueue($email, $subject, $html);
         }
 
-        $massMail = new MassMailEntity();
+        $massMail = new MassMailEntity($this->clock->now());
         $massMail->subject = $subject;
         $massMail->body = $body;
         $massMail->sentBy = $sentBy;

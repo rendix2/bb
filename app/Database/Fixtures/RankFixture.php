@@ -3,6 +3,7 @@
 namespace App\Database\Fixtures;
 
 use App\Model\Entity\RankEntity;
+use DateTimeImmutable;
 use Doctrine\Common\DataFixtures\FixtureInterface;
 use Doctrine\Common\DataFixtures\OrderedFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
@@ -25,7 +26,7 @@ class RankFixture implements FixtureInterface, OrderedFixtureInterface
         ];
 
         foreach ($ranks as [$name, $minPosts]) {
-            $rankEntity = new RankEntity();
+            $rankEntity = new RankEntity(new DateTimeImmutable());
             $rankEntity->name = $name;
             $rankEntity->minPosts = $minPosts;
 

@@ -275,7 +275,7 @@ class UserProfilePagesCest
 
     private function moderate(IntegrationTester $I, UserEntity $user, ForumEntity $forum) : void
     {
-        $moderator = new UserModeratorEntity();
+        $moderator = new UserModeratorEntity(new DateTimeImmutable());
         $moderator->user = $user;
         $moderator->forum = $forum;
         $I->em()->persist($moderator);

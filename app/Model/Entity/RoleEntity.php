@@ -55,9 +55,9 @@ class RoleEntity
     )]
     public Collection $users;
 
-    public function __construct()
+    public function __construct(DateTimeImmutable $now)
     {
-        $this->createdAt = new DateTimeImmutable();
+        $this->createdAt = $now;
         $this->updatedAt = null;
 
         $this->users = new ArrayCollection();

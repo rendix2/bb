@@ -231,7 +231,7 @@ class EveryMailCest
         $language = $I->em()->getRepository(LanguageEntity::class)->findOneBy(['locale' => $locale]);
 
         if ($language === null) {
-            $language = new LanguageEntity();
+            $language = new LanguageEntity(new DateTimeImmutable());
             $language->name = 'Slovak';
             $language->fileName = 'slovak';
             $language->locale = $locale;

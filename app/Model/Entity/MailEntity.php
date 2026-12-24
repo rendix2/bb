@@ -40,10 +40,10 @@ class MailEntity
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true, options: ['comment' => 'Sent at'])]
     public ?DateTimeImmutable $sentAt;
 
-    public function __construct()
+    public function __construct(DateTimeImmutable $now)
     {
         $this->sentAt = null;
-        $this->createdAt = new DateTimeImmutable();
+        $this->createdAt = $now;
         $this->updatedAt = null;
     }
 }

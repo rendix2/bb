@@ -4,6 +4,7 @@ namespace Tests\Integration;
 
 use App\Model\Entity\GroupEntity;
 use App\Model\Entity\UserGroupMemberEntity;
+use DateTimeImmutable;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Tests\Support\IntegrationTester;
 
@@ -22,11 +23,11 @@ class GroupMemberCest
         try {
             $user = $I->createUser('GroupMember');
 
-            $group = new GroupEntity();
+            $group = new GroupEntity(new DateTimeImmutable());
             $group->name = 'Test group';
             $em->persist($group);
 
-            $first = new UserGroupMemberEntity();
+            $first = new UserGroupMemberEntity(new DateTimeImmutable());
             $first->user = $user;
             $first->group = $group;
             $em->persist($first);

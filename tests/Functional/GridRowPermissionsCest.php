@@ -56,7 +56,7 @@ class GridRowPermissionsCest
         $uuid = $other->uuid->toString();
         $em = $this->em($I);
 
-        $mail = new MailEntity();
+        $mail = new MailEntity(new DateTimeImmutable());
         $mail->emailTo = $other->email;
         $mail->subject = 'Hello';
         $mail->body = 'Hello';

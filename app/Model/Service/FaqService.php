@@ -82,7 +82,7 @@ class FaqService
         }
 
         if ($faq === null) {
-            $faq = new FaqEntity();
+            $faq = new FaqEntity($this->clock->now());
             $this->em->persist($faq);
             $existing = [];
         } else {
@@ -96,7 +96,7 @@ class FaqService
             $text = $existing[$language->id] ?? null;
 
             if ($text === null) {
-                $text = new FaqTranslationEntity($faq, $language);
+                $text = new FaqTranslationEntity($faq, $language, $this->clock->now());
                 $this->em->persist($text);
             } else {
                 $text->updatedAt = $this->clock->now();

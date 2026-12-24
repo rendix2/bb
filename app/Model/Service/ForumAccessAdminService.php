@@ -60,7 +60,7 @@ class ForumAccessAdminService
         }
 
         if ($group === null) {
-            $group = new GroupEntity();
+            $group = new GroupEntity($this->clock->now());
             $this->em->persist($group);
         } else {
             $group->updatedAt = $this->clock->now();
@@ -118,7 +118,7 @@ class ForumAccessAdminService
             throw new AdminException(self::ERROR_ALREADY_MEMBER, ['username' => $user->username]);
         }
 
-        $member = new UserGroupMemberEntity();
+        $member = new UserGroupMemberEntity($this->clock->now());
         $member->group = $group;
         $member->user = $user;
         $this->em->persist($member);
@@ -191,7 +191,7 @@ class ForumAccessAdminService
                             $this->em->remove($grant);
                         }
                     } elseif ($grant === null) {
-                        $grant = new GroupForumPermissionEntity();
+                        $grant = new GroupForumPermissionEntity($this->clock->now());
                         $grant->group = $group;
                         $grant->forum = $forum;
                         $grant->permissions = $permissions;
@@ -213,7 +213,7 @@ class ForumAccessAdminService
                         ->getOneOrNullResult();
 
                     if ($moderator && $moderation === null) {
-                        $moderation = new GroupModeratorEntity();
+                        $moderation = new GroupModeratorEntity($this->clock->now());
                         $moderation->group = $group;
                         $moderation->forum = $forum;
                         $this->em->persist($moderation);
@@ -264,7 +264,7 @@ class ForumAccessAdminService
             throw new AdminException(self::ERROR_ALREADY_MODERATOR, ['username' => $user->username]);
         }
 
-        $moderator = new UserModeratorEntity();
+        $moderator = new UserModeratorEntity($this->clock->now());
         $moderator->forum = $forum;
         $moderator->user = $user;
         $this->em->persist($moderator);
@@ -322,7 +322,7 @@ class ForumAccessAdminService
                 $this->em->remove($grant);
             }
         } elseif ($grant === null) {
-            $grant = new UserForumPermissionEntity();
+            $grant = new UserForumPermissionEntity($this->clock->now());
             $grant->forum = $forum;
             $grant->user = $user;
             $grant->permissions = $permissions;

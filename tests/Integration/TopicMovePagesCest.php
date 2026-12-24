@@ -192,7 +192,7 @@ class TopicMovePagesCest
         $em->persist($forum);
 
         if ($moderator !== null) {
-            $moderatorEntity = new UserModeratorEntity();
+            $moderatorEntity = new UserModeratorEntity(new DateTimeImmutable());
             $moderatorEntity->user = $moderator;
             $moderatorEntity->forum = $forum;
             $em->persist($moderatorEntity);

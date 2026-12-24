@@ -85,7 +85,7 @@ class ClockDrivenServicesCest
     public function aLookedUpAddressIsBelievedSevenDaysOfTheClock(IntegrationTester $I) : void
     {
         $ip = '81.' . random_int(0, 255) . '.' . random_int(0, 255) . '.' . random_int(1, 254);
-        $cache = new GeoIpCacheEntity();
+        $cache = new GeoIpCacheEntity(new DateTimeImmutable());
         $cache->ipAddress = $ip;
         $cache->countryCode = 'SK';
         $cache->city = 'Bratislava';

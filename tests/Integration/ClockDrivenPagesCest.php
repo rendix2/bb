@@ -23,7 +23,7 @@ class ClockDrivenPagesCest
     public function thePageOfTheBanIsThereUntilItsExpiryOnTheClock(IntegrationTester $I) : void
     {
         $user = $I->createUser('clockpage');
-        $ban = new BanEntity();
+        $ban = new BanEntity(new DateTimeImmutable());
         $ban->user = $user;
         $ban->email = null;
         $ban->ipAddress = null;

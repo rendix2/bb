@@ -221,7 +221,7 @@ class UserFacade
 
         $mail->send();
 
-        $mailEntity = new MailEntity();
+        $mailEntity = new MailEntity($this->clock->now());
         $mailEntity->emailTo = $userEntity->email;
         $mailEntity->subject = $subject;
         // the key of the link is the secret of the activation: the log of the mails (a table) must not keep a working one

@@ -4,6 +4,7 @@ namespace Tests\Regression\Account;
 
 use App\Model\Entity\RoleEntity;
 use App\Model\Entity\UserEntity;
+use DateTimeImmutable;
 use Tests\Support\RegressionTester;
 
 /**
@@ -24,7 +25,7 @@ class DeletingARoleKeepsItsUsersCest
         try {
             $user = $I->createUser('RoleUsers');
 
-            $role = new RoleEntity();
+            $role = new RoleEntity(new DateTimeImmutable());
             $role->name = 'Test role';
             $role->description = 'Role of RoleUsersCest';
             $user->addRoleEntity($role);

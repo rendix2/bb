@@ -53,7 +53,7 @@ class RankAdminService
         }
 
         if ($rank === null) {
-            $rank = new RankEntity();
+            $rank = new RankEntity($this->clock->now());
             $this->em->persist($rank);
         } else {
             $rank->updatedAt = $this->clock->now();

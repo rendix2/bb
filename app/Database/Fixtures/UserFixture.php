@@ -24,12 +24,12 @@ class UserFixture implements FixtureInterface, OrderedFixtureInterface, Containe
 
     public function load(ObjectManager $manager) : void
     {
-        $czechLanguageEntity = new LanguageEntity();
+        $czechLanguageEntity = new LanguageEntity(new DateTimeImmutable());
         $czechLanguageEntity->name = 'Czech';
         $czechLanguageEntity->fileName = 'czech';
         $czechLanguageEntity->locale = 'cs';
 
-        $englishLanguageEntity = new LanguageEntity();
+        $englishLanguageEntity = new LanguageEntity(new DateTimeImmutable());
         $englishLanguageEntity->name = 'English';
         $englishLanguageEntity->fileName = 'english';
         $englishLanguageEntity->locale = 'en';

@@ -64,7 +64,7 @@ class TopicListsPagesCest
         $watch->topic = $topic;
         $I->em()->persist($watch);
         $moderator = $I->createUser('Moderator', role: 'Normal');
-        $moderatorEntity = new UserModeratorEntity();
+        $moderatorEntity = new UserModeratorEntity(new DateTimeImmutable());
         $moderatorEntity->user = $moderator;
         $moderatorEntity->forum = $topic->forum;
         $I->em()->persist($moderatorEntity);

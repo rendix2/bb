@@ -13,6 +13,7 @@ use Contributte\Translation\Translator;
 use Locale;
 use Nette\Utils\Finder;
 use Nette\Utils\Strings;
+use Psr\Clock\ClockInterface;
 
 /**
  * The languages of the interface (slice 7d, user decision 2026-11-24): a language is a locale. The admin may add a locale of
@@ -34,6 +35,7 @@ class LanguageAdminService
         private readonly DefaultLanguageService $defaultLanguage,
         private readonly AppDir $appDir,
         private readonly LanguageRemovalRule $languageRemovalRule,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -94,7 +96,7 @@ class LanguageAdminService
             throw new AdminException(self::ERROR_NOT_AVAILABLE, ['locale' => $locale]);
         }
 
-        $language = new LanguageEntity();
+        $language = new LanguageEntity($this->clock->now());
         $language->locale = $locale;
         $language->name = $candidate['name'];
         // the old identifier of a language (the parameter defaultLanguage names the default one by it): "slovak"

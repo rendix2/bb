@@ -76,7 +76,7 @@ class DeletePagesCest
     {
         [$topic, $first, $reply] = $this->createTopic($I, $I->createUser('Author', role: 'Normal'));
         $moderator = $I->createUser('Moderator', role: 'Normal');
-        $moderatorEntity = new UserModeratorEntity();
+        $moderatorEntity = new UserModeratorEntity(new DateTimeImmutable());
         $moderatorEntity->user = $moderator;
         $moderatorEntity->forum = $topic->forum;
         $I->em()->persist($moderatorEntity);
