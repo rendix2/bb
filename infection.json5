@@ -35,7 +35,11 @@
         // an unknown user is refused whatever "active" says
         "FalseValue": { "ignore": ["App\\Core\\UsernameAndPasswordAuthenticator::authenticate"] },
         // `??` makes the nullsafe operator needless
-        "NullSafePropertyCall": { "ignore": ["App\\Model\\Security\\ForumPermissionService::globalRoles"] }
+        "NullSafePropertyCall": { "ignore": ["App\\Model\\Security\\ForumPermissionService::globalRoles"] },
+        // the walk of a GIF: 13 bytes hold no block, and a descriptor that ends exactly with the file has no frame behind it
+        "LessThan": { "ignoreSourceCodeByRegex": ["if \\(\\$length < 13\\) \\{"] },
+        "GreaterThan": { "ignoreSourceCodeByRegex": ["if \\(\\$position \\+ 10 > \\$length\\) \\{"] },
+        "IncrementInteger": { "ignoreSourceCodeByRegex": ["if \\(\\$position \\+ 10 > \\$length\\) \\{"] }
     },
     "testFramework": "codeception",
     // a mutant the tests miss is also tried against PHPStan and counts as killed when it fails there (as web-project)
