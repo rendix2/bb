@@ -2,7 +2,6 @@
 
 namespace App\Model\Entity;
 
-use App\Model\Repository\PollRepository;
 use DateTimeImmutable;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
@@ -20,7 +19,7 @@ use Ramsey\Uuid\Doctrine\UuidType;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
 
-#[Entity(repositoryClass: PollRepository::class)]
+#[Entity]
 #[Table(name: 'poll', options: ['comment' => 'Polls'])]
 // one poll per topic
 #[UniqueConstraint(name: 'UK__Poll__Topic_id', columns: ['topic_id'])]

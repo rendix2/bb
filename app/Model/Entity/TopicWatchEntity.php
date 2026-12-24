@@ -2,7 +2,6 @@
 
 namespace App\Model\Entity;
 
-use App\Model\Repository\TopicWatchRepository;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\Column;
@@ -15,7 +14,7 @@ use Ramsey\Uuid\Doctrine\UuidType;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
 
-#[Entity(TopicWatchRepository::class)]
+#[Entity]
 #[Table(name: 'topic_watch', options: ['comment' => 'Topic watches'])]
 class TopicWatchEntity
 {

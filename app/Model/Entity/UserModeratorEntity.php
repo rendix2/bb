@@ -2,7 +2,6 @@
 
 namespace App\Model\Entity;
 
-use App\Model\Repository\UserModeratorRepository;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\Column;
@@ -20,7 +19,7 @@ use Ramsey\Uuid\UuidInterface;
 /**
  * A user who moderates a forum.
  */
-#[Entity(repositoryClass: UserModeratorRepository::class)]
+#[Entity]
 #[Table(name: 'moderator_user', options: ['comment' => 'Users moderating forums'])]
 // one row per pair
 #[UniqueConstraint(name: 'UK__Moderator_user__User_id_forum_id', columns: ['user_id', 'forum_id'])]

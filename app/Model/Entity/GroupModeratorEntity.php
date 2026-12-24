@@ -2,7 +2,6 @@
 
 namespace App\Model\Entity;
 
-use App\Model\Repository\GroupModeratorRepository;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\Column;
@@ -20,7 +19,7 @@ use Ramsey\Uuid\UuidInterface;
 /**
  * A group whose members moderate a forum.
  */
-#[Entity(repositoryClass: GroupModeratorRepository::class)]
+#[Entity]
 #[Table(name: 'group_moderator', options: ['comment' => 'Groups moderating forums'])]
 // one row per pair
 #[UniqueConstraint(name: 'UK__Group_moderator__Group_id_forum_id', columns: ['group_id', 'forum_id'])]

@@ -3,7 +3,6 @@
 namespace App\Model\Entity;
 
 use App\Database\Types\IpAddressType;
-use App\Model\Repository\ThankRepository;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\Column;
@@ -18,7 +17,7 @@ use Ramsey\Uuid\Doctrine\UuidType;
 use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
 
-#[Entity(repositoryClass: ThankRepository::class)]
+#[Entity]
 #[Table(name: 'thank', options: ['comment' => 'Thanks'])]
 // a thank of a topic has no post: once per user and post, once per user and topic (the partial index)
 #[UniqueConstraint(name: 'UK__Thank__User_id_post_id', columns: ['user_id', 'post_id'])]

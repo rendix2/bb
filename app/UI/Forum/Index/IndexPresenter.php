@@ -2,10 +2,11 @@
 
 namespace App\UI\Forum\Index;
 
+use App\Database\EntityManagerDecorator;
+use App\Model\Entity\CategoryEntity;
+use App\Model\Entity\ForumEntity;
 use App\Model\Entity\PostEntity;
 use App\Model\Entity\TopicEntity;
-use App\Model\Repository\CategoryRepository;
-use App\Model\Repository\ForumRepository;
 use App\Model\Repository\PostRepository;
 use App\Model\Repository\TopicRepository;
 use App\Model\Repository\UserRepository;
@@ -22,11 +23,10 @@ use Psr\Clock\ClockInterface;
 class IndexPresenter extends Presenter
 {
     public function __construct(
-        private readonly CategoryRepository $categoryRepository,
+        private readonly EntityManagerDecorator $em,
         private readonly TopicRepository    $topicRepository,
         private readonly PostRepository     $postRepository,
         private readonly UserRepository $userRepository,
-        private readonly ForumRepository $forumRepository,
         private readonly ForumVisibilityService $visibility,
         private readonly ClockInterface $clock,
     )
@@ -39,7 +39,8 @@ class IndexPresenter extends Presenter
      */
     public function renderDefault() : void
     {
-        $rootCategories = $this->categoryRepository
+        $rootCategories = $this->em
+            ->getRepository(CategoryEntity::class)
             ->createQueryBuilder('_category')
             ->where('_category.active = :active')
             ->setParameter('active', true)
@@ -57,7 +58,8 @@ class IndexPresenter extends Presenter
         // only the forums the viewer may read (active, of an active category), as the search and the profiles take them
         $viewer = $this->getUser()->isLoggedIn() ? $this->userRepository->find($this->getUser()->getId()) : null;
         $forumIds = $this->visibility->visibleForumIds($viewer);
-        $forums = $this->forumRepository
+        $forums = $this->em
+            ->getRepository(ForumEntity::class)
             ->createQueryBuilder('_forum')
             ->where('_forum.id IN (:id)')
             ->setParameter('id', $forumIds)

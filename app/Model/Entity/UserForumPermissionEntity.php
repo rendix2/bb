@@ -2,7 +2,6 @@
 
 namespace App\Model\Entity;
 
-use App\Model\Repository\UserForumPermissionRepository;
 use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping\Column;
@@ -21,7 +20,7 @@ use Ramsey\Uuid\UuidInterface;
 /**
  * Access of a user to a forum.
  */
-#[Entity(repositoryClass: UserForumPermissionRepository::class)]
+#[Entity]
 #[Table(name: 'user_forum', options: ['comment' => 'Forum access of users'])]
 // one row per pair
 #[UniqueConstraint(name: 'UK__User_forum__User_id_forum_id', columns: ['user_id', 'forum_id'])]
