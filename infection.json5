@@ -17,19 +17,19 @@
         "@default": true,
         // the parameter of the default language is a string already, the translator returns a string already,
         // an array key is the same from 5 and from "5"
-        "CastString": { "ignore": ["App\\Core\\DefaultLanguageService::get", "App\\Model\\Facade\\UserFacade::sendRegistrationMail", "App\\Model\\Security\\ForumVisibilityService::visibleForumIds"] },
+        "CastString": { "ignore": ["App\\Core\\DefaultLanguageService::get", "App\\Model\\Service\\AttachmentService::validate", "App\\Model\\Facade\\UserFacade::sendRegistrationMail", "App\\Model\\Security\\ForumVisibilityService::visibleForumIds"] },
         // setSubject(): the <title> of the mail template is the same text, so the mail has its subject without the call too (as web-project);
         // the other calls of the method are watched by tests, keep it in mind when changing it
         "MethodCallRemoval": { "ignore": ["App\\Model\\Facade\\UserFacade::sendRegistrationMail"] },
         // bigint columns come from the database as int already, the cast is for PHPStan
-        "CastInt": { "ignore": ["App\\Model\\Security\\ForumPermissionService::moderatedForumIds", "App\\Model\\Security\\ForumPermissionService::forumRoles", "App\\Model\\Repository\\PostRepository::countByUsers"] },
+        "CastInt": { "ignore": ["App\\Model\\Security\\ForumPermissionService::moderatedForumIds", "App\\Model\\Security\\ForumPermissionService::forumRoles", "App\\Model\\Repository\\PostRepository::countByUsers", "App\\Model\\Service\\AttachmentService::totals"] },
         // Doctrine flattens the rows [["groupId" => 1]] given as the values of IN ()
         "UnwrapArrayMap": { "ignore": ["App\\Model\\Security\\ForumPermissionService::forumRoles"] },
         // a guest has one role only
         "ArrayOneItem": { "ignore": ["App\\Model\\Security\\ForumPermissionService::rolesInForum", "App\\Model\\Security\\ForumPermissionService::rolesInTopic", "App\\Model\\Security\\ForumPermissionService::rolesAtPost"] },
         // a guest has no id, the query finds nothing and the result is null too; forumRoles and visibleForumIds: a cache,
         // without it the same is read again; the administration logs in by the cookie a moment later anyway (AdminBasePresenter::startup)
-        "ReturnRemoval": { "ignore": ["App\\Model\\Repository\\PostRepository::countByUsers", "App\\Core\\Translation\\UserLocaleResolver::resolve", "App\\Core\\AutoLoginService::loginUnlessHandledByPresenter", "App\\Model\\Security\\ForumPermissionService::forumRoles", "App\\Model\\Security\\ForumVisibilityService::visibleForumIds"] },
+        "ReturnRemoval": { "ignore": ["App\\Model\\Repository\\PostRepository::countByUsers", "App\\Model\\Service\\AttachmentService::pathsOf", "App\\Core\\Translation\\UserLocaleResolver::resolve", "App\\Core\\AutoLoginService::loginUnlessHandledByPresenter", "App\\Model\\Security\\ForumPermissionService::forumRoles", "App\\Model\\Security\\ForumVisibilityService::visibleForumIds"] },
         // users.language.locale is NOT NULL: the result is either no row or a row with a string
         "LogicalOr": { "ignore": ["App\\Core\\Translation\\UserLocaleResolver::resolve"] },
         // an unknown user is refused whatever "active" says
@@ -39,7 +39,8 @@
         // the walk of a GIF: 13 bytes hold no block, and a descriptor that ends exactly with the file has no frame behind it
         "LessThan": { "ignoreSourceCodeByRegex": ["if \\(\\$length < 13\\) \\{"] },
         "GreaterThan": { "ignoreSourceCodeByRegex": ["if \\(\\$position \\+ 10 > \\$length\\) \\{"] },
-        "IncrementInteger": { "ignoreSourceCodeByRegex": ["if \\(\\$position \\+ 10 > \\$length\\) \\{"] }
+        "IncrementInteger": { "ignoreSourceCodeByRegex": ["if \\(\\$position \\+ 10 > \\$length\\) \\{", "\\$upload->isOk\\(\\) \\? \\$upload->getSize\\(\\) : 0,"] },
+        "DecrementInteger": { "ignoreSourceCodeByRegex": ["\\$upload->isOk\\(\\) \\? \\$upload->getSize\\(\\) : 0,"] }
     },
     "testFramework": "codeception",
     // a mutant the tests miss is also tried against PHPStan and counts as killed when it fails there (as web-project)

@@ -187,11 +187,11 @@ class AttachmentService
      */
     public function attachmentsOf(array $posts) : array
     {
-        $byPost = [];
-
         if ($posts === []) {
-            return $byPost;
+            return [];
         }
+
+        $byPost = [];
 
         foreach ($this->em
             ->getRepository(FileEntity::class)
