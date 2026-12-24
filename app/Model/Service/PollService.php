@@ -9,6 +9,8 @@ use App\Model\Entity\PollVoteEntity;
 use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\ForumPrivilege;
+use App\Model\Enum\PollInputProblem;
+use App\Model\Rule\PollInputRule;
 use App\Model\Rule\PollRule;
 use App\Model\Security\ForumPermissionService;
 use DateTimeImmutable;
@@ -28,14 +30,12 @@ class PollService
     public const string ERROR_VOTED = 'forum-poll.error.voted';
     public const string ERROR_ANSWER = 'forum-poll.error.answer';
 
-    public const int MIN_ANSWERS = 2;
-    public const int MAX_ANSWERS = 20;
-
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly ForumPermissionService $permissions,
         private readonly PollRule $pollRule,
         private readonly ClockInterface $clock,
+        private readonly PollInputRule $pollInputRule,
     )
     {
     }
@@ -73,19 +73,16 @@ class PollService
         }
 
         $question = Strings::trim($question);
-        $answers = array_values(
-            array_filter(
-                array_map(static fn (string $answer) : string => Strings::trim($answer), $answers),
-                static fn (string $answer) : bool => $answer !== ''
-            )
-        );
+        $answers = $this->pollInputRule->answers($answers);
+        $problem = $this->pollInputRule->problemOf($question, $answers);
 
-        if ($question === '' || Strings::length($question) > 1024) {
-            throw new PostWriteException(self::ERROR_QUESTION);
-        }
-
-        if (count($answers) < self::MIN_ANSWERS || count($answers) > self::MAX_ANSWERS) {
-            throw new PostWriteException(self::ERROR_ANSWERS);
+        if ($problem !== null) {
+            throw new PostWriteException(
+                match ($problem) {
+                    PollInputProblem::Question => self::ERROR_QUESTION,
+                    PollInputProblem::Answers => self::ERROR_ANSWERS,
+                },
+            );
         }
 
         $poll = new PollEntity($this->clock->now());

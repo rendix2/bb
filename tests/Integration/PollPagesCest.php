@@ -94,6 +94,25 @@ class PollPagesCest
         $this->expectError($I, PollService::ERROR_QUESTION, fn () => $service->addPoll($author, $topic, '   ', ['A', 'B'], null));
     }
 
+    public function theQuestionAndTheAnswersOnTheLimits(IntegrationTester $I) : void
+    {
+        $author = $I->createUser('Author', role: 'Normal');
+        $service = $I->grabService(PollService::class);
+        $answers = static fn (int $count) : array => array_map(static fn (int $i) : string => 'Answer ' . $i, range(1, $count));
+
+        $topic = $this->createTopic($I, $author);
+        $this->expectError($I, PollService::ERROR_QUESTION, fn () => $service->addPoll($author, $topic, str_repeat('ř', 1025), $answers(2), null));
+        $this->expectError($I, PollService::ERROR_ANSWERS, fn () => $service->addPoll($author, $topic, 'Question?', $answers(21), null));
+        $this->expectError($I, PollService::ERROR_ANSWERS, fn () => $service->addPoll($author, $topic, 'Question?', ['A', '  ', ''], null));
+
+        $poll = $service->addPoll($author, $topic, ' ' . str_repeat('ř', 1024) . ' ', [...$answers(2), ' '], null);
+        $I->assertSame(str_repeat('ř', 1024), $poll->question);
+        $I->assertCount(2, $service->results($poll));
+
+        $other = $this->createTopic($I, $author);
+        $I->assertCount(20, $service->results($service->addPoll($author, $other, 'Question?', $answers(20), null)));
+    }
+
     public function anEndedPollTakesNoVotes(IntegrationTester $I) : void
     {
         $author = $I->createUser('Author', role: 'Normal');

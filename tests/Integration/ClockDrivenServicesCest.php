@@ -16,6 +16,7 @@ use App\Model\Rule\FloodRule;
 use App\Model\Rule\IpAddressRule;
 use App\Model\Rule\LoginAttemptRule;
 use App\Model\Rule\MessageTextRule;
+use App\Model\Rule\PollInputRule;
 use App\Model\Rule\PollRule;
 use App\Model\Rule\PrivateMessageRule;
 use App\Model\Security\ForumPermissionService;
@@ -76,6 +77,7 @@ class ClockDrivenServicesCest
             $I->grabService(ForumPermissionService::class),
             new PollRule(),
             $clock,
+            new PollInputRule(),
         );
         $poll = new PollEntity(new DateTimeImmutable());
         $poll->endsAt = new DateTimeImmutable('2030-01-01 12:00:00');
