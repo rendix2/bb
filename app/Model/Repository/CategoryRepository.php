@@ -13,16 +13,4 @@ use Doctrine\ORM\EntityRepository;
  */
 class CategoryRepository extends EntityRepository
 {
-    /**
-     * @return array<int, string>
-     */
-    public function findPairs() : array
-    {
-        return $this->createQueryBuilder('_c')
-            ->select('_c.id')
-            ->addSelect('_c.name')
-
-            ->getQuery()
-            ->getArrayResult();
-    }
 }

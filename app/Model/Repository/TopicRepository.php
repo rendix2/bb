@@ -4,7 +4,6 @@ namespace App\Model\Repository;
 
 use App\Model\Entity\ForumEntity;
 use App\Model\Entity\TopicEntity;
-use App\Model\Entity\UserEntity;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityRepository;
 use Nette\Utils\DateTime;
@@ -53,83 +52,6 @@ class TopicRepository extends EntityRepository
         }
 
         return $page;
-    }
-
-    /**
-     * @return list<TopicEntity>
-     */
-    public function findByForumId(int $forumId) : array
-    {
-        return $this->findBy(
-            [
-                'forum' => $forumId,
-            ]
-        );
-    }
-
-    /**
-     * @return list<TopicEntity>
-     */
-    public function findByForum(ForumEntity $forumEntity) : array
-    {
-        return $this->findBy(
-            [
-                'forum' => $forumEntity,
-            ]
-        );
-    }
-
-    /**
-     * @return list<TopicEntity>
-     */
-    public function findByUser(UserEntity $userEntity) : array
-    {
-        return $this->findBy(
-            [
-                'forum' => $userEntity,
-            ]
-        );
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    public function findPairs() : array
-    {
-        return $this->createQueryBuilder('_t')
-            ->select('_t.id')
-            ->addSelect('_t.name')
-
-            ->getQuery()
-            ->getArrayResult();
-    }
-
-    public function findFirstByForumId(int $forumId) : ?TopicEntity
-    {
-        $qb = $this->createQueryBuilder('_t');
-        $subQb = $this->createQueryBuilder('_t2');
-
-        $subQb->select('MIN(_t2.id)')
-            ->where('_t2.forum = :forumId');
-
-        return $qb->where($qb->expr()->eq('_t.id', '(' . $subQb->getDQL() . ')'))
-            ->setParameter('forumId', $forumId)
-            ->getQuery()
-            ->getOneOrNullResult();
-    }
-
-    public function findLastByForumId(int $forumId) : ?TopicEntity
-    {
-        $qb = $this->createQueryBuilder('_t');
-        $subQb = $this->createQueryBuilder('_t2');
-
-        $subQb->select('MAX(_t2.id)')
-            ->where('_t2.forum = :forumId');
-
-        return $qb->where($qb->expr()->eq('_t.id', '(' . $subQb->getDQL() . ')'))
-            ->setParameter('forumId', $forumId)
-            ->getQuery()
-            ->getOneOrNullResult();
     }
 
     /**

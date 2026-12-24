@@ -13,40 +13,4 @@ use Doctrine\ORM\EntityRepository;
  */
 class ForumRepository extends EntityRepository
 {
-    /**
-     * @return list<ForumEntity>
-     */
-    public function findByCategoryId(int $id) : array
-    {
-        return $this->findBy(
-            [
-                'category' => $id,
-            ]
-        );
-    }
-
-    /**
-     * @return list<ForumEntity>
-     */
-    public function findByParentId(int $id) : array
-    {
-        return $this->findBy(
-            [
-                'parent' => $id,
-            ]
-        );
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    public function findPairs() : array
-    {
-        return $this->createQueryBuilder('_f')
-            ->select('_f.id')
-            ->addSelect('_f.name')
-
-            ->getQuery()
-            ->getArrayResult();
-    }
 }

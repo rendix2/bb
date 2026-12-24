@@ -4,7 +4,6 @@ namespace App\Model\Repository;
 
 use App\Model\Entity\UserEntity;
 use Doctrine\ORM\EntityRepository;
-use Nette\Security\User;
 use Nette\Utils\Strings;
 
 /**
@@ -55,46 +54,5 @@ class UserRepository extends EntityRepository
             ->getOneOrNullResult();
 
         return $user;
-    }
-
-    // bb: the methods below are used by the old code (app/controls, app/forms, app/*Module) and go with it
-
-    /**
-     * @param string[] $emails
-     * @return list<UserEntity>
-     */
-    public function findByEmails(array $emails) : array
-    {
-        return $this->findBy(['email' => $emails]);
-    }
-
-    /**
-     * @return list<UserEntity>
-     */
-    public function findWithAvatar() : array
-    {
-        return $this
-            ->createQueryBuilder('_u')
-            ->where('_u.avatar IS NOT NULL')
-            ->getQuery()
-            ->getResult();
-    }
-
-    public function findOneByNetteUser(User $user) : ?UserEntity
-    {
-        return $this->findOneBy(['id' => $user->getId()]);
-    }
-
-    /**
-     * @return list<UserEntity>
-     */
-    public function findLikeByUserName(string $userName) : array
-    {
-        return $this
-            ->createQueryBuilder('_u')
-            ->where('_u.username LIKE :name')
-            ->setParameter('name', '%' . $userName . '%')
-            ->getQuery()
-            ->getResult();
     }
 }

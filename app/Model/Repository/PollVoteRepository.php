@@ -13,15 +13,4 @@ use Doctrine\ORM\EntityRepository;
  */
 class PollVoteRepository extends EntityRepository
 {
-    /**
-     * @return list<PollVoteEntity>
-     */
-    public function findByPollId(int $pollId) : array
-    {
-        return $this->findBy(
-            [
-                'poll' => $pollId,
-            ]
-        );
-    }
 }
