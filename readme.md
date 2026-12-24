@@ -54,3 +54,6 @@ Production configuration
 
 `config/env/prod.neon` is not in git. Copy `config/env/prod.neon.dist` to it and fill in the real values
 (`env.url`, database, mail). It is loaded when the debug mode is off (without `NETTE_DEBUG=1`).
+
+A new image starts with an empty `temp/`. A deployment that keeps `temp/` between two versions (a volume, `git pull` on a server)
+empties `temp/web/cache` and `temp/console/cache` first: stale Doctrine metadata still names classes that are gone.

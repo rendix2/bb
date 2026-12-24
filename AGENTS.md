@@ -82,6 +82,10 @@ UI strukturu je hotový** (starý kód smazán 2026-11-25). PHP >= 8.5.
   secretem tam patří, hlavička i jako `http_…` (`Regression/Mail/SecretOf{Url,Header}StaysOutOfTheLogCest`).
 - Mimo debug `zend.exception_ignore_args=1` (nastavuje `Bootstrap` po `enableTracy()`), Apache loguje požadavky s tokenem bez query stringu,
   mailový log má tokeny nahrazené `[token]`.
+- **Cache metadat Doctrine po změně tříd** (smazaný nebo přejmenovaný repozitář či entita): starý checkout ji má v `temp/<ctx>/cache/nettrine`
+  a PHPStan hlásí `unknown class`. Po pullu `docker compose exec bb-web as-dev php bin/console orm:clear-cache:metadata` a
+  `as-dev php vendor/bin/phpstan clear-result-cache`. Prod image ji čistit nemusí (`temp` je v `.dockerignore`, image začíná s prázdnou);
+  nasazení, které si `temp` mezi verzemi nechává (svazek, `git pull` na serveru), musí smazat `temp/web/cache` a `temp/console/cache`.
 - Prod image: `docker build -f .docker/web/prod.Dockerfile .` (bez CI, `config/env/prod.neon` musí v kontextu být a v image zůstane).
   Co ignoruje git, ignoruje i `.dockerignore` (`Unit/NothingLocalGoesIntoTheImageCest`).
 
