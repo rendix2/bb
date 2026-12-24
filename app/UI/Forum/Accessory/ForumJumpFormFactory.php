@@ -40,9 +40,9 @@ class ForumJumpFormFactory
                 $this->translator
                     ->translate('forum-jump.required'),
             )
+            // a subforum has no category and so is not among the choices: nothing is preselected
             ->setDefaultValue(
-                $current?->uuid
-                    ->toString(),
+                $current?->category === null ? null : $current->uuid->toString(),
             );
 
         $form->addSubmit('jump', 'forum-jump.go')

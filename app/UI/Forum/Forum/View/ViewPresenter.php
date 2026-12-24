@@ -65,9 +65,13 @@ class ViewPresenter extends Presenter
 
         $currentUser = $this->getUser()->isLoggedIn() ? $this->em->find(UserEntity::class, $this->getUser()->getId()) : null;
         $this->template->canAddTopic = $this->permissions->isAllowed($currentUser, $forum, ForumPrivilege::TOPIC_ADD);
-        $jump = $this['forumJumpForm-forum'];
-        assert($jump instanceof BaseControl);
-        $jump->setDefaultValue($forum->uuid->toString());
+
+        // a subforum has no category and so is not among the choices
+        if ($forum->category !== null) {
+            $jump = $this['forumJumpForm-forum'];
+            assert($jump instanceof BaseControl);
+            $jump->setDefaultValue($forum->uuid->toString());
+        }
     }
 
     /**
