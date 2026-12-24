@@ -60,10 +60,11 @@ class ChangePasswordPresenter extends Presenter
         $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
 
-        $form->addComponent(
-            $this->passwordFormControlFactory->create((string) $this->translator->translate('web-user-changePassword.form.currentPassword.label')),
-            'currentPassword'
-        );
+        // the current password is only compared: the rules of a NEW password (length, characters, breaches) do not apply to it
+        $form->addPassword('currentPassword', 'web-user-changePassword.form.currentPassword.label')
+            ->setRequired('admin-user-edit.form.password.required')
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
+            ->setOption(IconBootstrapRenderer::ICON, 'fas fa-lock');
 
         $passwordControl = $this->passwordFormControlFactory->create((string) $this->translator->translate('web-user-changePassword.form.newPassword.label'));
         $form->addComponent($passwordControl, 'password');

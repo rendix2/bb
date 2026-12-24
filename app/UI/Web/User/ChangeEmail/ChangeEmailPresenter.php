@@ -5,7 +5,6 @@ namespace App\UI\Web\User\ChangeEmail;
 use App\Database\EntityManagerDecorator;
 use App\Forms\EmailFormControlFactory;
 use App\Forms\IconBootstrapForm;
-use App\Forms\PasswordFormControlFactory;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserEntity;
 use App\Model\Rule\EmailChangeRule;
@@ -33,7 +32,6 @@ class ChangeEmailPresenter extends Presenter
         private readonly Translator                 $translator,
         private readonly Passwords                  $passwords,
         private readonly UserEmailChangeService     $emailChangeService,
-        private readonly PasswordFormControlFactory $passwordFormControlFactory,
         private readonly EmailFormControlFactory    $emailFormControlFactory,
         private readonly EmailChangeRule            $emailRule,
     )
@@ -53,10 +51,11 @@ class ChangeEmailPresenter extends Presenter
         $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
 
-        $form->addComponent(
-            $this->passwordFormControlFactory->create((string) $this->translator->translate('web-user-changePassword.form.currentPassword.label')),
-            'currentPassword',
-        );
+        // the current password is only compared: the rules of a NEW password (length, characters, breaches) do not apply to it
+        $form->addPassword('currentPassword', 'web-user-changePassword.form.currentPassword.label')
+            ->setRequired('admin-user-edit.form.password.required')
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
+            ->setOption(IconBootstrapRenderer::ICON, 'fas fa-lock');
 
         $emailControl = $this->emailFormControlFactory->create((string) $this->translator->translate('admin-user-edit.form.email.label'));
         $emailControl->setExcludeUserId($this->getUser()->getId());
