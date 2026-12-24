@@ -14,3 +14,19 @@ www/assets
 www/dist
 # differs from web-project: uploaded files (attachments, images) never go into the image
 data
+
+# local settings and secrets that are not in git (tests/Unit/NothingLocalGoesIntoTheImageCest); config/env/prod.neon stays, the
+# image is built with it
+config/local.neon
+**/.env
+**/.env.*
+.claude
+.deptrac.cache
+# bb: the other paths of .gitignore (uploaded files and leftovers of the old application)
+app/config/config.local.neon
+build
+nbproject/
+www/avatars/*
+www/ranks/*
+www/postFiles/*
+/data
