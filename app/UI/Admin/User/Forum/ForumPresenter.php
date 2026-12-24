@@ -17,6 +17,7 @@ use Contributte\MenuControl\UI\MenuComponent;
 use Contributte\MenuControl\UI\MenuComponentFactory;
 use Nette\Application\UI\Form;
 use Nette\Localization\Translator;
+use Psr\Clock\ClockInterface;
 
 /**
  * bb: the forum side of a user (slice 7c2) next to the account of web-project (Admin:User:Edit, which only links here, so it
@@ -34,6 +35,7 @@ class ForumPresenter extends AdminBasePresenter
         private readonly UserAvatarService $userAvatar,
         private readonly MenuComponentFactory $menuFactory,
         private readonly Translator $translator,
+        private readonly ClockInterface $clock,
     )
     {
         parent::__construct();
@@ -53,7 +55,7 @@ class ForumPresenter extends AdminBasePresenter
         $this->template->groups = $this->userForumAdmin->groups($this->userEntity);
         $this->template->grants = $this->userForumAdmin->grants($this->userEntity);
         $this->template->bans = $this->userForumAdmin->bans($this->userEntity);
-        $this->template->now = new \DateTimeImmutable();
+        $this->template->now = $this->clock->now();
     }
 
     protected function createComponentMenu() : MenuComponent

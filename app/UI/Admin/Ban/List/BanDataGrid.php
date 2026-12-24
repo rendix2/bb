@@ -6,9 +6,9 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\BanEntity;
 use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Datagrid;
-use DateTimeImmutable;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Localization\Translator;
+use Psr\Clock\ClockInterface;
 
 /**
  * The bans of the administration, the newest first: edit and lift are pages, the grid changes nothing.
@@ -18,13 +18,14 @@ class BanDataGrid
     public function __construct(
         private readonly EntityManagerDecorator $em,
         private readonly Translator $translator,
+        private readonly ClockInterface $clock,
     )
     {
     }
 
     public function create() : Datagrid
     {
-        $now = new DateTimeImmutable();
+        $now = $this->clock->now();
         $grid = new SecuredDatagrid();
         $grid->setPrimaryKey('id');
         $grid->setDefaultPerPage(20);

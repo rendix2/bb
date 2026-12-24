@@ -12,13 +12,13 @@ use App\Model\Service\AvatarException;
 use App\Model\Service\UserAvatarService;
 use App\Settings\Avatars;
 use App\Settings\Users;
-use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
 use Nette\Security\SimpleIdentity;
+use Psr\Clock\ClockInterface;
 use stdClass;
 use Tracy\Debugger;
 use Tracy\ILogger;
@@ -41,6 +41,7 @@ class EditPresenter extends Presenter
         private readonly UsernameFormControlFactory $usernameFormControlFactory,
         private readonly UserAvatarService      $userAvatarService,
         private readonly Avatars                $avatars,
+        private readonly ClockInterface $clock,
     )
     {
         parent::__construct();
@@ -155,7 +156,7 @@ class EditPresenter extends Presenter
             $userEntity->username = $values->username;
         }
 
-        $userEntity->updatedAt = new DateTimeImmutable();
+        $userEntity->updatedAt = $this->clock->now();
 
         try {
             $this->em->persist($userEntity);

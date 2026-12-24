@@ -12,6 +12,7 @@ use App\Model\Repository\UserRepository;
 use App\Model\Security\ForumVisibilityService;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Application\UI\Presenter;
+use Psr\Clock\ClockInterface;
 
 /**
  * Description of IndexPresenter
@@ -27,6 +28,7 @@ class IndexPresenter extends Presenter
         private readonly UserRepository $userRepository,
         private readonly ForumRepository $forumRepository,
         private readonly ForumVisibilityService $visibility,
+        private readonly ClockInterface $clock,
     )
     {
         parent::__construct();
@@ -50,7 +52,7 @@ class IndexPresenter extends Presenter
         // a guest: we do not show any new posts
         $last_login_time = $this->getUser()->getIdentity() !== null
             ? $this->getUser()->getIdentity()->getData()['user_last_login_time']
-            : new \DateTimeImmutable();
+            : $this->clock->now();
 
         // only the forums the viewer may read (active, of an active category), as the search and the profiles take them
         $viewer = $this->getUser()->isLoggedIn() ? $this->userRepository->find($this->getUser()->getId()) : null;

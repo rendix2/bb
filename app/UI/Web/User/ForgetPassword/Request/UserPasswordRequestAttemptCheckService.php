@@ -6,8 +6,8 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserPasswordRequestAttemptEntity;
 use App\Model\Rule\IpAddressRule;
 use App\Model\Rule\PasswordRequestAttemptRule;
-use DateTimeImmutable;
 use InvalidArgumentException;
+use Psr\Clock\ClockInterface;
 
 /**
  * class UserPasswordRequestAttemptCheckService
@@ -25,6 +25,7 @@ class UserPasswordRequestAttemptCheckService
         private readonly EntityManagerDecorator $em,
         private readonly IpAddressRule $ipAddressRule,
         private readonly PasswordRequestAttemptRule $passwordRequestAttemptRule,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -49,7 +50,7 @@ class UserPasswordRequestAttemptCheckService
             throw new InvalidArgumentException("Neplatná IP adresa: $ipAddress");
         }
 
-        $since = $this->passwordRequestAttemptRule->windowStart(new DateTimeImmutable());
+        $since = $this->passwordRequestAttemptRule->windowStart($this->clock->now());
 
         $count = $this->em
             ->getRepository(UserPasswordRequestAttemptEntity::class)
@@ -71,7 +72,7 @@ class UserPasswordRequestAttemptCheckService
 
     public function isEmailBlocked(string $email) : bool
     {
-        $since = $this->passwordRequestAttemptRule->windowStart(new DateTimeImmutable());
+        $since = $this->passwordRequestAttemptRule->windowStart($this->clock->now());
 
         $count = $this->em
             ->getRepository(UserPasswordRequestAttemptEntity::class)

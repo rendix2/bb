@@ -17,6 +17,7 @@ use App\Model\Rule\LoginAttemptRule;
 use App\Model\Rule\PollRule;
 use App\Model\Security\ForumPermissionService;
 use App\Model\Service\AttachmentService;
+use App\Model\Service\BanService;
 use App\Model\Service\BrowserNameService;
 use App\Model\Service\EmailChangeException;
 use App\Model\Service\ForumTreeService;
@@ -25,6 +26,9 @@ use App\Model\Service\MailQueueService;
 use App\Model\Service\PollService;
 use App\Model\Service\PostWriteException;
 use App\Model\Service\PostWriteService;
+use App\Model\Service\PrivateMessageException;
+use App\Model\Service\PrivateMessageNotificationService;
+use App\Model\Service\PrivateMessageService;
 use App\Model\Service\RecordIdService;
 use App\Model\Service\TopicNotificationService;
 use App\Model\Service\UserEmailChangeService;
@@ -38,6 +42,7 @@ use DateTimeImmutable;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Response;
+use Nette\Http\IRequest;
 use Nette\Localization\Translator;
 use Nette\Mail\Mailer;
 use Tests\Support\Clock\FixedClock;
@@ -182,6 +187,31 @@ class ClockDrivenServicesCest
 
         $service->edit($user, $reply, null, 'Edited later', '127.0.0.1');
         $I->assertEquals($clock->now(), $reply->updatedAt);
+    }
+
+    public function aPrivateMessageFloodEndsWhenTheClockSaysSo(IntegrationTester $I) : void
+    {
+        $author = $I->createUser('clockpm');
+        $reader = $I->createUser('clockpmreader');
+        $clock = new FixedClock(new DateTimeImmutable());
+        $service = new PrivateMessageService(
+            $I->grabService(EntityManagerDecorator::class),
+            $I->grabService(PostSetting::class),
+            $I->grabService(PrivateMessageNotificationService::class),
+            $I->grabService(BanService::class),
+            $I->grabService(IRequest::class),
+            $clock,
+        );
+        $thread = $service->createThread($author, 'Clock', [$reader->username], 'The first message');
+
+        $I->expectThrowable(
+            PrivateMessageException::class,
+            static fn () => $service->reply($author, $thread, 'Too soon'),
+        );
+
+        $clock->moveTo(new DateTimeImmutable('+1 hour'));
+        $service->reply($author, $thread, 'Later is fine');
+        $I->assertCount(2, $service->messagesOf($thread));
     }
 
     public function aSentMailIsDatedByTheClock(IntegrationTester $I) : void

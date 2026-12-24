@@ -11,13 +11,13 @@ use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
 use App\Model\Rule\PasswordHashRule;
-use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
 use Nette\Security\Passwords;
+use Psr\Clock\ClockInterface;
 use stdClass;
 use Tracy\Debugger;
 use Tracy\ILogger;
@@ -31,6 +31,7 @@ class ChangePasswordPresenter extends Presenter
         private readonly PasswordFormControlFactory $passwordFormControlFactory,
         private readonly PasswordHashRule $passwordHashRule,
         private readonly AutoLoginService $autoLoginService,
+        private readonly ClockInterface $clock,
     )
     {
         parent::__construct();
@@ -154,7 +155,7 @@ class ChangePasswordPresenter extends Presenter
         $password = $this->passwords->hash($values->password);
 
         $userEntity->password = $password;
-        $userEntity->updatedAt = new DateTimeImmutable();
+        $userEntity->updatedAt = $this->clock->now();
 
         $userPasswordEntity = new UserPasswordEntity();
         $userPasswordEntity->user = $userEntity;

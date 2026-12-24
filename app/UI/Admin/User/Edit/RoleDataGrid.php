@@ -9,10 +9,10 @@ use App\Model\Enum\AdminUserRoleResult;
 use App\Model\Facade\AdminUserRoleRemoveFacade;
 use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Datagrid;
-use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Localization\Translator;
+use Psr\Clock\ClockInterface;
 use stdClass;
 use Tracy\Debugger;
 use Tracy\ILogger;
@@ -27,6 +27,7 @@ class RoleDataGrid
         private readonly EntityManagerDecorator $em,
         private readonly Translator             $translator,
         private readonly AdminUserRoleRemoveFacade $roleRemove,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -113,7 +114,7 @@ class RoleDataGrid
             }
 
             $this->userEntity->addRoleEntity($roleEntity);
-            $this->userEntity->updatedAt = new DateTimeImmutable();
+            $this->userEntity->updatedAt = $this->clock->now();
 
             try {
                 $this->em->persist($this->userEntity);

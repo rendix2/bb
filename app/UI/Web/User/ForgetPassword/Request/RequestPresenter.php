@@ -9,13 +9,13 @@ use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
 use Contributte\Mailing\IMailBuilderFactory;
-use DateTimeImmutable;
 use Doctrine\DBAL\Exception as DbalException;
 use Exception;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
 use Nette\Utils\Random;
+use Psr\Clock\ClockInterface;
 use stdClass;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Throwable;
@@ -29,6 +29,7 @@ class RequestPresenter extends Presenter
         private readonly Translator                             $translator,
         private readonly IMailBuilderFactory                    $mailBuilderFactory,
         private readonly UserPasswordRequestAttemptCheckService $attemptCheckService,
+        private readonly ClockInterface $clock,
     )
     {
         parent::__construct();
@@ -170,7 +171,7 @@ class RequestPresenter extends Presenter
         $mailEntity->emailTo = $userEntity->email;
         $mailEntity->body = $mail->getMessage()->getHtmlBody();
         // sent above: without the time the queue would send it again
-        $mailEntity->sentAt = new DateTimeImmutable();
+        $mailEntity->sentAt = $this->clock->now();
         $mailEntity->subject = (string) $this->translator->translate('web-user-forgetPassword-request.subject');
 
         try {
