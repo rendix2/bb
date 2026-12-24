@@ -21,5 +21,5 @@
   "error.invalidCredentials": "Nesprávné uživatelské jméno nebo heslo.",
   "error.userNotActive": "Účet není aktivní.",
   "error.userNotFoundAfterLogin": "Uživatel nebyl nalezen po přihlášení.",
-    "signedOutPasswordChanged": "Byli jste odhlášeni, protože se změnilo heslo k účtu. Přihlaste se prosím novým heslem."
+  "signedOutPasswordChanged": "Byli jste odhlášeni, protože se změnilo heslo k účtu. Přihlaste se prosím novým heslem."
 }

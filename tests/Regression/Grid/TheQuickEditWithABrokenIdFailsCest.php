@@ -12,7 +12,7 @@ use Tests\Support\RegressionTester;
  * Cause: the builder of the inline form looked the account up by the `_id` of the request before anything checked it.
  * Fix: `Uuid::isValid()` in `onControlAdd` of `UserDataGrid` (as web-project); `SecuredDatagrid` answers 404 then.
  * Found: 2026-12-24, by GridSignalIdsCest taken over from web-project.
- * A submit whose other fields are invalid too still ends with a 500 (the grid redraws the row, `onSubmit` is not called): not covered.
+ * A submit whose other fields are invalid too: MalformedIdOfAnInvalidQuickEditIsNotFoundCest.
  * Fails without the fix: ValueNotConvertible.
  */
 class TheQuickEditWithABrokenIdFailsCest
