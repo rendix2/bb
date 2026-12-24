@@ -67,7 +67,8 @@
         "jgxvx/cilician": "^6.1",
         "contributte/imagist": "^2.1",
         "league/flysystem": "^3.23",
-        "league/flysystem-local": "^3.23"
+        "league/flysystem-local": "^3.23",
+        "psr/clock": "^1.0"
     },
     "require-dev": {
         "dg/composer-frontline": "^0.2.0",

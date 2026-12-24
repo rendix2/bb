@@ -31,6 +31,7 @@ use App\Model\Rule\ReportHandlingRule;
 use App\Model\Rule\RowIdRule;
 use App\Model\Rule\SessionRule;
 use App\Model\Rule\UserRankRule;
+use App\Model\Service\SystemClock;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\DI\CompilerExtension;
@@ -64,6 +65,9 @@ class ServicesExtension extends CompilerExtension
     {
         $this->registerCommands();
         $this->registerRules();
+
+        $builder = $this->getContainerBuilder();
+        $builder->addDefinition($this->prefix('SystemClock'), (new ServiceDefinition())->setType(SystemClock::class));
     }
 
     private function registerRules() : void
