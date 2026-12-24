@@ -70,6 +70,20 @@ class ForumAccessAdminServiceCest
         $I->assertSame($ids, array_map(static fn (UserForumPermissionEntity $row) : int => $row->user->id, $service->userGrants($forum)));
     }
 
+    public function memberOfOneGroupAndModeratorOfOneForumCanBeAddedElsewhere(MutationTester $I) : void
+    {
+        $service = $I->grabService(ForumAccessAdminService::class);
+        $user = $I->createUser('mutelsewhere');
+
+        foreach (['Mutation elsewhere A', 'Mutation elsewhere B'] as $name) {
+            $group = $service->saveGroup(null, $name);
+            $forum = $this->forum($I);
+
+            $I->assertSame($user->id, $service->addMember($group, $user->username)->id);
+            $I->assertSame($user->id, $service->addUserModerator($forum, $user->username)->id);
+        }
+    }
+
     public function refusalNamesWhatItIsAbout(MutationTester $I) : void
     {
         $service = $I->grabService(ForumAccessAdminService::class);

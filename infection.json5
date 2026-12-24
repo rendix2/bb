@@ -17,10 +17,10 @@
         "@default": true,
         // the parameter of the default language is a string already, the translator returns a string already,
         // an array key is the same from 5 and from "5"
-        "CastString": { "ignore": ["App\\Core\\DefaultLanguageService::get", "App\\Model\\Service\\AttachmentService::validate", "App\\Model\\Facade\\UserFacade::sendRegistrationMail", "App\\Model\\Security\\ForumVisibilityService::visibleForumIds"] },
+        "CastString": { "ignore": ["App\\Core\\DefaultLanguageService::get", "App\\Model\\Service\\AttachmentService::validate", "App\\Model\\Service\\UserEmailChangeService::send", "App\\Model\\Facade\\UserFacade::sendRegistrationMail", "App\\Model\\Security\\ForumVisibilityService::visibleForumIds"] },
         // setSubject(): the <title> of the mail template is the same text, so the mail has its subject without the call too (as web-project);
         // the other calls of the method are watched by tests, keep it in mind when changing it
-        "MethodCallRemoval": { "ignore": ["App\\Model\\Facade\\UserFacade::sendRegistrationMail"] },
+        "MethodCallRemoval": { "ignore": ["App\\Model\\Facade\\UserFacade::sendRegistrationMail"], "ignoreSourceCodeByRegex": ["\\$mail->setSubject\\(\\$subject\\);"] },
         // bigint columns come from the database as int already, the cast is for PHPStan
         "CastInt": { "ignore": ["App\\Model\\Security\\ForumPermissionService::moderatedForumIds", "App\\Model\\Security\\ForumPermissionService::forumRoles", "App\\Model\\Repository\\PostRepository::countByUsers", "App\\Model\\Service\\AttachmentService::totals"] },
         // Doctrine flattens the rows [["groupId" => 1]] given as the values of IN ()

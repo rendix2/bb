@@ -162,11 +162,10 @@ class ForumAccessAdminService
         }
 
         foreach ($this->em->getRepository(GroupModeratorEntity::class)->findBy(['group' => $group]) as $moderator) {
-            $access[$moderator->forum->id] ??= [
-                'permissions' => new ForumPermissions(),
-                'moderator' => false,
+            $access[$moderator->forum->id] = [
+                'permissions' => $access[$moderator->forum->id]['permissions'] ?? new ForumPermissions(),
+                'moderator' => true,
             ];
-            $access[$moderator->forum->id]['moderator'] = true;
         }
 
         return $access;
