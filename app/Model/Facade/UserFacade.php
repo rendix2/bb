@@ -224,7 +224,14 @@ class UserFacade
         $mailEntity = new MailEntity();
         $mailEntity->emailTo = $userEntity->email;
         $mailEntity->subject = $subject;
-        $mailEntity->body = $mail->getMessage()->getHtmlBody();
+        // the key of the link is the secret of the activation: the log of the mails (a table) must not keep a working one
+        $body = $mail->getMessage()->getHtmlBody();
+
+        foreach ($userEntity->activationKeys as $activation) {
+            $body = str_replace($activation->activationKey, '[token]', $body);
+        }
+
+        $mailEntity->body = $body;
         // sent above: without the time the queue would send it again
         $mailEntity->sentAt = $this->clock->now();
 

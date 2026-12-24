@@ -169,7 +169,8 @@ class RequestPresenter extends Presenter
 
         $mailEntity = new MailEntity();
         $mailEntity->emailTo = $userEntity->email;
-        $mailEntity->body = $mail->getMessage()->getHtmlBody();
+        // the key of the link is the secret of the request: the log of the mails (a table) must not keep a working one
+        $mailEntity->body = str_replace($userPasswordRequestEntity->forgetKey, '[token]', $mail->getMessage()->getHtmlBody());
         // sent above: without the time the queue would send it again
         $mailEntity->sentAt = $this->clock->now();
         $mailEntity->subject = (string) $this->translator->translate('web-user-forgetPassword-request.subject');
