@@ -1,5 +1,12 @@
 all: dirs-build git php js db
 
+# `docker compose exec` is root and passes by the entrypoint of the development image: every recipe line runs as www-data, the owner of the
+# project (.docker/web/dev/as-dev). Outside that image (production, the host) there is no as-dev and nothing changes.
+ifneq ($(wildcard /usr/local/bin/as-dev),)
+SHELL := /usr/local/bin/as-dev
+.SHELLFLAGS := /bin/sh -c
+endif
+
 # One output directory per run AND per suite: tests/_output/<date>-<n of the run that day>/<Suite> (web-project, decided by the user
 # 2026-12-22): a suite that ran never deletes what an earlier suite or run left, and nothing runs `codecept clean`. RUN is computed
 # once per `make`; the link tests/_output/latest points to the newest run (`codecept run -g failed` of the last run:
@@ -53,18 +60,9 @@ create-dirs: guard-not-production
 
 	mkdir -p www/avatars
 
+# only the own files: chmod of a file of somebody else (left by root from before as-dev) is refused, and it is open already (umask 000)
 chmod-dirs:
-	chmod 777 temp -R
-
-	chmod 777 temp/web/cache
-	chmod 777 temp/web/mails
-
-	chmod 777 temp/console/cache
-
-	chmod 777 log -R
-
-	chmod 777 log/web
-	chmod 777 log/console
+	find temp log -user "$$(id -u)" -exec chmod 777 {} +
 
 # the ONLY target that deletes vendor, node_modules and temp: a clean install, run it on purpose (no other target depends on it)
 reinstall: clean dirs-build git php js db
@@ -76,7 +74,7 @@ clean: guard-not-production
 # nothing is deleted, safe to run any time
 data-dirs:
 	mkdir -p data/attachments data/images
-	chmod 777 data -R
+	find data -user "$$(id -u)" -exec chmod 777 {} +
 
 migration:
 	php bin/console migrations:generate
@@ -182,7 +180,7 @@ scheduler-loop:
 # mutation testing (infection.json5): `make infection` = all of app/, slow. One part: `make infection PART=app/Core THREADS=1`
 # (PART is a path below app/, a folder or a file); the log of a part is copied to
 # temp/infection/parts/infection-<part>.log (the plain log temp/infection/infection.log is overwritten by every run)
-# Run as the developer: `docker compose exec -u 1000:1000 -e HOME=/tmp bb-web make infection PART=...` (after `chmod -R a+rwX temp log tests/_output` as root)
+# Runs as the owner of the project like every target (as-dev): `docker compose exec bb-web make infection PART=...`
 # Taken over from web-project (the template), explained in AGENTS.md "Mutation testing (Infection)":
 # - the JIT is off for the whole run (tests/infection-ini/jit-off.ini): pcov + JIT write a warning to stderr and Infection stops the tests on it
 # - the coverage is made here, not by Infection, and every test in its junit.xml gets the time of its whole class (bin/infection-junit.php): Infection allows a mutant

@@ -27,7 +27,7 @@ services:
       NETTE_DEBUG: "1"
       APP_TEST_DB: "1"
     # what the web server writes (temp/web-test) is removed and read by `make test-database` and the tests of the developer
-    command: ["sh", "-c", "umask 000 && exec docker-php-entrypoint apache2-foreground"]
+    command: ["sh", "-c", "umask 000 && exec apache2-foreground"]
     depends_on:
       - bb-postgres
       - bb-redis
