@@ -9,6 +9,7 @@ use App\Model\Entity\PrivateMessageThreadEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\BanScope;
 use App\Model\Enum\MessageTextProblem;
+use App\Model\Rule\FloodRule;
 use App\Model\Rule\MessageTextRule;
 use App\Settings\PostSetting;
 use Doctrine\ORM\QueryBuilder;
@@ -54,6 +55,7 @@ class PrivateMessageService
         private readonly IRequest $httpRequest,
         private readonly ClockInterface $clock,
         private readonly MessageTextRule $messageTextRule,
+        private readonly FloodRule $floodRule,
     )
     {
     }
@@ -480,7 +482,7 @@ class PrivateMessageService
 
     private function checkFlood(UserEntity $user) : void
     {
-        $since = $this->clock->now()->modify('-' . (int) $this->postSetting->get()['minUserTimeInterval'] . ' seconds');
+        $since = $this->floodRule->windowStart($this->clock->now(), (int) $this->postSetting->get()['minUserTimeInterval']);
 
         $recent = $this->em
             ->getRepository(PrivateMessageEntity::class)

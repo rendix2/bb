@@ -12,6 +12,7 @@ use App\Model\Entity\UserEmailChangeRequestEntity;
 use App\Model\Entity\UserLoginAttemptEntity;
 use App\Model\Rule\EmailChangeRule;
 use App\Model\Rule\ExpiryRule;
+use App\Model\Rule\FloodRule;
 use App\Model\Rule\IpAddressRule;
 use App\Model\Rule\LoginAttemptRule;
 use App\Model\Rule\MessageTextRule;
@@ -175,6 +176,7 @@ class ClockDrivenServicesCest
             $I->grabService(ForumTreeService::class),
             $clock,
             new MessageTextRule(),
+            new FloodRule(),
         );
         $topic = $service->createTopic($user, $forum, 'Clock topic', 'The first text', '127.0.0.1');
 
@@ -205,6 +207,7 @@ class ClockDrivenServicesCest
             $I->grabService(IRequest::class),
             $clock,
             new MessageTextRule(),
+            new FloodRule(),
         );
         $thread = $service->createThread($author, 'Clock', [$reader->username], 'The first message');
 
@@ -232,6 +235,70 @@ class ClockDrivenServicesCest
         $service->sendQueued(1000);
 
         $I->assertEquals(new DateTimeImmutable('2030-01-01 12:00:00'), $mail->sentAt);
+    }
+
+    /**
+     * posts.minUserTimeInterval = 20 s, posts.minDoublePostTimeInterval = 300 s (config/common.neon): the interval counts to the second,
+     * what is exactly that old does not stand in the way.
+     */
+    public function theIntervalsBetweenPostsEndExactly(IntegrationTester $I) : void
+    {
+        $user = $I->createUser('clockedge', role: 'Normal');
+        $forum = $this->createForum($I);
+        $clock = new FixedClock(new DateTimeImmutable('2030-01-01 12:00:00'));
+        $posts = new PostWriteService(
+            $I->grabService(EntityManagerDecorator::class),
+            $I->grabService(ForumPermissionService::class),
+            $I->grabService(PostSetting::class),
+            $I->grabService(TopicNotificationService::class),
+            $I->grabService(AttachmentService::class),
+            $I->grabService(ForumTreeService::class),
+            $clock,
+            new MessageTextRule(),
+            new FloodRule(),
+        );
+        $topic = $posts->createTopic($user, $forum, 'Edge', 'The first text', '127.0.0.1');
+        $refused = static function (string $text, string $error, string $moment) use ($I, $posts, $user, $topic, $clock) : void {
+            $clock->moveTo(new DateTimeImmutable($moment));
+
+            try {
+                $posts->reply($user, $topic, $text, null, '127.0.0.1');
+                $I->fail('Not refused at ' . $moment);
+            } catch (PostWriteException $exception) {
+                $I->assertSame($error, $exception->getMessage(), $moment);
+            }
+        };
+
+        $refused('Another text', PostWriteService::ERROR_FLOOD, '2030-01-01 12:00:19');
+        $clock->moveTo(new DateTimeImmutable('2030-01-01 12:00:20'));
+        $posts->reply($user, $topic, 'Another text', null, '127.0.0.1');
+
+        $refused('The first text', PostWriteService::ERROR_DOUBLE_POST, '2030-01-01 12:04:59');
+        $clock->moveTo(new DateTimeImmutable('2030-01-01 12:05:00'));
+        $I->assertSame('The first text', $posts->reply($user, $topic, 'The first text', null, '127.0.0.1')->text);
+    }
+
+    public function thePrivateMessageIntervalEndsExactly(IntegrationTester $I) : void
+    {
+        $author = $I->createUser('clockpmedge');
+        $reader = $I->createUser('clockpmedgereader');
+        $clock = new FixedClock(new DateTimeImmutable('2030-01-01 12:00:00'));
+        $messages = new PrivateMessageService(
+            $I->grabService(EntityManagerDecorator::class),
+            $I->grabService(PostSetting::class),
+            $I->grabService(PrivateMessageNotificationService::class),
+            $I->grabService(BanService::class),
+            $I->grabService(IRequest::class),
+            $clock,
+            new MessageTextRule(),
+            new FloodRule(),
+        );
+        $thread = $messages->createThread($author, 'Edge', [$reader->username], 'The first message');
+        $clock->moveTo(new DateTimeImmutable('2030-01-01 12:00:19'));
+        $I->expectThrowable(PrivateMessageException::class, static fn () => $messages->reply($author, $thread, 'Too soon'));
+        $clock->moveTo(new DateTimeImmutable('2030-01-01 12:00:20'));
+        $messages->reply($author, $thread, 'In time');
+        $I->assertCount(2, $messages->messagesOf($thread));
     }
 
     private function createForum(IntegrationTester $I) : ForumEntity

@@ -10,6 +10,7 @@ use App\Model\Entity\TopicEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\ForumPrivilege;
 use App\Model\Enum\MessageTextProblem;
+use App\Model\Rule\FloodRule;
 use App\Model\Rule\MessageTextRule;
 use App\Model\Security\ForumPermissionService;
 use App\Settings\PostSetting;
@@ -42,6 +43,7 @@ class PostWriteService
         private readonly ForumTreeService $forumTree,
         private readonly ClockInterface $clock,
         private readonly MessageTextRule $messageTextRule,
+        private readonly FloodRule $floodRule,
     )
     {
     }
@@ -251,7 +253,7 @@ class PostWriteService
 
     private function checkFlood(UserEntity $user) : void
     {
-        $since = $this->clock->now()->modify('-' . (int) $this->postSetting->get()['minUserTimeInterval'] . ' seconds');
+        $since = $this->floodRule->windowStart($this->clock->now(), (int) $this->postSetting->get()['minUserTimeInterval']);
 
         $recent = $this->em
             ->getRepository(PostEntity::class)
@@ -271,7 +273,7 @@ class PostWriteService
 
     private function checkDoublePost(UserEntity $user, TopicEntity $topic, string $text) : void
     {
-        $since = $this->clock->now()->modify('-' . (int) $this->postSetting->get()['minDoublePostTimeInterval'] . ' seconds');
+        $since = $this->floodRule->windowStart($this->clock->now(), (int) $this->postSetting->get()['minDoublePostTimeInterval']);
 
         $same = $this->em
             ->getRepository(PostEntity::class)
