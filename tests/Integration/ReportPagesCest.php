@@ -101,6 +101,11 @@ class ReportPagesCest
             fn () => $service->report($this->find($I, $reader), $this->findPost($I, $post), str_repeat('x', ReportService::TEXT_MAX_LENGTH + 1), '127.0.0.1')
         );
         $I->assertSame(0, $I->em()->getRepository(ReportEntity::class)->count(['post' => $post->id]));
+
+        // exactly the limit passes, trimmed; the new lines are stored as written
+        $text = "a\r\n" . str_repeat('ř', ReportService::TEXT_MAX_LENGTH - 3);
+        $report = $service->report($this->find($I, $reader), $this->findPost($I, $post), ' ' . $text . ' ', '127.0.0.1');
+        $I->assertSame($text, $report->reportText);
     }
 
     private function find(IntegrationTester $I, UserEntity $user) : UserEntity

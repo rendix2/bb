@@ -7,8 +7,10 @@ use App\Model\Entity\PostEntity;
 use App\Model\Entity\ReportEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\ForumPrivilege;
+use App\Model\Enum\MessageTextProblem;
 use App\Model\Enum\ReportHandlingProblem;
 use App\Model\Enum\ReportStatus;
+use App\Model\Rule\MessageTextRule;
 use App\Model\Rule\ReportHandlingRule;
 use App\Model\Security\ForumPermissionService;
 use App\Settings\SiteUrl;
@@ -44,6 +46,7 @@ class ReportService
         private readonly SiteUrl $siteUrl,
         private readonly ReportHandlingRule $reportHandlingRule,
         private readonly ClockInterface $clock,
+        private readonly MessageTextRule $messageTextRule,
     )
     {
     }
@@ -82,12 +85,15 @@ class ReportService
 
         $text = Strings::trim($text);
 
-        if ($text === '') {
-            throw new PostWriteException(self::ERROR_EMPTY);
-        }
+        $problem = $this->messageTextRule->problemOf($text, null, self::TEXT_MAX_LENGTH);
 
-        if (Strings::length($text) > self::TEXT_MAX_LENGTH) {
-            throw new PostWriteException(self::ERROR_TOO_LONG);
+        if ($problem !== null) {
+            throw new PostWriteException(
+                match ($problem) {
+                    MessageTextProblem::TooShort => self::ERROR_EMPTY,
+                    MessageTextProblem::TooLong => self::ERROR_TOO_LONG,
+                },
+            );
         }
 
         if ($this->hasReported($user, $post)) {
