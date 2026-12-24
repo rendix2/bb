@@ -16,7 +16,7 @@ use Tests\Support\MutationTester;
  * A reset link belongs to one user; using it remembers the password and ends the "stay logged in" of that user only.
  *
  * Target: app/Model/Facade/PasswordResetFacade.php
- * Missed because: one user only was in the tests, and only the new password was asserted
+ * Missed because: one user only was in the tests, only the new password was asserted and no stored secret was empty
  * Found: 2026-12-23 by `make infection`
  */
 class PasswordResetFacadeCest
@@ -32,6 +32,17 @@ class PasswordResetFacadeCest
         $I->expectThrowable(
             PasswordResetException::class,
             static fn () => $I->grabService(PasswordResetFacade::class)->requestOfLink((string) $other->id, self::KEY),
+        );
+    }
+
+    public function anEmptySecretIsNoLink(MutationTester $I) : void
+    {
+        $user = $I->createUser('mutreset');
+        $this->request($I, $user, '');
+
+        $I->expectThrowable(
+            PasswordResetException::class,
+            static fn () => $I->grabService(PasswordResetFacade::class)->requestOfLink((string) $user->id, ''),
         );
     }
 
@@ -53,11 +64,11 @@ class PasswordResetFacadeCest
         $I->assertSame(1, $I->em()->getRepository(UserPasswordEntity::class)->count(['user' => $user->id]));
     }
 
-    private function request(MutationTester $I, UserEntity $user) : void
+    private function request(MutationTester $I, UserEntity $user, string $key = self::KEY) : void
     {
         $request = new UserPasswordRequestEntity(new DateTimeImmutable());
         $request->user = $user;
-        $request->forgetKey = self::KEY;
+        $request->forgetKey = $key;
         $request->validUntil = new DateTimeImmutable('+1 day');
         $I->em()->persist($request);
         $I->em()->flush();

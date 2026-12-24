@@ -15,16 +15,6 @@ use Nette\Utils\Strings;
  */
 class UserRepository extends EntityRepository
 {
-    public function findOneById(string $id) : ?UserEntity
-    {
-        return $this
-            ->findOneBy(
-                [
-                    'id' => $id,
-                ]
-            );
-    }
-
     public function findOneByUuid(string $uuid) : ?UserEntity
     {
         return $this

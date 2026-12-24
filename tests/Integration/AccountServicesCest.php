@@ -31,7 +31,7 @@ class AccountServicesCest
         $user = $I->createUser('inrepo');
         $repository = $I->em()->getRepository(UserEntity::class);
 
-        $I->assertSame($user->id, $repository->findOneById((string) $user->id)?->id);
+        $I->assertSame($user->id, $repository->find($user->id)?->id);
         $I->assertSame($user->id, $repository->findOneByUuid((string) $user->uuid)?->id);
         $I->assertSame($user->id, $repository->findOneByEmail('  ' . strtoupper($user->email) . ' ')?->id);
         $I->assertSame($user->id, $repository->findOneByUsername(strtoupper($user->username))?->id);
