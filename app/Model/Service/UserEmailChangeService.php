@@ -11,10 +11,10 @@ use App\Model\Enum\EmailChangeVerdict;
 use App\Model\Rule\EmailChangeRule;
 use App\Model\Rule\ExpiryRule;
 use Contributte\Mailing\IMailBuilderFactory;
-use DateTimeImmutable;
 use Exception;
 use Nette\Localization\Translator;
 use Nette\Utils\Random;
+use Psr\Clock\ClockInterface;
 use SensitiveParameter;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
 use Throwable;
@@ -36,6 +36,7 @@ class UserEmailChangeService
         private readonly ExpiryRule             $expiryRule,
         private readonly RecordIdService $recordIds,
         private readonly EmailChangeRule $emailRule,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -113,7 +114,7 @@ class UserEmailChangeService
             ->getOneOrNullResult()
             : null;
 
-        $expired = $request !== null && $this->expiryRule->isExpired($request->validUntil, new DateTimeImmutable());
+        $expired = $request !== null && $this->expiryRule->isExpired($request->validUntil, $this->clock->now());
         $verdict = $this->emailRule
             ->verdict(
                 $request !== null,
@@ -146,7 +147,7 @@ class UserEmailChangeService
         $oldEmail = $user->email;
 
         $user->changeEmail($newEmail);
-        $user->updatedAt = new DateTimeImmutable();
+        $user->updatedAt = $this->clock->now();
 
         $this->em->remove($request);
         $this->em->flush();
@@ -223,7 +224,7 @@ class UserEmailChangeService
         // the token of the link is the secret of the request: the log of the mails (a table) must not keep a working one
         $mailEntity->body = is_string($token) ? str_replace($token, '[token]', $body) : $body;
         // sent above: without the time the queue would send it again
-        $mailEntity->sentAt = new DateTimeImmutable();
+        $mailEntity->sentAt = $this->clock->now();
 
         $this->em->persist($mailEntity);
         $this->em->flush();

@@ -11,8 +11,8 @@ use App\Model\Entity\UserEntity;
 use App\Model\Enum\ForumPrivilege;
 use App\Model\Security\ForumPermissionService;
 use App\Settings\PostSetting;
-use DateTimeImmutable;
 use Nette\Utils\Strings;
+use Psr\Clock\ClockInterface;
 
 /**
  * Writes replies and new topics: the permission is checked HERE (when written, not only when a form is shown - the old
@@ -38,6 +38,7 @@ class PostWriteService
         private readonly TopicNotificationService $topicNotification,
         private readonly AttachmentService $attachments,
         private readonly ForumTreeService $forumTree,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -123,7 +124,7 @@ class PostWriteService
         $post->title = $title;
         $post->text = $text;
         $post->editIpAddress = $ipAddress;
-        $post->updatedAt = new DateTimeImmutable();
+        $post->updatedAt = $this->clock->now();
 
         $this->em
             ->wrapInTransaction(
@@ -241,7 +242,7 @@ class PostWriteService
 
     private function checkFlood(UserEntity $user) : void
     {
-        $since = new DateTimeImmutable('-' . (int) $this->postSetting->get()['minUserTimeInterval'] . ' seconds');
+        $since = $this->clock->now()->modify('-' . (int) $this->postSetting->get()['minUserTimeInterval'] . ' seconds');
 
         $recent = $this->em
             ->getRepository(PostEntity::class)
@@ -261,7 +262,7 @@ class PostWriteService
 
     private function checkDoublePost(UserEntity $user, TopicEntity $topic, string $text) : void
     {
-        $since = new DateTimeImmutable('-' . (int) $this->postSetting->get()['minDoublePostTimeInterval'] . ' seconds');
+        $since = $this->clock->now()->modify('-' . (int) $this->postSetting->get()['minDoublePostTimeInterval'] . ' seconds');
 
         $same = $this->em
             ->getRepository(PostEntity::class)

@@ -9,10 +9,10 @@ use App\Model\Entity\PrivateMessageThreadEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\BanScope;
 use App\Settings\PostSetting;
-use DateTimeImmutable;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Http\IRequest;
 use Nette\Utils\Strings;
+use Psr\Clock\ClockInterface;
 
 /**
  * Private messages in threads of two or more participants (decisions of 2026-11-24). Every write checks the rights itself (a POST
@@ -50,6 +50,7 @@ class PrivateMessageService
         private readonly PrivateMessageNotificationService $notification,
         private readonly BanService $banService,
         private readonly IRequest $httpRequest,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -211,7 +212,7 @@ class PrivateMessageService
                         $participant->isDeleted = false;
                         $participant->isRead = false;
                         $participant->isNotified = false;
-                        $participant->updatedAt = new DateTimeImmutable();
+                        $participant->updatedAt = $this->clock->now();
                     }
                 },
             );
@@ -224,7 +225,7 @@ class PrivateMessageService
     {
         $participant = $this->requireParticipant($user, $thread);
         $participant->isDeleted = true;
-        $participant->updatedAt = new DateTimeImmutable();
+        $participant->updatedAt = $this->clock->now();
         $this->em->flush();
     }
 
@@ -470,7 +471,7 @@ class PrivateMessageService
 
     private function checkFlood(UserEntity $user) : void
     {
-        $since = new DateTimeImmutable('-' . (int) $this->postSetting->get()['minUserTimeInterval'] . ' seconds');
+        $since = $this->clock->now()->modify('-' . (int) $this->postSetting->get()['minUserTimeInterval'] . ' seconds');
 
         $recent = $this->em
             ->getRepository(PrivateMessageEntity::class)

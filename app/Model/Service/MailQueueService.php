@@ -5,9 +5,9 @@ namespace App\Model\Service;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\MailEntity;
 use App\Settings\Email;
-use DateTimeImmutable;
 use Nette\Mail\Mailer;
 use Nette\Mail\Message;
+use Psr\Clock\ClockInterface;
 
 /**
  * The mail queue: the table mail holds the queued mails (sent_at null) and the history of the sent ones. Mails are sent by
@@ -19,6 +19,7 @@ class MailQueueService
         private readonly EntityManagerDecorator $em,
         private readonly Mailer $mailer,
         private readonly Email $from,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -60,7 +61,7 @@ class MailQueueService
             $this->mailer->send($message);
 
             // marked one by one: a failure later does not send the earlier mails again
-            $mail->sentAt = new DateTimeImmutable();
+            $mail->sentAt = $this->clock->now();
             $this->em->flush();
         }
 

@@ -6,8 +6,8 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserLoginAttemptEntity;
 use App\Model\Rule\IpAddressRule;
 use App\Model\Rule\LoginAttemptRule;
-use DateTimeImmutable;
 use InvalidArgumentException;
+use Psr\Clock\ClockInterface;
 
 class UserLoginAttemptCheckService
 {
@@ -17,6 +17,7 @@ class UserLoginAttemptCheckService
         private readonly BrowserNameService     $browserName,
         private readonly LoginAttemptRule $loginAttemptRule,
         private readonly IpAddressRule $ipAddressRule,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -41,7 +42,7 @@ class UserLoginAttemptCheckService
 
     public function isIpBlocked(string $ipAddress) : bool
     {
-        $since = $this->loginAttemptRule->windowStart(new DateTimeImmutable());
+        $since = $this->loginAttemptRule->windowStart($this->clock->now());
 
         if (!$this->ipAddressRule->isValid($ipAddress)) {
             throw new InvalidArgumentException("Neplatná IP adresa: $ipAddress");
@@ -67,7 +68,7 @@ class UserLoginAttemptCheckService
 
     public function isUserNameBlocked(string $username) : bool
     {
-        $since = $this->loginAttemptRule->windowStart(new DateTimeImmutable());
+        $since = $this->loginAttemptRule->windowStart($this->clock->now());
 
         $count = $this->em
             ->getRepository(UserLoginAttemptEntity::class)

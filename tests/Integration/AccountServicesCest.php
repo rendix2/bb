@@ -17,6 +17,7 @@ use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Response;
 use InvalidArgumentException;
 use Nette\Security\AuthenticationException;
+use Psr\Clock\ClockInterface;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -149,7 +150,7 @@ class AccountServicesCest
         $clientFactory = new ClientFactory(new SnapshotStack());
         $clientFactory->setHandlerStack(HandlerStack::create($mock));
 
-        return new GeoIpService($clientFactory, $I->grabService(EntityManagerDecorator::class));
+        return new GeoIpService($clientFactory, $I->grabService(EntityManagerDecorator::class), $I->grabService(ClockInterface::class));
     }
 
     /**

@@ -6,10 +6,10 @@ use App\Database\EntityManagerDecorator;
 use App\Database\Types\IpAddressType;
 use App\Model\Entity\GeoIpCacheEntity;
 use Contributte\Guzzlette\ClientFactory;
-use DateTimeImmutable;
 use GuzzleHttp\Client;
 use Nette\Http\IPAddress;
 use Nette\Utils\Json;
+use Psr\Clock\ClockInterface;
 use Throwable;
 use Tracy\Debugger;
 use Tracy\ILogger;
@@ -30,6 +30,7 @@ class GeoIpService
     public function __construct(
         private readonly ClientFactory          $clientFactory,
         private readonly EntityManagerDecorator $em,
+        private readonly ClockInterface $clock,
     )
     {
         $this->client = $this->clientFactory
@@ -66,7 +67,7 @@ class GeoIpService
             ->getQuery()
             ->getOneOrNullResult();
 
-        if ($cache !== null && $cache->updatedAt !== null && $cache->updatedAt > new DateTimeImmutable('-7 days')) {
+        if ($cache !== null && $cache->updatedAt !== null && $cache->updatedAt > $this->clock->now()->modify('-7 days')) {
             return [
                 'country' => $cache->countryCode,
                 'city' => $cache->city,
@@ -92,7 +93,7 @@ class GeoIpService
 
                 $cache->countryCode = is_string($data['country_code'] ?? null) ? $data['country_code'] : '??';
                 $cache->city = is_string($data['city'] ?? null) ? $data['city'] : '??';
-                $cache->updatedAt = new DateTimeImmutable();
+                $cache->updatedAt = $this->clock->now();
 
                 $this->em->persist($cache);
                 $this->em->flush();

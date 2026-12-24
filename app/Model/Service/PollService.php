@@ -13,6 +13,7 @@ use App\Model\Rule\PollRule;
 use App\Model\Security\ForumPermissionService;
 use DateTimeImmutable;
 use Nette\Utils\Strings;
+use Psr\Clock\ClockInterface;
 
 /**
  * Polls of topics: one poll per topic (unique index), added by the author of an open topic or by a moderator; a user who
@@ -34,6 +35,7 @@ class PollService
         private readonly EntityManagerDecorator $em,
         private readonly ForumPermissionService $permissions,
         private readonly PollRule $pollRule,
+        private readonly ClockInterface $clock,
     )
     {
     }
@@ -114,7 +116,7 @@ class PollService
 
     public function isOpen(PollEntity $poll) : bool
     {
-        return $this->pollRule->isOpen($poll->endsAt, new DateTimeImmutable());
+        return $this->pollRule->isOpen($poll->endsAt, $this->clock->now());
     }
 
     public function hasVoted(?UserEntity $user, PollEntity $poll) : bool
