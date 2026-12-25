@@ -64,8 +64,12 @@ class WebUserPagesCest
 
         $activation = $em->getRepository(UserActivationEntity::class)->findOneBy(['user' => $user->id]);
         $I->assertNotNull($activation);
+        // only the hash of the key is stored: the test puts in the one of a key it knows
+        $key = 'registered-key-' . $user->username;
+        $activation->activationKeyHash = hash('sha256', $key);
+        $em->flush();
 
-        $I->amOnPage('/web.user.activation/?userId=' . $user->id . '&key=' . $activation->activationKey);
+        $I->amOnPage('/web.user.activation/?userId=' . $user->id . '&key=' . $key);
         $I->submitForm(Locator::find('form', ['id' => 'frm-activateForm']), [], 'activate');
         $I->seeResponseCodeIs(200);
         $I->see('byl úspěšně aktivován');
@@ -104,7 +108,8 @@ class WebUserPagesCest
 
         $activation = new UserActivationEntity(new DateTimeImmutable());
         $activation->user = $user;
-        $activation->activationKey = 'expired-key-' . $user->username;
+        $expiredKey = 'expired-key-' . $user->username;
+        $activation->activationKeyHash = hash('sha256', $expiredKey);
         $activation->validUntil = new DateTimeImmutable('-1 minute');
         $I->em()->persist($activation);
         $I->em()->flush();
@@ -112,8 +117,8 @@ class WebUserPagesCest
         foreach (
             [
                 '/web.user.activation/?userId=' . $user->id . '&key=wrong-key',
-                '/web.user.activation/?userId=' . $user->id . '&key=' . $activation->activationKey,
-                '/web.user.activation/?userId=0&key=' . $activation->activationKey,
+                '/web.user.activation/?userId=' . $user->id . '&key=' . $expiredKey,
+                '/web.user.activation/?userId=0&key=' . $expiredKey,
             ] as $link
         ) {
             $I->amOnPage($link);
@@ -526,12 +531,13 @@ class WebUserPagesCest
     {
         $request = new UserPasswordRequestEntity(new DateTimeImmutable());
         $request->user = $user;
-        $request->forgetKey = 'in-process-key-' . $user->username;
+        $key = 'in-process-key-' . $user->username;
+        $request->forgetKeyHash = hash('sha256', $key);
         $request->validUntil = $validUntil;
 
         $I->em()->persist($request);
         $I->em()->flush();
 
-        return $request->forgetKey;
+        return $key;
     }
 }

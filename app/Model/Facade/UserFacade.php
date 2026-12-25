@@ -17,6 +17,7 @@ use App\Model\Rule\ResendActivationRule;
 use App\Model\Service\AccountUseService;
 use App\Model\Service\ActivationException;
 use App\Model\Service\LastAdministratorService;
+use App\Model\Service\LinkTokenService;
 use App\Model\Service\RecordIdService;
 use App\UI\Admin\User\Edit\EditUserValues;
 use App\UI\Web\User\Registration\RegistrationValues;
@@ -25,7 +26,6 @@ use Doctrine\DBAL\LockMode;
 use Exception;
 use Nette\Localization\Translator;
 use Nette\Security\Passwords;
-use Nette\Utils\Random;
 use Psr\Clock\ClockInterface;
 use SensitiveParameter;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
@@ -51,6 +51,7 @@ class UserFacade
         private readonly ClockInterface $clock,
         private readonly ResendActivationRule $resendActivationRule,
         private readonly AccountUseService $accountUse,
+        private readonly LinkTokenService $linkTokens,
     )
     {
     }
@@ -58,9 +59,10 @@ class UserFacade
     public function register(RegistrationValues $values) : void
     {
         $registerFunction = function () use ($values) : void {
-            $userEntity = $this->registerInternal($values);
+            $activationKey = $this->linkTokens->generate();
+            $userEntity = $this->registerInternal($values, $activationKey);
 
-            $this->sendRegistrationMail($userEntity);
+            $this->sendRegistrationMail($userEntity, $activationKey);
         };
 
         $this->em->wrapInTransaction($registerFunction);
@@ -171,13 +173,13 @@ class UserFacade
                         return;
                     }
 
-                    // bb: the key is stored as it is, the mail reads it from the account
-                    $activation->activationKey = Random::generate(256);
+                    $activationKey = $this->linkTokens->generate();
+                    $activation->activationKeyHash = $this->linkTokens->hash($activationKey);
                     $activation->validUntil = $this->clock->now()->modify('+1 day');
                     $activation->updatedAt = $this->clock->now();
 
                     // saved when the transaction ends (wrapInTransaction flushes); a mail that cannot be sent rolls it back
-                    $this->sendRegistrationMail($userEntity);
+                    $this->sendRegistrationMail($userEntity, $activationKey);
                 }
             );
     }
@@ -195,8 +197,12 @@ class UserFacade
         $activation = $this->em
             ->getRepository(UserActivationEntity::class)
             ->createQueryBuilder('_userActivation')
-            ->where('_userActivation.activationKey = :activationKey')
-            ->setParameter('activationKey', $key)
+            ->where('_userActivation.activationKeyHash = :hash')
+            ->setParameter(
+                'hash',
+                $this->linkTokens
+                    ->hash($key),
+            )
             ->andWhere('_userActivation.user = :user')
             ->setParameter('user', $id)
             ->getQuery()
@@ -214,7 +220,7 @@ class UserFacade
         $this->em->flush();
     }
 
-    private function registerInternal(RegistrationValues $values) : UserEntity
+    private function registerInternal(RegistrationValues $values, #[SensitiveParameter] string $activationKey) : UserEntity
     {
         $userEntity = new UserEntity($this->clock->now());
         $password = $this->passwords->hash($values->password);
@@ -242,7 +248,7 @@ class UserFacade
 
         $userActivationEntity = new UserActivationEntity($this->clock->now());
         $userActivationEntity->user = $userEntity;
-        $userActivationEntity->activationKey = Random::generate(256);
+        $userActivationEntity->activationKeyHash = $this->linkTokens->hash($activationKey);
 
         $userEntity->addUserActivationEntity($userActivationEntity);
 
@@ -252,7 +258,7 @@ class UserFacade
         return $userEntity;
     }
 
-    private function sendRegistrationMail(UserEntity $userEntity) : void
+    private function sendRegistrationMail(UserEntity $userEntity, #[SensitiveParameter] string $activationKey) : void
     {
         $mail = $this->mailBuilderFactory->create();
 
@@ -270,6 +276,7 @@ class UserFacade
         $mail->setParameters(
             [
                 'userEntity' => $userEntity,
+                'activationKey' => $activationKey,
             ]
         );
 
@@ -279,13 +286,7 @@ class UserFacade
         $mailEntity->emailTo = $userEntity->email;
         $mailEntity->subject = $subject;
         // the key of the link is the secret of the activation: the log of the mails (a table) must not keep a working one
-        $body = $mail->getMessage()->getHtmlBody();
-
-        foreach ($userEntity->activationKeys as $activation) {
-            $body = str_replace($activation->activationKey, '[token]', $body);
-        }
-
-        $mailEntity->body = $body;
+        $mailEntity->body = str_replace($activationKey, '[token]', $mail->getMessage()->getHtmlBody());
         // sent above: without the time the queue would send it again
         $mailEntity->sentAt = $this->clock->now();
 

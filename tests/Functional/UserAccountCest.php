@@ -65,12 +65,13 @@ class UserAccountCest
 
         $activationEntity = new UserActivationEntity(new DateTimeImmutable());
         $activationEntity->user = $userEntity;
-        $activationEntity->activationKey = 'functional-test-activation-key-' . $tag;
+        $activationKey = 'functional-test-activation-key-' . $tag;
+        $activationEntity->activationKeyHash = hash('sha256', $activationKey);
 
         $em->persist($activationEntity);
         $em->flush();
 
-        $I->amOnPage('/web.user.activation/?userId=' . $userEntity->id . '&key=' . $activationEntity->activationKey);
+        $I->amOnPage('/web.user.activation/?userId=' . $userEntity->id . '&key=' . $activationKey);
         $I->submitForm(Locator::find('form', ['id' => 'frm-activateForm']), [], 'activate');
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');

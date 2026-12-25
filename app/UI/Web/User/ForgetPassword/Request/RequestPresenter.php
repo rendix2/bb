@@ -10,13 +10,13 @@ use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
 use App\Model\Enum\FormAttemptType;
 use App\Model\Service\FormAttemptService;
+use App\Model\Service\LinkTokenService;
 use Contributte\Mailing\IMailBuilderFactory;
 use Doctrine\DBAL\Exception as DbalException;
 use Exception;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
 use Nette\Localization\Translator;
-use Nette\Utils\Random;
 use Psr\Clock\ClockInterface;
 use stdClass;
 use Symfony\Contracts\Translation\LocaleAwareInterface;
@@ -27,6 +27,7 @@ use Tracy\ILogger;
 class RequestPresenter extends Presenter
 {
     public function __construct(
+        private readonly LinkTokenService $linkTokens,
         private readonly EntityManagerDecorator                 $em,
         private readonly Translator                             $translator,
         private readonly IMailBuilderFactory                    $mailBuilderFactory,
@@ -113,7 +114,8 @@ class RequestPresenter extends Presenter
 
         $userPasswordRequestEntity = new UserPasswordRequestEntity($this->clock->now());
         $userPasswordRequestEntity->user = $userEntity;
-        $userPasswordRequestEntity->forgetKey = Random::generate(256);
+        $forgetKey = $this->linkTokens->generate();
+        $userPasswordRequestEntity->forgetKeyHash = $this->linkTokens->hash($forgetKey);
 
         $userEntity->addUserPasswordRequestEntity($userPasswordRequestEntity);
 
@@ -150,6 +152,7 @@ class RequestPresenter extends Presenter
         $mail->setParameters(
             [
                 'userEntity' => $userEntity,
+                'forgetKey' => $forgetKey,
             ]
         );
 
@@ -171,7 +174,7 @@ class RequestPresenter extends Presenter
         $mailEntity = new MailEntity($this->clock->now());
         $mailEntity->emailTo = $userEntity->email;
         // the key of the link is the secret of the request: the log of the mails (a table) must not keep a working one
-        $mailEntity->body = str_replace($userPasswordRequestEntity->forgetKey, '[token]', $mail->getMessage()->getHtmlBody());
+        $mailEntity->body = str_replace($forgetKey, '[token]', $mail->getMessage()->getHtmlBody());
         // sent above: without the time the queue would send it again
         $mailEntity->sentAt = $this->clock->now();
         $mailEntity->subject = (string) $this->translator->translate('web-user-forgetPassword-request.subject');

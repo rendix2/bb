@@ -10,7 +10,11 @@ use App\Model\Enum\FormAttemptType;
 use App\Model\Facade\UserFacade;
 use App\UI\Admin\User\Edit\EditUserValues;
 use Codeception\Util\Locator;
+use Contributte\Mail\Mailer\FileMailer;
 use DateTimeImmutable;
+use Nette\Mail\Mailer;
+use Nette\Mail\Message;
+use Nette\Utils\Strings;
 use Tests\Support\IntegrationTester;
 
 /**
@@ -32,6 +36,7 @@ class ResendActivationCest
 
     public function theWaitingAccountGetsNewWorkingLink(IntegrationTester $I) : void
     {
+        $mailer = $this->recordMails($I);
         $user = $this->waitingUser($I, new DateTimeImmutable('-1 hour'));
 
         $this->request($I, strtoupper($user->email));
@@ -39,15 +44,18 @@ class ResendActivationCest
 
         $activation = $this->activation($I, $user->id);
         $I->assertNotNull($activation);
-        // bb: the key is stored as it is (the template keeps its hash)
-        $I->assertNotSame('oldkey' . $user->id, $activation->activationKey);
+        $I->assertNotSame(hash('sha256', 'oldkey' . $user->id), $activation->activationKeyHash);
         $I->assertGreaterThan(new DateTimeImmutable('+23 hours'), $activation->validUntil);
 
         $mails = $I->em()->getRepository(MailEntity::class)->findBy(['emailTo' => $user->email]);
         $I->assertCount(1, $mails);
         // the log of the mails keeps no working key
-        $I->assertStringNotContainsString($activation->activationKey, $mails[0]->body);
-        $key = $activation->activationKey;
+        $I->assertCount(1, $mailer->sent);
+        $match = Strings::match($mailer->sent[0]->getHtmlBody(), '~[?&](?:amp;)?key=([0-9a-f]{64})~');
+        $I->assertNotNull($match, 'The mail has no link with a key.');
+        $key = $match[1];
+        $I->assertStringNotContainsString($key, $mails[0]->body);
+        $I->assertSame(hash('sha256', $key), $activation->activationKeyHash);
 
         $I->amOnPage('/web.user.activation/?userId=' . $user->id . '&key=' . $key);
         $I->submitForm(Locator::find('form', ['id' => 'frm-activateForm']), []);
@@ -80,7 +88,7 @@ class ResendActivationCest
 
         $activation = $this->activation($I, $user->id);
         $I->assertNotNull($activation);
-        $I->assertSame('oldkey' . $user->id, $activation->activationKey);
+        $I->assertSame(hash('sha256', 'oldkey' . $user->id), $activation->activationKeyHash);
         $I->assertLessThan(new DateTimeImmutable('+2 hours'), $activation->validUntil);
         $I->assertSame(0, $I->em()->getRepository(MailEntity::class)->count(['emailTo' => $user->email]));
     }
@@ -128,13 +136,48 @@ class ResendActivationCest
         $I->assertSame(3, $I->em()->getRepository(MailEntity::class)->count(['emailTo' => $user->email]));
     }
 
+    /**
+     * Keeps the mails instead of sending them: the database has only the hash of a key, the key itself is in the mail.
+     *
+     * @return FileMailer&object{sent: list<Message>}
+     */
+    private function recordMails(IntegrationTester $I) : FileMailer
+    {
+        // the service of the tests is declared as a FileMailer
+        $mailer = new class (codecept_output_dir() . 'mails') extends FileMailer {
+            /** @var list<Message> */
+            public array $sent;
+
+            public function __construct(string $path)
+            {
+                parent::__construct($path);
+
+                $this->sent = [];
+            }
+
+            public function send(Message $mail) : void
+            {
+                $this->sent[] = $mail;
+            }
+        };
+
+        $container = $I->getContainer();
+
+        foreach ($container->findByType(Mailer::class) as $name) {
+            $container->removeService($name);
+            $container->addService($name, $mailer);
+        }
+
+        return $mailer;
+    }
+
     private function waitingUser(IntegrationTester $I, DateTimeImmutable $validUntil) : UserEntity
     {
         $user = $I->createUser('inresend', false);
 
         $activation = new UserActivationEntity(new DateTimeImmutable());
         $activation->user = $user;
-        $activation->activationKey = 'oldkey' . $user->id;
+        $activation->activationKeyHash = hash('sha256', 'oldkey' . $user->id);
         $activation->validUntil = $validUntil;
         $user->addUserActivationEntity($activation);
 

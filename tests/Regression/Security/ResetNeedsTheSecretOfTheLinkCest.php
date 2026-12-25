@@ -49,7 +49,7 @@ class ResetNeedsTheSecretOfTheLinkCest
 
         $request = new UserPasswordRequestEntity(new DateTimeImmutable());
         $request->user = $user;
-        $request->forgetKey = 'the-secret';
+        $request->forgetKeyHash = hash('sha256', 'the-secret');
         $request->validUntil = new \DateTimeImmutable($validUntil);
         $I->em()->persist($request);
         $I->em()->flush();

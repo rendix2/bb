@@ -9,6 +9,7 @@ use App\Model\Entity\UserPasswordRequestEntity;
 use App\Model\Facade\UserFacade;
 use App\UI\Web\User\Registration\RegistrationValues;
 use Codeception\Util\Locator;
+use Nette\Utils\Strings;
 use Tests\Support\RegressionTester;
 
 /**
@@ -32,7 +33,7 @@ class TheLoggedMailsKeepNoWorkingLinkCest
 
         $request = $I->em()->getRepository(UserPasswordRequestEntity::class)->findOneBy(['user' => $user->id]);
         $I->assertNotNull($request);
-        $this->seeMasked($I, $user->email, $request->forgetKey);
+        $this->seeMasked($I, $user->email, $request->forgetKeyHash);
     }
 
     public function theActivationLink(RegressionTester $I) : void
@@ -54,16 +55,20 @@ class TheLoggedMailsKeepNoWorkingLinkCest
         $I->trackCreatedEntity(UserEntity::class, $user->id);
         $activation = $I->em()->getRepository(UserActivationEntity::class)->findOneBy(['user' => $user->id]);
         $I->assertNotNull($activation);
-        $this->seeMasked($I, $values->email, $activation->activationKey);
+        $this->seeMasked($I, $values->email, $activation->activationKeyHash);
     }
 
-    private function seeMasked(RegressionTester $I, string $emailTo, string $secret) : void
+    private function seeMasked(RegressionTester $I, string $emailTo, string $hashOfKey) : void
     {
         $mail = $I->em()->getRepository(MailEntity::class)->findOneBy(['emailTo' => $emailTo]);
         $I->assertNotNull($mail, 'The mail is not in the log.');
         $I->trackCreatedEntity(MailEntity::class, $mail->id);
 
-        $I->assertStringNotContainsString($secret, $mail->body, 'The log keeps a working link.');
+        // the key itself is nowhere stored: nothing in the body may be the one of the hash
+        foreach (Strings::matchAll($mail->body, '~[0-9a-f]{64}~') as $match) {
+            $I->assertNotSame($hashOfKey, hash('sha256', $match[0]), 'The log keeps a working link.');
+        }
+
         $I->assertStringContainsString('[token]', $mail->body, 'The link is not in the logged body at all.');
     }
 }

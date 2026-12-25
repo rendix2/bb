@@ -68,7 +68,7 @@ class PasswordResetFacadeCest
     {
         $request = new UserPasswordRequestEntity(new DateTimeImmutable());
         $request->user = $user;
-        $request->forgetKey = $key;
+        $request->forgetKeyHash = hash('sha256', $key);
         $request->validUntil = new DateTimeImmutable('+1 day');
         $I->em()->persist($request);
         $I->em()->flush();

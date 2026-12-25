@@ -45,7 +45,7 @@ class ANeverActivatedAccountIsNotStuckCest
         $user = $I->createUser($label, false);
         $activation = new UserActivationEntity(new DateTimeImmutable($registered));
         $activation->user = $user;
-        $activation->activationKey = $user->username;
+        $activation->activationKeyHash = hash('sha256', $user->username);
         $I->em()->persist($activation);
         $I->em()->flush();
 

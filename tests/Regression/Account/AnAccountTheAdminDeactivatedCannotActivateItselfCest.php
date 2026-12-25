@@ -39,7 +39,7 @@ class AnAccountTheAdminDeactivatedCannotActivateItselfCest
         $user = $I->createUser($label, false);
         $activation = new UserActivationEntity(new DateTimeImmutable());
         $activation->user = $user;
-        $activation->activationKey = 'key-of-' . $user->username;
+        $activation->activationKeyHash = hash('sha256', 'key-of-' . $user->username);
         $I->em()->persist($activation);
         $I->em()->flush();
 

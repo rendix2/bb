@@ -24,9 +24,9 @@ final class Version20241102092516 extends AbstractMigration
             ->setAutoincrement(true)
             ->setComment('ID');
 
-        $table->addColumn('activation_key', Types::STRING)
-            ->setLength(1024)
-            ->setComment('Activation key');
+        $table->addColumn('activation_key_hash', Types::STRING)
+            ->setLength(64)
+            ->setComment('SHA-256 of the key in the link');
 
         $table->addColumn('valid_until', Types::DATETIMETZ_IMMUTABLE)
             ->setComment('Key is valid until');

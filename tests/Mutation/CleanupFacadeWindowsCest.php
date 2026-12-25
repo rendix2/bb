@@ -49,7 +49,7 @@ class CleanupFacadeWindowsCest
             $form->createdAt = $at;
             $activation = new UserActivationEntity(new DateTimeImmutable());
             $activation->user = $user;
-            $activation->activationKey = 'win' . $tag . $when;
+            $activation->activationKeyHash = hash('sha256', 'win' . $tag . $when);
             $activation->validUntil = $at;
 
             $rows = [$login, $form, $activation];
@@ -69,7 +69,7 @@ class CleanupFacadeWindowsCest
             $expiry = new DateTimeImmutable($stays ? '+1 hour' : '-1 hour');
             $passwordRequest = new UserPasswordRequestEntity(new DateTimeImmutable());
             $passwordRequest->user = $user;
-            $passwordRequest->forgetKey = 'pw' . $tag . $when;
+            $passwordRequest->forgetKeyHash = hash('sha256', 'pw' . $tag . $when);
             $passwordRequest->validUntil = $expiry;
             $emailRequest = new UserEmailChangeRequestEntity(new DateTimeImmutable());
             $emailRequest->user = $user;
@@ -93,7 +93,7 @@ class CleanupFacadeWindowsCest
         $never = $I->createUser('incleannever', false);
         $abandoned = new UserActivationEntity(new DateTimeImmutable());
         $abandoned->user = $never;
-        $abandoned->activationKey = 'never' . $tag;
+        $abandoned->activationKeyHash = hash('sha256', 'never' . $tag);
         $abandoned->validUntil = new DateTimeImmutable('-31 days');
         $I->em()->persist($abandoned);
         $I->em()->flush();

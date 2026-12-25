@@ -25,8 +25,8 @@ class UserPasswordRequestEntity
     #[JoinColumn(unique: true, nullable: false, onDelete: 'CASCADE', options: ['comment' => 'User ID'])]
     public UserEntity $user;
 
-    #[Column(type: Types::STRING, length: 1024, options: ['comment' => 'Forget password key'])]
-    public string $forgetKey;
+    #[Column(type: Types::STRING, length: 64, options: ['comment' => 'SHA-256 of the key in the link'])]
+    public string $forgetKeyHash;
 
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, options: ['comment' => 'Key is valid until'])]
     public DateTimeImmutable $validUntil;

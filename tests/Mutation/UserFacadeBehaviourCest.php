@@ -2,7 +2,6 @@
 
 namespace Tests\Mutation;
 
-use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Facade\AccountDeletionFacade;
 use App\Model\Facade\UserFacade;
@@ -12,6 +11,7 @@ use Contributte\Mail\Mailer\FileMailer;
 use Contributte\Translation\Translator;
 use Nette\Mail\Mailer;
 use Nette\Mail\Message;
+use Nette\Utils\Strings;
 use Tests\Support\MutationTester;
 
 /**
@@ -37,12 +37,13 @@ class UserFacadeBehaviourCest
 
     public function onlyTheKeyOfTheUserActivatesTheAccount(MutationTester $I) : void
     {
-        $this->recordMails($I);
+        $mailer = $this->recordMails($I);
         $user = $this->register($I);
         $other = $this->register($I);
-        $key = $I->em()->getRepository(UserActivationEntity::class)->findOneBy(['user' => $user->id])?->activationKey;
-        $I->assertNotNull($key);
-        $I->assertSame(256, strlen($key));
+        // only the hash is stored: the key is in the link of the mail
+        $match = Strings::match($mailer->sent[0]->getHtmlBody(), '~[?&](?:amp;)?key=([0-9a-f]{64})~');
+        $I->assertNotNull($match);
+        $key = $match[1];
         $facade = $I->grabService(UserFacade::class);
 
         $I->expectThrowable(ActivationException::class, static fn () => $facade->activate((string) $user->id, 'wrong'));

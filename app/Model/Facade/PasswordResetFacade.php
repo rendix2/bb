@@ -10,6 +10,7 @@ use App\Model\Enum\LinkState;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\LinkStateRule;
 use App\Model\Rule\PasswordHashRule;
+use App\Model\Service\LinkTokenService;
 use App\Model\Service\PasswordResetException;
 use App\Model\Service\RecordIdService;
 use Doctrine\DBAL\Exception as DbalException;
@@ -25,6 +26,7 @@ use SensitiveParameter;
 class PasswordResetFacade
 {
     public function __construct(
+        private readonly LinkTokenService $linkTokens,
         private readonly EntityManagerDecorator $em,
         private readonly Passwords $passwords,
         private readonly ExpiryRule             $expiryRule,
@@ -54,8 +56,12 @@ class PasswordResetFacade
             ->createQueryBuilder('_userPasswordRequest')
             ->where('_userPasswordRequest.user = :user')
             ->setParameter('user', $id)
-            ->andWhere('_userPasswordRequest.forgetKey = :forgetKey')
-            ->setParameter('forgetKey', $forgetKey)
+            ->andWhere('_userPasswordRequest.forgetKeyHash = :hash')
+            ->setParameter(
+                'hash',
+                $this->linkTokens
+                    ->hash($forgetKey),
+            )
             ->getQuery()
             ->getOneOrNullResult()
             : null;

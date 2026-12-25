@@ -24,6 +24,7 @@ use App\Model\Rule\ResendActivationRule;
 use App\Model\Service\AccountUseService;
 use App\Model\Service\ActivationException;
 use App\Model\Service\LastAdministratorService;
+use App\Model\Service\LinkTokenService;
 use App\Model\Service\PasswordResetException;
 use App\Model\Service\RecordIdService;
 use App\Settings\StartDay;
@@ -102,6 +103,7 @@ class ClockDrivenTimesCest
         $this->resetRequest($I, $user);
         $clock = new FixedClock(new DateTimeImmutable('2030-01-01 12:00:00'));
         $facade = new PasswordResetFacade(
+            $I->grabService(LinkTokenService::class),
             $I->grabService(EntityManagerDecorator::class),
             $I->grabService(Passwords::class),
             new ExpiryRule(),
@@ -148,12 +150,14 @@ class ClockDrivenTimesCest
         $activation = $I->em()->getRepository(UserActivationEntity::class)->findOneBy(['user' => $user->id]);
         $I->assertNotNull($activation);
         $activation->validUntil = new DateTimeImmutable('2030-01-02 12:00:00');
+        $key = 'clock-activation-' . $user->username;
+        $activation->activationKeyHash = hash('sha256', $key);
         $I->em()->flush();
         $clock->moveTo(new DateTimeImmutable('2030-01-02 12:00:01'));
-        $I->expectThrowable(ActivationException::class, static fn () => $facade->activate((string) $user->id, $activation->activationKey));
+        $I->expectThrowable(ActivationException::class, static fn () => $facade->activate((string) $user->id, $key));
 
         $clock->moveTo(new DateTimeImmutable('2030-01-02 12:00:00'));
-        $facade->activate((string) $user->id, $activation->activationKey);
+        $facade->activate((string) $user->id, $key);
         $I->assertEquals(new DateTimeImmutable('2030-01-02 12:00:00'), $user->updatedAt);
 
         $edit = new EditUserValues();
@@ -188,7 +192,7 @@ class ClockDrivenTimesCest
     {
         $request = new UserPasswordRequestEntity(new DateTimeImmutable());
         $request->user = $user;
-        $request->forgetKey = 'clock-secret';
+        $request->forgetKeyHash = hash('sha256', 'clock-secret');
         $request->validUntil = new DateTimeImmutable('2030-01-01 12:00:00');
         $I->em()->persist($request);
         $I->em()->flush();
@@ -210,6 +214,7 @@ class ClockDrivenTimesCest
             $clock,
             $I->grabService(ResendActivationRule::class),
             $I->grabService(AccountUseService::class),
+            $I->grabService(LinkTokenService::class),
         );
     }
 

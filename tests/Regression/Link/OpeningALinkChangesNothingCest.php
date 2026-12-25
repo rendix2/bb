@@ -24,12 +24,13 @@ class OpeningALinkChangesNothingCest
 
         $activation = new UserActivationEntity(new DateTimeImmutable());
         $activation->user = $user;
-        $activation->activationKey = 'open-link-key-' . $user->username;
+        $activationKey = 'open-link-key-' . $user->username;
+        $activation->activationKeyHash = hash('sha256', $activationKey);
         $activation->validUntil = new DateTimeImmutable('+1 hour');
         $I->em()->persist($activation);
         $I->em()->flush();
 
-        $I->amOnPage('/web.user.activation/?userId=' . $user->id . '&key=' . $activation->activationKey);
+        $I->amOnPage('/web.user.activation/?userId=' . $user->id . '&key=' . $activationKey);
         $opened = $I->reload(UserEntity::class, $user->id);
         $I->assertNotNull($opened);
         assert($opened instanceof UserEntity);
