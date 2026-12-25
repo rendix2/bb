@@ -2,6 +2,7 @@
 
 namespace App\Model\Facade;
 
+use App\Core\AutoLoginTokenService;
 use App\Core\DefaultLanguageService;
 use App\Database\EntityManagerDecorator;
 use App\Forms\Mapper\UserFormMapper;
@@ -18,6 +19,7 @@ use App\Model\Service\RecordIdService;
 use App\UI\Admin\User\Edit\EditUserValues;
 use App\UI\Web\User\Registration\RegistrationValues;
 use Contributte\Mailing\IMailBuilderFactory;
+use Doctrine\DBAL\LockMode;
 use Exception;
 use Nette\Localization\Translator;
 use Nette\Security\Passwords;
@@ -34,6 +36,7 @@ use Symfony\Contracts\Translation\LocaleAwareInterface;
 class UserFacade
 {
     public function __construct(
+        private readonly AutoLoginTokenService $tokens,
         private readonly EntityManagerDecorator $em,
         private readonly UserFormMapper         $userFormMapper,
         private readonly Passwords              $passwords,
@@ -85,6 +88,11 @@ class UserFacade
                         return AdminUserUpdateResult::LastAdministrator;
                     }
 
+                    // read again under its lock: another request may have changed the account since it was loaded, and a value equal
+                    // to the old snapshot would not be written. AFTER the lock of the role Admin (isLast()), the one order of the two.
+                    // It is the lock of AutoLoginService::remember() too
+                    $this->em->refresh($userEntity, LockMode::PESSIMISTIC_WRITE);
+
                     $emailChanged = $userEntity->email !== $values->email;
 
                     $this->userFormMapper->apply($values, $userEntity);
@@ -110,12 +118,12 @@ class UserFacade
                         $userEntity->password = $password;
                         $userEntity->addUserPasswordEntity($userPasswordEntity);
 
-                        $userEntity->autoLogins->clear();
+                        $this->tokens->revokeAll($userEntity);
                     }
 
                     if (!$values->isActive) {
                         // a deactivated user keeps nothing that logs him in (his session ends at the next request, AutoLoginService)
-                        $userEntity->autoLogins->clear();
+                        $this->tokens->revokeAll($userEntity);
                     }
 
                     $userEntity->updatedAt = $this->clock->now();

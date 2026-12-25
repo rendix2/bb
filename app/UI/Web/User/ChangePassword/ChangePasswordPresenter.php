@@ -14,6 +14,7 @@ use App\Model\Enum\CurrentPasswordResult;
 use App\Model\Rule\PasswordHashRule;
 use App\Model\Service\CurrentPasswordCheckService;
 use Doctrine\DBAL\Exception as DbalException;
+use Doctrine\DBAL\LockMode;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
 use Nette\Http\IResponse;
@@ -157,14 +158,6 @@ class ChangePasswordPresenter extends Presenter
         // before the change deletes the tokens
         $remembered = $this->autoLoginService->remembered($this);
 
-        $autologinKeys = $this->em
-            ->getRepository(UserAutoLoginEntity::class)
-            ->findBy(
-                [
-                    'user' => $userEntity,
-                ]
-            );
-
         $password = $this->passwords->hash($values->password);
 
         $userEntity->password = $password;
@@ -177,12 +170,20 @@ class ChangePasswordPresenter extends Presenter
         $userEntity->addUserPasswordEntity($userPasswordEntity);
 
         try {
-            foreach ($autologinKeys as $autologinKey) {
-                $this->em->remove($autologinKey);
-            }
+            $this->em
+                ->wrapInTransaction(
+                    function () use ($userEntity) : void {
+                        // the same lock as of AutoLoginService::remember(): a sign in either has its token made before this and it
+                        // is deleted here, or it waits and finds the new password
+                        $this->em->lock($userEntity, LockMode::PESSIMISTIC_WRITE);
 
-            $this->em->persist($userEntity);
-            $this->em->flush();
+                        foreach ($this->em->getRepository(UserAutoLoginEntity::class)->findBy(['user' => $userEntity]) as $autoLogin) {
+                            $this->em->remove($autoLogin);
+                        }
+
+                        $this->em->persist($userEntity);
+                    }
+                );
             // this device stays signed in, every other session ends at its next request
             $this->autoLoginService->keepSignedIn($this, $userEntity, $remembered);
 

@@ -11,6 +11,7 @@ use App\Model\Enum\EmailChangeVerdict;
 use App\Model\Rule\EmailChangeRule;
 use App\Model\Rule\ExpiryRule;
 use Contributte\Mailing\IMailBuilderFactory;
+use Doctrine\DBAL\LockMode;
 use Exception;
 use Nette\Localization\Translator;
 use Nette\Utils\Random;
@@ -48,14 +49,6 @@ class UserEmailChangeService
     {
         $newEmail = $this->emailRule->normalize($newEmail);
 
-        $this->em
-            ->createQueryBuilder()
-            ->delete(UserEmailChangeRequestEntity::class, '_request')
-            ->where('_request.user = :user')
-            ->setParameter('user', $user)
-            ->getQuery()
-            ->execute();
-
         $token = Random::generate(64, '0-9a-f');
 
         $request = new UserEmailChangeRequestEntity($this->clock->now());
@@ -63,8 +56,29 @@ class UserEmailChangeService
         $request->newEmail = $newEmail;
         $request->tokenHash = hash('sha256', $token);
 
-        $this->em->persist($request);
-        $this->em->flush();
+        // saved BEFORE the mails and under the lock of the user (as a change of the password takes it): either the change comes
+        // later and ends this request, or it has happened and nothing is saved
+        $this->em
+            ->wrapInTransaction(
+                function () use ($user, $request) : void {
+                    $checkedWith = $user->password;
+                    $this->em->refresh($user, LockMode::PESSIMISTIC_WRITE);
+
+                    if ($user->password !== $checkedWith) {
+                        throw new EmailChangeException('The password changed while the request was being made.');
+                    }
+
+                    $this->em
+                        ->createQueryBuilder()
+                        ->delete(UserEmailChangeRequestEntity::class, '_request')
+                        ->where('_request.user = :user')
+                        ->setParameter('user', $user)
+                        ->getQuery()
+                        ->execute();
+
+                    $this->em->persist($request);
+                }
+            );
 
         try {
             $this->send(

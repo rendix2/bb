@@ -13,6 +13,7 @@ use App\Model\Rule\PasswordHashRule;
 use App\Model\Service\PasswordResetException;
 use App\Model\Service\RecordIdService;
 use Doctrine\DBAL\Exception as DbalException;
+use Doctrine\DBAL\LockMode;
 use Nette\Security\Passwords;
 use Psr\Clock\ClockInterface;
 use SensitiveParameter;
@@ -113,12 +114,20 @@ class PasswordResetFacade
         $used->password = $hash;
         $user->addUserPasswordEntity($used);
 
-        foreach ($this->em->getRepository(UserAutoLoginEntity::class)->findBy(['user' => $user]) as $autoLogin) {
-            $this->em->remove($autoLogin);
-        }
+        $this->em
+            ->wrapInTransaction(
+                function () use ($user, $request) : void {
+                    // the same lock as of AutoLoginService::remember(): a sign in either has its token made before this and it is
+                    // deleted here, or it waits and finds the new password
+                    $this->em->lock($user, LockMode::PESSIMISTIC_WRITE);
 
-        // one request for a user (unique in the database)
-        $this->em->remove($request);
-        $this->em->flush();
+                    foreach ($this->em->getRepository(UserAutoLoginEntity::class)->findBy(['user' => $user]) as $autoLogin) {
+                        $this->em->remove($autoLogin);
+                    }
+
+                    // one request for a user (unique in the database)
+                    $this->em->remove($request);
+                }
+            );
     }
 }

@@ -9,6 +9,7 @@ use App\Model\Enum\AdminUserRoleResult;
 use App\Model\Enum\BuiltInRole;
 use App\Model\Service\LastAdministratorService;
 use Doctrine\DBAL\Exception as DbalException;
+use Doctrine\DBAL\LockMode;
 use Psr\Clock\ClockInterface;
 
 /**
@@ -36,6 +37,10 @@ class AdminUserRoleRemoveFacade
                     if ($roleEntity->name === BuiltInRole::Admin->value && $this->administrators->isLast($userEntity)) {
                         return AdminUserRoleResult::LastAdministrator;
                     }
+
+                    // the roles as they are now, under the lock of the account (after the one of the role Admin)
+                    $this->em->refresh($userEntity, LockMode::PESSIMISTIC_WRITE);
+                    $this->em->refresh($roleEntity);
 
                     $userEntity->removeRoleEntity($roleEntity);
                     $userEntity->updatedAt = $this->clock->now();

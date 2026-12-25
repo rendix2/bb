@@ -186,6 +186,7 @@ class ClockDrivenTimesCest
     private function userFacade(IntegrationTester $I, ClockInterface $clock) : UserFacade
     {
         return new UserFacade(
+            $I->grabService(AutoLoginTokenService::class),
             $I->grabService(EntityManagerDecorator::class),
             $I->grabService(UserFormMapper::class),
             $I->grabService(Passwords::class),

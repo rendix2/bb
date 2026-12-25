@@ -4,6 +4,7 @@ namespace App\Core;
 
 use Nette\Application\Routers\Route;
 use Nette\Application\Routers\RouteList;
+use Ramsey\Uuid\Uuid;
 
 final class RouterFactory
 {
@@ -20,6 +21,15 @@ final class RouterFactory
         $router = new RouteList();
         $locale = [
             Route::FilterIn => static fn (mixed $value) : ?string => is_string($value) && in_array($value, self::LOCALES, true) ? $value : null,
+        ];
+
+        // a uuid from the query (?uuid=abc) is not checked by any mask: a text that is not one matches no page (a 404, not the 500 of the column type)
+        $uuidInTheQuery = [
+            Route::FilterIn => static function (array $params) : ?array {
+                $uuid = $params['uuid'] ?? null;
+
+                return $uuid === null || (is_string($uuid) && Uuid::isValid($uuid)) ? $params : null;
+            },
         ];
 
         // thumbnails of contributte/imagist outside www/ (config/ext/imagist.neon), the address it generates for n:img
@@ -57,6 +67,7 @@ final class RouterFactory
         $router->addRoute(
             '<presenter>/<action>/<id>',
             [
+                '' => $uuidInTheQuery,
                 'locale' => $locale,
                 'id' => [
                     Route::Pattern => '\d+',
@@ -67,6 +78,7 @@ final class RouterFactory
         $router->addRoute(
             '<presenter>/<action>',
             [
+                '' => $uuidInTheQuery,
                 'presenter' => 'Web:Home',
                 'action' => 'default',
                 'locale' => $locale,

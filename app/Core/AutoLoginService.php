@@ -2,12 +2,14 @@
 
 namespace App\Core;
 
+use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\AutoLoginStep;
 use App\Model\Rule\AutoLoginRule;
 use App\Model\Service\BrowserNameService;
 use Doctrine\DBAL\Exception as DbalException;
+use Doctrine\DBAL\LockMode;
 use Nette\Application\Application;
 use Nette\Application\IPresenter;
 use Nette\Application\Request;
@@ -46,6 +48,7 @@ class AutoLoginService
         private readonly BrowserNameService     $browserName,
         private readonly IdentityFactory        $identities,
         private readonly AutoLoginRule          $rule,
+        private readonly EntityManagerDecorator $em,
     )
     {
     }
@@ -54,11 +57,30 @@ class AutoLoginService
      * "Stay logged in": a new token for the user, its cookie survives closing the browser (a session cookie would vanish with the
      * session and never log anybody in again). The cookie holds the token, the database only its hash.
      *
+     * No token when the password is no longer the one of the session: it changed while this request ran, and the change has
+     * already deleted the tokens. The row of the user is locked, a change of the password takes the same lock first.
+     *
      * @throws DbalException the token could not be saved (the login itself is done)
      */
     public function remember(Presenter $presenter, UserEntity $user, string $ipAddress, ?string $countryCode) : void
     {
-        $token = $this->tokens->issue($user, $ipAddress, $countryCode, $this->browserName->current());
+        $identity = $presenter->getUser()->getStorage()->getState()[1];
+        $token = $this->em
+            ->wrapInTransaction(
+                function () use ($identity, $user, $ipAddress, $countryCode) : ?string {
+                    $this->em->refresh($user, LockMode::PESSIMISTIC_WRITE);
+
+                    if ($identity === null || !$this->identities->isCurrent($identity, $user)) {
+                        return null;
+                    }
+
+                    return $this->tokens->issue($user, $ipAddress, $countryCode, $this->browserName->current());
+                }
+            );
+
+        if ($token === null) {
+            return;
+        }
 
         $presenter->getHttpResponse()->setCookie(AutoLoginAuthenticator::COOKIE_NAME, $token, $this->lifetime());
         $this->bindDevice($presenter, $this->tokens->find($token)?->id);
@@ -71,16 +93,34 @@ class AutoLoginService
     public function forget(Presenter $presenter) : void
     {
         $cookie = $presenter->getHttpRequest()->getCookie(AutoLoginAuthenticator::COOKIE_NAME);
+        // by the device of the session too: a request that restored the session by the cookie has replaced its token, the hash of
+        // the cookie it came with finds nothing
+        $deviceId = $this->currentDeviceId($presenter);
 
-        if (is_string($cookie)) {
-            try {
+        try {
+            if (is_string($cookie)) {
                 $this->tokens->revoke($cookie);
-            } catch (DbalException $exception) {
-                Debugger::log($exception, ILogger::EXCEPTION);
             }
+
+            if ($deviceId !== null) {
+                $this->tokens->revokeRecord($deviceId);
+            }
+        } catch (DbalException $exception) {
+            Debugger::log($exception, ILogger::EXCEPTION);
         }
 
         $presenter->getHttpResponse()->deleteCookie(AutoLoginAuthenticator::COOKIE_NAME);
+    }
+
+    /**
+     * The "stay logged in" record of this session, null without one. Taken from the identity, not from the cookie.
+     */
+    public function currentDeviceId(Presenter $presenter) : ?int
+    {
+        $identity = $presenter->getUser()->getStorage()->getState()[1];
+        $deviceId = $identity?->getData()[IdentityFactory::DEVICE] ?? null;
+
+        return is_int($deviceId) ? $deviceId : null;
     }
 
     /**
