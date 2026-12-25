@@ -16,6 +16,7 @@ use App\Model\Service\UserPasswordRequestAttemptCheckService;
 use Nette\Application\AbortException;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
+use Nette\Http\IRequest;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
 use stdClass;
@@ -64,6 +65,14 @@ class ChangeEmailPresenter extends Presenter
         $emailControl = $this->emailFormControlFactory->create((string) $this->translator->translate('admin-user-edit.form.email.label'));
         $emailControl->setExcludeUserId($this->getUser()->getId());
 
+        // "it exists" is an answer about an account: a visitor who asked too often is not given it (onSuccess says why)
+        // (asked only of a submission: the page itself answers nothing)
+        $isSubmission = $this->getHttpRequest()->isMethod(IRequest::Post);
+
+        if ($isSubmission && $this->isLimited($this->currentUser())) {
+            $emailControl->withoutExistenceCheck();
+        }
+
         $form->addComponent($emailControl, 'email');
 
         $form->addSubmit('send', 'web-user-changeEmail.form.submit.name')
@@ -71,6 +80,12 @@ class ChangeEmailPresenter extends Presenter
 
         $form->onValidate[] = $this->changeEmailFormOnValidate(...);
         $form->onSuccess[] = $this->changeEmailFormSuccess(...);
+        // a submission refused for a taken address never gets to onSuccess, it counts here
+        $form->onError[] = function () use ($emailControl) : void {
+            if ($emailControl->isTaken()) {
+                $this->attemptCheckService->logAttempt(FormAttemptType::EmailChange, $this->currentUser()->email, $this->clientIp());
+            }
+        };
 
         return $form;
     }
@@ -133,11 +148,7 @@ class ChangeEmailPresenter extends Presenter
         }
 
         // the mail goes to an address the user types: without a limit this form sends mails to anybody without end
-        $ip = $this->getHttpRequest()->getRemoteAddress() ?? '0.0.0.0';
-
-        if ($this->attemptCheckService->isIpBlocked(FormAttemptType::EmailChange, $ip)
-            || $this->attemptCheckService->isEmailBlocked(FormAttemptType::EmailChange, $userEntity->email)
-        ) {
+        if ($this->isLimited($userEntity)) {
             $flash = new stdClass();
             $flash->place = 'general';
             $flash->type = 'danger';
@@ -149,7 +160,7 @@ class ChangeEmailPresenter extends Presenter
             return;
         }
 
-        $this->attemptCheckService->logAttempt(FormAttemptType::EmailChange, $userEntity->email, $ip);
+        $this->attemptCheckService->logAttempt(FormAttemptType::EmailChange, $userEntity->email, $this->clientIp());
 
         try {
             // nothing is changed here: the new address gets a confirmation link, the current one a warning
@@ -176,5 +187,24 @@ class ChangeEmailPresenter extends Presenter
             $this->flashMessage($flash);
             $this->redrawControl('flashes');
         }
+    }
+
+    private function isLimited(UserEntity $user) : bool
+    {
+        $type = FormAttemptType::EmailChange;
+        $ipBlocked = $this->attemptCheckService->isIpBlocked($type, $this->clientIp());
+        $accountBlocked = $this->attemptCheckService->isEmailBlocked($type, $user->email);
+
+        return $ipBlocked || $accountBlocked;
+    }
+
+    private function currentUser() : UserEntity
+    {
+        return $this->em->getRepository(UserEntity::class)->find($this->getUser()->getId()) ?? $this->error('user not found');
+    }
+
+    private function clientIp() : string
+    {
+        return $this->getHttpRequest()->getRemoteAddress() ?? '0.0.0.0';
     }
 }
