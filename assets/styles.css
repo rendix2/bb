@@ -94,3 +94,12 @@ body {
 .language-php {
     font-size: 0.9em !important;
 }
+
+/* The burger of the folded menu: Bootstrap gives it no hover at all, only a ring on focus. Only where there is a pointer to hover
+   with - a touch screen would keep the look after a tap. */
+@media (hover: hover) {
+    .navbar-toggler:hover {
+        background-color: color-mix(in srgb, var(--bs-emphasis-color) 8%, transparent);
+        border-color: color-mix(in srgb, var(--bs-emphasis-color) 45%, transparent);
+    }
+}
