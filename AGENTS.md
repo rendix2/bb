@@ -116,6 +116,10 @@ UI strukturu je hotový** (starý kód smazán 2026-11-25). PHP >= 8.5.
   seznamu uživatelů vlastní e-mail nemění.
 - bb nemá stránku přihlášených zařízení ani „Odhlásit ostatní“ (šablona a875475 se proto nepřenesla).
 
+- První správce nové instalace: `php bin/console app:create-admin <username> <email> <name> <surname>` (heslo se zeptá; do prázdné DB
+  založí i roli Admin a jazyky). Fixtures (účty se známým heslem) jsou jen vývojový nástroj: `require-dev`, rozšíření v `env/dev.neon`.
+- Maily bez SMTP (`mail: smtp: false`) jdou přes `mail()` PHP; produkce nastaví `mail:` v `prod.neon`. Odesílatel (From) se zatím neřeší.
+
 ## Viditelnost fór
 - Vypnuté fórum nebo kategorie vypíná i všechna podfóra (rozhodnutí uživatele 2026-12-24): rozhoduje `ForumReadableRule` (celá cesta
   k nejvyššímu fóru), ptají se ho stránky, `ForumVisibilityService` (hledání, profily, seznamy) i přesun témat (cíle a hlášky „přesunuto do“).

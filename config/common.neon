@@ -86,7 +86,14 @@ parameters:
         signatureMaxLength: 1000 # characters of the Markdown signature (Web:User:Edit)
     search:
         minLength: 3
+    # without SMTP (smtp: false) mails go through mail() of PHP; production sets these in prod.neon, development writes files
     mail:
+        smtp: false
+        host: ''
+        port: 25
+        username: ''
+        password: ''
+        encryption: null
         from: rendix2@gmail.com
         templateDir: %wwwDir%/controls/templates/emails
     startDay: 1.3.2018 00:00
@@ -155,17 +162,13 @@ assets:
             path: css
 
 
-#mail:
-    #smtp: %mail.smtp%
-
-    #host: %mail.host%
-    #port: %mail.port%
-    #username: %mail.username%
-    #password: %mail.password%
-    #timeout: ...     # (int)
-    #encryption: ...  # (ssl|tls|null) výchozí je null (má alias 'secure')
-    #clientHost: ...  # (string) výchozí je $_SERVER['HTTP_HOST']
-    #persistent: ...  # (bool) výchozí je false
+mail:
+    smtp: %mail.smtp%
+    host: %mail.host%
+    port: %mail.port%
+    username: %mail.username%
+    password: %mail.password%
+    encryption: %mail.encryption%
 
 services:
     -

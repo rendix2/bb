@@ -3,6 +3,7 @@
 namespace App\DI;
 
 use App\ConsoleModule\Commands\CleanupCommand;
+use App\ConsoleModule\Commands\CreateAdminCommand;
 use App\ConsoleModule\Commands\CreateDatabaseCommand;
 use App\ConsoleModule\Commands\InfoCommand;
 use App\Core\IdentityFactory;
@@ -170,6 +171,7 @@ class ServicesExtension extends CompilerExtension
 
         $builder->addDefinition($this->prefix('InfoCommand'), (new ServiceDefinition())->setType(InfoCommand::class));
         $builder->addDefinition($this->prefix('CreateDatabaseCommand'), (new ServiceDefinition())->setType(CreateDatabaseCommand::class));
+        $builder->addDefinition($this->prefix('CreateAdminCommand'), (new ServiceDefinition())->setType(CreateAdminCommand::class));
         $builder->addDefinition($this->prefix('CleanupCommand'), (new ServiceDefinition())->setType(CleanupCommand::class));
     }
 }

@@ -49,7 +49,6 @@
         "contributte/mailing": "^0.7.1",
         "contributte/translation": "^2.0",
         "nettrine/dbal": "^v0.10",
-        "nettrine/fixtures": "^0.9.0",
         "nettrine/migrations": "^v0.10",
         "nettrine/extensions-beberlei": "^0.3",
         "nettrine/orm": "^v0.10",
@@ -71,6 +70,7 @@
         "psr/clock": "^1.0"
     },
     "require-dev": {
+        "nettrine/fixtures": "^0.9.0",
         "dg/composer-frontline": "^0.2.0",
         "contributte/qa": "^0.4",
         "php-parallel-lint/php-parallel-lint": "^1.4",
