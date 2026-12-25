@@ -49,6 +49,16 @@ License
 - Nette: New BSD License or GPL 2.0 or 3.0
 
 
+Address of the application
+--------------------------
+
+The links in the e-mails are built from `env.url` of the configuration, never from the address of the request (its `Host`
+header is the sender's to choose). **The application does not start without it.**
+
+- development: `config/env/dev.neon` (`http://localhost:9380`),
+- production: `config/env/prod.neon`, e.g. `url: 'https://example.com'` (with the scheme; a path below the domain is allowed).
+
+
 Production configuration
 ------------------------
 

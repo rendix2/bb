@@ -123,6 +123,9 @@ UI strukturu je hotový** (starý kód smazán 2026-11-25). PHP >= 8.5.
 - Nový kód jen do nové struktury (`app/UI`, `app/Model`), DB přes Doctrine/QueryBuilder, ne dibi.
 - Tajemství: `config/env/*.neon` obsahují přístupy – nevypisovat.
 - **Produkční konfigurace** (jako web-project): v gitu je jen `config/env/prod.neon.dist` (tvar bez skutečných hodnot); skutečný `config/env/prod.neon` je v `.gitignore`, vytvoří se zkopírováním `.dist` a doplněním hodnot. Načítá se, když není zapnutý debug (`NETTE_DEBUG`).
+- **Odkazy v mailech** se skládají z `env.url`, nikdy z hlavičky `Host` požadavku (jako web-project): `ServicesExtension::registerMailLinkGenerator`,
+  `config/ext/mailing.neon`. Bez adresy se schématem aplikace nenastartuje. Hlídá `Regression/Mail/LinksOfMailsDoNotFollowTheHostHeaderCest` a
+  `Unit/TheApplicationNeedsItsAddressCest`.
 
 - **`findOneBy()` / `findBy()` only by ONE column** (decided by the user 2026-12-23, every project): several columns, an order or a limit go through the QueryBuilder (`setMaxResults(1)` and an order where one row is taken from several). Guarded by `Unit/FindByOneColumnCest`. `count([...])` is not decided yet.
 

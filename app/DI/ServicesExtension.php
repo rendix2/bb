@@ -42,11 +42,14 @@ use App\Model\Rule\UserRankRule;
 use App\Model\Service\SystemClock;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\FormsBootstrap\Enums\BootstrapVersion;
+use Nette\Application\LinkGenerator;
 use Nette\DI\CompilerExtension;
 use Nette\DI\Definitions\ServiceDefinition;
 use Nette\Forms\Controls\SelectBox;
 use Nette\Forms\Form;
 use Nette\Forms\Validator;
+use Nette\Http\Url;
+use Nette\InvalidStateException;
 use Nette\PhpGenerator\ClassType;
 use Nette\PhpGenerator\Literal;
 use Psr\Clock\ClockInterface;
@@ -72,11 +75,39 @@ class ServicesExtension extends CompilerExtension
 
     public function loadConfiguration() : void
     {
+        // first: without a usable address the application does not start at all
+        $this->registerMailLinkGenerator();
+
         $this->registerCommands();
         $this->registerRules();
 
         $builder = $this->getContainerBuilder();
         $builder->addDefinition($this->prefix('SystemClock'), (new ServiceDefinition())->setType(ClockInterface::class)->setFactory(SystemClock::class));
+    }
+
+    /**
+     * The links of the mails never follow the address of the request (its `Host` header is the sender's to choose): config/ext/mailing.neon
+     * gives the mail templates this generator, built over `env.url`.
+     */
+    private function registerMailLinkGenerator() : void
+    {
+        $builder = $this->getContainerBuilder();
+
+        $env = $builder->parameters['env'] ?? null;
+        $url = is_array($env) ? ($env['url'] ?? null) : null;
+
+        // not Validators::isUrl(): it refuses a long host name without a dot (the test web server of docker-compose.yml)
+        $address = is_string($url) ? new Url($url) : null;
+        $schemes = ['http', 'https'];
+
+        if ($address === null || !in_array($address->getScheme(), $schemes, true) || $address->getHost() === '') {
+            throw new InvalidStateException('The parameter env.url has to be the public address of the application, e.g. https://example.com');
+        }
+
+        $builder->addDefinition($this->prefix('MailLinkGenerator'))
+            ->setType(LinkGenerator::class)
+            ->setCreator('@Nette\Application\LinkGenerator::withReferenceUrl', [rtrim($address->getAbsoluteUrl(), '/') . '/'])
+            ->setAutowired(false);
     }
 
     private function registerRules() : void

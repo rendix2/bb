@@ -3,6 +3,10 @@
 # the console with APP_TEST_DB=1. Never in production. The name of the database must end with "_test".
 # The ids of the test database start from 1 again: what is stored by an id (Redis, uploaded files) is separated too.
 parameters:
+    # the mails of the test web server link to it
+    env:
+        url: 'http://bb-web-test'
+
     database:
         default:
             database: "bb_test"
