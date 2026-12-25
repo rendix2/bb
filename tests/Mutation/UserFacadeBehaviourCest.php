@@ -3,9 +3,9 @@
 namespace Tests\Mutation;
 
 use App\Model\Entity\UserEntity;
+use App\Model\Enum\ActivationResult;
 use App\Model\Facade\AccountDeletionFacade;
 use App\Model\Facade\UserFacade;
-use App\Model\Service\ActivationException;
 use App\UI\Web\User\Registration\RegistrationValues;
 use Contributte\Mail\Mailer\FileMailer;
 use Contributte\Translation\Translator;
@@ -46,10 +46,12 @@ class UserFacadeBehaviourCest
         $key = $match[1];
         $facade = $I->grabService(UserFacade::class);
 
-        $I->expectThrowable(ActivationException::class, static fn () => $facade->activate((string) $user->id, 'wrong'));
-        $I->expectThrowable(ActivationException::class, static fn () => $facade->activate((string) $other->id, $key));
+        $password = MutationTester::PASSWORD;
+        $I->assertSame(ActivationResult::InvalidLink, $facade->activate((string) $user->id, 'wrong', $password));
+        $I->assertSame(ActivationResult::InvalidLink, $facade->activate((string) $other->id, $key, $password));
+        $I->assertSame(ActivationResult::WrongPassword, $facade->activate((string) $user->id, $key, 'Wrong-password-1'));
 
-        $facade->activate((string) $user->id, $key);
+        $I->assertSame(ActivationResult::Activated, $facade->activate((string) $user->id, $key, $password));
         $saved = $I->reload(UserEntity::class, $user->id);
         $I->assertNotNull($saved);
         assert($saved instanceof UserEntity);

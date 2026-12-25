@@ -36,7 +36,7 @@ class MalformedUserIdInLinkIsNotFoundCest
     {
         foreach (['abc', '0', '99999999999999999999'] as $userId) {
             $I->amOnPage('/web.user.activation/?userId=' . $userId . '&key=none');
-            $I->submitForm(Locator::find('form', ['id' => 'frm-activateForm']), [], 'activate');
+            $I->submitForm(Locator::find('form', ['id' => 'frm-activateForm']), ['password' => RegressionTester::PASSWORD], 'activate');
             $I->seeResponseCodeIs(200);
             $I->see('neplatný nebo vypršel');
         }

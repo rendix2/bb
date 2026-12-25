@@ -70,7 +70,7 @@ class WebUserPagesCest
         $em->flush();
 
         $I->amOnPage('/web.user.activation/?userId=' . $user->id . '&key=' . $key);
-        $I->submitForm(Locator::find('form', ['id' => 'frm-activateForm']), [], 'activate');
+        $I->submitForm(Locator::find('form', ['id' => 'frm-activateForm']), ['password' => IntegrationTester::PASSWORD], 'activate');
         $I->seeResponseCodeIs(200);
         $I->see('byl úspěšně aktivován');
 
@@ -122,7 +122,7 @@ class WebUserPagesCest
             ] as $link
         ) {
             $I->amOnPage($link);
-            $I->submitForm(Locator::find('form', ['id' => 'frm-activateForm']), [], 'activate');
+            $I->submitForm(Locator::find('form', ['id' => 'frm-activateForm']), ['password' => IntegrationTester::PASSWORD], 'activate');
             $I->see('neplatný nebo vypršel');
         }
 

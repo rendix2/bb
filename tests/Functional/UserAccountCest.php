@@ -72,7 +72,7 @@ class UserAccountCest
         $em->flush();
 
         $I->amOnPage('/web.user.activation/?userId=' . $userEntity->id . '&key=' . $activationKey);
-        $I->submitForm(Locator::find('form', ['id' => 'frm-activateForm']), [], 'activate');
+        $I->submitForm(Locator::find('form', ['id' => 'frm-activateForm']), ['password' => self::PASSWORD], 'activate');
         $I->seeResponseCodeIs(200);
         $I->dontSeeInSource('id="tracy-bs"');
         // bb: the home page (~440 kB with the Tracy bar) is over the PCRE limit of see() (strip_tags() of null)

@@ -13,6 +13,7 @@ use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
+use App\Model\Enum\ActivationResult;
 use App\Model\Facade\AdminUserRoleRemoveFacade;
 use App\Model\Facade\PasswordResetFacade;
 use App\Model\Facade\UserFacade;
@@ -22,7 +23,7 @@ use App\Model\Rule\LinkStateRule;
 use App\Model\Rule\PasswordHashRule;
 use App\Model\Rule\ResendActivationRule;
 use App\Model\Service\AccountUseService;
-use App\Model\Service\ActivationException;
+use App\Model\Service\CurrentPasswordCheckService;
 use App\Model\Service\LastAdministratorService;
 use App\Model\Service\LinkTokenService;
 use App\Model\Service\PasswordResetException;
@@ -154,10 +155,10 @@ class ClockDrivenTimesCest
         $activation->activationKeyHash = hash('sha256', $key);
         $I->em()->flush();
         $clock->moveTo(new DateTimeImmutable('2030-01-02 12:00:01'));
-        $I->expectThrowable(ActivationException::class, static fn () => $facade->activate((string) $user->id, $key));
+        $I->assertSame(ActivationResult::InvalidLink, $facade->activate((string) $user->id, $key, 'New-Password-1234!'));
 
         $clock->moveTo(new DateTimeImmutable('2030-01-02 12:00:00'));
-        $facade->activate((string) $user->id, $key);
+        $facade->activate((string) $user->id, $key, 'New-Password-1234!');
         $I->assertEquals(new DateTimeImmutable('2030-01-02 12:00:00'), $user->updatedAt);
 
         $edit = new EditUserValues();
@@ -215,6 +216,7 @@ class ClockDrivenTimesCest
             $I->grabService(ResendActivationRule::class),
             $I->grabService(AccountUseService::class),
             $I->grabService(LinkTokenService::class),
+            $I->grabService(CurrentPasswordCheckService::class),
         );
     }
 

@@ -4,9 +4,9 @@ namespace Tests\Regression\Security;
 
 use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
+use App\Model\Enum\ActivationResult;
 use App\Model\Facade\PasswordResetFacade;
 use App\Model\Facade\UserFacade;
-use App\Model\Service\ActivationException;
 use App\Model\Service\PasswordResetException;
 use Codeception\Util\Locator;
 use Tests\Support\RegressionTester;
@@ -34,9 +34,9 @@ class TheStoredKeyOfLinkDoesNotWorkCest
         $stored = $I->em()->getRepository(UserActivationEntity::class)->findOneBy(['user' => $user->id]);
         $I->assertNotNull($stored);
 
-        $I->expectThrowable(
-            ActivationException::class,
-            fn () => $I->grabService(UserFacade::class)->activate((string) $user->id, $stored->activationKeyHash),
+        $I->assertSame(
+            ActivationResult::InvalidLink,
+            $I->grabService(UserFacade::class)->activate((string) $user->id, $stored->activationKeyHash, RegressionTester::PASSWORD),
         );
     }
 

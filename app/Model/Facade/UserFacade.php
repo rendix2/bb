@@ -11,11 +11,13 @@ use App\Model\Entity\UserActivationEntity;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
+use App\Model\Enum\ActivationResult;
 use App\Model\Enum\AdminUserUpdateResult;
+use App\Model\Enum\CurrentPasswordResult;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\ResendActivationRule;
 use App\Model\Service\AccountUseService;
-use App\Model\Service\ActivationException;
+use App\Model\Service\CurrentPasswordCheckService;
 use App\Model\Service\LastAdministratorService;
 use App\Model\Service\LinkTokenService;
 use App\Model\Service\RecordIdService;
@@ -52,6 +54,7 @@ class UserFacade
         private readonly ResendActivationRule $resendActivationRule,
         private readonly AccountUseService $accountUse,
         private readonly LinkTokenService $linkTokens,
+        private readonly CurrentPasswordCheckService $currentPasswords,
     )
     {
     }
@@ -184,13 +187,17 @@ class UserFacade
             );
     }
 
-    public function activate(string $userId, #[SensitiveParameter] string $key) : void
+    public function activate(
+        string $userId,
+        #[SensitiveParameter] string $key,
+        #[SensitiveParameter] string $password,
+    ) : ActivationResult
     {
         // an id that no record can have is no link of ours (RecordIdService)
         $id = $this->recordIds->parse($userId);
 
         if ($id === null) {
-            throw new ActivationException('Invalid or expired activation key');
+            return ActivationResult::InvalidLink;
         }
 
         /** @var ?UserActivationEntity $activation */
@@ -209,7 +216,14 @@ class UserFacade
             ->getOneOrNullResult();
 
         if ($activation === null || $this->expiryRule->isExpired($activation->validUntil, $this->clock->now())) {
-            throw new ActivationException('Invalid or expired activation key');
+            return ActivationResult::InvalidLink;
+        }
+
+        // the password of the registration: who only registered the address of somebody else does not get the account by their click
+        $checked = $this->currentPasswords->check($activation->user, $password);
+
+        if ($checked !== CurrentPasswordResult::Correct) {
+            return $checked === CurrentPasswordResult::Blocked ? ActivationResult::Blocked : ActivationResult::WrongPassword;
         }
 
         $user = $activation->user;
@@ -218,6 +232,8 @@ class UserFacade
 
         $this->em->remove($activation);
         $this->em->flush();
+
+        return ActivationResult::Activated;
     }
 
     private function registerInternal(RegistrationValues $values, #[SensitiveParameter] string $activationKey) : UserEntity

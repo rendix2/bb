@@ -36,7 +36,7 @@ class OpeningALinkChangesNothingCest
         assert($opened instanceof UserEntity);
         $I->assertFalse($opened->isActive, 'Opening the link activated the account.');
 
-        $I->submitForm(Locator::find('form', ['id' => 'frm-activateForm']), [], 'activate');
+        $I->submitForm(Locator::find('form', ['id' => 'frm-activateForm']), ['password' => RegressionTester::PASSWORD], 'activate');
         $activated = $I->reload(UserEntity::class, $user->id);
         $I->assertNotNull($activated);
         assert($activated instanceof UserEntity);

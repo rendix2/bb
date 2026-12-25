@@ -4,9 +4,10 @@ namespace App\UI\Web\User\Activation;
 
 use App\Forms\IconBootstrapForm;
 use App\Forms\Renderer\IconBootstrapRenderer;
+use App\Model\Enum\ActivationResult;
 use App\Model\Facade\UserFacade;
-use App\Model\Service\ActivationException;
 use Nette\Application\UI\Presenter;
+use Nette\Forms\Form;
 use Nette\Localization\Translator;
 use SensitiveParameter;
 use stdClass;
@@ -30,22 +31,28 @@ class ActivationPresenter extends Presenter
         // the parameters are required, the form reads them
     }
 
-    public function activateFormSuccess() : void
+    public function activateFormSuccess(IconBootstrapForm $form) : void
     {
         $userId = $this->getParameter('userId');
         $key = $this->getParameter('key');
-        $translationKey = 'web-user-activation.invalid';
-        $type = 'danger';
+        $result = ActivationResult::InvalidLink;
 
         if (is_string($userId) && is_string($key)) {
-            try {
-                $this->userFacade->activate($userId, $key);
-                $translationKey = 'web-user-activation.success';
-                $type = 'success';
-            } catch (ActivationException) {
-                // the message of the invalid link
-            }
+            $result = $this->userFacade->activate($userId, $key, $form->getValues(ActivationValues::class)->password);
         }
+
+        if ($result === ActivationResult::WrongPassword || $result === ActivationResult::Blocked) {
+            $form->addError(
+                $result === ActivationResult::Blocked
+                    ? 'web-user-activation.form.password.blocked'
+                    : 'web-user-activation.form.password.notMatch',
+            );
+
+            return;
+        }
+
+        $translationKey = $result === ActivationResult::Activated ? 'web-user-activation.success' : 'web-user-activation.invalid';
+        $type = $result === ActivationResult::Activated ? 'success' : 'danger';
 
         $flash = new stdClass();
         $flash->place = 'general';
@@ -60,6 +67,11 @@ class ActivationPresenter extends Presenter
     {
         $form = new IconBootstrapForm();
         $form->setTranslator($this->translator);
+
+        $form->addPassword('password', 'web-user-activation.form.password.label')
+            ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
+            ->setOption(IconBootstrapRenderer::ICON, 'fas fa-lock')
+            ->setRequired('web-user-activation.form.password.required');
 
         $form->addSubmit('activate', 'web-user-activation.form.submit')
             ->setBtnClass('btn-success')

@@ -58,7 +58,7 @@ class ResendActivationCest
         $I->assertSame(hash('sha256', $key), $activation->activationKeyHash);
 
         $I->amOnPage('/web.user.activation/?userId=' . $user->id . '&key=' . $key);
-        $I->submitForm(Locator::find('form', ['id' => 'frm-activateForm']), []);
+        $I->submitForm(Locator::find('form', ['id' => 'frm-activateForm']), ['password' => IntegrationTester::PASSWORD]);
         $I->em()->clear();
         $activated = $I->em()->find(UserEntity::class, $user->id);
         $I->assertNotNull($activated);
