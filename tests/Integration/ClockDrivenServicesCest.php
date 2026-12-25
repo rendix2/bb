@@ -14,6 +14,7 @@ use App\Model\Entity\UserLoginAttemptEntity;
 use App\Model\Rule\EmailChangeRule;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\FloodRule;
+use App\Model\Rule\GeoIpRule;
 use App\Model\Rule\IpAddressRule;
 use App\Model\Rule\LoginAttemptRule;
 use App\Model\Rule\LoginRule;
@@ -104,7 +105,7 @@ class ClockDrivenServicesCest
         $clientFactory = new ClientFactory(new SnapshotStack());
         $clientFactory->setHandlerStack(HandlerStack::create($mock));
         $clock = new FixedClock(new DateTimeImmutable('2030-01-08 11:59:59'));
-        $service = new GeoIpService($clientFactory, $I->grabService(EntityManagerDecorator::class), $clock);
+        $service = new GeoIpService($clientFactory, $I->grabService(EntityManagerDecorator::class), $clock, new GeoIpRule());
 
         $I->assertSame('SK', $service->getInfo($ip)['country']);
         $I->assertSame(1, $mock->count(), 'A believed address was asked again.');

@@ -7,6 +7,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\GeoIpCacheEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\FormAttemptType;
+use App\Model\Rule\GeoIpRule;
 use App\Model\Service\FormAttemptService;
 use App\Model\Service\GeoIpService;
 use App\Model\Service\UserLoginAttemptCheckService;
@@ -151,7 +152,7 @@ class AccountServicesCest
         $clientFactory = new ClientFactory(new SnapshotStack());
         $clientFactory->setHandlerStack(HandlerStack::create($mock));
 
-        return new GeoIpService($clientFactory, $I->grabService(EntityManagerDecorator::class), $I->grabService(ClockInterface::class));
+        return new GeoIpService($clientFactory, $I->grabService(EntityManagerDecorator::class), $I->grabService(ClockInterface::class), new GeoIpRule());
     }
 
     /**

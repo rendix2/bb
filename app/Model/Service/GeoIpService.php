@@ -5,9 +5,9 @@ namespace App\Model\Service;
 use App\Database\EntityManagerDecorator;
 use App\Database\Types\IpAddressType;
 use App\Model\Entity\GeoIpCacheEntity;
+use App\Model\Rule\GeoIpRule;
 use Contributte\Guzzlette\ClientFactory;
 use GuzzleHttp\Client;
-use Nette\Http\IPAddress;
 use Nette\Utils\Json;
 use Psr\Clock\ClockInterface;
 use Throwable;
@@ -31,6 +31,7 @@ class GeoIpService
         private readonly ClientFactory          $clientFactory,
         private readonly EntityManagerDecorator $em,
         private readonly ClockInterface $clock,
+        private readonly GeoIpRule $rules,
     )
     {
         $this->client = $this->clientFactory
@@ -48,10 +49,10 @@ class GeoIpService
      */
     public function getInfo(string $ip) : array
     {
-        if ($this->isLocalIp($ip)) {
+        if ($this->rules->isLocal($ip)) {
             return [
-                'country' => 'Local',
-                'city' => 'Local',
+                'country' => GeoIpRule::LOCAL,
+                'city' => GeoIpRule::LOCAL,
             ];
         }
 
@@ -67,7 +68,7 @@ class GeoIpService
             ->getQuery()
             ->getOneOrNullResult();
 
-        if ($cache !== null && $cache->updatedAt !== null && $cache->updatedAt > $this->clock->now()->modify('-7 days')) {
+        if ($cache !== null && $this->rules->isFresh($cache->updatedAt, $this->clock->now())) {
             return [
                 'country' => $cache->countryCode,
                 'city' => $cache->city,
@@ -85,23 +86,21 @@ class GeoIpService
                 );
             $data = Json::decode($response->getBody()->getContents(), true);
 
-            if (is_array($data) && ($data['success'] ?? null) === true) {
+            $found = $this->rules->parse($data);
+
+            if ($found !== null) {
                 if ($cache === null) {
                     $cache = new GeoIpCacheEntity($this->clock->now());
                     $cache->ipAddress = $ip;
                 }
 
-                $cache->countryCode = is_string($data['country_code'] ?? null) ? $data['country_code'] : '??';
-                $cache->city = is_string($data['city'] ?? null) ? $data['city'] : '??';
+                $cache->countryCode = $found['country'];
+                $cache->city = $found['city'];
                 $cache->updatedAt = $this->clock->now();
 
+                // what is returned below is the row that was just saved: the same country and city as $found
                 $this->em->persist($cache);
                 $this->em->flush();
-
-                return [
-                    'country' => $cache->countryCode,
-                    'city' => $cache->city,
-                ];
             }
         } catch (Throwable $exception) {
             // the lookup is only extra information of a login: it never stops one
@@ -116,16 +115,8 @@ class GeoIpService
         }
 
         return [
-            'country' => '??',
-            'city' => '??',
+            'country' => GeoIpRule::UNKNOWN,
+            'city' => GeoIpRule::UNKNOWN,
         ];
-    }
-
-    /**
-     * Loopback, private (10/8, 172.16/12, 192.168/16, fc00::/7) and reserved ranges, and anything that is not an IP address.
-     */
-    private function isLocalIp(string $ip) : bool
-    {
-        return IPAddress::tryFrom($ip)?->isPublic() !== true;
     }
 }

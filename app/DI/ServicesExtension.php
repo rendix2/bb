@@ -24,6 +24,7 @@ use App\Model\Rule\ForumReadableRule;
 use App\Model\Rule\ForumRoleRule;
 use App\Model\Rule\ForumStructureRule;
 use App\Model\Rule\ForumTreeRule;
+use App\Model\Rule\GeoIpRule;
 use App\Model\Rule\GridRowAccessRule;
 use App\Model\Rule\IpAddressRule;
 use App\Model\Rule\LanguageRemovalRule;
@@ -122,6 +123,7 @@ class ServicesExtension extends CompilerExtension
     {
         $builder = $this->getContainerBuilder();
 
+        $builder->addDefinition($this->prefix('GeoIpRule'), (new ServiceDefinition())->setType(GeoIpRule::class));
         $builder->addDefinition($this->prefix('EmailChangeRule'), (new ServiceDefinition())->setType(EmailChangeRule::class));
         $builder->addDefinition($this->prefix('IdentityFactory'), (new ServiceDefinition())->setType(IdentityFactory::class));
         $builder->addDefinition($this->prefix('SessionIdentityService'), (new ServiceDefinition())->setType(SessionIdentityService::class));
