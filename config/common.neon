@@ -1,5 +1,8 @@
 parameters:
     defaultLanguage: "czech"
+    # the service that knows the breached passwords (only 5 characters of the hash leave the server); the tests have their own
+    pwnedPasswords:
+        url: 'https://api.pwnedpasswords.com'
     # images of contributte/imagist (config/ext/imagist.neon): OUTSIDE www/, originals in media/<scope>/, thumbnails in
     # cache/<scope>/_<filter>/; served by the presenter Web:Image (only thumbnails of existing users)
     imagesDir: %appDir%/../data/images

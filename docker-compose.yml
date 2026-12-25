@@ -13,6 +13,7 @@ services:
     depends_on:
       - bb-postgres
       - bb-redis
+      - bb-wiremock
     tty: true
 
   # the web server of the Functional and Acceptance tests: the same application over the database bb_test (APP_TEST_DB), reachable
@@ -31,6 +32,7 @@ services:
     depends_on:
       - bb-postgres
       - bb-redis
+      - bb-wiremock
     tty: true
 
   selenium-chrome:
@@ -65,6 +67,12 @@ services:
       ADMINER_DEFAULT_SERVER: bb-postgres
     depends_on:
       - bb-postgres
+
+  # stands in for the outside services in the tests (the breached passwords), mappings in .docker/wiremock; no port is published
+  bb-wiremock:
+    image: wiremock/wiremock:latest
+    volumes:
+      - ./.docker/wiremock/mappings:/home/wiremock/mappings:ro
 
   bb-redis:
     image: redis:latest

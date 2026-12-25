@@ -120,6 +120,10 @@ UI strukturu je hotový** (starý kód smazán 2026-11-25). PHP >= 8.5.
   založí i roli Admin a jazyky). Fixtures (účty se známým heslem) jsou jen vývojový nástroj: `require-dev`, rozšíření v `env/dev.neon`.
 - Maily bez SMTP (`mail: smtp: false`) jdou přes `mail()` PHP; produkce nastaví `mail:` v `prod.neon`. Odesílatel (From) se zatím neřeší.
 
+- Uniklá hesla (cilician) mají vlastního Guzzle klienta s `base_uri` (`pwnedPasswords.url`, `config/ext/pwned.neon`); v testech je to
+  služba `bb-wiremock` (`.docker/wiremock/mappings`), nikdy skutečná služba. Po pullu `docker compose up -d`. Selhání služby heslo
+  pustí a zaloguje.
+
 ## Viditelnost fór
 - Vypnuté fórum nebo kategorie vypíná i všechna podfóra (rozhodnutí uživatele 2026-12-24): rozhoduje `ForumReadableRule` (celá cesta
   k nejvyššímu fóru), ptají se ho stránky, `ForumVisibilityService` (hledání, profily, seznamy) i přesun témat (cíle a hlášky „přesunuto do“).
