@@ -105,7 +105,12 @@ class AccountDeletionFacade
             ->select('LOWER(_user.email)')
 
             ->where('LOWER(_user.email) IN (:emails)')
-            ->setParameter('emails', $this->rule->emailKeys($user->email, $history), ArrayParameterType::STRING)
+            ->setParameter(
+                'emails',
+                $this->rule
+                    ->emailKeys($user->email, $history),
+                ArrayParameterType::STRING,
+            )
 
             ->andWhere('_user.id <> :id')
             ->setParameter('id', $user->id)
