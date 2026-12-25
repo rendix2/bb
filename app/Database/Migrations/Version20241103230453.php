@@ -25,6 +25,19 @@ final class Version20241103230453 extends AbstractMigration
             ->setAutoincrement(true)
             ->setComment('ID');
 
+        $table->addColumn('series_hash', Types::STRING)
+            ->setLength(64)
+            ->setComment('SHA-256 of the series of the cookie');
+
+        $table->addColumn('previous_token_hash', Types::STRING)
+            ->setLength(64)
+            ->setNotnull(false)
+            ->setComment('SHA-256 of the replaced token');
+
+        $table->addColumn('rotated_at', Types::DATETIMETZ_IMMUTABLE)
+            ->setNotnull(false)
+            ->setComment('Token replaced at');
+
         $table->addColumn('token_hash', Types::STRING)
             ->setLength(64)
             ->setComment('SHA-256 of the token saved in the cookie');
@@ -64,6 +77,7 @@ final class Version20241103230453 extends AbstractMigration
 
             ->addIndex(['user_id'], 'K__User_auto_login__User_id')
             ->addUniqueIndex(['token_hash'], 'UK__User_auto_login__Token_hash')
+            ->addUniqueIndex(['series_hash'], 'UK__User_auto_login__Series_hash')
 
             ->addForeignKeyConstraint('users', ['user_id'], ['id'], options: ['onDelete' => 'CASCADE'], name: 'FK__User_auto_login__User_id');
     }

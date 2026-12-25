@@ -12,6 +12,7 @@ use App\Model\Rule\AccountDeletionRule;
 use App\Model\Rule\AttachmentRule;
 use App\Model\Rule\AttemptLimitRule;
 use App\Model\Rule\AutoLoginRule;
+use App\Model\Rule\AutoLoginTokenRule;
 use App\Model\Rule\BanInputRule;
 use App\Model\Rule\CurrentPasswordRule;
 use App\Model\Rule\EmailChangeRule;
@@ -156,6 +157,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('LanguageRemovalRule'), (new ServiceDefinition())->setType(LanguageRemovalRule::class));
         $builder->addDefinition($this->prefix('ForumStructureRule'), (new ServiceDefinition())->setType(ForumStructureRule::class));
         $builder->addDefinition($this->prefix('LastAdministratorRule'), (new ServiceDefinition())->setType(LastAdministratorRule::class));
+        $builder->addDefinition($this->prefix('AutoLoginTokenRule'), (new ServiceDefinition())->setType(AutoLoginTokenRule::class));
         $builder->addDefinition($this->prefix('ResendActivationRule'), (new ServiceDefinition())->setType(ResendActivationRule::class));
         $builder->addDefinition($this->prefix('RetentionRule'), (new ServiceDefinition())->setType(RetentionRule::class));
     }

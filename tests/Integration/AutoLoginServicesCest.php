@@ -31,16 +31,20 @@ class AutoLoginServicesCest
         $entity = $tokens->find($token);
 
         $I->assertNotNull($entity);
-        $I->assertSame(hash('sha256', $token), $entity->tokenHash);
-        $I->assertNotSame($token, $entity->tokenHash);
+        [$series, $secret] = explode(':', $token);
+        $I->assertSame(hash('sha256', $series), $entity->seriesHash);
+        $I->assertSame(hash('sha256', $secret), $entity->tokenHash);
+        $I->assertSame(64, strlen($series));
+        $I->assertSame(64, strlen($secret));
 
-        $I->assertSame(64, strlen($token));
-
-        $rotated = $tokens->rotate($entity);
-        $I->assertSame(64, strlen($rotated));
+        $rotated = $tokens->rotate($entity, $token);
+        $I->assertNotNull($rotated);
+        $I->assertStringStartsWith($series . ':', $rotated);
         $I->assertNotSame($token, $rotated);
-        $I->assertNull($tokens->find($token), 'The old token still works.');
         $I->assertNotNull($tokens->find($rotated));
+        // a moment after the replacement the old one still counts, and keeps what it has
+        $I->assertNotNull($tokens->find($token));
+        $I->assertNull($tokens->rotate($entity, $token));
 
         $tokens->revoke($rotated);
         $I->assertNull($tokens->find($rotated));
@@ -108,12 +112,13 @@ class AutoLoginServicesCest
         $I->amOnPage('/web.user.login/');
         $I->see('Již jste přihlášeni.');
 
-        // the used token is replaced: a new cookie for the whole lifetime, the old token is gone
+        // the used token is replaced: a new cookie for the whole lifetime, the old token is replaced
         $cookie = $response->sentCookie(AutoLoginAuthenticator::COOKIE_NAME);
         $I->assertNotNull($cookie, 'The used token was not replaced.');
         $I->assertSame(UserAutoLoginEntity::LIFETIME_DAYS . ' days', $cookie['time']);
         $tokens = $I->grabService(AutoLoginTokenService::class);
-        $I->assertNull($tokens->find($token));
+        // the old one still counts for the grace of a moment (AutoLoginTokenRule), it is not the one of the record any more
+        $I->assertNotSame($token, $cookie['value']);
         $I->assertNotNull($tokens->find($cookie['value']));
         $I->setCookie(AutoLoginAuthenticator::COOKIE_NAME, $cookie['value']);
 

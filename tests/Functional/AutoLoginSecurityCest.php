@@ -29,7 +29,9 @@ class AutoLoginSecurityCest
         $row = $this->onlyRow($I, $user);
 
         $I->assertNotSame($token, $row->tokenHash);
-        $I->assertSame(hash('sha256', $token), $row->tokenHash);
+        [$series, $secret] = explode(':', $token);
+        $I->assertSame(hash('sha256', $series), $row->seriesHash);
+        $I->assertSame(hash('sha256', $secret), $row->tokenHash);
         $I->assertGreaterThan(new DateTimeImmutable('+29 days'), $row->validUntil);
         $I->assertLessThanOrEqual(new DateTimeImmutable('+31 days'), $row->validUntil);
     }
@@ -51,7 +53,11 @@ class AutoLoginSecurityCest
         }
 
         $I->assertNotSame($oldToken, $newToken, 'The token was not rotated.');
-        $I->assertSame(hash('sha256', $newToken), $this->onlyRow($I, $user)->tokenHash);
+        $I->assertSame(hash('sha256', explode(':', $newToken)[1]), $this->onlyRow($I, $user)->tokenHash);
+        // later than the grace of a replaced token (30 seconds)
+        $row = $this->onlyRow($I, $user);
+        $row->rotatedAt = new DateTimeImmutable('-1 minute');
+        $I->grabService(EntityManagerDecorator::class)->flush();
 
         // somebody who copied the OLD cookie
         $I->resetCookie('PHPSESSID');

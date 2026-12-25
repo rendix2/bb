@@ -236,7 +236,11 @@ class AutoLoginService
         $entity = $this->tokens->find($cookie);
 
         if ($entity !== null) {
-            $presenter->getHttpResponse()->setCookie(AutoLoginAuthenticator::COOKIE_NAME, $this->tokens->rotate($entity), $this->lifetime());
+            $rotated = $this->tokens->rotate($entity, $cookie);
+
+            if ($rotated !== null) {
+                $presenter->getHttpResponse()->setCookie(AutoLoginAuthenticator::COOKIE_NAME, $rotated, $this->lifetime());
+            }
         }
 
         return true;

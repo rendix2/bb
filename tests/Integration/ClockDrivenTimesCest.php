@@ -16,6 +16,7 @@ use App\Model\Entity\UserPasswordRequestEntity;
 use App\Model\Facade\AdminUserRoleRemoveFacade;
 use App\Model\Facade\PasswordResetFacade;
 use App\Model\Facade\UserFacade;
+use App\Model\Rule\AutoLoginTokenRule;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\LinkStateRule;
 use App\Model\Rule\PasswordHashRule;
@@ -37,6 +38,7 @@ use Nette\Utils\Random;
 use Psr\Clock\ClockInterface;
 use Tests\Support\Clock\FixedClock;
 use Tests\Support\IntegrationTester;
+use Tracy\ILogger;
 
 /**
  * The times decided by the injected PSR-20 clock (Tests\Support\Clock\FixedClock): the "stay logged in" token, the time of the login
@@ -48,7 +50,13 @@ class ClockDrivenTimesCest
     {
         $user = $I->createUser('clocktoken');
         $clock = new FixedClock(new DateTimeImmutable('2030-01-01 12:00:00'));
-        $tokens = new AutoLoginTokenService($I->grabService(EntityManagerDecorator::class), new ExpiryRule(), $clock);
+        $tokens = new AutoLoginTokenService(
+            $I->grabService(EntityManagerDecorator::class),
+            new ExpiryRule(),
+            $clock,
+            new AutoLoginTokenRule(),
+            $I->grabService(ILogger::class),
+        );
         $token = $tokens->issue($user, '127.0.0.1', null, null);
         $record = $I->em()->getRepository(UserAutoLoginEntity::class)->findOneBy(['user' => $user->id]);
         $I->assertNotNull($record);
@@ -57,7 +65,8 @@ class ClockDrivenTimesCest
         $I->em()->flush();
         $I->assertNotNull($tokens->find($token));
 
-        $rotated = $tokens->rotate($record);
+        $rotated = $tokens->rotate($record, $token);
+        $I->assertNotNull($rotated);
 
         $I->assertEquals(new DateTimeImmutable('2030-01-01 12:00:00'), $record->updatedAt);
         $I->assertEquals(new DateTimeImmutable('+' . UserAutoLoginEntity::LIFETIME_DAYS . ' days 2030-01-01 12:00:00'), $record->validUntil);
