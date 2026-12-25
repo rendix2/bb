@@ -28,8 +28,9 @@ class UserListServiceCest
         $users = [];
 
         foreach ([
-            'a' => '-1 day',
+            // created out of the order of the names: the order of the ids must not pass for it
             'b' => '-3 days',
+            'a' => '-1 day',
             'c' => '-2 days',
         ] as $letter => $registered) {
             $user = $I->createUser('mutlist');
