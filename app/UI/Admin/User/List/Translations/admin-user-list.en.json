@@ -23,6 +23,7 @@
   "edit.title": "Detail User",
   "edit.success": "User %username% was edited",
 
+  "edit.ownEmail": "Change your own e-mail on the page of your account (Detail), it asks for the current password.",
   "edit.inline.name": "Inline edit",
   "edit.inline.title": "Inline edit User",
 

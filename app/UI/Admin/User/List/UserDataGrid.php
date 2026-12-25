@@ -15,6 +15,7 @@ use App\Model\Facade\AccountDeletionFacade;
 use App\Model\Facade\UserFacade;
 use App\Model\Rule\OwnAccountRule;
 use App\Model\Service\UserAvatarService;
+use App\UI\Admin\User\Edit\OwnPasswordConfirmation;
 use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Column\Action\Confirmation\CallbackConfirmation;
 use Contributte\Datagrid\Datagrid;
@@ -34,6 +35,7 @@ class UserDataGrid
     private Datagrid $grid;
 
     public function __construct(
+        private readonly OwnPasswordConfirmation $confirmation,
         private readonly EntityManagerDecorator     $em,
         private readonly Translator                 $translator,
         private readonly UsernameFormControlFactory $usernameFormControlFactory,
@@ -260,6 +262,21 @@ class UserDataGrid
 
         $onSubmitEdit = function (string $uuid, UserInlineEditValues $values) : void {
             $edit = $this->mapper->edit($values);
+
+            // bb: the quick edit cannot ask for the current password, so it leaves the own e-mail alone
+            $edited = $this->em->getRepository(UserEntity::class)->findOneByUuid($uuid);
+
+            if ($edited !== null && $edit->email !== $edited->email && $this->confirmation->isOwn($edited)) {
+                $flash = new stdClass();
+                $flash->place = 'general';
+                $flash->type = 'danger';
+                $flash->message = $this->translator->translate('admin-user-list.edit.ownEmail');
+
+                $this->grid->getPresenter()->flashMessage($flash);
+                $this->grid->getPresenter()->redrawControl('flashes');
+
+                return;
+            }
 
             try {
                 $result = $this->userFacade->update($uuid, $edit);

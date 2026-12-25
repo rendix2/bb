@@ -46,6 +46,7 @@ use App\Model\Rule\SessionRule;
 use App\Model\Rule\UploadedImageRule;
 use App\Model\Rule\UserRankRule;
 use App\Model\Service\SystemClock;
+use App\UI\Admin\User\Edit\OwnPasswordConfirmation;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\FormsBootstrap\Enums\BootstrapVersion;
 use Nette\Application\LinkGenerator;
@@ -132,6 +133,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('LoginRule'), (new ServiceDefinition())->setType(LoginRule::class));
         $builder->addDefinition($this->prefix('AttemptLimitRule'), (new ServiceDefinition())->setType(AttemptLimitRule::class));
         $builder->addDefinition($this->prefix('AttemptLock'), (new ServiceDefinition())->setType(AttemptLock::class));
+        $builder->addDefinition($this->prefix('OwnPasswordConfirmation'), (new ServiceDefinition())->setType(OwnPasswordConfirmation::class));
         $builder->addDefinition($this->prefix('CurrentPasswordRule'), (new ServiceDefinition())->setType(CurrentPasswordRule::class));
         $builder->addDefinition($this->prefix('PasswordHashRule'), (new ServiceDefinition())->setType(PasswordHashRule::class));
         $builder->addDefinition($this->prefix('UserRankRule'), (new ServiceDefinition())->setType(UserRankRule::class));

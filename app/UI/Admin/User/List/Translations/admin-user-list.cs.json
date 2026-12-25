@@ -23,6 +23,7 @@
   "edit.title": "Detail Uživatele",
   "edit.success": "Uživatel %username% byl editován",
 
+  "edit.ownEmail": "Vlastní e-mail změňte na stránce svého účtu (Detail), vyžaduje současné heslo.",
   "edit.inline.name": "Inline editovat",
   "edit.inline.title": "Inline editovat Uživatele",
 

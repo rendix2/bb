@@ -57,5 +57,9 @@
 
   "form.password.pwnedError": "This password appeared in a data breach, choose another one.",
   "form.isActive.label": "Active",
-  "lastAdministrator": "The last active administrator must stay active and keep the role Admin."
+  "lastAdministrator": "The last active administrator must stay active and keep the role Admin.",
+
+  "form.currentPassword.label": "Current password",
+  "form.currentPassword.notMatch": "The current password does not match.",
+  "form.currentPassword.blocked": "Too many attempts. Try again in a while."
 }

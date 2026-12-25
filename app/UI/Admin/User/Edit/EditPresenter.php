@@ -42,6 +42,7 @@ class EditPresenter extends AdminBasePresenter
         private readonly UserFormMapper             $userFormMapper,
         private readonly MenuComponentFactory       $menuFactory,
         private readonly AutoLoginService           $ownSession,
+        private readonly OwnPasswordConfirmation    $confirmation,
     )
     {
         parent::__construct();
@@ -122,6 +123,8 @@ class EditPresenter extends AdminBasePresenter
 
         $form->addCheckbox('isActive', 'admin-user-edit.form.isActive.label');
 
+        $this->confirmation->addTo($form, $this->userEntity);
+
         $form->addSubmit('send', 'admin-user-edit.form.submit.label')
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-save');
 
@@ -137,6 +140,15 @@ class EditPresenter extends AdminBasePresenter
 
         if (!is_string($uuid)) {
             $this->error('User not found');
+        }
+
+        $credentialsChange = $values->password !== '' || $values->email !== $this->userEntity->email;
+
+        if ($credentialsChange && !$this->confirmation->confirms($form, $this->userEntity)) {
+            $this->redrawControl('editFormWrapper');
+            $this->redrawControl('editForm');
+
+            return;
         }
 
         try {
