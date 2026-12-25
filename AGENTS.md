@@ -41,8 +41,8 @@ UI strukturu je hotový** (starý kód smazán 2026-11-25). PHP >= 8.5.
 - Codestyle: `ruleset.xml` = `contributte/qa` + sniffy `tools/phpcs/Rendix2` (stejný soubor jako web-project, neměnit bez uživatele; hlídá `Unit/CodingStandardSniffsCest`). `make qa` (`composer qa`) musí mít **0 nálezů**, `make cs-fix` opraví, co umí.
 - Konzole: `php bin/console` (contributte/console; migrations, fixtures, `database:create`, `mail:send-queue`, `app:cleanup`, scheduler).
   Cron = `contributte/scheduler` (`config/scheduler.neon`, `make scheduler-run` / `scheduler-loop`; sám se nespouští).
-  `app:cleanup` (každou hodinu) maže jen účty, které nikdo neaktivoval (30 dní po vypršení aktivace); účet deaktivovaný správcem
-  aktivaci nemá (`forgetActivationDecidedByAdmin()`) a zůstává.
+  `app:cleanup` (každou hodinu) maže prošlé záznamy (`RetentionRule`) a účty, které nikdo neaktivoval (30 dní po vypršení aktivace);
+  účet deaktivovaný správcem nebo s jakoukoli známkou použití (`AccountUseService`) zůstává.
 - Další cíle: `make deps` (composer-dependency-analyser), `make deptrac` (vrstvy `app/` podle `deptrac.yaml`: model nezná UI, `Rule` smí jen
   na `Entity` a `Enum`), `make lint` (ESLint).
 - **Vývojové kontejnery zapisují jako vlastník projektu** (web-project 9c59592; jen dev image, `.docker/web/dev/`): `dev-entrypoint` dá

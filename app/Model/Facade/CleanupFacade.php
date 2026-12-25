@@ -3,10 +3,17 @@
 namespace App\Model\Facade;
 
 use App\Database\EntityManagerDecorator;
+use App\Model\Entity\FormAttemptEntity;
+use App\Model\Entity\GeoIpCacheEntity;
 use App\Model\Entity\UserActivationEntity;
+use App\Model\Entity\UserAutoLoginEntity;
+use App\Model\Entity\UserEmailChangeRequestEntity;
+use App\Model\Entity\UserLoginAttemptEntity;
+use App\Model\Entity\UserPasswordRequestEntity;
 use App\Model\Enum\AccountDeletionResult;
 use App\Model\Rule\RetentionRule;
 use App\Model\Service\AccountUseService;
+use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Psr\Clock\ClockInterface;
 
@@ -30,7 +37,82 @@ class CleanupFacade
      */
     public function cleanUp() : array
     {
-        return ['accounts never activated' => $this->deleteNeverActivated()];
+        $now = $this->clock->now();
+        $attempts = $this->retention->attemptsOlderThan($now);
+        $activations = $this->retention->activationsExpiredBefore($now);
+        $geoIp = $this->retention->geoIpOlderThan($now);
+        $expired = $this->retention->expiredBefore($now);
+
+        // first: the accounts take their activation with them (the database cascades)
+        $unactivated = $this->deleteNeverActivated($activations);
+
+        return [
+            'accounts never activated' => $unactivated,
+            'login attempts' => $this->count(
+                $this->em
+                    ->createQueryBuilder()
+                    ->delete(UserLoginAttemptEntity::class, '_row')
+                    ->where('_row.createdAt < :limit')
+                    ->setParameter('limit', $attempts, Types::DATETIMETZ_IMMUTABLE)
+                    ->getQuery()
+                    ->execute()
+            ),
+            'form attempts' => $this->count(
+                $this->em
+                    ->createQueryBuilder()
+                    ->delete(FormAttemptEntity::class, '_row')
+                    ->where('_row.createdAt < :limit')
+                    ->setParameter('limit', $attempts, Types::DATETIMETZ_IMMUTABLE)
+                    ->getQuery()
+                    ->execute()
+            ),
+            'password reset requests' => $this->count(
+                $this->em
+                    ->createQueryBuilder()
+                    ->delete(UserPasswordRequestEntity::class, '_row')
+                    ->where('_row.validUntil < :limit')
+                    ->setParameter('limit', $expired, Types::DATETIMETZ_IMMUTABLE)
+                    ->getQuery()
+                    ->execute()
+            ),
+            'e-mail change requests' => $this->count(
+                $this->em
+                    ->createQueryBuilder()
+                    ->delete(UserEmailChangeRequestEntity::class, '_row')
+                    ->where('_row.validUntil < :limit')
+                    ->setParameter('limit', $expired, Types::DATETIMETZ_IMMUTABLE)
+                    ->getQuery()
+                    ->execute()
+            ),
+            'stay logged in tokens' => $this->count(
+                $this->em
+                    ->createQueryBuilder()
+                    ->delete(UserAutoLoginEntity::class, '_row')
+                    ->where('_row.validUntil < :limit')
+                    ->setParameter('limit', $expired, Types::DATETIMETZ_IMMUTABLE)
+                    ->getQuery()
+                    ->execute()
+            ),
+            'activations' => $this->count(
+                $this->em
+                    ->createQueryBuilder()
+                    ->delete(UserActivationEntity::class, '_row')
+                    ->where('_row.validUntil < :limit')
+                    ->setParameter('limit', $activations, Types::DATETIMETZ_IMMUTABLE)
+                    ->getQuery()
+                    ->execute()
+            ),
+            // updatedAt is empty until the address is looked up again
+            'geo ip cache' => $this->count(
+                $this->em
+                    ->createQueryBuilder()
+                    ->delete(GeoIpCacheEntity::class, '_row')
+                    ->where('COALESCE(_row.updatedAt, _row.createdAt) < :limit')
+                    ->setParameter('limit', $geoIp, Types::DATETIMETZ_IMMUTABLE)
+                    ->getQuery()
+                    ->execute()
+            ),
+        ];
     }
 
     /**
@@ -39,7 +121,7 @@ class CleanupFacade
      * A used account with a left over activation stays too (AccountUseService).
      * bb: deleted as every account (AccountDeletionFacade), so its mails and attempts go too.
      */
-    private function deleteNeverActivated() : int
+    private function deleteNeverActivated(DateTimeImmutable $expiredBefore) : int
     {
         /** @var list<UserActivationEntity> $activations */
         $activations = $this->em
@@ -48,15 +130,7 @@ class CleanupFacade
             ->addSelect('_user')
             ->join('_activation.user', '_user')
             ->where('_activation.validUntil < :limit')
-            ->setParameter(
-                'limit',
-                $this->retention
-                    ->activationsExpiredBefore(
-                        $this->clock
-                            ->now(),
-                    ),
-                Types::DATETIMETZ_IMMUTABLE,
-            )
+            ->setParameter('limit', $expiredBefore, Types::DATETIMETZ_IMMUTABLE)
             ->andWhere('_user.isActive = :active')
             ->setParameter('active', false)
             ->getQuery()
@@ -75,6 +149,14 @@ class CleanupFacade
                 $deleted++;
             }
         }
+
+        return $deleted;
+    }
+
+    private function count(mixed $deleted) : int
+    {
+        // a DELETE answers the number of the rows, Query::execute() only does not say so
+        assert(is_int($deleted));
 
         return $deleted;
     }
