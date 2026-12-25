@@ -57,6 +57,8 @@ class RoleEntity
 
     public function __construct(DateTimeImmutable $now)
     {
+        // no form edits it, the column is NOT NULL
+        $this->description = '';
         $this->createdAt = $now;
         $this->updatedAt = null;
 
