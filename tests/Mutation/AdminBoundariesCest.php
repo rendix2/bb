@@ -4,6 +4,7 @@ namespace Tests\Mutation;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\RankEntity;
+use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Facade\AdministratorCreateFacade;
 use App\Model\Service\AdminException;
@@ -11,6 +12,7 @@ use App\Model\Service\RankAdminService;
 use App\Model\Service\RecordIdService;
 use App\Model\Service\UserForumAdminService;
 use App\Settings\Users;
+use DateTimeImmutable;
 use Nette\Utils\Random;
 use Psr\Clock\ClockInterface;
 use Tests\Support\MutationTester;
@@ -53,6 +55,22 @@ class AdminBoundariesCest
         $stored = $I->em()->find(UserEntity::class, $created->id) ?? $I->fail('Not stored.');
         $I->assertCount(1, $stored->passwords);
         $I->assertCount(1, $stored->emails);
+    }
+
+    public function anAddressAnotherAccountHadBeforeIsTakenAsInTheForms(MutationTester $I) : void
+    {
+        $other = $I->createUser('mutadminhistory');
+        $old = new UserEmailEntity(new DateTimeImmutable());
+        $old->user = $other;
+        $old->email = 'old-' . $other->email;
+        $other->addUserEmailEntity($old);
+        $I->em()->persist($old);
+        $I->em()->flush();
+
+        $errors = $I->grabService(AdministratorCreateFacade::class)
+            ->create('mutadminfreename', 'old-' . $other->email, 'First', 'Admin', MutationTester::PASSWORD);
+
+        $I->assertSame(['The user name or the e-mail is taken.'], $errors);
     }
 
     public function theSignatureMayBeExactlyAsLongAsSet(MutationTester $I) : void

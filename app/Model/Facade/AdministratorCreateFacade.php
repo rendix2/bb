@@ -161,7 +161,12 @@ class AdministratorCreateFacade
         $sameName = $users->findOneByUsername($values->username);
         $sameEmail = $users->findOneByEmail($values->email);
 
-        if ($sameName !== null || $sameEmail !== null) {
+        // an address another account had before is taken too, as in the forms
+        $before = $this->em
+            ->getRepository(UserEmailEntity::class)
+            ->findOneBy(['email' => $values->email]);
+
+        if ($sameName !== null || $sameEmail !== null || $before !== null) {
             $errors[] = 'The user name or the e-mail is taken.';
         }
 
