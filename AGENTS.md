@@ -22,6 +22,9 @@ UI strukturu je hotový** (starý kód smazán 2026-11-25). PHP >= 8.5.
   Převzaté konvenční testy: `tests/Unit/MigrationConventionsCest`, `tests/Integration/Schema/*`, `MigrationsDownUpCest`, `BigIntIdentifiersCest`,
   `ForeignKeyOnDeleteCest` (= cíl kroku 0: srovnat entity a migrace). Skupina `known-bug` (Make ji přeskakuje) = záměrně padající do opravy:
   zatím prázdná; `FlashMessageIsAnObjectCest` hlídá naostro od 8c, `NoStaticMethodsOrTraitsCest` od 8b (2026-11-25). `QueriesUseTheQueryBuilderCest` hlídá naostro od 7f (2026-11-24).
+- **Limity pokusů nejdou obejít souběhem** (z web-project 6e985a2): spočítání a zápis pokusu je jeden krok (`claim()`) pod advisory
+  zámkem `App\Database\AttemptLock`, jediné místo s ručním SQL. Sada **`tests/Concurrency`** (`make concurrency`, i v `make test`):
+  dva procesy (`tests/Support/Concurrency/worker.php`) nad testovací DB, zastavené zámkem tabulky; pouštět samostatně.
 - **Testy nikdy nepracují nad dev databází** (2026-12-22, ze šablony): `make test-database` (závislost všech testových cílů) zahodí,
   vytvoří a naplní `bb_test` (`config/env/testDatabase.neon`, `bin/create-test-database.php` odmítne jméno bez `_test`). Testovací DB
   volí jen proměnná `APP_TEST_DB=1` (šablona se ptá i na hlavičku `Host`; tady záměrně ne): má ji služba **`bb-web-test`** (bez

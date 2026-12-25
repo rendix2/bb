@@ -2,6 +2,7 @@
 
 namespace Tests\Integration;
 
+use App\Database\AttemptLock;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\BanEntity;
 use App\Model\Entity\FormAttemptEntity;
@@ -67,6 +68,7 @@ class ClockDrivenPagesCest
             $clock,
             $rule,
             new IpAddressRule(),
+            $I->grabService(AttemptLock::class),
         );
 
         $I->assertTrue($service->isEmailBlocked(FormAttemptType::PasswordRequest, $email));

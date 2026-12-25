@@ -6,6 +6,7 @@ use App\ConsoleModule\Commands\CreateDatabaseCommand;
 use App\ConsoleModule\Commands\InfoCommand;
 use App\Core\IdentityFactory;
 use App\Core\SessionIdentityService;
+use App\Database\AttemptLock;
 use App\Model\Rule\AccountDeletionRule;
 use App\Model\Rule\AttachmentRule;
 use App\Model\Rule\AttemptLimitRule;
@@ -126,6 +127,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('IpAddressRule'), (new ServiceDefinition())->setType(IpAddressRule::class));
         $builder->addDefinition($this->prefix('LoginRule'), (new ServiceDefinition())->setType(LoginRule::class));
         $builder->addDefinition($this->prefix('AttemptLimitRule'), (new ServiceDefinition())->setType(AttemptLimitRule::class));
+        $builder->addDefinition($this->prefix('AttemptLock'), (new ServiceDefinition())->setType(AttemptLock::class));
         $builder->addDefinition($this->prefix('CurrentPasswordRule'), (new ServiceDefinition())->setType(CurrentPasswordRule::class));
         $builder->addDefinition($this->prefix('PasswordHashRule'), (new ServiceDefinition())->setType(PasswordHashRule::class));
         $builder->addDefinition($this->prefix('UserRankRule'), (new ServiceDefinition())->setType(UserRankRule::class));

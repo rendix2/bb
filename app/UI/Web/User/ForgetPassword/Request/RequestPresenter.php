@@ -67,13 +67,7 @@ class RequestPresenter extends Presenter
         $ip = $this->getHttpRequest()->getRemoteAddress() ?? '0.0.0.0';
         $succeeded = true;
 
-        if (!$this->formAttempts
-            ->isIpBlocked(FormAttemptType::PasswordRequest, $ip) && !$this->formAttempts
-            ->isEmailBlocked(
-                FormAttemptType::PasswordRequest,
-                $values->email
-            )) {
-            $this->formAttempts->log(FormAttemptType::PasswordRequest, $values->email, $ip);
+        if ($this->formAttempts->claim(FormAttemptType::PasswordRequest, $values->email, $ip)) {
 
             $userEntity = $this->em
                 ->getRepository(UserEntity::class)

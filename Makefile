@@ -152,6 +152,7 @@ test: test-build test-database
 	php vendor/bin/codecept run --steps -v --skip-group known-bug Integration $(call suite-output,Integration)
 	php vendor/bin/codecept run --steps -v --skip-group known-bug Regression $(call suite-output,Regression)
 	php vendor/bin/codecept run --steps -v --skip-group known-bug Mutation $(call suite-output,Mutation)
+	php vendor/bin/codecept run --steps -v --skip-group known-bug Concurrency $(call suite-output,Concurrency)
 	php vendor/bin/codecept run --steps -v --skip-group known-bug Functional $(call suite-output,Functional)
 	php vendor/bin/codecept run --steps -v --skip-group known-bug Acceptance $(call suite-output,Acceptance)
 
@@ -176,6 +177,10 @@ scheduler-run:
 scheduler-loop:
 	mkdir -p temp/console/scheduler
 	while true; do php bin/console scheduler:run; sleep 60; done
+
+# Concurrency = two requests at the same moment as two processes (tests/Concurrency): changes shared rows, runs alone
+concurrency: test-build test-database
+	php vendor/bin/codecept run --steps -v --skip-group known-bug Concurrency $(call suite-output,Concurrency)
 
 # mutation testing (infection.json5): `make infection` = all of app/, slow. One part: `make infection PART=app/Core THREADS=1`
 # (PART is a path below app/, a folder or a file); the log of a part is copied to

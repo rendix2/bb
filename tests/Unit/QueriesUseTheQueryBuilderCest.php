@@ -38,7 +38,7 @@ class QueriesUseTheQueryBuilderCest
 
             $relative = substr($file->getPathname(), strlen($directory) + 1);
 
-            if (str_starts_with($relative, 'Database/Migrations/')) {
+            if (str_starts_with($relative, 'Database/Migrations/') || $relative === 'Database/AttemptLock.php') {
                 continue;
             }
 

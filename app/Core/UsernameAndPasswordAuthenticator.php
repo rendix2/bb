@@ -40,14 +40,11 @@ class UsernameAndPasswordAuthenticator implements Authenticator, IdentityHandler
     {
         $ip = $this->request->getRemoteAddress() ?? '0.0.0.0';
 
-        $blocked = $this->loginRule
-            ->blockedBy(
-                $this->userLoginAttemptCheckService->isIpBlocked($ip),
-                fn () : bool => $this->userLoginAttemptCheckService->isUserNameBlocked($username),
-            );
+        // counted before the password is looked at (see claim())
+        $attempt = $this->userLoginAttemptCheckService->claim($username, $ip);
 
-        if ($blocked !== null) {
-            throw new AuthenticationException((string) $blocked->errorKey());
+        if ($attempt instanceof LoginVerdict) {
+            throw new AuthenticationException((string) $attempt->errorKey());
         }
 
         $userEntity = $this->em->getRepository(UserEntity::class)->findOneByUsername($username);
@@ -70,7 +67,9 @@ class UsernameAndPasswordAuthenticator implements Authenticator, IdentityHandler
             );
 
         if ($verdict->isFailedAttempt()) {
-            $this->userLoginAttemptCheckService->logAttempt($username, $ip);
+            $this->userLoginAttemptCheckService->describe($attempt);
+        } elseif ($verdict !== LoginVerdict::Allowed) {
+            $this->userLoginAttemptCheckService->release($attempt);
         }
 
         if ($verdict !== LoginVerdict::Allowed || $userEntity === null) {

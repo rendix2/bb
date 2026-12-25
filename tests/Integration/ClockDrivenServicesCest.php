@@ -2,6 +2,7 @@
 
 namespace Tests\Integration;
 
+use App\Database\AttemptLock;
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\CategoryEntity;
 use App\Model\Entity\ForumEntity;
@@ -15,6 +16,7 @@ use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\FloodRule;
 use App\Model\Rule\IpAddressRule;
 use App\Model\Rule\LoginAttemptRule;
+use App\Model\Rule\LoginRule;
 use App\Model\Rule\MessageTextRule;
 use App\Model\Rule\NameRule;
 use App\Model\Rule\PollInputRule;
@@ -135,6 +137,8 @@ class ClockDrivenServicesCest
             new LoginAttemptRule(),
             new IpAddressRule(),
             $clock,
+            $I->grabService(AttemptLock::class),
+            new LoginRule(),
         );
 
         $I->assertTrue($service->isUserNameBlocked($name));

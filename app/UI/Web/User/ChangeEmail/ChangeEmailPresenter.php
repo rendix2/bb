@@ -148,7 +148,7 @@ class ChangeEmailPresenter extends Presenter
         }
 
         // the mail goes to an address the user types: without a limit this form sends mails to anybody without end
-        if ($this->isLimited($userEntity)) {
+        if (!$this->formAttempts->claim(FormAttemptType::EmailChange, $userEntity->email, $this->clientIp())) {
             $flash = new stdClass();
             $flash->place = 'general';
             $flash->type = 'danger';
@@ -159,8 +159,6 @@ class ChangeEmailPresenter extends Presenter
 
             return;
         }
-
-        $this->formAttempts->log(FormAttemptType::EmailChange, $userEntity->email, $this->clientIp());
 
         try {
             // nothing is changed here: the new address gets a confirmation link, the current one a warning
