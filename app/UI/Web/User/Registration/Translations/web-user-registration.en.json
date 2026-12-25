@@ -1,4 +1,5 @@
 {
+  "resend": "Send the activation e-mail again",
   "form.submit.tooMany": "Too many registrations from this address. Please try again in an hour.",
   "form.header": "Registration",
 

@@ -13,6 +13,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
 use App\Model\Enum\AdminUserUpdateResult;
 use App\Model\Rule\ExpiryRule;
+use App\Model\Rule\ResendActivationRule;
 use App\Model\Service\ActivationException;
 use App\Model\Service\LastAdministratorService;
 use App\Model\Service\RecordIdService;
@@ -47,6 +48,7 @@ class UserFacade
         private readonly ExpiryRule             $expiryRule,
         private readonly RecordIdService $recordIds,
         private readonly ClockInterface $clock,
+        private readonly ResendActivationRule $resendActivationRule,
     )
     {
     }
@@ -134,6 +136,45 @@ class UserFacade
                     $this->em->flush();
 
                     return AdminUserUpdateResult::Saved;
+                }
+            );
+    }
+
+    /**
+     * A new activation link for an account that still waits for its activation: a new key, valid for another day, the old one
+     * stops working. Nothing happens for an unknown e-mail, an active account, or one without a waiting activation (an
+     * administrator deactivated it - he must not be able to activate himself again).
+     */
+    public function resendActivation(string $email) : void
+    {
+        $this->em
+            ->wrapInTransaction(
+                function () use ($email) : void {
+                    $userEntity = $this->em->getRepository(UserEntity::class)->findOneByEmail($email);
+
+                    if ($userEntity === null) {
+                        return;
+                    }
+
+                    $activation = $this->resendActivationRule
+                        ->activationToRenew(
+                            $userEntity->isActive,
+                            function () use ($userEntity) : ?UserActivationEntity {
+                                return $this->em->getRepository(UserActivationEntity::class)->findOneBy(['user' => $userEntity]);
+                            },
+                        );
+
+                    if ($activation === null) {
+                        return;
+                    }
+
+                    // bb: the key is stored as it is, the mail reads it from the account
+                    $activation->activationKey = Random::generate(256);
+                    $activation->validUntil = $this->clock->now()->modify('+1 day');
+                    $activation->updatedAt = $this->clock->now();
+
+                    // saved when the transaction ends (wrapInTransaction flushes); a mail that cannot be sent rolls it back
+                    $this->sendRegistrationMail($userEntity);
                 }
             );
     }

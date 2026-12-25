@@ -19,6 +19,7 @@ use App\Model\Facade\UserFacade;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\LinkStateRule;
 use App\Model\Rule\PasswordHashRule;
+use App\Model\Rule\ResendActivationRule;
 use App\Model\Service\ActivationException;
 use App\Model\Service\LastAdministratorService;
 use App\Model\Service\PasswordResetException;
@@ -197,6 +198,7 @@ class ClockDrivenTimesCest
             new ExpiryRule(),
             $I->grabService(RecordIdService::class),
             $clock,
+            $I->grabService(ResendActivationRule::class),
         );
     }
 

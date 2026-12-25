@@ -2,6 +2,7 @@
 
 namespace App\DI;
 
+use App\ConsoleModule\Commands\CleanupCommand;
 use App\ConsoleModule\Commands\CreateDatabaseCommand;
 use App\ConsoleModule\Commands\InfoCommand;
 use App\Core\IdentityFactory;
@@ -37,6 +38,8 @@ use App\Model\Rule\PollRule;
 use App\Model\Rule\PrivateMessageRule;
 use App\Model\Rule\ProtectedRoleRule;
 use App\Model\Rule\ReportHandlingRule;
+use App\Model\Rule\ResendActivationRule;
+use App\Model\Rule\RetentionRule;
 use App\Model\Rule\RowIdRule;
 use App\Model\Rule\SessionRule;
 use App\Model\Rule\UploadedImageRule;
@@ -153,6 +156,8 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('LanguageRemovalRule'), (new ServiceDefinition())->setType(LanguageRemovalRule::class));
         $builder->addDefinition($this->prefix('ForumStructureRule'), (new ServiceDefinition())->setType(ForumStructureRule::class));
         $builder->addDefinition($this->prefix('LastAdministratorRule'), (new ServiceDefinition())->setType(LastAdministratorRule::class));
+        $builder->addDefinition($this->prefix('ResendActivationRule'), (new ServiceDefinition())->setType(ResendActivationRule::class));
+        $builder->addDefinition($this->prefix('RetentionRule'), (new ServiceDefinition())->setType(RetentionRule::class));
     }
 
     private function registerCommands() : void
@@ -161,5 +166,6 @@ class ServicesExtension extends CompilerExtension
 
         $builder->addDefinition($this->prefix('InfoCommand'), (new ServiceDefinition())->setType(InfoCommand::class));
         $builder->addDefinition($this->prefix('CreateDatabaseCommand'), (new ServiceDefinition())->setType(CreateDatabaseCommand::class));
+        $builder->addDefinition($this->prefix('CleanupCommand'), (new ServiceDefinition())->setType(CleanupCommand::class));
     }
 }

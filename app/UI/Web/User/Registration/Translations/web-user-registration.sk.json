@@ -1,4 +1,5 @@
 {
+  "resend": "Poslať aktivačný e-mail znova",
     "form.submit.tooMany": "Príliš veľa registrácií z tejto adresy. Skúste to prosím o hodinu.",
     "mail.subject": "Registrácia"
 }

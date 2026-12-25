@@ -8,6 +8,7 @@ namespace App\Model\Enum;
 enum FormAttemptType : string
 {
     case Registration = 'registration';
+    case ActivationResend = 'activation_resend';
     /** the current password asked again of a signed in user (a stolen session must not guess it) */
     case CurrentPassword = 'current_password';
     /** a request to change the e-mail sends a mail to any address the signed in user types */
@@ -37,6 +38,7 @@ enum FormAttemptType : string
     public function maxAttempts() : int
     {
         return match ($this) {
+            self::ActivationResend => 3,
             self::Registration, self::CurrentPassword, self::EmailChange, self::PasswordRequest => 5,
         };
     }
@@ -45,7 +47,7 @@ enum FormAttemptType : string
     {
         return match ($this) {
             self::Registration, self::EmailChange => 3600,
-            self::CurrentPassword, self::PasswordRequest => 900,
+            self::ActivationResend, self::CurrentPassword, self::PasswordRequest => 900,
         };
     }
 }

@@ -13,6 +13,12 @@ scheduler:
     path: '%tempDir%/scheduler'
 
 services:
+    # accounts nobody activated; every hour, a failed run is repeated by the next one (the cleanup is idempotent)
+    cleanupJob:
+        factory: App\ConsoleModule\Scheduler\CommandJob('17 * * * *', @App\ConsoleModule\Commands\CleanupCommand)
+        autowired: false
+        tags: [scheduler.job: cleanup]
+
     # the queued mails (watchers of topics), every minute
     mailQueueJob:
         factory: App\ConsoleModule\Scheduler\CommandJob('* * * * *', @App\ConsoleModule\Commands\SendMailQueueCommand)
