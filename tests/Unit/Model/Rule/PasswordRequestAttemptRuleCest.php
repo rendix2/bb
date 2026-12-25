@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Model\Rule;
 
+use App\Model\Enum\FormAttemptType;
 use App\Model\Rule\PasswordRequestAttemptRule;
 use Codeception\Attribute\DataProvider;
 use Codeception\Example;
@@ -9,7 +10,7 @@ use DateTimeImmutable;
 use Tests\Support\UnitTester;
 
 /**
- * PasswordRequestAttemptRule: 5 attempts within 900 seconds block, the window is counted back from the instant that comes in, and the email has one key.
+ * PasswordRequestAttemptRule: 5 attempts within 900 seconds (an hour for a change of the e-mail) block, the window is counted back from the instant that comes in, and the email has one key.
  */
 class PasswordRequestAttemptRuleCest
 {
@@ -17,16 +18,23 @@ class PasswordRequestAttemptRuleCest
     {
         $now = new DateTimeImmutable('2030-06-15 12:00:00');
 
-        $start = new PasswordRequestAttemptRule()->windowStart($now);
+        $start = new PasswordRequestAttemptRule()->windowStart(FormAttemptType::PasswordRequest, $now);
 
         $I->assertSame('2030-06-15 11:45:00', $start->format('Y-m-d H:i:s'));
         // the instant that came in is not changed (an immutable value)
         $I->assertSame('2030-06-15 12:00:00', $now->format('Y-m-d H:i:s'));
     }
 
+    public function aChangeOfTheEmailCountsAnHourBack(UnitTester $I) : void
+    {
+        $start = new PasswordRequestAttemptRule()->windowStart(FormAttemptType::EmailChange, new DateTimeImmutable('2030-06-15 12:00:00'));
+
+        $I->assertSame('2030-06-15 11:00:00', $start->format('Y-m-d H:i:s'));
+    }
+
     public function theWindowCrossesMidnightAndTheNewYear(UnitTester $I) : void
     {
-        $start = new PasswordRequestAttemptRule()->windowStart(new DateTimeImmutable('2031-01-01 00:10:00'));
+        $start = new PasswordRequestAttemptRule()->windowStart(FormAttemptType::PasswordRequest, new DateTimeImmutable('2031-01-01 00:10:00'));
 
         $I->assertSame('2030-12-31 23:55:00', $start->format('Y-m-d H:i:s'));
     }

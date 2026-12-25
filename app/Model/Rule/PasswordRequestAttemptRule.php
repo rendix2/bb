@@ -2,11 +2,13 @@
 
 namespace App\Model\Rule;
 
+use App\Model\Enum\FormAttemptType;
 use DateTimeImmutable;
 use Nette\Utils\Strings;
 
 /**
- * The limit of the requests for a new password (per IP address and per e-mail): 5 requests within 900 seconds. A limit of its own, not the
+ * The limit of the requests for a new password and for a change of the e-mail (per IP address and per e-mail, each form apart): 5 requests
+ * within 900 seconds for a password, within an hour for a change of the e-mail (as in web-project). A limit of its own, not the
  * one of the sign in: it protects a mailbox from being flooded with links, the other one the passwords from being guessed - two risks that
  * may get two numbers.
  */
@@ -14,14 +16,21 @@ class PasswordRequestAttemptRule
 {
     private const int MAX_ATTEMPTS = 5;
 
-    private const int WINDOW_SECONDS = 900;
+    private const int PASSWORD_REQUEST_WINDOW_SECONDS = 900;
+
+    private const int EMAIL_CHANGE_WINDOW_SECONDS = 3600;
 
     /**
      * The oldest instant that still counts.
      */
-    public function windowStart(DateTimeImmutable $now) : DateTimeImmutable
+    public function windowStart(FormAttemptType $type, DateTimeImmutable $now) : DateTimeImmutable
     {
-        return $now->modify('-' . self::WINDOW_SECONDS . ' seconds');
+        $seconds = match ($type) {
+            FormAttemptType::PasswordRequest => self::PASSWORD_REQUEST_WINDOW_SECONDS,
+            FormAttemptType::EmailChange => self::EMAIL_CHANGE_WINDOW_SECONDS,
+        };
+
+        return $now->modify('-' . $seconds . ' seconds');
     }
 
     public function isBlocked(int $attemptsInWindow) : bool

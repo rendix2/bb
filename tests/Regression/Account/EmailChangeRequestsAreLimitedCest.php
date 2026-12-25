@@ -5,14 +5,16 @@ namespace Tests\Regression\Account;
 use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEmailChangeRequestEntity;
 use App\Model\Entity\UserPasswordRequestAttemptEntity;
+use App\Model\Enum\FormAttemptType;
 use Codeception\Util\Locator;
+use DateTimeImmutable;
 use Nette\Utils\Random;
 use Tests\Support\RegressionTester;
 
 /**
  * Symptom: a signed in user could send confirmation mails about a change of the e-mail to any address without end.
  * Cause: the requests for a change of the e-mail had no limit, a right password clears the attempts of the password check.
- * Fix: 5 requests within 900 seconds per current e-mail and per IP address, counted apart from the requests for a new password.
+ * Fix: 5 requests within an hour (as in web-project) per current e-mail and per IP address, counted apart from the requests for a new password.
  * Found: 2026-12-24, review of the user administration of web-project
  * Fails without the fix: yes, the sixth request is stored and mailed
  */
@@ -33,6 +35,34 @@ class EmailChangeRequestsAreLimitedCest
         }
 
         $I->em()->flush();
+    }
+
+    public function requestsOfHalfAnHourAgoStillCount(RegressionTester $I) : void
+    {
+        $user = $I->createUser('mailhour');
+        $this->email = $user->email;
+        $I->login($user->username, RegressionTester::PASSWORD);
+
+        for ($i = 0; $i < 5; $i++) {
+            $attempt = new UserPasswordRequestAttemptEntity(FormAttemptType::EmailChange, new DateTimeImmutable('-30 minutes'));
+            $attempt->email = $user->email;
+            $attempt->ipAddress = '198.18.0.7';
+            $I->em()->persist($attempt);
+        }
+
+        $I->em()->flush();
+
+        $address = 'hour.' . Random::generate(10) . '@example.com';
+        $I->amOnPage('/web.user.change-email/');
+        $I->submitForm(
+            Locator::find('form', ['id' => 'frm-changeEmailForm']),
+            [
+                'currentPassword' => RegressionTester::PASSWORD,
+                'email' => $address,
+            ],
+        );
+
+        $I->assertSame(0, $I->em()->getRepository(MailEntity::class)->count(['emailTo' => $address]), 'The request was mailed.');
     }
 
     public function theSixthRequestIsNotSent(RegressionTester $I) : void

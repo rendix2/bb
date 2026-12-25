@@ -53,7 +53,7 @@ class UserPasswordRequestAttemptCheckService
             throw new InvalidArgumentException("Neplatná IP adresa: $ipAddress");
         }
 
-        $since = $this->passwordRequestAttemptRule->windowStart($this->clock->now());
+        $since = $this->passwordRequestAttemptRule->windowStart($type, $this->clock->now());
 
         $count = $this->em
             ->getRepository(UserPasswordRequestAttemptEntity::class)
@@ -78,7 +78,7 @@ class UserPasswordRequestAttemptCheckService
 
     public function isEmailBlocked(FormAttemptType $type, string $email) : bool
     {
-        $since = $this->passwordRequestAttemptRule->windowStart($this->clock->now());
+        $since = $this->passwordRequestAttemptRule->windowStart($type, $this->clock->now());
 
         $count = $this->em
             ->getRepository(UserPasswordRequestAttemptEntity::class)
