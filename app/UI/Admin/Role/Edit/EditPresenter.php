@@ -12,6 +12,7 @@ use App\UI\Admin\AdminBasePresenter;
 use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\MenuControl\UI\MenuComponent;
 use Contributte\MenuControl\UI\MenuComponentFactory;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Nette\Application\UI\Form;
 use Nette\Http\IResponse;
 use Nette\Localization\Translator;
@@ -121,6 +122,10 @@ class EditPresenter extends AdminBasePresenter
 
             $this->flashMessage($flash);
             $this->redrawControl('flashes');
+            $this->redrawControl('editFormWrapper');
+            $this->redrawControl('editForm');
+        } catch (UniqueConstraintViolationException) {
+            $form->addError('admin-role-edit.form.name.exists');
             $this->redrawControl('editFormWrapper');
             $this->redrawControl('editForm');
         } catch (Throwable $exception) {

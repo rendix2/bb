@@ -13,6 +13,7 @@ use App\UI\Grid\SecuredDatagrid;
 use Contributte\Datagrid\Column\Action\Confirmation\CallbackConfirmation;
 use Contributte\Datagrid\Datagrid;
 use Doctrine\DBAL\Exception as DbalException;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\QueryBuilder;
 use Nette\Forms\Container;
 use Nette\Forms\Form;
@@ -231,6 +232,14 @@ class RoleDataGrid
                 $this->grid->getPresenter()->redrawControl('flashes');
                 //$this->grid->redrawItem($id);
                 ///$this->grid->reload();
+            } catch (UniqueConstraintViolationException) {
+                $flash = new stdClass();
+                $flash->place = 'general';
+                $flash->type = 'danger';
+                $flash->message = $this->translator->translate('admin-role-edit.form.name.exists');
+
+                $this->grid->getPresenter()->flashMessage($flash);
+                $this->grid->getPresenter()->redrawControl('flashes');
             } catch (DbalException $exception) {
                 // the text of the exception goes to the log, the user gets a translated message
                 Debugger::log($exception, ILogger::EXCEPTION);

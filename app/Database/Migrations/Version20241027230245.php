@@ -46,6 +46,12 @@ final class Version20241027230245 extends AbstractMigration
             ->setComment('Roles');
     }
 
+    public function postUp(Schema $schema) : void
+    {
+        // the name of a role is unique regardless of the case (as of a group): a unique expression index, DBAL cannot express it
+        $this->connection->executeStatement('CREATE UNIQUE INDEX UK__Role__Lower_name ON public.role (lower(name))');
+    }
+
     public function down(Schema $schema) : void
     {
         $schema->dropTable('public.role');

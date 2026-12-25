@@ -11,6 +11,7 @@ use Contributte\FormsBootstrap\BootstrapForm;
 use Contributte\MenuControl\UI\MenuComponent;
 use Contributte\MenuControl\UI\MenuComponentFactory;
 use Doctrine\DBAL\Exception as DbalException;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Nette\Application\UI\Form;
 use Nette\Localization\Translator;
 use Psr\Clock\ClockInterface;
@@ -73,6 +74,9 @@ class CreatePresenter extends AdminBasePresenter
             $this->flashMessage($flash);
             $this->redrawControl('flashes');
             //$this->redirect('this');
+        } catch (UniqueConstraintViolationException) {
+            $form->addError('admin-role-edit.form.name.exists');
+            $this->redrawControl();
         } catch (DbalException $exception) {
             // the text of the exception goes to the log, the user gets a translated message
             Debugger::log($exception, ILogger::EXCEPTION);
