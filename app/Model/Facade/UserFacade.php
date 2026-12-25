@@ -95,7 +95,9 @@ class UserFacade
 
                     $emailChanged = $userEntity->email !== $values->email;
 
+                    $wasActive = $userEntity->isActive;
                     $this->userFormMapper->apply($values, $userEntity);
+                    $userEntity->forgetActivationDecidedByAdmin($wasActive);
 
                     if ($emailChanged) {
                         $userEmailEntity = new UserEmailEntity($this->clock->now());
