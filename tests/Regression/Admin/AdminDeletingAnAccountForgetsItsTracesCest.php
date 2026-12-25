@@ -2,10 +2,10 @@
 
 namespace Tests\Regression\Admin;
 
+use App\Model\Entity\FormAttemptEntity;
 use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserLoginAttemptEntity;
-use App\Model\Entity\UserPasswordRequestAttemptEntity;
 use App\Model\Enum\FormAttemptType;
 use DateTimeImmutable;
 use Tests\Support\RegressionTester;
@@ -80,7 +80,8 @@ class AdminDeletingAnAccountForgetsItsTracesCest
         $mail->body = 'Body';
         $I->em()->persist($mail);
 
-        $passwordAttempt = new UserPasswordRequestAttemptEntity(FormAttemptType::PasswordRequest, new DateTimeImmutable());
+        $passwordAttempt = new FormAttemptEntity(new DateTimeImmutable());
+        $passwordAttempt->type = FormAttemptType::PasswordRequest;
         $passwordAttempt->email = $email;
         $passwordAttempt->ipAddress = '127.0.0.1';
         $I->em()->persist($passwordAttempt);
@@ -104,7 +105,7 @@ class AdminDeletingAnAccountForgetsItsTracesCest
 
         return [
             'mail' => $I->em()->getRepository(MailEntity::class)->count(['emailTo' => $email]),
-            'password request attempt' => $I->em()->getRepository(UserPasswordRequestAttemptEntity::class)->count(['email' => $email]),
+            'password request attempt' => $I->em()->getRepository(FormAttemptEntity::class)->count(['email' => $email]),
             'login attempt' => $I->em()->getRepository(UserLoginAttemptEntity::class)->count(['username' => $username]),
         ];
     }
@@ -124,7 +125,7 @@ class AdminDeletingAnAccountForgetsItsTracesCest
                 $I->em()->remove($row);
             }
 
-            foreach ($I->em()->getRepository(UserPasswordRequestAttemptEntity::class)->findBy(['email' => $email]) as $row) {
+            foreach ($I->em()->getRepository(FormAttemptEntity::class)->findBy(['email' => $email]) as $row) {
                 $I->em()->remove($row);
             }
         }

@@ -5,7 +5,7 @@ namespace Tests\Regression\Account;
 use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEmailChangeRequestEntity;
 use App\Model\Entity\UserEntity;
-use App\Model\Service\UserPasswordRequestAttemptCheckService;
+use App\Model\Service\FormAttemptService;
 use Codeception\Stub;
 use Codeception\Util\Locator;
 use Nette\DI\Container;
@@ -45,16 +45,16 @@ class AnEmailChangeDuringAPasswordChangeIsRefusedCest
                 ->execute();
         };
         $container = $I->grabService(Container::class);
-        $names = $container->findByType(UserPasswordRequestAttemptCheckService::class);
+        $names = $container->findByType(FormAttemptService::class);
         $container->removeService($names[0]);
         $container->addService(
             $names[0],
             Stub::make(
-                UserPasswordRequestAttemptCheckService::class,
+                FormAttemptService::class,
                 [
                     'isIpBlocked' => false,
                     'isEmailBlocked' => false,
-                    'logAttempt' => $change,
+                    'log' => $change,
                     'clear' => null,
                 ],
             ),

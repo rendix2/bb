@@ -2,8 +2,8 @@
 
 namespace Tests\Regression\Mail;
 
+use App\Model\Entity\FormAttemptEntity;
 use App\Model\Entity\MailEntity;
-use App\Model\Entity\UserPasswordRequestAttemptEntity;
 use Codeception\Util\Locator;
 use Tests\Support\RegressionTester;
 
@@ -27,7 +27,7 @@ class LinksOfMailsDoNotFollowTheHostHeaderCest
 
     public function _after(RegressionTester $I) : void
     {
-        foreach ($I->em()->getRepository(UserPasswordRequestAttemptEntity::class)->findBy(['email' => $this->email]) as $attempt) {
+        foreach ($I->em()->getRepository(FormAttemptEntity::class)->findBy(['email' => $this->email]) as $attempt) {
             $I->em()->remove($attempt);
         }
 

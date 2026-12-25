@@ -14,12 +14,13 @@ final class Version20261119120700 extends AbstractMigration
 {
     public function getDescription() : string
     {
-        return 'create user_password_request_attempt table';
+        return 'create form attempt table (rate limits of public forms)';
     }
 
     public function up(Schema $schema) : void
     {
-        $table = $schema->createTable('public.user_password_request_attempt');
+        $table = $schema->createTable('public.form_attempt');
+        $table->setComment('Attempts of rate limited public forms');
 
         $table->addColumn('id', Types::BIGINT)
             ->setAutoincrement(true)
@@ -39,19 +40,19 @@ final class Version20261119120700 extends AbstractMigration
         $table->addColumn('created_at', Types::DATETIMETZ_IMMUTABLE)
             ->setComment('Created at');
 
+        $table->addIndex(['type', 'ip_address', 'created_at'], 'K__Form_attempt__Type_ip_address_created_at');
+        $table->addIndex(['type', 'email', 'created_at'], 'K__Form_attempt__Type_email_created_at');
+
         $primaryKey = new PrimaryKeyConstraintEditor();
         $primaryKey->setIsClustered(false);
         $primaryKey->setColumnNames(new UnqualifiedName(Identifier::unquoted('id')));
 
         $table->addPrimaryKeyConstraint($primaryKey->create())
-            ->setComment('Requests for a new password or a change of the e-mail')
-
-            ->addIndex(['type', 'email', 'created_at'], 'K__User_password_request_attempt__Type_email_created_at')
-            ->addIndex(['type', 'ip_address', 'created_at'], 'K__User_password_request_attempt__Type_ip_address_created_at');
+            ->setComment('Attempts of rate limited forms');
     }
 
     public function down(Schema $schema) : void
     {
-        $schema->dropTable('public.user_password_request_attempt');
+        $schema->dropTable('public.form_attempt');
     }
 }

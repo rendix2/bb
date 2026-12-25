@@ -3,8 +3,8 @@
 namespace Tests\Functional;
 
 use App\Database\EntityManagerDecorator;
+use App\Model\Entity\FormAttemptEntity;
 use App\Model\Entity\UserEntity;
-use App\Model\Entity\UserPasswordRequestAttemptEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
 use Codeception\Util\Locator;
 use DateTimeImmutable;
@@ -130,7 +130,7 @@ class CaseInsensitiveAccountCest
             'No reset request was created for the e-mail in another case.'
         );
 
-        $em->createQuery('DELETE FROM ' . UserPasswordRequestAttemptEntity::class . ' a WHERE LOWER(a.email) = :e')
+        $em->createQuery('DELETE FROM ' . FormAttemptEntity::class . ' a WHERE LOWER(a.email) = :e')
             ->setParameter(
                 'e',
                 strtolower($user->email)

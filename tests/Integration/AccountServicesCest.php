@@ -7,9 +7,9 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\GeoIpCacheEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Enum\FormAttemptType;
+use App\Model\Service\FormAttemptService;
 use App\Model\Service\GeoIpService;
 use App\Model\Service\UserLoginAttemptCheckService;
-use App\Model\Service\UserPasswordRequestAttemptCheckService;
 use Contributte\Guzzlette\ClientFactory;
 use Contributte\Guzzlette\SnapshotStack;
 use DateTimeImmutable;
@@ -41,7 +41,7 @@ class AccountServicesCest
 
     public function thePasswordRequestsOfAnAddressAndOfAnIpAreLimited(IntegrationTester $I) : void
     {
-        $service = $I->grabService(UserPasswordRequestAttemptCheckService::class);
+        $service = $I->grabService(FormAttemptService::class);
         $email = 'InThrottle' . random_int(100000, 999999) . '@example.com';
         $ip = '198.18.' . random_int(0, 255) . '.' . random_int(1, 254);
 
@@ -49,13 +49,13 @@ class AccountServicesCest
         $I->assertFalse($service->isIpBlocked(FormAttemptType::PasswordRequest, $ip));
 
         for ($i = 0; $i < 5; $i++) {
-            $service->logAttempt(FormAttemptType::PasswordRequest, $email, $ip);
+            $service->log(FormAttemptType::PasswordRequest, $email, $ip);
         }
 
         $I->assertTrue($service->isEmailBlocked(FormAttemptType::PasswordRequest, strtolower($email)));
         $I->assertTrue($service->isIpBlocked(FormAttemptType::PasswordRequest, $ip));
 
-        $I->expectThrowable(InvalidArgumentException::class, static fn () => $service->logAttempt(FormAttemptType::PasswordRequest, $email, 'not-an-ip'));
+        $I->expectThrowable(InvalidArgumentException::class, static fn () => $service->log(FormAttemptType::PasswordRequest, $email, 'not-an-ip'));
         $I->expectThrowable(InvalidArgumentException::class, static fn () => $service->isIpBlocked(FormAttemptType::PasswordRequest, 'not-an-ip'));
     }
 

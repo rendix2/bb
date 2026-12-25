@@ -3,10 +3,10 @@
 namespace App\Model\Facade;
 
 use App\Database\EntityManagerDecorator;
+use App\Model\Entity\FormAttemptEntity;
 use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserLoginAttemptEntity;
-use App\Model\Entity\UserPasswordRequestAttemptEntity;
 use App\Model\Enum\AccountDeletionResult;
 use App\Model\Rule\AccountDeletionRule;
 use App\Model\Service\LastAdministratorService;
@@ -61,11 +61,9 @@ class AccountDeletionFacade
                         ->getQuery()
                         ->execute();
 
-                    // bb: no FormAttemptEntity (bb has no log of the attempts of the public forms); the template deletes them here
-
                     $this->em
                         ->createQueryBuilder()
-                        ->delete(UserPasswordRequestAttemptEntity::class, '_row')
+                        ->delete(FormAttemptEntity::class, '_row')
                         ->where('LOWER(_row.email) IN (:emails)')
                         ->setParameter('emails', $emails, ArrayParameterType::STRING)
                         ->getQuery()

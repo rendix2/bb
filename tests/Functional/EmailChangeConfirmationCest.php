@@ -3,11 +3,11 @@
 namespace Tests\Functional;
 
 use App\Database\EntityManagerDecorator;
+use App\Model\Entity\FormAttemptEntity;
 use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEmailChangeRequestEntity;
 use App\Model\Entity\UserEmailEntity;
 use App\Model\Entity\UserEntity;
-use App\Model\Entity\UserPasswordRequestAttemptEntity;
 use App\Model\Enum\FormAttemptType;
 use Codeception\Util\Locator;
 use DateTimeImmutable;
@@ -43,7 +43,7 @@ class EmailChangeConfirmationCest
 
         // the requests of the tests count against one address of the client, the limit of the next test must not see them
         $em->createQueryBuilder()
-            ->delete(UserPasswordRequestAttemptEntity::class, '_attempt')
+            ->delete(FormAttemptEntity::class, '_attempt')
             ->where('_attempt.type = :type')
             ->setParameter('type', FormAttemptType::EmailChange)
             ->getQuery()

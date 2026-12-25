@@ -11,7 +11,7 @@ use App\Model\Enum\BanScope;
 use App\Model\Enum\FormAttemptType;
 use App\Model\Facade\UserFacade;
 use App\Model\Service\BanService;
-use App\Model\Service\UserPasswordRequestAttemptCheckService;
+use App\Model\Service\FormAttemptService;
 use Contributte\Translation\Translator;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
@@ -31,7 +31,7 @@ class RegistrationPresenter extends Presenter
         private readonly UserFacade                 $userFacade,
         // bb: a ban of the registration (or of the whole web) by the e-mail or the IP address (slice 7c1)
         private readonly BanService                 $banService,
-        private readonly UserPasswordRequestAttemptCheckService $attemptCheckService,
+        private readonly FormAttemptService $formAttempts,
     )
     {
         parent::__construct();
@@ -59,7 +59,7 @@ class RegistrationPresenter extends Presenter
         // (asked only of a submission: the page itself answers nothing)
         $isSubmission = $this->getHttpRequest()->isMethod(IRequest::Post);
 
-        if ($isSubmission && $this->attemptCheckService->isIpBlocked(FormAttemptType::Registration, $this->clientIp())) {
+        if ($isSubmission && $this->formAttempts->isIpBlocked(FormAttemptType::Registration, $this->clientIp())) {
             $usernameControl->withoutExistenceCheck();
             $emailControl->withoutExistenceCheck();
         }
@@ -104,7 +104,7 @@ class RegistrationPresenter extends Presenter
             }
 
             $email = $emailControl->getValue();
-            $this->attemptCheckService->logAttempt(FormAttemptType::Registration, is_string($email) ? $email : '', $this->clientIp());
+            $this->formAttempts->log(FormAttemptType::Registration, is_string($email) ? $email : '', $this->clientIp());
         };
 
         return $form;
@@ -122,7 +122,7 @@ class RegistrationPresenter extends Presenter
 
         $ip = $this->clientIp();
 
-        if ($this->attemptCheckService->isIpBlocked(FormAttemptType::Registration, $ip)) {
+        if ($this->formAttempts->isIpBlocked(FormAttemptType::Registration, $ip)) {
             $flash = new stdClass();
             $flash->place = 'general';
             $flash->type = 'danger';
@@ -134,7 +134,7 @@ class RegistrationPresenter extends Presenter
             return;
         }
 
-        $this->attemptCheckService->logAttempt(FormAttemptType::Registration, $values->email, $ip);
+        $this->formAttempts->log(FormAttemptType::Registration, $values->email, $ip);
 
         try {
             // a filled honeypot: nothing is created, the robot is told the same as a person

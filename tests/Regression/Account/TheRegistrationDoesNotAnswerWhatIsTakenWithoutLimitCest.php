@@ -2,7 +2,7 @@
 
 namespace Tests\Regression\Account;
 
-use App\Model\Entity\UserPasswordRequestAttemptEntity;
+use App\Model\Entity\FormAttemptEntity;
 use App\Model\Enum\FormAttemptType;
 use Codeception\Util\Locator;
 use Tests\Support\RegressionTester;
@@ -21,7 +21,7 @@ class TheRegistrationDoesNotAnswerWhatIsTakenWithoutLimitCest
     public function _after(RegressionTester $I) : void
     {
         // the address of the client is the same in every test
-        foreach ($I->em()->getRepository(UserPasswordRequestAttemptEntity::class)->findBy(['type' => FormAttemptType::Registration]) as $row) {
+        foreach ($I->em()->getRepository(FormAttemptEntity::class)->findBy(['type' => FormAttemptType::Registration]) as $row) {
             $I->em()->remove($row);
         }
 

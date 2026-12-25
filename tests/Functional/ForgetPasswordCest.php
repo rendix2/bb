@@ -3,8 +3,8 @@
 namespace Tests\Functional;
 
 use App\Database\EntityManagerDecorator;
+use App\Model\Entity\FormAttemptEntity;
 use App\Model\Entity\UserEntity;
-use App\Model\Entity\UserPasswordRequestAttemptEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
 use Codeception\Util\Locator;
 use DateTimeImmutable;
@@ -16,7 +16,7 @@ use Tests\Support\FunctionalTester;
  * 2026-09-28: email enumeration via the request form, a DB failure still emailing a dead link,
  * missing rate limiting, and the "set new password" page's empty translations.
  *
- * The request form is rate limited per email/IP (UserPasswordRequestAttemptCheckService) and its
+ * The request form is rate limited per email/IP (FormAttemptService) and its
  * attempt rows are created by the web server, not this test's own EntityManager, so
  * CleanupTestData cannot auto-track them - every test that submits the request form cleans its
  * own attempt rows up via cleanupAttempts().
@@ -75,7 +75,7 @@ class ForgetPasswordCest
         $em = $I->grabService(EntityManagerDecorator::class);
         $em->clear();
 
-        $count = $em->getRepository(UserPasswordRequestAttemptEntity::class)
+        $count = $em->getRepository(FormAttemptEntity::class)
             ->count(['email' => $email]);
 
         $I->assertSame(5, $count, 'More than the configured 5 attempts/900s were logged - rate limiting is not capping requests.');
@@ -156,7 +156,7 @@ class ForgetPasswordCest
         /** @var EntityManagerDecorator $em */
         $em = $I->grabService(EntityManagerDecorator::class);
 
-        $em->createQuery('DELETE FROM ' . UserPasswordRequestAttemptEntity::class . ' e WHERE e.email LIKE :domain')
+        $em->createQuery('DELETE FROM ' . FormAttemptEntity::class . ' e WHERE e.email LIKE :domain')
             ->setParameter('domain', '%@example.com')
             ->execute();
     }
@@ -184,7 +184,7 @@ class ForgetPasswordCest
     }
 
     /**
-     * UserPasswordRequestAttemptEntity rows come from the web server (form submits), not this
+     * FormAttemptEntity rows come from the web server (form submits), not this
      * test's own EntityManager, so CleanupTestData cannot auto-track/delete them.
      */
     private function cleanupAttempts(FunctionalTester $I, string $email) : void
@@ -192,7 +192,7 @@ class ForgetPasswordCest
         /** @var EntityManagerDecorator $em */
         $em = $I->grabService(EntityManagerDecorator::class);
 
-        $em->createQuery('DELETE FROM ' . UserPasswordRequestAttemptEntity::class . ' e WHERE e.email = :email')
+        $em->createQuery('DELETE FROM ' . FormAttemptEntity::class . ' e WHERE e.email = :email')
             ->setParameter('email', $email)
             ->execute();
     }

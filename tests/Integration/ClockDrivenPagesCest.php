@@ -4,12 +4,12 @@ namespace Tests\Integration;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\BanEntity;
-use App\Model\Entity\UserPasswordRequestAttemptEntity;
+use App\Model\Entity\FormAttemptEntity;
 use App\Model\Enum\BanScope;
 use App\Model\Enum\FormAttemptType;
+use App\Model\Rule\AttemptLimitRule;
 use App\Model\Rule\IpAddressRule;
-use App\Model\Rule\PasswordRequestAttemptRule;
-use App\Model\Service\UserPasswordRequestAttemptCheckService;
+use App\Model\Service\FormAttemptService;
 use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Psr\Clock\ClockInterface;
@@ -48,11 +48,12 @@ class ClockDrivenPagesCest
     public function theRequestsForNewPasswordCountFifteenMinutesOfTheClock(IntegrationTester $I) : void
     {
         $email = 'clockrequest' . random_int(100000, 999999) . '@example.com';
-        $rule = new PasswordRequestAttemptRule();
+        $rule = new AttemptLimitRule();
         $loggedAt = new DateTimeImmutable('2030-01-01 12:00:00');
 
         for ($i = 0; $i < 5; $i++) {
-            $attempt = new UserPasswordRequestAttemptEntity(FormAttemptType::PasswordRequest, new DateTimeImmutable());
+            $attempt = new FormAttemptEntity(new DateTimeImmutable());
+            $attempt->type = FormAttemptType::PasswordRequest;
             $attempt->email = $email;
             $attempt->ipAddress = '127.0.0.1';
             $attempt->createdAt = $loggedAt;
@@ -61,19 +62,19 @@ class ClockDrivenPagesCest
 
         $I->em()->flush();
         $clock = new FixedClock($loggedAt);
-        $service = new UserPasswordRequestAttemptCheckService(
+        $service = new FormAttemptService(
             $I->grabService(EntityManagerDecorator::class),
-            new IpAddressRule(),
-            $rule,
             $clock,
+            $rule,
+            new IpAddressRule(),
         );
 
         $I->assertTrue($service->isEmailBlocked(FormAttemptType::PasswordRequest, $email));
         $clock->moveTo($loggedAt->modify('+1 day'));
         $I->assertFalse($service->isEmailBlocked(FormAttemptType::PasswordRequest, $email));
 
-        foreach ($I->em()->getRepository(UserPasswordRequestAttemptEntity::class)->findBy(['email' => $email]) as $attempt) {
-            $I->trackCreatedEntity(UserPasswordRequestAttemptEntity::class, $attempt->id);
+        foreach ($I->em()->getRepository(FormAttemptEntity::class)->findBy(['email' => $email]) as $attempt) {
+            $I->trackCreatedEntity(FormAttemptEntity::class, $attempt->id);
         }
     }
 

@@ -2,9 +2,9 @@
 
 namespace Tests\Regression\Account;
 
+use App\Model\Entity\FormAttemptEntity;
 use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEmailChangeRequestEntity;
-use App\Model\Entity\UserPasswordRequestAttemptEntity;
 use App\Model\Enum\FormAttemptType;
 use Codeception\Util\Locator;
 use DateTimeImmutable;
@@ -30,7 +30,7 @@ class EmailChangeRequestsAreLimitedCest
     public function _after(RegressionTester $I) : void
     {
         // the attempts have no foreign key to the user, the address of the client is the same in every test
-        foreach ($I->em()->getRepository(UserPasswordRequestAttemptEntity::class)->findBy(['email' => $this->email]) as $attempt) {
+        foreach ($I->em()->getRepository(FormAttemptEntity::class)->findBy(['email' => $this->email]) as $attempt) {
             $I->em()->remove($attempt);
         }
 
@@ -44,7 +44,8 @@ class EmailChangeRequestsAreLimitedCest
         $I->login($user->username, RegressionTester::PASSWORD);
 
         for ($i = 0; $i < 5; $i++) {
-            $attempt = new UserPasswordRequestAttemptEntity(FormAttemptType::EmailChange, new DateTimeImmutable('-30 minutes'));
+            $attempt = new FormAttemptEntity(new DateTimeImmutable('-30 minutes'));
+            $attempt->type = FormAttemptType::EmailChange;
             $attempt->email = $user->email;
             $attempt->ipAddress = '198.18.0.7';
             $I->em()->persist($attempt);

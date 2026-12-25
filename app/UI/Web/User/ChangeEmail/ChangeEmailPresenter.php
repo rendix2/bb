@@ -11,8 +11,8 @@ use App\Model\Enum\CurrentPasswordResult;
 use App\Model\Enum\FormAttemptType;
 use App\Model\Rule\EmailChangeRule;
 use App\Model\Service\CurrentPasswordCheckService;
+use App\Model\Service\FormAttemptService;
 use App\Model\Service\UserEmailChangeService;
-use App\Model\Service\UserPasswordRequestAttemptCheckService;
 use Nette\Application\AbortException;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
@@ -38,7 +38,7 @@ class ChangeEmailPresenter extends Presenter
         private readonly UserEmailChangeService     $emailChangeService,
         private readonly EmailFormControlFactory    $emailFormControlFactory,
         private readonly EmailChangeRule            $emailRule,
-        private readonly UserPasswordRequestAttemptCheckService $attemptCheckService,
+        private readonly FormAttemptService $formAttempts,
     )
     {
         parent::__construct();
@@ -83,7 +83,7 @@ class ChangeEmailPresenter extends Presenter
         // a submission refused for a taken address never gets to onSuccess, it counts here
         $form->onError[] = function () use ($emailControl) : void {
             if ($emailControl->isTaken()) {
-                $this->attemptCheckService->logAttempt(FormAttemptType::EmailChange, $this->currentUser()->email, $this->clientIp());
+                $this->formAttempts->log(FormAttemptType::EmailChange, $this->currentUser()->email, $this->clientIp());
             }
         };
 
@@ -160,7 +160,7 @@ class ChangeEmailPresenter extends Presenter
             return;
         }
 
-        $this->attemptCheckService->logAttempt(FormAttemptType::EmailChange, $userEntity->email, $this->clientIp());
+        $this->formAttempts->log(FormAttemptType::EmailChange, $userEntity->email, $this->clientIp());
 
         try {
             // nothing is changed here: the new address gets a confirmation link, the current one a warning
@@ -192,8 +192,8 @@ class ChangeEmailPresenter extends Presenter
     private function isLimited(UserEntity $user) : bool
     {
         $type = FormAttemptType::EmailChange;
-        $ipBlocked = $this->attemptCheckService->isIpBlocked($type, $this->clientIp());
-        $accountBlocked = $this->attemptCheckService->isEmailBlocked($type, $user->email);
+        $ipBlocked = $this->formAttempts->isIpBlocked($type, $this->clientIp());
+        $accountBlocked = $this->formAttempts->isEmailBlocked($type, $user->email);
 
         return $ipBlocked || $accountBlocked;
     }

@@ -14,25 +14,24 @@ use Doctrine\ORM\Mapping\Index;
 use Doctrine\ORM\Mapping\Table;
 
 /**
- * class UserPasswordRequestAttemptEntity
+ * class FormAttemptEntity
  *
- * The requests whose number is limited (rate limiting), per e-mail and per IP address, each form apart (column type): a new password
- * (the e-mail typed into the form) and a change of the e-mail (the current e-mail of the account).
+ * One use of a rate limited public form.
  *
  * @package App\Model\Entity
  */
 #[Entity()]
-#[Table(name: 'user_password_request_attempt', options: ['comment' => 'Requests for a new password or a change of the e-mail'])]
-#[Index(name: 'K__User_password_request_attempt__Type_email_created_at', columns: ['type', 'email', 'created_at'])]
-#[Index(name: 'K__User_password_request_attempt__Type_ip_address_created_at', columns: ['type', 'ip_address', 'created_at'])]
-class UserPasswordRequestAttemptEntity
+#[Table(name: 'form_attempt', options: ['comment' => 'Attempts of rate limited forms'])]
+#[Index(name: 'K__Form_attempt__Type_ip_address_created_at', columns: ['type', 'ip_address', 'created_at'])]
+#[Index(name: 'K__Form_attempt__Type_email_created_at', columns: ['type', 'email', 'created_at'])]
+class FormAttemptEntity
 {
     #[Id()]
     #[GeneratedValue()]
     #[Column(type: Types::BIGINT, unique: true, options: ['comment' => 'ID'])]
     public int $id;
 
-    #[Column(name: 'type', type: Types::STRING, length: 32, enumType: FormAttemptType::class, options: ['comment' => 'Form'])]
+    #[Column(type: Types::STRING, length: 32, enumType: FormAttemptType::class, options: ['comment' => 'Form'])]
     public FormAttemptType $type;
 
     #[Column(type: Types::STRING, length: 512, options: ['comment' => 'Email'])]
@@ -44,9 +43,8 @@ class UserPasswordRequestAttemptEntity
     #[Column(type: Types::DATETIMETZ_IMMUTABLE, options: ['comment' => 'Created at'])]
     public DateTimeImmutable $createdAt;
 
-    public function __construct(FormAttemptType $type, DateTimeImmutable $now)
+    public function __construct(DateTimeImmutable $now)
     {
-        $this->type = $type;
         $this->createdAt = $now;
     }
 }

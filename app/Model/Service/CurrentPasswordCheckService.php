@@ -16,7 +16,7 @@ class CurrentPasswordCheckService
 {
     public function __construct(
         private readonly Passwords $passwords,
-        private readonly UserPasswordRequestAttemptCheckService $attempts,
+        private readonly FormAttemptService $attempts,
         private readonly IRequest $request,
         private readonly CurrentPasswordRule $rule,
     )
@@ -38,7 +38,7 @@ class CurrentPasswordCheckService
         }
 
         if ($result === CurrentPasswordResult::Wrong) {
-            $this->attempts->logAttempt($type, $user->email, $this->request->getRemoteAddress() ?? '0.0.0.0');
+            $this->attempts->log($type, $user->email, $this->request->getRemoteAddress() ?? '0.0.0.0');
         }
 
         return $result;

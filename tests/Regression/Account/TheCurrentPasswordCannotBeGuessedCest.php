@@ -2,9 +2,9 @@
 
 namespace Tests\Regression\Account;
 
+use App\Model\Entity\FormAttemptEntity;
 use App\Model\Entity\UserEmailChangeRequestEntity;
 use App\Model\Entity\UserEntity;
-use App\Model\Entity\UserPasswordRequestAttemptEntity;
 use Codeception\Util\Locator;
 use Nette\Security\Passwords;
 use Nette\Utils\Random;
@@ -28,7 +28,7 @@ class TheCurrentPasswordCannotBeGuessedCest
 
     public function _after(RegressionTester $I) : void
     {
-        foreach ($I->em()->getRepository(UserPasswordRequestAttemptEntity::class)->findBy(['email' => $this->email]) as $attempt) {
+        foreach ($I->em()->getRepository(FormAttemptEntity::class)->findBy(['email' => $this->email]) as $attempt) {
             $I->em()->remove($attempt);
         }
 
