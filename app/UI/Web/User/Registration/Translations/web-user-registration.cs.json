@@ -1,4 +1,5 @@
 {
+  "form.submit.tooMany": "Příliš mnoho registrací z této adresy. Zkuste to prosím za hodinu.",
   "form.header": "Registrace",
 
   "form.submit.label": "Registrovat",

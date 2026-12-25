@@ -8,8 +8,10 @@ use App\Forms\PasswordFormControlFactory;
 use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Forms\UsernameFormControlFactory;
 use App\Model\Enum\BanScope;
+use App\Model\Enum\FormAttemptType;
 use App\Model\Facade\UserFacade;
 use App\Model\Service\BanService;
+use App\Model\Service\UserPasswordRequestAttemptCheckService;
 use Contributte\Translation\Translator;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
@@ -28,6 +30,7 @@ class RegistrationPresenter extends Presenter
         private readonly UserFacade                 $userFacade,
         // bb: a ban of the registration (or of the whole web) by the e-mail or the IP address (slice 7c1)
         private readonly BanService                 $banService,
+        private readonly UserPasswordRequestAttemptCheckService $attemptCheckService,
     )
     {
         parent::__construct();
@@ -48,15 +51,17 @@ class RegistrationPresenter extends Presenter
             ->addRule(Form::MaxLength, 'forms.error.maxLength', 512)
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-id-card');
 
-        $form->addComponent(
-            $this->usernameFormControlFactory->create($this->translator->translate('admin-user-edit.form.username.label')),
-            'username'
-        );
+        $usernameControl = $this->usernameFormControlFactory->create($this->translator->translate('admin-user-edit.form.username.label'));
+        $emailControl = $this->emailFormControlFactory->create($this->translator->translate('admin-user-edit.form.email.label'));
 
-        $form->addComponent(
-            $this->emailFormControlFactory->create($this->translator->translate('admin-user-edit.form.email.label')),
-            'email'
-        );
+        // "it exists" is an answer about an account: an address that asked too often is not given it (onSuccess says why)
+        if ($this->attemptCheckService->isIpBlocked(FormAttemptType::Registration, $this->clientIp())) {
+            $usernameControl->withoutExistenceCheck();
+            $emailControl->withoutExistenceCheck();
+        }
+
+        $form->addComponent($usernameControl, 'username');
+        $form->addComponent($emailControl, 'email');
 
         $passwordControl = $this->passwordFormControlFactory->create($this->translator->translate('web-user-login.form.password.label'));
         $form->addComponent($passwordControl, 'password');
@@ -88,6 +93,15 @@ class RegistrationPresenter extends Presenter
             ->setOption(IconBootstrapRenderer::ICON, 'fas fa-user-plus');
 
         $form->onSuccess[] = $this->registrationFormSuccess(...);
+        // a submission refused for a taken value never gets to onSuccess, it counts here
+        $form->onError[] = function () use ($usernameControl, $emailControl) : void {
+            if (!$usernameControl->isTaken() && !$emailControl->isTaken()) {
+                return;
+            }
+
+            $email = $emailControl->getValue();
+            $this->attemptCheckService->logAttempt(FormAttemptType::Registration, is_string($email) ? $email : '', $this->clientIp());
+        };
 
         return $form;
     }
@@ -101,6 +115,22 @@ class RegistrationPresenter extends Presenter
 
             return;
         }
+
+        $ip = $this->clientIp();
+
+        if ($this->attemptCheckService->isIpBlocked(FormAttemptType::Registration, $ip)) {
+            $flash = new stdClass();
+            $flash->place = 'general';
+            $flash->type = 'danger';
+            $flash->message = $this->translator->translate('web-user-registration.form.submit.tooMany');
+
+            $this->flashMessage($flash);
+            $this->redrawControl('flashes');
+
+            return;
+        }
+
+        $this->attemptCheckService->logAttempt(FormAttemptType::Registration, $values->email, $ip);
 
         try {
             // a filled honeypot: nothing is created, the robot is told the same as a person
@@ -125,5 +155,10 @@ class RegistrationPresenter extends Presenter
             $this->flashMessage($flash);
             $this->redrawControl('flashes');
         }
+    }
+
+    private function clientIp() : string
+    {
+        return $this->getHttpRequest()->getRemoteAddress() ?? '0.0.0.0';
     }
 }

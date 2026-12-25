@@ -20,6 +20,10 @@ class EmailFormControl extends TextInput
 {
     private string|int|null $excludeUserId;
 
+    private bool $taken;
+
+    private bool $checksExistence;
+
     public function __construct(
         string                                  $label,
         private readonly Translator             $translator,
@@ -29,6 +33,10 @@ class EmailFormControl extends TextInput
         parent::__construct($label);
 
         $this->excludeUserId = null;
+
+        $this->taken = false;
+
+        $this->checksExistence = true;
 
         $this->setOption(IconBootstrapRenderer::ICON, 'fas fa-at');
 
@@ -45,11 +53,12 @@ class EmailFormControl extends TextInput
                     $value = $this->getValue();
                     $email = is_string($value) ? $value : '';
 
-                    if ($email === '' || !Validators::isEmail($email)) {
+                    if (!$this->checksExistence || $email === '' || !Validators::isEmail($email)) {
                         return true;
                     }
 
                     if ($this->checkEmailExists($email)) {
+                        $this->taken = true;
                         $this->addError($this->translator->translate('admin-user-edit.form.email.exists', ['email' => $email]));
 
                         return true;
@@ -65,6 +74,24 @@ class EmailFormControl extends TextInput
         $this->excludeUserId = $userId;
 
         return $this;
+    }
+
+    /**
+     * The form does not answer whether the value has an account (a visitor who asked too often).
+     */
+    public function withoutExistenceCheck() : self
+    {
+        $this->checksExistence = false;
+
+        return $this;
+    }
+
+    /**
+     * Whether the validation refused the value because it belongs to an account.
+     */
+    public function isTaken() : bool
+    {
+        return $this->taken;
     }
 
     private function checkEmailExists(string $email) : bool
