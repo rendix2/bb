@@ -22,6 +22,11 @@
         "AssignCoalesce": { "ignore": ["App\\Model\\Service\\TopicNotificationService::notifyWatchers"] },
         // LanguageAdminService::missingTranslations: only the length of the suffix is used, and '.json' . 'cs' is as long as 'cs.json'
         "Concat": { "ignore": ["App\\Model\\Service\\LanguageAdminService::missingTranslations"] },
+        // ForumTreeService::categoryOf: the walk asks isset(), which is true for `false` too.
+        // UserFacade::activate of an id that is no id: the query with null finds nothing and the answer is the same
+        "TrueValue": { "ignore": ["App\\Model\\Service\\ForumTreeService::categoryOf"] },
+        // PostHistoryService::mayView: every signed in user has VIEW (the pages refuse a switched off forum themselves), and a
+        // guest is neither the author nor a moderator
         // the parameter of the default language is a string already, the translator returns a string already,
         // an array key is the same from 5 and from "5"
         "CastString": { "ignore": ["App\\Core\\DefaultLanguageService::get", "App\\Model\\Service\\AttachmentService::validate", "App\\Model\\Service\\UserEmailChangeService::send", "App\\Model\\Facade\\UserFacade::sendRegistrationMail", "App\\Model\\Security\\ForumVisibilityService::visibleForumIds"] },
@@ -44,9 +49,9 @@
         // a guest has no id, the query finds nothing and the result is null too; forumRoles and visibleForumIds: a cache,
         // without it the same is read again; the administration logs in by the cookie a moment later anyway (AdminBasePresenter::startup)
         // PollService::mayAddPoll of a guest: without the return the rule answers false too (with a warning)
-        "ReturnRemoval": { "ignore": ["App\\Model\\Service\\ThankService::postThanks", "App\\Model\\Service\\SearchService::posts", "App\\Model\\Service\\SearchService::topics", "App\\Model\\Service\\TopicNotificationService::notifyWatchers", "App\\Model\\Service\\PollService::mayAddPoll", "App\\Model\\Repository\\PostRepository::countByUsers", "App\\Model\\Service\\AttachmentService::pathsOf", "App\\Model\\Service\\UserProfileService::moderatedForums", "App\\Core\\Translation\\UserLocaleResolver::resolve", "App\\Core\\AutoLoginService::loginUnlessHandledByPresenter", "App\\Model\\Security\\ForumPermissionService::forumRoles", "App\\Model\\Security\\ForumVisibilityService::visibleForumIds"] },
+        "ReturnRemoval": { "ignore": ["App\\Model\\Service\\PostHistoryService::mayView", "App\\Model\\Facade\\UserFacade::activate", "App\\Model\\Service\\ThankService::postThanks", "App\\Model\\Service\\SearchService::posts", "App\\Model\\Service\\SearchService::topics", "App\\Model\\Service\\TopicNotificationService::notifyWatchers", "App\\Model\\Service\\PollService::mayAddPoll", "App\\Model\\Repository\\PostRepository::countByUsers", "App\\Model\\Service\\AttachmentService::pathsOf", "App\\Model\\Service\\UserProfileService::moderatedForums", "App\\Core\\Translation\\UserLocaleResolver::resolve", "App\\Core\\AutoLoginService::loginUnlessHandledByPresenter", "App\\Model\\Security\\ForumPermissionService::forumRoles", "App\\Model\\Security\\ForumVisibilityService::visibleForumIds"] },
         // users.language.locale is NOT NULL: the result is either no row or a row with a string
-        "LogicalOr": { "ignore": ["App\\Model\\Service\\SearchService::posts", "App\\Model\\Service\\SearchService::topics", "App\\Core\\Translation\\UserLocaleResolver::resolve"] },
+        "LogicalOr": { "ignore": ["App\\Model\\Service\\PostHistoryService::mayView", "App\\Model\\Service\\SearchService::posts", "App\\Model\\Service\\SearchService::topics", "App\\Core\\Translation\\UserLocaleResolver::resolve"] },
         // an unknown user is refused whatever "active" says
         "FalseValue": { "ignore": ["App\\Core\\UsernameAndPasswordAuthenticator::authenticate"] },
         // `??` makes the nullsafe operator needless
