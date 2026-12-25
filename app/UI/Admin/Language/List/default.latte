@@ -16,12 +16,12 @@
         </tbody>
     </table>
 
-    <div class="card shadow-sm border-0 col-lg-6 mb-3">
+    <div class="card border-0 col-lg-6 mb-3">
         <div class="card-header bg-white"><h2 class="h6 m-0">{_admin-language-list.add}</h2></div>
         <div class="card-body">{control addForm}</div>
     </div>
 
-    <div n:if="$incomplete" class="card shadow-sm border-0 mb-3 language-incomplete">
+    <div n:if="$incomplete" class="card border-0 mb-3 language-incomplete">
         <div class="card-header bg-white"><h2 class="h6 m-0">{_admin-language-list.incomplete}</h2></div>
         <div class="card-body small">
             <p n:foreach="$incomplete as $locale => $candidate" class="mb-1">

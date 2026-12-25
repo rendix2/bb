@@ -1,3 +1,6 @@
+/* The cards, also of the forum (assets/forum.js imports it on its own). */
+@import 'cards.css';
+
 html, body {
     margin: 0;
     padding: 0;
