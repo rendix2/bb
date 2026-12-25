@@ -109,6 +109,13 @@ UI strukturu je hotový** (starý kód smazán 2026-11-25). PHP >= 8.5.
   Zbývá: PHPStan level 10 (dnes 2 + strict rules; úroveň nezvedat bez uživatele), pravidla z `phpstan.entities.neon` a `phpstan.query-builder.neon`.
 - Dotazy: hybrid jako ve web-project. Jednoduché `find`/`findOneBy` přímo přes `$em->getRepository()`, repozitářová metoda jen pro QB s joiny/agregací, opakovaný dotaz nebo doménové pravidlo (s přesným `@return`). Žádné prázdné repozitáře ani wrappery `findByXId`/`findByX`.
 
+## Účet a přihlášení (ze šablony, 2026-12-25)
+- Klíč z odkazu v mailu (aktivace, obnova hesla, změna e-mailu) se ukládá jen jako SHA-256 (`LinkTokenService`); klíč zná jen mail.
+- „Zůstat přihlášen“: cookie `série:token`, token se mění při každém použití (starý platí 30 s, později ruší záznam), strop 90 dní.
+- Správce, který mění VLASTNÍ heslo nebo e-mail v administraci, zadává současné heslo (`OwnPasswordConfirmation`); rychlá úprava v
+  seznamu uživatelů vlastní e-mail nemění.
+- bb nemá stránku přihlášených zařízení ani „Odhlásit ostatní“ (šablona a875475 se proto nepřenesla).
+
 ## Viditelnost fór
 - Vypnuté fórum nebo kategorie vypíná i všechna podfóra (rozhodnutí uživatele 2026-12-24): rozhoduje `ForumReadableRule` (celá cesta
   k nejvyššímu fóru), ptají se ho stránky, `ForumVisibilityService` (hledání, profily, seznamy) i přesun témat (cíle a hlášky „přesunuto do“).
