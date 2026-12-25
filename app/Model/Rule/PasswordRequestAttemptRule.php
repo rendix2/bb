@@ -26,7 +26,7 @@ class PasswordRequestAttemptRule
     public function windowStart(FormAttemptType $type, DateTimeImmutable $now) : DateTimeImmutable
     {
         $seconds = match ($type) {
-            FormAttemptType::PasswordRequest => self::PASSWORD_REQUEST_WINDOW_SECONDS,
+            FormAttemptType::PasswordRequest, FormAttemptType::CurrentPassword => self::PASSWORD_REQUEST_WINDOW_SECONDS,
             FormAttemptType::EmailChange => self::EMAIL_CHANGE_WINDOW_SECONDS,
         };
 

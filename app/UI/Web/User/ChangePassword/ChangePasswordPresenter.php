@@ -10,7 +10,9 @@ use App\Forms\Renderer\IconBootstrapRenderer;
 use App\Model\Entity\UserAutoLoginEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordEntity;
+use App\Model\Enum\CurrentPasswordResult;
 use App\Model\Rule\PasswordHashRule;
+use App\Model\Service\CurrentPasswordCheckService;
 use Doctrine\DBAL\Exception as DbalException;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;
@@ -25,6 +27,7 @@ use Tracy\ILogger;
 class ChangePasswordPresenter extends Presenter
 {
     public function __construct(
+        private readonly CurrentPasswordCheckService $currentPasswords,
         private readonly EntityManagerDecorator     $em,
         private readonly Translator                 $translator,
         private readonly Passwords                  $passwords,
@@ -110,7 +113,9 @@ class ChangePasswordPresenter extends Presenter
             $this->error('user not found');
         }
 
-        if ($this->passwords->verify($values->currentPassword, $userEntity->password)) {
+        $current = $this->currentPasswords->check($userEntity, $values->currentPassword);
+
+        if ($current === CurrentPasswordResult::Correct) {
             $hashes = $userEntity->passwords->map(static fn (UserPasswordEntity $item) : string => $item->password);
 
             if ($this->passwordHashRule->matchesAny($values->password, $hashes)) {
@@ -122,7 +127,14 @@ class ChangePasswordPresenter extends Presenter
                 $this->redrawControl('flashes');
             }
         } else {
-            $form->addError($this->translator->translate('web-user-changePassword.form.currentPassword.notMatch'));
+            $form->addError(
+                $this->translator
+                    ->translate(
+                        $current === CurrentPasswordResult::Blocked
+                            ? 'web-user-changePassword.form.currentPassword.blocked'
+                            : 'web-user-changePassword.form.currentPassword.notMatch'
+                    ),
+            );
         }
     }
 

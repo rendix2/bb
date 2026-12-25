@@ -47,6 +47,29 @@ class UserPasswordRequestAttemptCheckService
         $this->em->flush();
     }
 
+    /**
+     * Forgets the attempts of the e-mail (a right current password).
+     */
+    public function clear(FormAttemptType $type, string $email) : void
+    {
+        $this->em
+            ->createQueryBuilder()
+            ->delete(UserPasswordRequestAttemptEntity::class, '_attempt')
+
+            ->where('LOWER(_attempt.email) = :email')
+            ->setParameter(
+                'email',
+                $this->passwordRequestAttemptRule
+                    ->emailKey($email),
+            )
+
+            ->andWhere('_attempt.type = :type')
+            ->setParameter('type', $type)
+
+            ->getQuery()
+            ->execute();
+    }
+
     public function isIpBlocked(FormAttemptType $type, string $ipAddress) : bool
     {
         if (!$this->ipAddressRule->isValid($ipAddress)) {

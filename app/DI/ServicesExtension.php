@@ -10,6 +10,7 @@ use App\Model\Rule\AccountDeletionRule;
 use App\Model\Rule\AttachmentRule;
 use App\Model\Rule\AutoLoginRule;
 use App\Model\Rule\BanInputRule;
+use App\Model\Rule\CurrentPasswordRule;
 use App\Model\Rule\EmailChangeRule;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\FloodRule;
@@ -125,6 +126,7 @@ class ServicesExtension extends CompilerExtension
         $builder->addDefinition($this->prefix('IpAddressRule'), (new ServiceDefinition())->setType(IpAddressRule::class));
         $builder->addDefinition($this->prefix('LoginRule'), (new ServiceDefinition())->setType(LoginRule::class));
         $builder->addDefinition($this->prefix('PasswordRequestAttemptRule'), (new ServiceDefinition())->setType(PasswordRequestAttemptRule::class));
+        $builder->addDefinition($this->prefix('CurrentPasswordRule'), (new ServiceDefinition())->setType(CurrentPasswordRule::class));
         $builder->addDefinition($this->prefix('PasswordHashRule'), (new ServiceDefinition())->setType(PasswordHashRule::class));
         $builder->addDefinition($this->prefix('UserRankRule'), (new ServiceDefinition())->setType(UserRankRule::class));
         $builder->addDefinition($this->prefix('PollRule'), (new ServiceDefinition())->setType(PollRule::class));

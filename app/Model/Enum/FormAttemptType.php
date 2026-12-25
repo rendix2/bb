@@ -10,4 +10,6 @@ enum FormAttemptType : string
 {
     case PasswordRequest = 'password_request';
     case EmailChange = 'email_change';
+    /** the wrong current passwords of a signed in user (App\Model\Service\CurrentPasswordCheckService) */
+    case CurrentPassword = 'current_password';
 }
