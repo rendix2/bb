@@ -15,6 +15,11 @@
     // equivalent mutants: the code behaves the same
     "mutators": {
         "@default": true,
+        // SearchService: the early answer for no forum or a blank query is a shortcut, the query would find nothing too.
+        // TopicNotificationService: the recipients are only walked and counted, with none there is nothing to do, and a second
+        // rendering of the same language gives the same mail
+        "UnwrapTrim": { "ignore": ["App\\Model\\Service\\SearchService::posts", "App\\Model\\Service\\SearchService::topics"] },
+        "AssignCoalesce": { "ignore": ["App\\Model\\Service\\TopicNotificationService::notifyWatchers"] },
         // the parameter of the default language is a string already, the translator returns a string already,
         // an array key is the same from 5 and from "5"
         "CastString": { "ignore": ["App\\Core\\DefaultLanguageService::get", "App\\Model\\Service\\AttachmentService::validate", "App\\Model\\Service\\UserEmailChangeService::send", "App\\Model\\Facade\\UserFacade::sendRegistrationMail", "App\\Model\\Security\\ForumVisibilityService::visibleForumIds"] },
@@ -26,20 +31,20 @@
         // its first post, of a new poll and its answers by each other (PostWriteService, PollService)
         "MethodCallRemoval": { "ignore": ["App\\Model\\Facade\\UserFacade::sendRegistrationMail"], "ignoreSourceCodeByRegex": ["\\$mail->setSubject\\(\\$subject\\);", "\\$this->em->persist\\(\\$thread\\);", "\\$this->em->persist\\(\\$topic\\);", "\\$this->em->persist\\(\\$poll\\);", "\\$this->em->persist\\(\\$answer\\);"] },
         // bigint columns come from the database as int already, the cast is for PHPStan
-        "CastInt": { "ignore": ["App\\Model\\Security\\ForumPermissionService::moderatedForumIds", "App\\Model\\Security\\ForumPermissionService::forumRoles", "App\\Model\\Repository\\PostRepository::countByUsers", "App\\Model\\Service\\AttachmentService::totals", "App\\Model\\Service\\PrivateMessageService::checkText", "App\\Model\\Service\\UserProfileService::counts", "App\\Model\\Service\\UserProfileService::moderatedForums", "App\\Model\\Service\\UserProfileService::postsPage", "App\\Model\\Service\\UserProfileService::topicsPage", "App\\Model\\Service\\UserProfileService::thanksPage", "App\\Model\\Service\\PostWriteService::isFirstPost", "App\\Model\\Service\\PostWriteService::checkText", "App\\Model\\Service\\PollService::results"] },
+        "CastInt": { "ignore": ["App\\Model\\Service\\SearchService::posts", "App\\Model\\Service\\SearchService::topics", "App\\Model\\Service\\TopicPaginationService::pageOf", "App\\Model\\Security\\ForumPermissionService::moderatedForumIds", "App\\Model\\Security\\ForumPermissionService::forumRoles", "App\\Model\\Repository\\PostRepository::countByUsers", "App\\Model\\Service\\AttachmentService::totals", "App\\Model\\Service\\PrivateMessageService::checkText", "App\\Model\\Service\\UserProfileService::counts", "App\\Model\\Service\\UserProfileService::moderatedForums", "App\\Model\\Service\\UserProfileService::postsPage", "App\\Model\\Service\\UserProfileService::topicsPage", "App\\Model\\Service\\UserProfileService::thanksPage", "App\\Model\\Service\\PostWriteService::isFirstPost", "App\\Model\\Service\\PostWriteService::checkText", "App\\Model\\Service\\PollService::results"] },
         // Doctrine flattens the rows [["groupId" => 1]] given as the values of IN ()
         "UnwrapArrayMap": { "ignore": ["App\\Model\\Security\\ForumPermissionService::forumRoles"] },
         // Service: a repeated or keyed id in IN () finds the same rows; callers only walk the recipients
         "UnwrapArrayUnique": { "ignore": ["App\\Model\\Service\\UserProfileService::moderatedForums"] },
-        "UnwrapArrayValues": { "ignore": ["App\\Model\\Service\\UserProfileService::moderatedForums", "App\\Model\\Service\\PrivateMessageService::resolveRecipients"] },
+        "UnwrapArrayValues": { "ignore": ["App\\Model\\Service\\TopicNotificationService::notifyWatchers", "App\\Model\\Service\\UserProfileService::moderatedForums", "App\\Model\\Service\\PrivateMessageService::resolveRecipients"] },
         // a guest has one role only
         "ArrayOneItem": { "ignore": ["App\\Model\\Security\\ForumPermissionService::rolesInForum", "App\\Model\\Security\\ForumPermissionService::rolesInTopic", "App\\Model\\Security\\ForumPermissionService::rolesAtPost"] },
         // a guest has no id, the query finds nothing and the result is null too; forumRoles and visibleForumIds: a cache,
         // without it the same is read again; the administration logs in by the cookie a moment later anyway (AdminBasePresenter::startup)
         // PollService::mayAddPoll of a guest: without the return the rule answers false too (with a warning)
-        "ReturnRemoval": { "ignore": ["App\\Model\\Service\\PollService::mayAddPoll", "App\\Model\\Repository\\PostRepository::countByUsers", "App\\Model\\Service\\AttachmentService::pathsOf", "App\\Model\\Service\\UserProfileService::moderatedForums", "App\\Core\\Translation\\UserLocaleResolver::resolve", "App\\Core\\AutoLoginService::loginUnlessHandledByPresenter", "App\\Model\\Security\\ForumPermissionService::forumRoles", "App\\Model\\Security\\ForumVisibilityService::visibleForumIds"] },
+        "ReturnRemoval": { "ignore": ["App\\Model\\Service\\SearchService::posts", "App\\Model\\Service\\SearchService::topics", "App\\Model\\Service\\TopicNotificationService::notifyWatchers", "App\\Model\\Service\\PollService::mayAddPoll", "App\\Model\\Repository\\PostRepository::countByUsers", "App\\Model\\Service\\AttachmentService::pathsOf", "App\\Model\\Service\\UserProfileService::moderatedForums", "App\\Core\\Translation\\UserLocaleResolver::resolve", "App\\Core\\AutoLoginService::loginUnlessHandledByPresenter", "App\\Model\\Security\\ForumPermissionService::forumRoles", "App\\Model\\Security\\ForumVisibilityService::visibleForumIds"] },
         // users.language.locale is NOT NULL: the result is either no row or a row with a string
-        "LogicalOr": { "ignore": ["App\\Core\\Translation\\UserLocaleResolver::resolve"] },
+        "LogicalOr": { "ignore": ["App\\Model\\Service\\SearchService::posts", "App\\Model\\Service\\SearchService::topics", "App\\Core\\Translation\\UserLocaleResolver::resolve"] },
         // an unknown user is refused whatever "active" says
         "FalseValue": { "ignore": ["App\\Core\\UsernameAndPasswordAuthenticator::authenticate"] },
         // `??` makes the nullsafe operator needless
