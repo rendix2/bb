@@ -6,6 +6,7 @@ use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserActivationEntity;
 use App\Model\Enum\AccountDeletionResult;
 use App\Model\Rule\RetentionRule;
+use App\Model\Service\AccountUseService;
 use Doctrine\DBAL\Types\Types;
 use Psr\Clock\ClockInterface;
 
@@ -19,6 +20,7 @@ class CleanupFacade
         private readonly ClockInterface $clock,
         private readonly RetentionRule $retention,
         private readonly AccountDeletionFacade $accounts,
+        private readonly AccountUseService $accountUse,
     )
     {
     }
@@ -34,6 +36,7 @@ class CleanupFacade
     /**
      * An inactive account whose activation expired long ago: nobody can activate it any more, and it keeps its username and e-mail.
      * An account an administrator deactivated has no activation (UserEntity::forgetActivationDecidedByAdmin()) and stays.
+     * A used account with a left over activation stays too (AccountUseService).
      * bb: deleted as every account (AccountDeletionFacade), so its mails and attempts go too.
      */
     private function deleteNeverActivated() : int
@@ -68,7 +71,7 @@ class CleanupFacade
         $deleted = 0;
 
         foreach ($users as $user) {
-            if ($this->accounts->delete($user) === AccountDeletionResult::Deleted) {
+            if (!$this->accountUse->isUsed($user) && $this->accounts->delete($user) === AccountDeletionResult::Deleted) {
                 $deleted++;
             }
         }

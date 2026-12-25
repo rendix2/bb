@@ -14,6 +14,7 @@ use App\Model\Entity\UserPasswordEntity;
 use App\Model\Enum\AdminUserUpdateResult;
 use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\ResendActivationRule;
+use App\Model\Service\AccountUseService;
 use App\Model\Service\ActivationException;
 use App\Model\Service\LastAdministratorService;
 use App\Model\Service\RecordIdService;
@@ -49,6 +50,7 @@ class UserFacade
         private readonly RecordIdService $recordIds,
         private readonly ClockInterface $clock,
         private readonly ResendActivationRule $resendActivationRule,
+        private readonly AccountUseService $accountUse,
     )
     {
     }
@@ -152,7 +154,8 @@ class UserFacade
                 function () use ($email) : void {
                     $userEntity = $this->em->getRepository(UserEntity::class)->findOneByEmail($email);
 
-                    if ($userEntity === null) {
+                    // a used account is not waiting for its activation, whatever row is left with it
+                    if ($userEntity === null || $this->accountUse->isUsed($userEntity)) {
                         return;
                     }
 

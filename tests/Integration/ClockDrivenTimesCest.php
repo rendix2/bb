@@ -20,6 +20,7 @@ use App\Model\Rule\ExpiryRule;
 use App\Model\Rule\LinkStateRule;
 use App\Model\Rule\PasswordHashRule;
 use App\Model\Rule\ResendActivationRule;
+use App\Model\Service\AccountUseService;
 use App\Model\Service\ActivationException;
 use App\Model\Service\LastAdministratorService;
 use App\Model\Service\PasswordResetException;
@@ -199,6 +200,7 @@ class ClockDrivenTimesCest
             $I->grabService(RecordIdService::class),
             $clock,
             $I->grabService(ResendActivationRule::class),
+            $I->grabService(AccountUseService::class),
         );
     }
 
