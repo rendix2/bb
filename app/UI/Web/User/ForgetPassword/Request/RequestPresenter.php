@@ -9,6 +9,7 @@ use App\Model\Entity\MailEntity;
 use App\Model\Entity\UserEntity;
 use App\Model\Entity\UserPasswordRequestEntity;
 use App\Model\Enum\FormAttemptType;
+use App\Model\Service\UserPasswordRequestAttemptCheckService;
 use Contributte\Mailing\IMailBuilderFactory;
 use Doctrine\DBAL\Exception as DbalException;
 use Exception;

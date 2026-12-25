@@ -9,7 +9,7 @@ use App\Model\Enum\BanScope;
 use App\Model\Enum\FormAttemptType;
 use App\Model\Rule\IpAddressRule;
 use App\Model\Rule\PasswordRequestAttemptRule;
-use App\UI\Web\User\ForgetPassword\Request\UserPasswordRequestAttemptCheckService;
+use App\Model\Service\UserPasswordRequestAttemptCheckService;
 use Codeception\Util\Locator;
 use DateTimeImmutable;
 use Psr\Clock\ClockInterface;

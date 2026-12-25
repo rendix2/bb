@@ -1,6 +1,6 @@
 <?php declare(strict_types=1);
 
-namespace App\UI\Web\User\ForgetPassword\Request;
+namespace App\Model\Service;
 
 use App\Database\EntityManagerDecorator;
 use App\Model\Entity\UserPasswordRequestAttemptEntity;
@@ -13,12 +13,14 @@ use Psr\Clock\ClockInterface;
 /**
  * class UserPasswordRequestAttemptCheckService
  *
+ * Also the requests for a change of the e-mail, each form counted apart (FormAttemptType).
+ *
  * Rate limiting žádostí o obnovu hesla - stejný princip jako UserLoginAttemptCheckService
- * u loginu (app/UI/Web/User/Login/), ale s vlastní tabulkou/limity (žádost o heslo se
+ * u loginu, ale s vlastní tabulkou/limity (žádost o heslo se
  * nemá počítat do login pokusů a naopak - jsou to nezávislá rizika: login throttling brání
  * uhodnutí hesla, tohle brání spamování cizí schránky odkazy na obnovu hesla).
  *
- * @package App\UI\Web\User\ForgetPassword\Request
+ * @package App\Model\Service
  */
 class UserPasswordRequestAttemptCheckService
 {

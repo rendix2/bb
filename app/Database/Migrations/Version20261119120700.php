@@ -44,7 +44,7 @@ final class Version20261119120700 extends AbstractMigration
         $primaryKey->setColumnNames(new UnqualifiedName(Identifier::unquoted('id')));
 
         $table->addPrimaryKeyConstraint($primaryKey->create())
-            ->setComment('Password reset request attempts')
+            ->setComment('Requests for a new password or a change of the e-mail')
 
             ->addIndex(['type', 'email', 'created_at'], 'K__User_password_request_attempt__Type_email_created_at')
             ->addIndex(['type', 'ip_address', 'created_at'], 'K__User_password_request_attempt__Type_ip_address_created_at');

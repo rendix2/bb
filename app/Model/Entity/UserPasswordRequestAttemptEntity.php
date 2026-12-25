@@ -16,16 +16,13 @@ use Doctrine\ORM\Mapping\Table;
 /**
  * class UserPasswordRequestAttemptEntity
  *
- * Also the requests for a change of the e-mail (column type).
- *
- * Slouží k omezení počtu žádostí o obnovu hesla (rate limiting) - stejný princip jako
- * UserLoginAttemptEntity u loginu, jen klíčované e-mailem místo uživatelského jména
- * (formulář o obnovu hesla se ptá na e-mail, ne na username).
+ * The requests whose number is limited (rate limiting), per e-mail and per IP address, each form apart (column type): a new password
+ * (the e-mail typed into the form) and a change of the e-mail (the current e-mail of the account).
  *
  * @package App\Model\Entity
  */
 #[Entity()]
-#[Table(name: 'user_password_request_attempt', options: ['comment' => 'Password reset request attempts'])]
+#[Table(name: 'user_password_request_attempt', options: ['comment' => 'Requests for a new password or a change of the e-mail'])]
 #[Index(name: 'K__User_password_request_attempt__Type_email_created_at', columns: ['type', 'email', 'created_at'])]
 #[Index(name: 'K__User_password_request_attempt__Type_ip_address_created_at', columns: ['type', 'ip_address', 'created_at'])]
 class UserPasswordRequestAttemptEntity

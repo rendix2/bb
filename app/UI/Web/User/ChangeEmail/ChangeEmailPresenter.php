@@ -10,7 +10,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Enum\FormAttemptType;
 use App\Model\Rule\EmailChangeRule;
 use App\Model\Service\UserEmailChangeService;
-use App\UI\Web\User\ForgetPassword\Request\UserPasswordRequestAttemptCheckService;
+use App\Model\Service\UserPasswordRequestAttemptCheckService;
 use Nette\Application\AbortException;
 use Nette\Application\UI\Form;
 use Nette\Application\UI\Presenter;

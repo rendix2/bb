@@ -9,7 +9,7 @@ use App\Model\Entity\UserEntity;
 use App\Model\Enum\FormAttemptType;
 use App\Model\Service\GeoIpService;
 use App\Model\Service\UserLoginAttemptCheckService;
-use App\UI\Web\User\ForgetPassword\Request\UserPasswordRequestAttemptCheckService;
+use App\Model\Service\UserPasswordRequestAttemptCheckService;
 use Contributte\Guzzlette\ClientFactory;
 use Contributte\Guzzlette\SnapshotStack;
 use DateTimeImmutable;
